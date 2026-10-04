@@ -41,8 +41,10 @@ def load_sequences(T: int):
 def batches(seqs, B, T, device, rng):
     while True:
         idx = rng.sample(range(len(seqs)), B)
-        x = torch.full((B, T), 0, dtype=torch.long)
-        y = torch.full((B, T), -1, dtype=torch.long)
+        Tb = max(len(seqs[j]) - 1 for j in idx)   # pad only to the longest sequence in the batch
+        Tb = min(T, (Tb + 15) // 16 * 16)
+        x = torch.full((B, Tb), 0, dtype=torch.long)
+        y = torch.full((B, Tb), -1, dtype=torch.long)
         for i, j in enumerate(idx):
             s = seqs[j]
             n = len(s) - 1

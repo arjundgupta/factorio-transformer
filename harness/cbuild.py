@@ -210,9 +210,12 @@ def paste_and_locate(f: Factorio, bp_path: str, circ, at=(0.0, 0.0)):
     """Paste a blueprint file, then find the offset that maps circuit positions onto the pasted entities."""
     from pathlib import Path
     bp = Path(bp_path).read_text().strip()
+    f.lua("storage.bp = {}; return true")
+    for i in range(0, len(bp), 200_000):
+        f.lua(f"storage.bp[#storage.bp + 1] = [==[{bp[i:i + 200_000]}]==]; return #storage.bp")
     r = f.lua(f"""
       local inv = game.create_inventory(1); local st = inv[1]
-      st.import_stack([==[{bp}]==])
+      st.import_stack(table.concat(storage.bp)); storage.bp = nil
       local ghosts = st.build_blueprint{{surface=S, force=F, position={{{at[0]},{at[1]}}}, build_mode=defines.build_mode.forced}}
       local n = 0
       for _, g in ipairs(ghosts) do if g.valid and g.type == "entity-ghost" then local _, e = g.silent_revive(); if e then n = n + 1 end end end
