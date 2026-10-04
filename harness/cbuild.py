@@ -34,7 +34,7 @@ local made, errs = 0, {}
 for _, e in ipairs(data) do
   local name = e.n
   local opts = {name=name, position={e.x + ox, e.y + oy}, force=F}
-  if e.k == "arith" or e.k == "decider" or e.k == "selector" then opts.direction = defines.direction.east end
+  if e.k == "arith" or e.k == "decider" or e.k == "selector" then opts.direction = defines.direction[e.d or "east"] end
   local ent = S.create_entity(opts)
   if not ent then
     errs[#errs+1] = "place " .. name .. " " .. e.x .. "," .. e.y
@@ -85,7 +85,8 @@ return {ok=ok_n, bad=bad}
 def build(f: Factorio, circ, ox: float, oy: float, batch: int = 250, power: bool = True, log=print):
     ents = []
     for e in circ.ents:
-        ents.append({"id": e.id, "k": e.kind, "n": NAMES[e.kind], "x": e.pos[0], "y": e.pos[1], "p": _conv(e.params), "t": e.tag})
+        ents.append({"id": e.id, "k": e.kind, "n": NAMES[e.kind], "x": e.pos[0], "y": e.pos[1], "p": _conv(e.params), "t": e.tag,
+                     "d": e.dir})
     if power:
         ents.append({"id": -1, "k": "eei", "n": NAMES["eei"], "x": circ.x0 - 3.0, "y": circ.y0 + 1.0, "p": {}, "t": "power"})
     t0 = time.time()
