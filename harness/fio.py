@@ -306,7 +306,10 @@ class Factorio:
             self.proc = None
         else:
             subprocess.run(["pkill", "-f", str(self.config)])
-            time.sleep(2)
+        for _ in range(240):   # big maps take a while to save on shutdown
+            if not self.running() and subprocess.run(["pgrep", "-f", str(self.config)], capture_output=True).returncode != 0:
+                break
+            time.sleep(0.5)
         return {"status": "stopped", "saved": save}
 
     def save(self, name: str | None = None) -> str:

@@ -21,7 +21,7 @@ PASSWORD = os.environ.get("FGPT_RCON_PASSWORD", "fgpt-local")
 
 class Rcon:
     def __init__(self, host: str = "127.0.0.1", port: int = RCON_PORT, password: str = PASSWORD):
-        self.sock = socket.create_connection((host, port), timeout=180)
+        self.sock = socket.create_connection((host, port), timeout=900)
         self._id = 0
         self._send(3, password)
         # The server answers an auth request with an empty response packet, then the auth result.
