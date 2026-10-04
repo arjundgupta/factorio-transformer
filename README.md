@@ -25,7 +25,7 @@ Sample replies (v1 / v3 are similar; v3 has lower loss, 0.52 vs 0.67):
 
 Every build is checked against a bit-exact integer simulator (`fgpt/intsim.py`, `fgpt/trainsim.py`):
 
-- **v0, v1, v3:** the in-game screen matches the simulator character for character, including after pasting the exported blueprint into a fresh world.
+- **v0, v1, v3:** the in-game screen matches the simulator character for character, including after pasting the exported blueprint into a fresh world (v3: 96,352 entities from a 78.6 MB string).
 - **Trainer:** after 100 SGD steps in-game, all ~3,000 weights equal the integer reference exactly, including after pasting the blueprint into a fresh world.
 
 ## Where things are in the test world (`harness/server/data/saves/main.zip`)
