@@ -7,3 +7,5 @@ harness/server/server.log
 harness/server/data_*/
 harness/server/config_*.ini
 harness/server/server_*.log
+train/data/raw/
+train/data/batches.json
