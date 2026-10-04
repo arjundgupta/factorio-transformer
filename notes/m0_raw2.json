@@ -1,0 +1,39 @@
+{
+ "setup": {
+  "ok": true,
+  "res": {
+   "signals_total": 1215,
+   "fill_errs_x": 0,
+   "fill_errs_w": 0,
+   "sel": {
+    "params": {
+     "operation": "select",
+     "select_max": true,
+     "index_constant": 0
+    }
+   },
+   "display_set": "LuaDisplayPanelControlBehavior doesn't contain key messages.",
+   "display_messages": -1
+  }
+ },
+ "latency_setup": {
+  "ok": true,
+  "res": "armed"
+ },
+ "read": {
+  "ok": true,
+  "res": {
+   "dot": 738177,
+   "signals_on_input_wire": 1210,
+   "selector_out": {
+    "signal-B": 9
+   }
+  }
+ },
+ "latency": {
+  "ok": true,
+  "res": {
+   "out": 4
+  }
+ }
+}
