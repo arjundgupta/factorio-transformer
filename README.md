@@ -20,6 +20,23 @@ Sample replies from v1:
 <I AM SAD>           OH NO. I WILL BLINK A LAMP FOR YOU.
 ```
 
+## Verification
+
+Every build is checked against a bit-exact integer simulator (`fgpt/intsim.py`, `fgpt/trainsim.py`):
+
+- **v0, v1:** the in-game screen matches the simulator character for character, including after pasting the exported blueprint into a fresh world.
+- **Trainer:** after 100 SGD steps in-game, all ~3,000 weights equal the integer reference exactly, including after pasting the blueprint into a fresh world.
+
+## Where things are in the test world (`harness/server/data/saves/main.zip`)
+
+| Build | Location |
+|---|---|
+| one-neuron demo | around (30, 2) |
+| v0 | x 46..170, y 2..96 |
+| v1 | x -290..202, y 132..330 (keyboard top-left, screen at the bottom) |
+| trainer | x -290..-30, y 380..650 |
+| v3 | separate flat surface `factoriogpt` |
+
 ## Using the chat builds (v0 / v1)
 
 1. Paste the blueprint from `blueprints/` and power the substation grid (the test world uses an editor energy interface).
