@@ -156,3 +156,67 @@ def read_screen(f: Factorio, info) -> str:
 def read_net(f: Factorio, eid: int, conn: str):
     return f.lua(f"""local n = storage.fg[{eid}].get_circuit_network(defines.wire_connector_id.{CONN[conn]})
       local r = {{}} if n and n.signals then for _, x in ipairs(n.signals) do r[x.signal.name] = x.count end end return r""")["res"]
+
+
+def export_blueprint(f: Factorio, bbox, ox: float, oy: float, label: str, out_path: str):
+    """Export the built circuit area as a blueprint string file (written server-side, then copied)."""
+    import shutil
+    from pathlib import Path
+    x0, y0, x1, y1 = bbox
+    fname = f"fgpt_{label}.txt"
+    r = f.lua(f"""
+      local inv = game.create_inventory(1)
+      local st = inv[1]
+      st.set_stack{{name="blueprint"}}
+      st.create_blueprint{{surface=S, force=F, area={{{{{x0 + ox},{y0 + oy}}},{{{x1 + ox},{y1 + oy}}}}}}}
+      st.label = {json.dumps(label)}
+      local n = st.get_blueprint_entity_count()
+      local s = st.export_stack()
+      helpers.write_file({json.dumps(fname)}, s, false)
+      inv.destroy()
+      return {{entities=n, chars=#s}}""")
+    src = Path(f.data) / "script-output" / fname
+    for _ in range(50):
+        if src.exists() and src.stat().st_size > 0:
+            break
+        time.sleep(0.1)
+    shutil.copy(src, out_path)
+    return r
+
+
+def attach(f: Factorio, circ, ox: float, oy: float, batch: int = 2000):
+    """Map circuit entity ids to already-built entities (e.g. pasted from a blueprint) by position."""
+    f.lua("storage.fg = {}; return true")
+    items = [[e.id, NAMES[e.kind], e.pos[0] + ox, e.pos[1] + oy] for e in circ.ents]
+    missing = 0
+    for i in range(0, len(items), batch):
+        r = f.lua(f"""local data = helpers.json_to_table([==[{json.dumps(items[i:i + batch])}]==])
+          local miss = 0
+          for _, it in ipairs(data) do
+            local e = S.find_entity(it[2], {{it[3], it[4]}})
+            if e then storage.fg[it[1]] = e else miss = miss + 1 end
+          end
+          return miss""")
+        missing += r["res"]
+    return missing
+
+
+def paste_and_locate(f: Factorio, bp_path: str, circ, at=(0.0, 0.0)):
+    """Paste a blueprint file, then find the offset that maps circuit positions onto the pasted entities."""
+    from pathlib import Path
+    bp = Path(bp_path).read_text().strip()
+    r = f.lua(f"""
+      local inv = game.create_inventory(1); local st = inv[1]
+      st.import_stack([==[{bp}]==])
+      local ghosts = st.build_blueprint{{surface=S, force=F, position={{{at[0]},{at[1]}}}, build_mode=defines.build_mode.forced}}
+      local n = 0
+      for _, g in ipairs(ghosts) do if g.valid and g.type == "entity-ghost" then local _, e = g.silent_revive(); if e then n = n + 1 end end end
+      inv.destroy()
+      local sel = S.find_entities_filtered{{name="selector-combinator"}}
+      local best = nil
+      for _, s in ipairs(sel) do if s.get_control_behavior().parameters.operation == "time" then best = s end end
+      return {{built=n, clock=best and best.position}}""")
+    clock = next(e for e in circ.ents if e.kind == "selector" and e.params.get("operation") == "time")
+    p = r["res"]["clock"]
+    ox, oy = p["x"] - clock.pos[0], p["y"] - clock.pos[1]
+    return r["res"]["built"], ox, oy
