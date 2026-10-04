@@ -10,7 +10,7 @@
 >   Bit-exact against the integer trainer over 100 steps, blueprint verified, deployed and learning in the main world.
 > - ✅ M7 **v3**: 8.07M params, 96.4K entities, 276 ticks per character, ~200 UPS on an M5.
 >   Trained on 14.2M characters (172K dialogues, $175 of API).
->   Bit-exact in-game, deployed on surface `factoriogpt`, blueprint exported (78.6 MB).
+>   Bit-exact in-game, deployed on Nauvis at (-892, 776) (moved from a separate surface, rechecked bit-exact), blueprint exported (78.6 MB).
 
 A from-scratch GPT that **chats**, built entirely out of vanilla Factorio combinators.
 
