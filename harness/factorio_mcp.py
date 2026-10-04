@@ -295,6 +295,15 @@ def factorio_ascii_map(x1: float, y1: float, x2: float, y2: float) -> str:
     return F.ascii_map(x1, y1, x2, y2)
 
 
+# ------------------------------------------------------------------ FactorioGPT
+@mcp.tool()
+def factoriogpt_chat(prompt: str, build: str = "v1") -> str:
+    """Ask a deployed FactorioGPT build (v0, v1 or v3) a question. Types the prompt on its in-game keyboard,
+    runs it at normal game speed, and returns the conversation as shown on its display panels."""
+    from chat import chat
+    return chat(build, prompt, f=F)
+
+
 # ------------------------------------------------------------------ escape hatches
 @mcp.tool()
 def factorio_lua(body: str) -> str:
