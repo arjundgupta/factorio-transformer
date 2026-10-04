@@ -94,8 +94,13 @@ def main():
     set_const(f, info["train"], True)
     seq = lambda: read_nets(f, circ, ["SEQC"])["SEQC"].get("virtual:signal-Q", 0)
     t0 = time.time()
-    while seq() < K:
+    done, last = 0, seq()
+    while done < K:
         f.run_ticks(period // 2)
+        cur = seq()
+        if cur != last:
+            done += 1
+            last = cur
     print(f"{K} steps in game ({time.time() - t0:.1f}s)")
     Wg = weights_from_game(f, circ, P0)
     Pref = ts.init(0)
