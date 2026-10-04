@@ -3,3 +3,7 @@
 __pycache__/
 harness/server/data/
 harness/server/server.log
+.env
+harness/server/data_*/
+harness/server/config_*.ini
+harness/server/server_*.log
