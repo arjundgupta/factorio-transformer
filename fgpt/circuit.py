@@ -17,8 +17,15 @@ EVERYTHING = ("virtual", "signal-everything")
 ANYTHING = ("virtual", "signal-anything")
 
 COLOR = {"in_r": "red", "in_g": "green", "out_r": "red", "out_g": "green", "r": "red", "g": "green"}
-REACH = 8.0        # combinator <-> combinator / pole (true reach is 9)
-POLE_REACH = 30.0  # big pole <-> big pole (true reach 32)
+REACH = 8.5        # edge-to-edge distance for combinator wires (game limit 9, measured between bounding boxes)
+POLE_REACH = 29.0  # big pole <-> big pole edge-to-edge (game limit 32)
+HALF = {"arith": (1.0, 0.5), "decider": (1.0, 0.5), "selector": (1.0, 0.5), "const": (0.5, 0.5), "panel": (0.5, 0.5),
+        "lamp": (0.5, 0.5), "pole": (1.0, 1.0), "substation": (1.0, 1.0)}
+
+
+def half(e):
+    hx, hy = HALF.get(e.kind, (0.5, 0.5))
+    return (hy, hx) if e.dir in ("north", "south") else (hx, hy)
 BCOLS, BROWS, LANE = 4, 16, 2
 SLOT_W = 3
 BPX = BCOLS * SLOT_W + LANE   # 14
@@ -68,9 +75,12 @@ class Module:
 
 
 class Circuit:
-    def __init__(self, H: int, x0: float = 0, y0: float = 0):
+    def __init__(self, H: int, x0: float = 0, y0: float = 0, lane: int = LANE):
         assert H % BROWS == 0
         self.H = H
+        self.LANE = lane
+        self.BPX = BCOLS * SLOT_W + lane
+        self.BPY = BROWS + lane
         self.x0, self.y0 = x0, y0
         self.ents: list[Ent] = []
         self.nets: list[Net] = []
@@ -85,8 +95,8 @@ class Circuit:
     def slot_xy(self, col, row, side):
         bx, cx = divmod(col, BCOLS)
         by, ry = divmod(row, BROWS)
-        x = self.x0 + LANE + bx * BPX + cx * SLOT_W
-        y = self.y0 + LANE + by * BPY + ry
+        x = self.x0 + self.LANE + bx * self.BPX + cx * SLOT_W
+        y = self.y0 + self.LANE + by * self.BPY + ry
         return (x + 0.5, y + 0.5) if side else (x + 2.0, y + 0.5)
 
     @property
@@ -98,7 +108,7 @@ class Circuit:
         return self.H // BROWS
 
     def grid_bbox(self):
-        return (self.x0, self.y0, self.x0 + LANE + self.nblocks_x * BPX, self.y0 + LANE + self.nblocks_y * BPY)
+        return (self.x0, self.y0, self.x0 + self.LANE + self.nblocks_x * self.BPX, self.y0 + self.LANE + self.nblocks_y * self.BPY)
 
     def bbox(self):
         x0, y0, x1, y1 = self.grid_bbox()
@@ -210,25 +220,40 @@ class Circuit:
         subs = []
         for bx in range(self.nblocks_x + 1):
             for by in range(self.nblocks_y + 1):
-                x = self.x0 + bx * BPX + 1.0
-                y = self.y0 + by * BPY + 1.0
+                x = self.x0 + bx * self.BPX + 1.0
+                y = self.y0 + by * self.BPY + 1.0
                 subs.append(self._ent("substation", {}, {}, pos=(x, y), tag="power"))
+                # wide lanes: crossings are more than 18 tiles apart, so add one mid-lane substation per segment
+                if self.BPY > 18 and by < self.nblocks_y:
+                    subs.append(self._ent("substation", {}, {}, pos=(x, y + 2 * ((self.BPY // 2) // 2)), tag="power"))
+                if self.BPX > 18 and bx < self.nblocks_x:
+                    subs.append(self._ent("substation", {}, {}, pos=(x + 2 * ((self.BPX // 2) // 2), y), tag="power"))
         return subs
 
     # ------------------------------------------------------------ routing
     def lane_spots(self):
         spots = []
-        nbx, nby = self.nblocks_x, self.nblocks_y
-        for bx in range(nbx + 1):          # vertical lanes
-            for by in range(nby):
-                for k in range(BROWS // 2):
-                    spots.append((self.x0 + bx * BPX + 1.0, self.y0 + LANE + by * BPY + 2 * k + 1.0))
+        nbx, nby, L = self.nblocks_x, self.nblocks_y, self.LANE
+        for bx in range(nbx + 1):          # vertical lanes (L/2 columns of 2x2 spots)
+            for lc in range(L // 2):
+                for by in range(nby):
+                    for k in range(BROWS // 2):
+                        spots.append((self.x0 + bx * self.BPX + 2 * lc + 1.0, self.y0 + L + by * self.BPY + 2 * k + 1.0))
         for by in range(nby + 1):          # horizontal lanes
-            for bx in range(nbx):
-                for k in range((BCOLS * SLOT_W) // 2):
-                    spots.append((self.x0 + LANE + bx * BPX + 2 * k + 1.0, self.y0 + by * BPY + 1.0))
+            for lr in range(L // 2):
+                for bx in range(nbx):
+                    for k in range((BCOLS * SLOT_W) // 2):
+                        spots.append((self.x0 + L + bx * self.BPX + 2 * k + 1.0, self.y0 + by * self.BPY + 2 * lr + 1.0))
+        # spare 2x2 cells inside lane crossings (the substation takes the first one)
+        for bx in range(nbx + 1):
+            for by in range(nby + 1):
+                for a in range(L // 2):
+                    for b in range(L // 2):
+                        if a or b:
+                            spots.append((self.x0 + bx * self.BPX + 2 * a + 1.0, self.y0 + by * self.BPY + 2 * b + 1.0))
         spots += list(self.extra_spots)
-        return np.array(spots)
+        taken = {(round(e.pos[0], 1), round(e.pos[1], 1)) for e in self.ents if e.kind == "substation"}
+        return np.array([s for s in spots if (round(s[0], 1), round(s[1], 1)) not in taken])
 
     def route(self):
         """Connect each net: MST over members; long edges are bridged with big poles in the lanes."""
@@ -237,12 +262,14 @@ class Circuit:
         pole_ent = {}
         stats = {"wires": 0, "poles": 0, "long_nets": 0}
         pos = {e.id: e.pos for e in self.ents}
+        hal = {e.id: half(e) for e in self.ents}
         for net in self.nets:
             mem = net.members
             if len(mem) < 2:
                 continue
             P = np.array([pos[e] for e, _ in mem])
-            edges = _mst(P)
+            Hm = np.array([hal[e] for e, _ in mem])
+            edges = _mst(P, Hm)
             comps = _components(len(mem), [(i, j) for i, j, d in edges if d <= REACH])
             for i, j, d in edges:
                 if d <= REACH:
@@ -256,9 +283,10 @@ class Circuit:
             for comp in comps:
                 best = None
                 for mi in comp:
-                    dd = np.hypot(spots[:, 0] - P[mi, 0], spots[:, 1] - P[mi, 1])
+                    dd = np.hypot(np.maximum(np.abs(spots[:, 0] - P[mi, 0]) - 1 - Hm[mi, 0], 0),
+                                  np.maximum(np.abs(spots[:, 1] - P[mi, 1]) - 1 - Hm[mi, 1], 0))
                     order = np.argsort(dd)
-                    for si in order[:40]:
+                    for si in order[:400]:
                         if dd[si] > REACH:
                             break
                         if used.get(si, {}).get(net.color) is None:
@@ -274,15 +302,18 @@ class Circuit:
                 cpoles.append(si)
             # connect the component poles with an MST; bridge long gaps with intermediate poles
             PP = spots[cpoles]
-            for i, j, d in _mst(PP):
+            def pd(u, v):
+                d = np.maximum(np.abs(spots[u] - spots[v]) - 2, 0)
+                return float(np.hypot(*d))
+            for i, j, d in _mst(PP, np.ones_like(PP)):
                 a, b = cpoles[i], cpoles[j]
                 chain = [a]
-                while np.hypot(*(spots[chain[-1]] - spots[b])) > POLE_REACH:
+                while pd(chain[-1], b) > POLE_REACH:
                     cur = spots[chain[-1]]
                     tgt = spots[b]
                     step = cur + (tgt - cur) / np.hypot(*(tgt - cur)) * (POLE_REACH - 2)
                     dd = np.hypot(spots[:, 0] - step[0], spots[:, 1] - step[1])
-                    dcur = np.hypot(spots[:, 0] - cur[0], spots[:, 1] - cur[1])
+                    dcur = np.hypot(np.maximum(np.abs(spots[:, 0] - cur[0]) - 2, 0), np.maximum(np.abs(spots[:, 1] - cur[1]) - 2, 0))
                     ok = [s for s in np.argsort(dd)[:200]
                           if used.get(s, {}).get(net.color) is None and dcur[s] <= POLE_REACH and s not in chain]
                     if not ok:
@@ -328,14 +359,22 @@ def _conns(ins, outs):
     return d
 
 
-def _mst(P):
-    """Prim's MST on points; returns (i, j, dist) edges."""
+def _bd(P, Hh, j):
+    dx = np.maximum(np.abs(P[:, 0] - P[j, 0]) - Hh[:, 0] - Hh[j, 0], 0)
+    dy = np.maximum(np.abs(P[:, 1] - P[j, 1]) - Hh[:, 1] - Hh[j, 1], 0)
+    return np.hypot(dx, dy)
+
+
+def _mst(P, Hh=None):
+    """Prim's MST on boxes (edge-to-edge distance); returns (i, j, dist) edges."""
     n = len(P)
     if n < 2:
         return []
+    if Hh is None:
+        Hh = np.zeros_like(P)
     in_tree = np.zeros(n, bool)
     in_tree[0] = True
-    dist = np.hypot(P[:, 0] - P[0, 0], P[:, 1] - P[0, 1])
+    dist = _bd(P, Hh, 0)
     par = np.zeros(n, int)
     edges = []
     for _ in range(n - 1):
@@ -343,7 +382,7 @@ def _mst(P):
         j = int(np.argmin(d))
         edges.append((int(par[j]), j, float(d[j])))
         in_tree[j] = True
-        nd = np.hypot(P[:, 0] - P[j, 0], P[:, 1] - P[j, 1])
+        nd = _bd(P, Hh, j)
         upd = (~in_tree) & (nd < dist)
         dist[upd] = nd[upd]
         par[upd] = j
