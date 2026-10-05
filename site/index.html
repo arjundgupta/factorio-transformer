@@ -72,6 +72,11 @@ summary b{font:500 11.5px var(--mono);letter-spacing:.12em;text-transform:upperc
 figure{margin:2em 0}
 figure.shot img{width:100%;display:block;border:1px solid var(--ring)}
 figure figcaption{color:var(--muted);font-size:15px;line-height:1.5;margin-top:10px}
+figure.drawing{margin:2.2em 0}
+figure.drawing img{width:100%;display:block;border-radius:22px}
+figure.drawing figcaption{font-size:15px}
+figure.drawing .lbl{display:block;font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+@media (min-width:1100px){figure.drawing{margin-right:-120px}}
 figure.vid video{width:100%;display:block;border:1px solid var(--ring);background:#000}
 figure.chart{margin:2.6em 0}
 figure.chart svg{width:100%;height:auto;display:block;overflow:visible}
@@ -170,8 +175,10 @@ footer{max-width:1180px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <p><code>each (red) × each (green) → output signal</code></p>
 </blockquote>
 <p>Factorio multiplies every pair of matching signals and <strong>adds the products into one output</strong>. That is a <strong>dot product</strong> in one entity, which is a whole artificial neuron. A row of weights goes into a constant combinator next to it.</p>
+<figure class="drawing"><a href="assets/drawings/neuron-n1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="One neuron: two wires into one combinator" src="assets/drawings/neuron-n1.svg"></a><figcaption><span class="lbl">On the drawing</span>the two wires meet in one combinator; matching signals multiply, and the products add up to one number, N = 4.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_neuron.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="One neuron: a constant combinator holds the weight row (red), an arithmetic combinator computes each × each (blue)" src="assets/shots/v3_neuron.jpg"></a><figcaption>One neuron: a constant combinator holds the weight row (red), an arithmetic combinator computes each × each (blue)</figcaption></figure>
 <p>A layer is just many of these side by side, all reading the same input wire and writing different output signals onto one shared output wire. Because wires add up everything connected to them, the outputs simply land next to each other as a new vector.</p>
+<figure class="drawing"><a href="assets/drawings/neuron-n2.svg" target="_blank" rel="noopener"><img loading="lazy" alt="A layer: neurons side by side on one wire" src="assets/drawings/neuron-n2.svg"></a><figcaption><span class="lbl">On the drawing</span>every neuron reads the same red wire; their outputs land side by side on the black one.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_neurons_block.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="A block of neurons in v3's first layer" src="assets/shots/v3_neurons_block.jpg"></a><figcaption>A block of neurons in v3's first layer</figcaption></figure>
 <details>
 <summary><b>Deep dive: the measured rules of combinator arithmetic</b></summary>
@@ -249,6 +256,7 @@ footer{max-width:1180px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <li>Tokens 42–767 are <strong>726 learned merges</strong>, like <code>" THE"</code>, <code>" BELT"</code>, <code>"ING"</code> and <code>" FACTO"</code>.</li>
 <li>Merges never cross a word boundary, and no token is longer than <strong>8 letters</strong>. That cap matters later, when tokens get turned back into letters.</li>
 </ul>
+<figure class="drawing"><a href="assets/drawings/tokens-t1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="BPE merging &quot; BELT&quot; into one token" src="assets/drawings/tokens-t1.svg"></a><figcaption><span class="lbl">On the drawing</span>each row applies one learned merge (yellow) until " BELT" is a single token, number 190, which travels on the coal liquefaction signal.</figcaption></figure>
 <figure class="chart" data-chart="tokenizer_compression"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Bigger vocabulary, fewer steps per reply" class="fgchart">
 
 <rect class="bg" width="760" height="380"/>
@@ -331,6 +339,7 @@ footer{max-width:1180px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <h2 id="5-step-2-embeddings"><span class="secnum">05 /</span>Step 2: embeddings</h2>
 <p><strong>How a GPT does it.</strong> Each token id picks a row from a learned table, the <strong>token embedding</strong>: a vector of 288 numbers that the model learns to fill with meaning. A second table, the <strong>position embedding</strong>, adds a vector for <em>where</em> the token is (position 0, 1, 2…), since attention by itself doesn't know order. The two are added, and that sum is the model's working vector, the <strong>residual stream</strong>.</p>
 <p><strong>How I built it.</strong> The current token arrives as a <strong>one-hot</strong>: its signal set to 1 on the input wire. The position arrives the same way, as a one-hot on a position signal. The embedding is 288 neurons. Neuron <em>i</em>'s constant combinator holds column <em>i</em> of both tables (768 token values plus 256 position values, 1,024 signals). Dotting a one-hot with a column just <em>selects</em> the right value, so 288 neurons output the 288-dimensional embedding of this token at this position.</p>
+<figure class="drawing"><a href="assets/drawings/embed-e1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="An embedding lookup as one dot product" src="assets/drawings/embed-e1.svg"></a><figcaption><span class="lbl">On the drawing</span>the red boxes are the only products that aren't zero: the two 1s and the weights under them.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_embedding.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The embedding block: 288 neurons, each holding one column of the token and position tables" src="assets/shots/v3_embedding.jpg"></a><figcaption>The embedding block: 288 neurons, each holding one column of the token and position tables</figcaption></figure>
 <details>
 <summary><b>Deep dive: fixed point</b></summary>
@@ -347,11 +356,13 @@ footer{max-width:1180px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);
 <li><strong>The KV cache is memory.</strong> For every layer and every one of the 256 context positions, there's a key cell and a value cell. Each is a classic Factorio memory cell: two deciders, one that writes and one that holds. When the current token's K and V have settled, a pulse writes them into the cells for its position, where they stay until RESET.</li>
 <li><strong>Scores.</strong> Next to every cached key sits one <code>each × each</code> combinator per head, dotting the current query with that position's key. The result lands on a shared wire as one signal per position: the attention scores, in one tick, for all 256 positions at once.</li>
 </ol>
+<figure class="drawing"><a href="assets/drawings/attention-a1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="Attention scores against the KV cache" src="assets/drawings/attention-a1.svg"></a><figcaption><span class="lbl">On the drawing</span>the red wire carries the same query to every cached key; positions that haven't been written yet (dashed) produce no score.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_attention_kv.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The attention grid: one row per context position, KV-cache memory cells and score combinators" src="assets/shots/v3_attention_kv.jpg"></a><figcaption>The attention grid: one row per context position, KV-cache memory cells and score combinators</figcaption></figure>
 <ol start="4">
 <li><strong>Softmax without floats or exp.</strong> A selector combinator finds the <strong>max</strong> score. Each score is shifted so the max sits at a fixed point, then passed through a <strong>bank of 64 decider combinators</strong> that build e<sup>x</sup> as a staircase: each decider adds one step when its threshold is passed. Summing the result gives the normalizer Z.</li>
 <li><strong>Weighted values.</strong> Next to every cached value sits a combinator that multiplies it by that position's weight. The sum lands on one wire, and a single division by Z finishes the softmax average.</li>
 </ol>
+<figure class="drawing"><a href="assets/drawings/attention-a2.svg" target="_blank" rel="noopener"><img loading="lazy" alt="Softmax built from a staircase of deciders" src="assets/drawings/attention-a2.svg"></a><figcaption><span class="lbl">On the drawing</span>the blue staircase is the real lookup table; every step is one decider combinator.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_softmax.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The softmax: a selector for the max, then a staircase of deciders that approximates exp" src="assets/shots/v3_softmax.jpg"></a><figcaption>The softmax: a selector for the max, then a staircase of deciders that approximates exp</figcaption></figure>
 <p>Here is real attention from v3 while it answers <span class="prompt">"TELL ME A JOKE"</span>, computed by the bit-exact reference (so it's exactly what the combinators compute). Each row is the token being generated; brighter cells are the earlier tokens it attends to.</p>
 
@@ -387,6 +398,8 @@ out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero
 <li><strong>Residual add costs nothing.</strong> Wires add everything connected to them, so connecting the layer's output to the same wire as its input <em>is</em> the residual addition.</li>
 <li><strong>RMSNorm</strong> is the fiddly one. <code>each ^ 2 → one signal</code> gives the sum of squares in one combinator, and one division gives the mean. Then it needs 1/√mean, and there's no square root. So a <strong>bank of deciders</strong> implements 1/√x as a lookup table with geometric buckets 2<sup>¼</sup> apart. A final <code>each × INV</code> multiplies every element by the result.</li>
 </ul>
+<figure class="drawing"><a href="assets/drawings/mlp-r1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="The residual add happens on the wire" src="assets/drawings/mlp-r1.svg"></a><figcaption><span class="lbl">On the drawing</span>f(x) joins the blue wire at the dot, and the game adds it to x.</figcaption></figure>
+<figure class="drawing"><a href="assets/drawings/mlp-r2.svg" target="_blank" rel="noopener"><img loading="lazy" alt="RMSNorm without a square root: a bank of deciders" src="assets/drawings/mlp-r2.svg"></a><figcaption><span class="lbl">On the drawing</span>the row of boxes is the decider bank; the mean square switches on every decider up to its value, and their sum is INV.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_norm.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="RMSNorm: a sum-of-squares combinator, a divider, and a bank of deciders that approximates 1/√x" src="assets/shots/v3_norm.jpg"></a><figcaption>RMSNorm: a sum-of-squares combinator, a divider, and a bank of deciders that approximates 1/√x</figcaption></figure>
 <p>The model has <strong>no biases</strong> (like Llama), which saves a combinator per neuron.</p>
 <hr />
@@ -400,6 +413,7 @@ out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero
 <pre><code>u[t] = (logit[t] &lt;&lt; 10) + 2^29 + (767 − t)
 </code></pre>
 <p>Every value is now unique, and the max is the lowest-id token among the true maxima, exactly what <code>numpy.argmax</code> does. The 2^29 offset keeps every value positive and non-zero (a zero signal would vanish from the wire).</p>
+<figure class="drawing"><a href="assets/drawings/argmax-h1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="The tie-proof argmax value of a token" src="assets/drawings/argmax-h1.svg"></a><figcaption><span class="lbl">On the drawing</span>both tokens have logit 12; only the low 10 bits differ, and the lower id wins.</figcaption></figure>
 </details>
 <hr />
 <h2 id="9-step-6-tokens-back-into-letters"><span class="secnum">09 /</span>Step 6: tokens back into letters</h2>
@@ -411,6 +425,7 @@ out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero
 <li><strong>A letter bus.</strong> Letter <em>j</em> is sent to screen cell <code>CUR + j</code>. A one-hot on the cell's address signal is multiplied by the letter code, so a single wire carries up to 8 <code>(cell, letter)</code> pairs at once.</li>
 <li><strong>768 screen cells.</strong> Each cell is a memory cell that grabs its own address signal off the bus, plus a <strong>display panel with 42 conditional records</strong>: "if my value is 5, show the letter E".</li>
 </ol>
+<figure class="drawing"><a href="assets/drawings/detok-k1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="The detokenizer: token to letter codes to screen cells" src="assets/drawings/detok-k1.svg"></a><figcaption><span class="lbl">On the drawing</span>each table turns token 190 into one letter code; the green cells are the five letters written at CUR.</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_detok.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The detokenizer: eight letter tables, the length table, and the bus that addresses the screen" src="assets/shots/v3_detok.jpg"></a><figcaption>The detokenizer: eight letter tables, the length table, and the bus that addresses the screen</figcaption></figure>
 <p>Here it is at <strong>real speed</strong>. This clip is not sped up: the game is stepped 12 ticks per frame and played back at 5 frames per second. Each token lands about every 4.8 seconds, a whole word at a time:</p>
 <figure class="vid"><video src="assets/video/chat_v3_realtime.mp4" poster="assets/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video><figcaption>Real time: v3 answering <span class="prompt">"DO YOU LIKE IRON?"</span> (from the moment the prompt is in).</figcaption></figure>
@@ -423,6 +438,7 @@ out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero
 <li>Signals ripple through the datapath one combinator per tick. The longest path, from the input token through 8 layers to the argmax, settles in under 287 ticks. The generator computes this by walking the circuit graph, then adds a margin.</li>
 <li>At <code>PHASE = 286</code>, a <strong>commit pulse</strong> latches the next token, advances the position counter and writes the screen. Each layer's KV-cache write fires mid-step, at the exact tick its K and V have settled.</li>
 </ul>
+<figure class="drawing"><a href="assets/drawings/clock-c1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="One 287-tick step of the clock" src="assets/drawings/clock-c1.svg"></a><figcaption><span class="lbl">On the drawing</span>the blue marks are the real ticks at which each layer writes its K and V; the red line is the commit pulse.</figcaption></figure>
 <p>The controller is 34 combinators. The keyboard is 31 constant combinators: you switch RESET on, put one letter signal in each key, and switch RESET off.</p>
 <figure class="shot"><a href="assets/shots/v3_controller.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The controller: clock, phase counter, position and token registers" src="assets/shots/v3_controller.jpg"></a><figcaption>The controller: clock, phase counter, position and token registers</figcaption></figure>
 <figure class="shot"><a href="assets/shots/v3_keyboard.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The keyboard row: 31 keys, one character each" src="assets/shots/v3_keyboard.jpg"></a><figcaption>The keyboard row: 31 keys, one character each</figcaption></figure>
@@ -451,6 +467,7 @@ out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero
 <li><strong>12,000 steps in float</strong> (AdamW, cosine schedule).</li>
 <li><strong>3,000 steps of quantization-aware training (QAT)</strong>. The forward pass does <em>exactly</em> the circuit's integer math: int8 weights, power-of-two shifts, truncating division, the exp staircase, the 1/√x table. Gradients flow through the rounding with straight-through estimators.</li>
 </ol>
+<figure class="drawing"><a href="assets/drawings/qat-q1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="Quantization-aware training: integer forward pass, straight-through backward pass" src="assets/drawings/qat-q1.svg"></a><figcaption><span class="lbl">On the drawing</span>integers on the way forward (top), and a gradient that skips the rounding on the way back (red, dashed).</figcaption></figure>
 <p>On one rented <strong>H100</strong>, v3 trained in <strong>6.3 minutes</strong>, sharing the GPU with v1. The previous letter-level v3 took 60 minutes on a MacBook.</p>
 <figure class="chart" data-chart="loss_v3"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Validation loss per letter: v3 (8 layers)" class="fgchart">
 
@@ -821,6 +838,7 @@ out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero
 <li>Each weight matrix gets its <strong>gradient as an outer product</strong>, one combinator per row.</li>
 <li>Once per step (63 ticks), an update pulse adds <code>−gradient / 2^k</code> to every weight cell: plain SGD.</li>
 </ul>
+<figure class="drawing"><a href="assets/drawings/trainer-g1.svg" target="_blank" rel="noopener"><img loading="lazy" alt="One SGD step in the in-game trainer" src="assets/drawings/trainer-g1.svg"></a><figcaption><span class="lbl">On the drawing</span>the green 1 marks the right letter; amber is the update the optimizer applies to the weight cells.</figcaption></figure>
 <p>It's 9,366 entities. After 100 steps in-game, <strong>all 3,040 weights equal the integer reference exactly</strong>.</p>
 <figure class="shot"><a href="assets/shots/trainer_full.jpg" target="_blank" rel="noopener"><img loading="lazy" alt="The trainer: weight memory, forward and backward passes, and a display row" src="assets/shots/trainer_full.jpg"></a><figcaption>The trainer: weight memory, forward and backward passes, and a display row</figcaption></figure>
 <figure class="vid"><video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video><figcaption>The trainer learning from scratch, from its starting weights to step 4,500 (5 steps per frame, then 20). The top row is the word being trained, the second row is the model's prediction for each next letter, and a lamp lights when it's right. It starts by guessing "IZKZIPGV" for "TRAIN"; by the end it predicts "SUIENCE." for "SCIENCE.".</figcaption></figure>

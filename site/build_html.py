@@ -44,6 +44,16 @@ def shot(m):
 
 
 body = re.sub(r'<p><img alt="([^"]*)" src="(assets/shots/[^"]+)" ?/?></p>', shot, body)
+
+
+def drawing(m):
+    alt, src, note = m.group(1), m.group(2), m.group(3)
+    return (f'<figure class="drawing"><a href="{src}" target="_blank" rel="noopener"><img loading="lazy" alt="{alt}" src="{src}"></a>'
+            f'<figcaption><span class="lbl">On the drawing</span>{note}</figcaption></figure>')
+
+
+# hand-drawn mechanism figures (site/drawings): image + its "On the drawing" note
+body = re.sub(r'<p><img alt="([^"]*)" src="(assets/drawings/[^"]+)" ?/?></p>\s*<p><em>On the drawing: (.*?)</em></p>', drawing, body, flags=re.S)
 body = re.sub(r'(?:<p>)?<video ([^>]*)></video>(?:</p>)?\s*<p><em>(.*?)</em></p>',
               lambda m: f'<figure class="vid"><video {m.group(1)}></video><figcaption>{m.group(2)}</figcaption></figure>', body, flags=re.S)
 
@@ -156,6 +166,11 @@ summary b{font:500 11.5px var(--mono);letter-spacing:.12em;text-transform:upperc
 figure{margin:2em 0}
 figure.shot img{width:100%;display:block;border:1px solid var(--ring)}
 figure figcaption{color:var(--muted);font-size:15px;line-height:1.5;margin-top:10px}
+figure.drawing{margin:2.2em 0}
+figure.drawing img{width:100%;display:block;border-radius:22px}
+figure.drawing figcaption{font-size:15px}
+figure.drawing .lbl{display:block;font:500 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+@media (min-width:1100px){figure.drawing{margin-right:-120px}}
 figure.vid video{width:100%;display:block;border:1px solid var(--ring);background:#000}
 figure.chart{margin:2.6em 0}
 figure.chart svg{width:100%;height:auto;display:block;overflow:visible}

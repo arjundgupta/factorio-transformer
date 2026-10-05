@@ -93,9 +93,17 @@ Each combinator takes **one tick** (1/60 of a second) to respond.
 
 Factorio multiplies every pair of matching signals and **adds the products into one output**. That is a **dot product** in one entity, which is a whole artificial neuron. A row of weights goes into a constant combinator next to it.
 
+![One neuron: two wires into one combinator](assets/drawings/neuron-n1.svg)
+
+*On the drawing: the two wires meet in one combinator; matching signals multiply, and the products add up to one number, N = 4.*
+
 ![One neuron: a constant combinator holds the weight row (red), an arithmetic combinator computes each × each (blue)](assets/shots/v3_neuron.jpg)
 
 A layer is just many of these side by side, all reading the same input wire and writing different output signals onto one shared output wire. Because wires add up everything connected to them, the outputs simply land next to each other as a new vector.
+
+![A layer: neurons side by side on one wire](assets/drawings/neuron-n2.svg)
+
+*On the drawing: every neuron reads the same red wire; their outputs land side by side on the black one.*
 
 ![A block of neurons in v3's first layer](assets/shots/v3_neurons_block.jpg)
 
@@ -134,6 +142,10 @@ The 1,210-signal limit sets the shape of everything. A vector can't be wider tha
 - Tokens 42–767 are **726 learned merges**, like `" THE"`, `" BELT"`, `"ING"` and `" FACTO"`.
 - Merges never cross a word boundary, and no token is longer than **8 letters**. That cap matters later, when tokens get turned back into letters.
 
+![BPE merging " BELT" into one token](assets/drawings/tokens-t1.svg)
+
+*On the drawing: each row applies one learned merge (yellow) until " BELT" is a single token, number 190, which travels on the coal liquefaction signal.*
+
 ![More tokens means more letters per step, with diminishing returns](assets/charts/tokenizer_compression.svg)
 
 At 768 tokens, a reply averages **3.02 letters per token**, so the model takes about a third as many steps to answer. "WHY DID THE BELT STOP? IT WAS TIRED!" is 36 characters but only **11 tokens**: `WHY` · ` DID` · ` THE` · ` BELT` · ` STOP` · `?` · ` IT` · ` WAS` · ` TI` · `RED` · `!`, plus the end-of-turn marker `<`.
@@ -169,6 +181,10 @@ At 768 tokens, a reply averages **3.02 letters per token**, so the model takes a
 
 **How I built it.** The current token arrives as a **one-hot**: its signal set to 1 on the input wire. The position arrives the same way, as a one-hot on a position signal. The embedding is 288 neurons. Neuron *i*'s constant combinator holds column *i* of both tables (768 token values plus 256 position values, 1,024 signals). Dotting a one-hot with a column just *selects* the right value, so 288 neurons output the 288-dimensional embedding of this token at this position.
 
+![An embedding lookup as one dot product](assets/drawings/embed-e1.svg)
+
+*On the drawing: the red boxes are the only products that aren't zero: the two 1s and the weights under them.*
+
 ![The embedding block: 288 neurons, each holding one column of the token and position tables](assets/shots/v3_embedding.jpg)
 
 <details>
@@ -193,10 +209,18 @@ Keys and values of past tokens never change, so a GPT keeps them in a **KV cache
 2. **The KV cache is memory.** For every layer and every one of the 256 context positions, there's a key cell and a value cell. Each is a classic Factorio memory cell: two deciders, one that writes and one that holds. When the current token's K and V have settled, a pulse writes them into the cells for its position, where they stay until RESET.
 3. **Scores.** Next to every cached key sits one `each × each` combinator per head, dotting the current query with that position's key. The result lands on a shared wire as one signal per position: the attention scores, in one tick, for all 256 positions at once.
 
+![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
+
+*On the drawing: the red wire carries the same query to every cached key; positions that haven't been written yet (dashed) produce no score.*
+
 ![The attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
 
 4. **Softmax without floats or exp.** A selector combinator finds the **max** score. Each score is shifted so the max sits at a fixed point, then passed through a **bank of 64 decider combinators** that build e<sup>x</sup> as a staircase: each decider adds one step when its threshold is passed. Summing the result gives the normalizer Z.
 5. **Weighted values.** Next to every cached value sits a combinator that multiplies it by that position's weight. The sum lands on one wire, and a single division by Z finishes the softmax average.
+
+![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
+
+*On the drawing: the blue staircase is the real lookup table; every step is one decider combinator.*
 
 ![The softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/shots/v3_softmax.jpg)
 
@@ -238,6 +262,14 @@ Causal masking is free. A position's cells are empty until it has been written, 
 - **Residual add costs nothing.** Wires add everything connected to them, so connecting the layer's output to the same wire as its input *is* the residual addition.
 - **RMSNorm** is the fiddly one. `each ^ 2 → one signal` gives the sum of squares in one combinator, and one division gives the mean. Then it needs 1/√mean, and there's no square root. So a **bank of deciders** implements 1/√x as a lookup table with geometric buckets 2<sup>¼</sup> apart. A final `each × INV` multiplies every element by the result.
 
+![The residual add happens on the wire](assets/drawings/mlp-r1.svg)
+
+*On the drawing: f(x) joins the blue wire at the dot, and the game adds it to x.*
+
+![RMSNorm without a square root: a bank of deciders](assets/drawings/mlp-r2.svg)
+
+*On the drawing: the row of boxes is the decider bank; the mean square switches on every decider up to its value, and their sum is INV.*
+
 ![RMSNorm: a sum-of-squares combinator, a divider, and a bank of deciders that approximates 1/√x](assets/shots/v3_norm.jpg)
 
 The model has **no biases** (like Llama), which saves a combinator per neuron.
@@ -262,6 +294,10 @@ u[t] = (logit[t] << 10) + 2^29 + (767 − t)
 ```
 
 Every value is now unique, and the max is the lowest-id token among the true maxima, exactly what `numpy.argmax` does. The 2^29 offset keeps every value positive and non-zero (a zero signal would vanish from the wire).
+
+![The tie-proof argmax value of a token](assets/drawings/argmax-h1.svg)
+
+*On the drawing: both tokens have logit 12; only the low 10 bits differ, and the lower id wins.*
 </details>
 
 ---
@@ -276,6 +312,10 @@ A display panel shows one icon. A token can be up to 8 letters. So v3 needs a **
 2. **A character cursor.** A memory cell `CUR` counts the letters on screen so far. After each token, `CUR += length`.
 3. **A letter bus.** Letter *j* is sent to screen cell `CUR + j`. A one-hot on the cell's address signal is multiplied by the letter code, so a single wire carries up to 8 `(cell, letter)` pairs at once.
 4. **768 screen cells.** Each cell is a memory cell that grabs its own address signal off the bus, plus a **display panel with 42 conditional records**: "if my value is 5, show the letter E".
+
+![The detokenizer: token to letter codes to screen cells](assets/drawings/detok-k1.svg)
+
+*On the drawing: each table turns token 190 into one letter code; the green cells are the five letters written at CUR.*
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
@@ -295,6 +335,10 @@ A combinator circuit has no "program counter"; everything runs every tick. So th
 - When you release RESET, it latches the start tick, and `PHASE = (tick − start) mod 287` counts through each step.
 - Signals ripple through the datapath one combinator per tick. The longest path, from the input token through 8 layers to the argmax, settles in under 287 ticks. The generator computes this by walking the circuit graph, then adds a margin.
 - At `PHASE = 286`, a **commit pulse** latches the next token, advances the position counter and writes the screen. Each layer's KV-cache write fires mid-step, at the exact tick its K and V have settled.
+
+![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
+
+*On the drawing: the blue marks are the real ticks at which each layer writes its K and V; the red line is the commit pulse.*
 
 The controller is 34 combinators. The keyboard is 31 constant combinators: you switch RESET on, put one letter signal in each key, and switch RESET off.
 
@@ -316,6 +360,10 @@ The game runs the model; it doesn't train this one. The 8.5M weights were learne
 
 1. **12,000 steps in float** (AdamW, cosine schedule).
 2. **3,000 steps of quantization-aware training (QAT)**. The forward pass does *exactly* the circuit's integer math: int8 weights, power-of-two shifts, truncating division, the exp staircase, the 1/√x table. Gradients flow through the rounding with straight-through estimators.
+
+![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
+
+*On the drawing: integers on the way forward (top), and a gradient that skips the rounding on the way back (red, dashed).*
 
 On one rented **H100**, v3 trained in **6.3 minutes**, sharing the GPU with v1. The previous letter-level v3 took 60 minutes on a MacBook.
 
@@ -413,6 +461,10 @@ Running a trained network is one thing. The second build **trains itself**: forw
 - **Backprop** runs through the output layer, the MLP and attention (including the softmax Jacobian) back to the embeddings.
 - Each weight matrix gets its **gradient as an outer product**, one combinator per row.
 - Once per step (63 ticks), an update pulse adds `−gradient / 2^k` to every weight cell: plain SGD.
+
+![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
+
+*On the drawing: the green 1 marks the right letter; amber is the update the optimizer applies to the weight cells.*
 
 It's 9,366 entities. After 100 steps in-game, **all 3,040 weights equal the integer reference exactly**.
 
