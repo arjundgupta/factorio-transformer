@@ -611,7 +611,7 @@ class Factorio:
           local p = {sel} and game.get_player({sel}) or game.connected_players[1]
           if not p then error("screenshots need a connected player (join the server from your game)") end
           game.take_screenshot{{player=p, by_player=p, surface=S, position={{{x},{y}}}, resolution={{{width},{height}}},
-            zoom={zoom}, path={lua_str('fgpt/' + name)}, show_entity_info={lua_str(alt_mode)}, show_gui=false,
+            zoom={zoom}, path={lua_str('fgpt/' + name)}, show_entity_info={'true' if alt_mode else 'false'}, show_gui=false,
             daytime=0, water_tick=0, allow_in_replay=false}}
           return {{player=p.name}}
         """)
@@ -622,7 +622,7 @@ class Factorio:
         if st:
             self.run_ticks(1)
         path = CLIENT_SCRIPT_OUTPUT / "fgpt" / name
-        for _ in range(100):
+        for _ in range(1200):   # very large renders can take a while
             if path.exists() and path.stat().st_size > 0:
                 time.sleep(0.2)
                 return {"ok": True, "res": {"path": str(path)}}

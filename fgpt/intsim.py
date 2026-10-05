@@ -71,6 +71,8 @@ def step(P: dict, cfg: spec.Config, st: State, tok: int, pos: int, trace: dict |
             o = fx.wrap((e[:, None] * Vs).sum(axis=0)).astype(np.int64)
             oh = fx.div(o, np.int64(Z)).astype(np.int64)
             att[hs] = oh[hs]
+            if trace is not None:
+                trace[f"attn{l}.{h}"] = (e / max(Z, 1)).tolist()   # attention weights over positions 0..pos
         a = matvec(Ly["wo"], att, Ly["so"])
         x = fx.wrap(x + a).astype(np.int64)
         n2, _, _ = rmsnorm(x, d)
