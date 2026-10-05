@@ -91,12 +91,20 @@ def new_state(cfg):
     return State(K=[[None] * cfg.T for _ in range(cfg.L)], Vc=[[None] * cfg.T for _ in range(cfg.L)])
 
 
-def argmax(logits):
-    """Selector 'max' on logits + LOGIT_BIG; first index on ties (tie-break verified separately)."""
-    return int(np.argmax(fx.wrap(np.asarray(logits, np.int64) + spec.LOGIT_BIG)))
+def argmax(logits, tok: bool = False):
+    """Selector 'max' on logits + LOGIT_BIG; first index on ties (tie-break verified separately).
+    Tokenizer builds make every value unique first: (logit << TIE_SHIFT) + LOGIT_BIG_T + (V-1-id)."""
+    lg = np.asarray(logits, np.int64)
+    if not tok:
+        return int(np.argmax(fx.wrap(lg + spec.LOGIT_BIG)))
+    V = len(lg)
+    u = fx.wrap(fx.wrap(lg * (1 << spec.TIE_SHIFT)) + spec.LOGIT_BIG_T + (V - 1 - np.arange(V)))
+    return int(np.argmax(u))
 
 
 def generate(P: dict, cfg: spec.Config, prompt: str, traces: list | None = None) -> str:
+    if cfg.tok:
+        return generate_tok(P, cfg, prompt, traces)
     """Emulates the in-game controller: position 0 = USER marker, then the prompt,
     then the BOT marker, then generated tokens until the model emits USER or the context is full."""
     ids = spec.encode(prompt)
@@ -121,3 +129,37 @@ def generate(P: dict, cfg: spec.Config, prompt: str, traces: list | None = None)
         if pos + 1 >= n + 2 and tok == spec.VOCAB[spec.USER]:
             break
     return spec.decode(out)
+
+
+def generate_tok(P: dict, cfg: spec.Config, prompt: str, traces: list | None = None, tk=None) -> str:
+    """Tokenizer builds: the prompt is fed one character per token; replies are BPE tokens.
+    The screen shows letters: each committed token writes its letters at the character cursor CUR.
+    Generation also stops when the screen has no room for another token (CUR > screen - LMAX)."""
+    from .tokenizer import LMAX
+    tk = tk or spec.tokenizer(cfg)
+    ids = spec.encode(prompt)
+    n = len(ids)
+    st = new_state(cfg)
+    tok = spec.VOCAB[spec.USER]
+    out = [tok]
+    cur = 0
+    for pos in range(cfg.T - 1):
+        if cur > cfg.screen - LMAX:
+            break
+        tr = {} if traces is not None else None
+        logits = step(P, cfg, st, tok, pos, tr)
+        pred = argmax(logits, tok=True)
+        if traces is not None:
+            tr["pred"] = pred
+            traces.append(tr)
+        if pos + 1 <= n:
+            tok = ids[pos]
+        elif pos + 1 == n + 1:
+            tok = spec.VOCAB[spec.BOT]
+        else:
+            tok = pred
+        out.append(tok)
+        cur += len(tk.tokens[tok])
+        if pos + 1 >= n + 2 and tok == spec.VOCAB[spec.USER]:
+            break
+    return tk.decode(out)

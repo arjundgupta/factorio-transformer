@@ -207,9 +207,9 @@ class Circuit:
     def selector(self, params, ins: dict, outs: dict, **kw):
         return self._ent("selector", params, _conns(ins, outs), **kw)
 
-    def panel(self, inp: Net, **kw):
+    def panel(self, inp: Net, records=None, **kw):
         rec = {"condition": {"first_signal": ANYTHING, "comparator": ">", "constant": 0}, "icon": ANYTHING, "text": ""}
-        return self._ent("panel", {"records": [rec]}, {("r" if inp.color == "red" else "g"): inp}, **kw)
+        return self._ent("panel", {"records": records or [rec]}, {("r" if inp.color == "red" else "g"): inp}, **kw)
 
     def module(self, name) -> Module:
         return Module(self, name)

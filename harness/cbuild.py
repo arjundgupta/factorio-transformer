@@ -52,7 +52,7 @@ for _, e in ipairs(data) do
         if e.t and string.sub(e.t, 1, 5) == "RESET" then cb.enabled = true end
       elseif e.k == "panel" then
         local cb = ent.get_or_create_control_behavior()
-        for i, r in ipairs(e.p.records) do cb.set_record(i, r) end
+        for i, r in ipairs(e.p.records) do if i <= cb.records_count then cb.set_record(i, r) else cb.add_record(r) end end
       elseif e.k == "lamp" then
         local cb = ent.get_or_create_control_behavior()
         cb.circuit_enable_disable = true
@@ -151,6 +151,17 @@ def read_screen(f: Factorio, info) -> str:
         out[i] = s
       end
       return out""")
+    if info.get("tok"):
+        # tokenizer builds: each cell holds its own bus signal with a letter code 1..42
+        r = f.lua(f"""local out = {{}}
+          for i, id in ipairs({ids}) do
+            local n = storage.fg[id].get_circuit_network(defines.wire_connector_id.circuit_red)
+            local v = 0
+            if n and n.signals then for _, x in ipairs(n.signals) do v = (v == 0) and x.count or -1 end end
+            out[i] = v
+          end
+          return out""")
+        return spec.USER + "".join(spec.CHARS[v - 1] if 1 <= v <= spec.V else ("" if v == 0 else "*") for v in r["res"])
     chars = []
     for s in r["res"]:
         names = [x for x in s.split("|") if x]
@@ -206,13 +217,16 @@ def attach(f: Factorio, circ, ox: float, oy: float, batch: int = 2000):
     return missing
 
 
-def paste_and_locate(f: Factorio, bp_path: str, circ, at=(0.0, 0.0)):
-    """Paste a blueprint file, then find the offset that maps circuit positions onto the pasted entities."""
+def paste_and_locate(f: Factorio, bp_path: str, circ, at=(0.0, 0.0), near=None):
+    """Paste a blueprint file, then find the offset that maps circuit positions onto the pasted entities.
+    The pasted build is located by its clock (time selector) nearest to `near` (default: the paste point)."""
+    near = near or at
     from pathlib import Path
     bp = Path(bp_path).read_text().strip()
     f.lua("storage.bp = {}; return true")
-    for i in range(0, len(bp), 200_000):
-        f.lua(f"storage.bp[#storage.bp + 1] = [==[{bp[i:i + 200_000]}]==]; return #storage.bp")
+    # 4 MB pieces. Commands are forwarded to connected players at a few KB/s, so upload with nobody connected.
+    for i in range(0, len(bp), 4_000_000):
+        f.lua(f"storage.bp[#storage.bp + 1] = [==[{bp[i:i + 4_000_000]}]==]; return #storage.bp")
     r = f.lua(f"""
       local inv = game.create_inventory(1); local st = inv[1]
       st.import_stack(table.concat(storage.bp)); storage.bp = nil
@@ -221,9 +235,16 @@ def paste_and_locate(f: Factorio, bp_path: str, circ, at=(0.0, 0.0)):
       for _, g in ipairs(ghosts) do if g.valid and g.type == "entity-ghost" then local _, e = g.silent_revive(); if e then n = n + 1 end end end
       inv.destroy()
       local sel = S.find_entities_filtered{{name="selector-combinator"}}
-      local best = nil
-      for _, s in ipairs(sel) do if s.get_control_behavior().parameters.operation == "time" then best = s end end
+      local best, bd = nil, 1e18
+      for _, s in ipairs(sel) do
+        if s.get_control_behavior().parameters.operation == "time" then
+          local d = (s.position.x - {near[0]})^2 + (s.position.y - {near[1]})^2
+          if d < bd then best, bd = s, d end
+        end
+      end
       return {{built=n, clock=best and best.position}}""")
+    if "res" not in r:
+        raise RuntimeError(f"blueprint paste failed: {r}")
     clock = next(e for e in circ.ents if e.kind == "selector" and e.params.get("operation") == "time")
     p = r["res"]["clock"]
     ox, oy = p["x"] - clock.pos[0], p["y"] - clock.pos[1]

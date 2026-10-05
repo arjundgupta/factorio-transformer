@@ -22,3 +22,14 @@ Measured on the automated test server (`harness/m0_probe*.py`). Raw output is in
 | Power | Arithmetic, decider and selector draw **1 kW** each; constant combinators and display panels draw 0; lamps draw 5 kW | v1 (~19K entities) needs about 15–19 MW: roughly 21 steam engines, or ~450 solar panels plus accumulators. |
 | Display panel message API | ❓ The Lua property name differs in 2.1, so this is not yet probed | Find it when building the screen (M5). |
 | UPS, busy matvec neurons (each = 1 constant + 1 arithmetic doing a D-wide `each×each` every tick; input changes every tick) | **D=128:** 2.5K→1,439 UPS · 5K→763 · 12.5K→437 · **25K neurons (50K entities)→214 UPS**. **D=512:** 2.5K→606 · 5K→290 · 12.5K→103 | Cost ≈ **1.5 ns per signal-multiply per tick**, i.e. roughly proportional to **parameter count**. Budget at 60 UPS ≈ 11M multiplies per tick, so **up to ~10M params can hold 60 UPS on this M5**. v1 (~0.8M) ≈ 1.2 ms/tick. (`harness/bench_ups.py`) |
+
+## Server command speed (measured 2026-11-11)
+
+| Situation | 2 MB `/sc` command |
+|---|---|
+| No player connected | **0.09 s** |
+| One player connected (same machine) | **~250 s** (~8 KB/s), paused or not |
+
+Every console/RCON command is an input action that the server sends on to connected clients, and big
+actions are throttled. So upload large blueprints and build big circuits **with nobody connected**,
+in big pieces (the harness uses 4 MB). Small commands are unaffected (~0.3 s either way).

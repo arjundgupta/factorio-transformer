@@ -1,0 +1,46 @@
+Config(name='v1t', vocab=768, T=128, d=128, L=4, h=4, ff=512, tok=768, screen=384): 168870 train / 3446 val sequences
+params 1000576
+float step 0 loss 7.272 val 5.941 (1s)
+float step 500 loss 1.840 val 1.799 (8s)
+float step 1000 loss 1.492 val 1.533 (15s)
+float step 1500 loss 1.351 val 1.394 (22s)
+float step 2000 loss 1.322 val 1.331 (29s)
+float step 2500 loss 1.224 val 1.265 (36s)
+float step 3000 loss 1.164 val 1.221 (43s)
+float step 3500 loss 1.068 val 1.183 (50s)
+float step 4000 loss 1.113 val 1.150 (58s)
+float step 4500 loss 1.025 val 1.127 (65s)
+float step 5000 loss 1.135 val 1.105 (73s)
+float step 5500 loss 1.059 val 1.082 (80s)
+float step 6000 loss 0.961 val 1.063 (88s)
+float step 6500 loss 0.967 val 1.039 (96s)
+float step 7000 loss 0.939 val 1.038 (103s)
+float step 7500 loss 0.966 val 1.019 (111s)
+float step 8000 loss 0.935 val 1.002 (119s)
+float step 8500 loss 0.934 val 0.986 (127s)
+float step 9000 loss 0.924 val 0.974 (134s)
+float step 9500 loss 0.939 val 0.964 (142s)
+float step 10000 loss 1.007 val 0.955 (150s)
+float step 10500 loss 0.895 val 0.951 (157s)
+float step 11000 loss 0.896 val 0.946 (165s)
+float step 11500 loss 0.857 val 0.938 (173s)
+float step 11999 loss 0.829 val 0.936 (180s)
+shifts {'layers': [{'wq': 11, 'wk': 8, 'wv': 9, 'wo': 8, 'w1': 8, 'w2': 8}, {'wq': 10, 'wk': 8, 'wv': 8, 'wo': 8, 'w1': 7, 'w2': 8}, {'wq': 11, 'wk': 8, 'wv': 8, 'wo': 8, 'w1': 7, 'w2': 8}, {'wq': 10, 'wk': 8, 'wv': 8, 'wo': 8, 'w1': 7, 'w2': 8}], 'head': 5}
+qat val before finetune 0.953
+qat step 0 loss 0.868 val 0.959 (0s)
+qat step 500 loss 0.937 val 0.968 (11s)
+qat step 1000 loss 0.819 val 0.962 (22s)
+qat step 1500 loss 0.837 val 0.959 (34s)
+qat step 2000 loss 0.956 val 0.946 (45s)
+qat step 2500 loss 0.895 val 0.943 (56s)
+qat step 3000 loss 0.805 val 0.932 (67s)
+qat step 3500 loss 0.817 val 0.929 (78s)
+qat step 3999 loss 0.902 val 0.924 (90s)
+intsim vs QAT argmax agreement 1962/1962 = 100.000%
+  <HI>HI THERE! WANT TO TALK ABOUT BELTS?<
+  <HELLO HOW ARE YOU?>I AM GREAT! ALL MY SIGNALS ARE GREEN.<
+  <WHAT IS YOUR NAME?>I AM FACTO! A ROBOT MADE OF WIRES.<
+  <DO YOU LIKE IRON?>YES! IRON IS THE BEST. I LOVE IRON PLATES.<
+  <TELL ME A JOKE>WHY DID THE BELT STOP? IT WAS TIRED!<
+  <I AM SAD>OH NO. I AM HERE FOR YOU. WANT TO TALK?<
+val QAT loss per token 0.9191, per character 0.5346

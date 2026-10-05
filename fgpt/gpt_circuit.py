@@ -25,7 +25,8 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: 
     H = max(64, ((T + 15) // 16) * 16)
     kb = kb or (min(32, T // 2) if ui == "columns" else min(31, T // 2))
     c = Circuit(H, x0, y0)
-    SV = [_s(s) for s in spec.VOCAB_SIGNALS]
+    tk = spec.tokenizer(cfg)
+    SV = [_s(s) for s in (spec.token_signals(V) if tk else spec.VOCAB_SIGNALS)]
     SP = [_s(s) for s in spec.pos_signals(T)]
     SD = [_s(s) for s in spec.dim_signals(max(d, ff))]
     S = {k: _s(v) for k, v in C.items()}
@@ -42,6 +43,7 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: 
     DONEC, DOND = c.net("red", "DONEC"), c.net("red", "DOND")
     EMBIN, PCONST, MASK = c.net("red", "EMBIN"), c.net("red", "PCONST"), c.net("green", "MASK")
     SCRD = c.net("red", "SCRD")
+    LENN = c.net("green", "LEN")   # tokenizer builds: letters in the token being committed
 
     # ---------------------------------------------------------------- controller
     m = c.module("controller")
@@ -69,8 +71,17 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: 
                    (S["RESET"], "=", 0, "g")], [(S["DONE"], False, 1, "rg")], {"r": PRED, "g": CTRL}, {"r": DOND}, ctrl=True))
     _cell(c, put, DOND, DONEC, CMT)
     put(c.arith(S["DONE"], "+", 0, S["DONE"], {"r": DONEC}, {"g": CTRL}, ctrl=True))
-    put(c.decider([(S["RESET"], "=", 0, "g"), (S["DONE"], "=", 0, "g"), (S["POS"], "<", T - 1, "g")],
-                  [(S["RUN"], False, 1, "rg")], {"g": CTRL}, {"g": CTRL}, ctrl=True))
+    run_conds = [(S["RESET"], "=", 0, "g"), (S["DONE"], "=", 0, "g"), (S["POS"], "<", T - 1, "g")]
+    if tk:
+        # CUR register: letters on screen so far. Stop when there is no room for another token.
+        from .tokenizer import LMAX
+        CURC, CURD1, CURD = c.net("red", "CURC"), c.net("red", "CURD1"), c.net("red", "CURD")
+        put(c.arith(S["CUR"], "+", S["LEN"], S["CUR"], {"r": CURC, "g": LENN}, {"r": CURD1}, fn="r", sn="g", ctrl=True))
+        put(c.decider([(S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": CURD1, "g": CTRL}, {"r": CURD}, ctrl=True))
+        _cell(c, put, CURD, CURC, CMT)
+        put(c.arith(S["CUR"], "+", 0, S["CUR"], {"r": CURC}, {"g": CTRL}, ctrl=True))
+        run_conds.append((S["CUR"], "<=", cfg.screen - LMAX, "g"))
+    put(c.decider(run_conds, [(S["RUN"], False, 1, "rg")], {"g": CTRL}, {"g": CTRL}, ctrl=True))
     commit = put(c.decider([(S["PHASE"], "=", 0, "g"), (S["RUN"], ">", 0, "g")], [(S["W"], False, 1, "rg")],
                            {"g": CTRL}, {"g": CMT}, ctrl=True))
     put(c.decider([(S["RESET"], ">", 0, "g")], [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": CMT}, ctrl=True))
@@ -244,11 +255,48 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: 
     for v in range(V):
         _neuron(c, m, v, H, P["head"][v], SD, SV[v], NF, LR)
     col = (V + H - 1) // H
-    m.put(c.arith(E, ">>", P["shead"], E, {"r": LR}, {"r": LS}), col, 0)
-    m.put(c.const([(SV[v], spec.LOGIT_BIG) for v in range(V)], LS), col, 0, side=True)
-    m.put(c.selector({"operation": "select", "select_max": True, "index_constant": 0}, {"r": LS}, {"r": PS}), col, 1)
-    m.put(c.decider([(E, "!=", 0, "r")], [(E, False, 1, "r")], {"r": PS}, {"r": PRED}), col, 2)
+    if tk:
+        # unique values so the max is never tied: (logit << TIE_SHIFT) + LOGIT_BIG_T + (V-1-id)
+        LS1 = c.net("red")
+        m.put(c.arith(E, ">>", P["shead"], E, {"r": LR}, {"r": LS1}), col, 0)
+        m.put(c.arith(E, "<<", spec.TIE_SHIFT, E, {"r": LS1}, {"r": LS}), col, 1)
+        m.put(c.const([(SV[v], spec.LOGIT_BIG_T + V - 1 - v) for v in range(V)], LS), col, 1, side=True)
+        m.put(c.selector({"operation": "select", "select_max": True, "index_constant": 0}, {"r": LS}, {"r": PS}), col, 2)
+        m.put(c.decider([(E, "!=", 0, "r")], [(E, False, 1, "r")], {"r": PS}, {"r": PRED}), col, 3)
+    else:
+        m.put(c.arith(E, ">>", P["shead"], E, {"r": LR}, {"r": LS}), col, 0)
+        m.put(c.const([(SV[v], spec.LOGIT_BIG) for v in range(V)], LS), col, 0, side=True)
+        m.put(c.selector({"operation": "select", "select_max": True, "index_constant": 0}, {"r": LS}, {"r": PS}), col, 1)
+        m.put(c.decider([(E, "!=", 0, "r")], [(E, False, 1, "r")], {"r": PS}, {"r": PRED}), col, 2)
     m.close()
+
+    # ---------------------------------------------------------------- detokenizer (tokenizer builds)
+    if tk:
+        from .tokenizer import LMAX
+        NS = cfg.screen
+        SB = [_s(s) for s in spec.bus_signals(NS)]
+        BUS, POSCODE = c.net("red", "BUS"), c.net("red", "POSCODE")
+        m = c.module("detok")
+        q = Seq(H)
+        # LEN = letters in the committed token (SCRD holds it as a one-hot token signal)
+        ROML = c.net("green")
+        cr = q()
+        m.put(c.arith(E, "*", E, S["LEN"], {"r": SCRD, "g": ROML}, {"g": LENN}, fn="r", sn="g"), *cr)
+        m.put(c.const([(SV[t], len(tk.tokens[t])) for t in range(V)], ROML), *cr, side=True)
+        for j in range(LMAX):
+            # letter j of the token as a code 1..42, sent to screen cell CUR + j on the bus
+            ROMj, CODEj, TGTj, OHj = c.net("green"), c.net("green"), c.net("green"), c.net("red")
+            cr = q()
+            m.put(c.arith(E, "*", E, S["CODE"], {"r": SCRD, "g": ROMj}, {"g": CODEj}, fn="r", sn="g"), *cr)
+            m.put(c.const([(SV[t], spec.VOCAB[tk.tokens[t][j]] + 1) for t in range(V) if len(tk.tokens[t]) > j], ROMj),
+                  *cr, side=True)
+            cr = q()
+            m.put(c.arith(S["CUR"], "+", j + 1, S["TGT"], {"g": CTRL}, {"g": TGTj}), *cr)
+            if j == 0:
+                m.put(c.const([(SB[k], k + 1) for k in range(NS)], POSCODE), *cr, side=True)
+            m.put(c.decider([(E, "=", S["TGT"], "r", "g")], [(E, False, 1, "r")], {"r": POSCODE, "g": TGTj}, {"r": OHj}), *q())
+            m.put(c.arith(E, "*", S["CODE"], E, {"r": OHj, "g": CODEj}, {"r": BUS}, fn="r", sn="g"), *q())
+        m.close()
 
     # ---------------------------------------------------------------- screen
     screen, screen_w = [], []
@@ -275,7 +323,32 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: 
         m.close()
     info["screen"] = screen
 
-    if ui != "columns":
+    if tk:
+        def letter_cell(k):
+            SC, WS = c.net("red", f"SC{k}"), c.net("green")
+            wd = c.decider([(S["PHASE"], "=", 0, "g"), (S["RUN"], ">", 0, "g"), (SB[k], "!=", 0, "r"),
+                            (S["RESET"], ">", 0, "g", "rg", "or")], [(S["W"], False, 1, "rg")],
+                           {"r": BUS, "g": CTRL}, {"g": WS}, ctrl=True)
+            g = c.decider([(S["W"], ">", 0, "g")], [(SB[k], True, 0, "r")], {"r": BUS, "g": WS}, {"r": SC}, mem=True)
+            hh = c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": SC, "g": WS}, {"r": SC}, mem=True)
+            recs = [{"condition": {"first_signal": SB[k], "comparator": "=", "constant": i + 1},
+                     "icon": _s(spec.VOCAB_SIGNALS[i]), "text": ""} for i in range(spec.V)]
+            pn = c.panel(SC, records=recs, tag=f"SCREEN{k}")
+            screen.append(pn.id)
+            screen_w.append(wd.id)
+            return wd, g, hh, pn
+        gb = c.grid_bbox()
+        def tsc_item(k, x, y):
+            wd, g, hh, pn = letter_cell(k)
+            c.place_free(pn, x + 0.5, y + 0.5, tag=f"SCREEN{k}")
+            c.place_free(wd, x + 0.5, y + 2.0, "north", "screen")
+            c.place_free(g, x + 0.5, y + 4.0, "north", "screen")
+            c.place_free(hh, x + 0.5, y + 6.0, "north", "screen")
+        per_line = 64 if T >= 256 else 48 if T >= 128 else 32
+        c.text_region(x0, gb[3] + 1, NS, per_line, 8, tsc_item, "screen")
+        info["screen"] = screen
+        info["tok"] = cfg.tok
+    elif ui != "columns":
         gb = c.grid_bbox()
         def sc_item(k, x, y):
             wd, g, hh, pn = screen_parts(k + 1)
@@ -287,7 +360,7 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: 
         info["screen"] = screen
 
     # ---------------------------------------------------------------- timing
-    t_kv, period = _timing(c, cfg)
+    t_kv, period = _timing(c, cfg, extra=10 if tk else 0)
     for l, eid in kv_deciders:
         c.ents[eid].params["conditions"][0]["constant"] = t_kv[l]
     for eid in screen_w:
@@ -347,7 +420,7 @@ def _rmsnorm(c, X, d, name, S):
     return N
 
 
-def _timing(c: Circuit, cfg):
+def _timing(c: Circuit, cfg, extra: int = 0):
     """Settle time (ticks after the commit pulse) of each net, by longest path through the
     combinational datapath. Memory cells and controller combinators are fixed-time sources."""
     producers = {}
@@ -387,5 +460,7 @@ def _timing(c: Circuit, cfg):
     for l in range(cfg.L):
         t = max(settle(named[f"L{l}.KD"]), settle(named[f"L{l}.VD"])) - 1
         t_kv[l] = max(t, 6)
-    period = max(settle(named["PRED"]) + 4, 12)
+    # extra: tokenizer builds run the detokenizer and CUR update off the next token (NXT is PRED + 1 tick):
+    # SCRD +1, ROM lookups +1, bus / CUR+LEN +1, CUR gate +1, then the same 3-tick commit margin, plus slack.
+    period = max(settle(named["PRED"]) + 4 + extra, 12)
     return t_kv, period

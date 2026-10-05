@@ -1,0 +1,18 @@
+Config(name='v0t', vocab=768, T=64, d=32, L=1, h=2, ff=128, tok=768, screen=192): 168870 train / 3446 val sequences
+params 63584
+float step 0 loss 7.140 val 6.827 (1s)
+float step 500 loss 2.412 val 2.395 (4s)
+float step 1000 loss 2.138 val 2.192 (9s)
+float step 1499 loss 2.185 val 2.133 (13s)
+shifts {'layers': [{'wq': 9, 'wk': 7, 'wv': 7, 'wo': 8, 'w1': 7, 'w2': 8}], 'head': 5}
+qat val before finetune 2.163
+qat step 0 loss 2.176 val 2.169 (0s)
+qat step 499 loss 2.147 val 2.124 (7s)
+intsim vs QAT argmax agreement 1923/1923 = 100.000%
+  <HI>FOUR WILL BE YOU!<
+  <HELLO HOW ARE YOU?>I AM NOT KNOW. I AM A LOT.<
+  <WHAT IS YOUR NAME?>I DO NOT KNOW. I AM A LOT.<
+  <DO YOU LIKE IRON?>I DO NOT KNOW. I AM FACTO.<
+  <TELL ME A JOKE>I DO NOT KNOW. I AM A LOT.<
+  <I AM SAD>ISHINGS ARE WELCOME!<
+val QAT loss per token 2.1319, per character 1.2567
