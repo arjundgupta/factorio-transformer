@@ -1,54 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 458" role="img" aria-label="Where v3&#x27;s 100,093 entities go" class="fgchart">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 464" role="img" aria-label="Where v3&#x27;s 100,093 entities go" class="fgchart">
 <style>
- .bg{fill:#1a1a19} .t1{fill:#f0efec} .t2{fill:#c3c2b7} .mu{fill:#898781}
- .grid{stroke:#2c2c2a;stroke-width:1} .base{stroke:#383835;stroke-width:1}
- .s1{fill:#3987e5;stroke:#3987e5} .s2{fill:#d95926;stroke:#d95926} .s3{fill:#199e70;stroke:#199e70} .s4{fill:#c98500;stroke:#c98500}
- .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#1a1a19;stroke-width:2}
- .note{stroke:#898781;stroke-width:1;stroke-dasharray:3 3}
- text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
- @media (prefers-color-scheme: light){
-  .bg{fill:#fcfcfb} .t1{fill:#0b0b0b} .t2{fill:#52514e} .grid{stroke:#e1e0d9} .base{stroke:#c3c2b7} .ring{stroke:#fcfcfb}
-  .s1{fill:#2a78d6;stroke:#2a78d6} .s2{fill:#eb6834;stroke:#eb6834} .s3{fill:#1baf7a;stroke:#1baf7a} .s4{fill:#eda100;stroke:#eda100}
- }
+ .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
+ .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
+ .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
+ text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 </style>
-<rect class="bg" width="760" height="458" rx="10"/>
-<text class="t1" x="20" y="28" font-size="16" font-weight="600">Where v3&#x27;s 100,093 entities go</text>
-<text class="t2" x="20" y="48" font-size="12.5">Attention memory is the biggest part</text>
-<text class="t2" x="220" y="89.0" font-size="12.5" text-anchor="end">attention (KV cache + scores)</text>
-<rect class="s1" x="230" y="74" width="450.0" height="22" rx="4" data-tip="attention (KV cache + scores)||45.1K"/>
-<text class="t1" x="688.0" y="89.0" font-size="12">45.1K</text>
-<text class="t2" x="220" y="119.0" font-size="12.5" text-anchor="end">MLP</text>
-<rect class="s1" x="230" y="104" width="230.4" height="22" rx="4" data-tip="MLP||23.1K"/>
-<text class="t1" x="468.4" y="119.0" font-size="12">23.1K</text>
-<text class="t2" x="220" y="149.0" font-size="12.5" text-anchor="end">q/k/v projections</text>
-<rect class="s1" x="230" y="134" width="138.9" height="22" rx="4" data-tip="q/k/v projections||13.9K"/>
-<text class="t1" x="376.9" y="149.0" font-size="12">13.9K</text>
-<text class="t2" x="220" y="179.0" font-size="12.5" text-anchor="end">output projection</text>
-<rect class="s1" x="230" y="164" width="46.2" height="22" rx="4" data-tip="output projection||4,624"/>
-<text class="t1" x="284.2" y="179.0" font-size="12">4,624</text>
-<text class="t2" x="220" y="209.0" font-size="12.5" text-anchor="end">softmax</text>
-<rect class="s1" x="230" y="194" width="37.1" height="22" rx="4" data-tip="softmax||3,712"/>
-<text class="t1" x="275.1" y="209.0" font-size="12">3,712</text>
-<text class="t2" x="220" y="239.0" font-size="12.5" text-anchor="end">screen + detokenizer</text>
-<rect class="s1" x="230" y="224" width="31.1" height="22" rx="4" data-tip="screen + detokenizer||3,115"/>
-<text class="t1" x="269.1" y="239.0" font-size="12">3,115</text>
-<text class="t2" x="220" y="269.0" font-size="12.5" text-anchor="end">power (substations)</text>
-<rect class="s1" x="230" y="254" width="18.0" height="22" rx="4" data-tip="power (substations)||1,807"/>
-<text class="t1" x="256.0" y="269.0" font-size="12">1,807</text>
-<text class="t2" x="220" y="299.0" font-size="12.5" text-anchor="end">output head + argmax</text>
-<rect class="s1" x="230" y="284" width="15.4" height="22" rx="4" data-tip="output head + argmax||1,541"/>
-<text class="t1" x="253.4" y="299.0" font-size="12">1,541</text>
-<text class="t2" x="220" y="329.0" font-size="12.5" text-anchor="end">wire relays (big poles)</text>
-<rect class="s1" x="230" y="314" width="14.3" height="22" rx="4" data-tip="wire relays (big poles)||1,436"/>
-<text class="t1" x="252.3" y="329.0" font-size="12">1,436</text>
-<text class="t2" x="220" y="359.0" font-size="12.5" text-anchor="end">RMSNorm</text>
-<rect class="s1" x="230" y="344" width="11.2" height="22" rx="4" data-tip="RMSNorm||1,122"/>
-<text class="t1" x="249.2" y="359.0" font-size="12">1,122</text>
-<text class="t2" x="220" y="389.0" font-size="12.5" text-anchor="end">embedding</text>
-<rect class="s1" x="230" y="374" width="5.8" height="22" rx="4" data-tip="embedding||576"/>
-<text class="t1" x="243.8" y="389.0" font-size="12">576</text>
-<text class="t2" x="220" y="419.0" font-size="12.5" text-anchor="end">keyboard + controller</text>
-<rect class="s1" x="230" y="404" width="2.0" height="22" rx="4" data-tip="keyboard + controller||128"/>
-<text class="t1" x="240.0" y="419.0" font-size="12">128</text>
-<line class="base" x1="230" x2="230" y1="70" y2="430"/>
+<rect class="bg" width="760" height="464"/>
+<text class="t1 ttl" x="0" y="26" font-size="19">Where v3&#x27;s 100,093 entities go</text>
+<text class="t2 ttl" x="0" y="48" font-size="13.5" font-style="italic">Attention memory is the biggest part</text>
+<text class="t2" x="220" y="103.0" font-size="11" text-anchor="end">attention (KV cache + scores)</text>
+<rect class="s1" x="230" y="91" width="450.0" height="16" data-tip="attention (KV cache + scores)||45.1K"/>
+<text class="t1" x="688.0" y="103.0" font-size="11">45.1K</text>
+<text class="t2" x="220" y="133.0" font-size="11" text-anchor="end">MLP</text>
+<rect class="s1" x="230" y="121" width="230.4" height="16" data-tip="MLP||23.1K"/>
+<text class="t1" x="468.4" y="133.0" font-size="11">23.1K</text>
+<text class="t2" x="220" y="163.0" font-size="11" text-anchor="end">q/k/v projections</text>
+<rect class="s1" x="230" y="151" width="138.9" height="16" data-tip="q/k/v projections||13.9K"/>
+<text class="t1" x="376.9" y="163.0" font-size="11">13.9K</text>
+<text class="t2" x="220" y="193.0" font-size="11" text-anchor="end">output projection</text>
+<rect class="s1" x="230" y="181" width="46.2" height="16" data-tip="output projection||4,624"/>
+<text class="t1" x="284.2" y="193.0" font-size="11">4,624</text>
+<text class="t2" x="220" y="223.0" font-size="11" text-anchor="end">softmax</text>
+<rect class="s1" x="230" y="211" width="37.1" height="16" data-tip="softmax||3,712"/>
+<text class="t1" x="275.1" y="223.0" font-size="11">3,712</text>
+<text class="t2" x="220" y="253.0" font-size="11" text-anchor="end">screen + detokenizer</text>
+<rect class="s1" x="230" y="241" width="31.1" height="16" data-tip="screen + detokenizer||3,115"/>
+<text class="t1" x="269.1" y="253.0" font-size="11">3,115</text>
+<text class="t2" x="220" y="283.0" font-size="11" text-anchor="end">power (substations)</text>
+<rect class="s1" x="230" y="271" width="18.0" height="16" data-tip="power (substations)||1,807"/>
+<text class="t1" x="256.0" y="283.0" font-size="11">1,807</text>
+<text class="t2" x="220" y="313.0" font-size="11" text-anchor="end">output head + argmax</text>
+<rect class="s1" x="230" y="301" width="15.4" height="16" data-tip="output head + argmax||1,541"/>
+<text class="t1" x="253.4" y="313.0" font-size="11">1,541</text>
+<text class="t2" x="220" y="343.0" font-size="11" text-anchor="end">wire relays (big poles)</text>
+<rect class="s1" x="230" y="331" width="14.3" height="16" data-tip="wire relays (big poles)||1,436"/>
+<text class="t1" x="252.3" y="343.0" font-size="11">1,436</text>
+<text class="t2" x="220" y="373.0" font-size="11" text-anchor="end">RMSNorm</text>
+<rect class="s1" x="230" y="361" width="11.2" height="16" data-tip="RMSNorm||1,122"/>
+<text class="t1" x="249.2" y="373.0" font-size="11">1,122</text>
+<text class="t2" x="220" y="403.0" font-size="11" text-anchor="end">embedding</text>
+<rect class="s1" x="230" y="391" width="5.8" height="16" data-tip="embedding||576"/>
+<text class="t1" x="243.8" y="403.0" font-size="11">576</text>
+<text class="t2" x="220" y="433.0" font-size="11" text-anchor="end">keyboard + controller</text>
+<rect class="s1" x="230" y="421" width="2.0" height="16" data-tip="keyboard + controller||128"/>
+<text class="t1" x="240.0" y="433.0" font-size="11">128</text>
+<line class="base" x1="230" x2="230" y1="84" y2="444"/>
 </svg>
