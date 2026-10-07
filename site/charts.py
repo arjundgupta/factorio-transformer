@@ -222,12 +222,12 @@ def charts():
     # 1. tokenizer compression
     tc = F["tokenizer_compression"]
     made.append(line_chart("tokenizer_compression", "Bigger vocabulary, fewer steps per reply",
-                           "Average letters per token in FACTO's replies (20,000 replies). We picked 768.",
+                           "Average letters per token in FACTO's replies (20,000 replies). I picked 768.",
                            [("letters per token", "s1", [(r["vocab"], r["chars_per_token"]) for r in tc])],
                            "vocabulary size (tokens)", "letters per token", notes=[(768, "chosen: 3.02", "point")],
                            ylim=(2.0, 3.4)))
     # 2. training curves, loss per character (comparable between characters and tokens)
-    for m, mt, title in (("v1", "v1t", "v1 (4 layers)"), ("v3", "v3t", "v3 (8 layers)")):
+    for m, mt, title in (("v1", "v1t", "the 1M-parameter version (4 layers)"), ("v3", "v3t", "the GPT (8 layers)")):
         ser = []
         for name, cls, label in ((m, "s2", "characters"), (mt, "s1", "BPE tokens")):
             cur = F["curves"][name]
@@ -236,34 +236,34 @@ def charts():
             pts = [(p["step"] if p["phase"] == "float" else nf + p["step"], p["val_per_char"]) for p in cur if p["step"] > 0 or p["phase"] == "qat"]
             ser.append((label, cls, pts))
         made.append(line_chart(f"loss_{m}", f"Validation loss per letter: {title}",
-                               "Same chats, same steps. Tokens predict letters better. Dashed line: quantization-aware fine-tuning begins.",
+                               "Same chats, same steps. Tokens predict letters better. Dashed line: quantization-aware training begins.",
                                ser, "training step", "nats per letter", notes=[(12000, "QAT")]))
     # 3. final loss
     fpc = F["final_per_char"]
     made.append(hbar_chart("final_loss", "Final loss per letter (lower is better)",
-                           "Quantized models, same 2,000 validation chats", [
-                               ("v1 · characters", fpc["v1"], "s2"), ("v1 · BPE tokens", fpc["v1t"], "s1"),
-                               ("v3 · characters", fpc["v3"], "s2"), ("v3 · BPE tokens", fpc["v3t"], "s1")],
+                           "Quantized, same training data and validation chats", [
+                               ("characters", fpc["v3"], "s2"), ("BPE tokens", fpc["v3t"], "s1")],
                            vfmt=lambda v: f"{v:.3f}", ml=170, legend=[("characters", "s2"), ("BPE tokens", "s1")]))
     # 4. reply time
     rt = F["reply_time"]
     made.append(hbar_chart("reply_time", "Time to answer “DO YOU LIKE IRON?”",
-                           "v3 at normal game speed (60 ticks per second), prompt typed in to reply finished",
-                           [("v3 · characters", rt["v3 (chars)"], "s2"), ("v3 · BPE tokens", rt["v3 (tokens)"], "s1")],
+                           "At normal game speed (60 ticks per second), prompt typed in to reply finished",
+                           [("characters", rt["v3 (chars)"], "s2"), ("BPE tokens", rt["v3 (tokens)"], "s1")],
                            vfmt=lambda v: f"{v} s", ml=170))
     # 5. build ladder
     b = [x for x in F["builds"] if x["params"]]
-    made.append(hbar_chart("ladder_params", "Parameters per build", "Log scale", [(x["name"], x["params"]) for x in b], cls="s4", log=True, ml=120))
+    BN = {"v0": "prototype", "v1 (chars)": "1M · letters", "v3 (chars)": "8.5M · letters", "v1": "1M · tokens", "v3": "8.5M · tokens", "trainer": "trainer"}
+    made.append(hbar_chart("ladder_params", "Parameters per build", "Log scale", [(BN.get(x["name"], x["name"]), x["params"]) for x in b], cls="s4", log=True, ml=120))
     made.append(hbar_chart("ladder_entities", "Entities per build", "Combinators, panels, substations and poles",
-                           [(x["name"], x["entities"]) for x in F["builds"]], ml=120))
+                           [(BN.get(x["name"], x["name"]), x["entities"]) for x in F["builds"]], ml=120))
     made.append(hbar_chart("ladder_ticks", "Game ticks per step (one token)", "60 ticks = 1 second at normal speed",
-                           [(x["name"], x["ticks_per_step"]) for x in F["builds"]], ml=120))
+                           [(BN.get(x["name"], x["name"]), x["ticks_per_step"]) for x in F["builds"]], ml=120))
     # 6. where the entities and params go
     g = sorted(F["v3_entities_by_part"].items(), key=lambda kv: -kv[1])
-    made.append(hbar_chart("v3_entities_by_part", "Where v3's 100,093 entities go", "Attention memory is the biggest part",
+    made.append(hbar_chart("v3_entities_by_part", "Where the 100,093 entities go", "Attention memory is the biggest part",
                            [(k, v) for k, v in g], ml=230))
     pp = sorted(F["v3_params_by_part"].items(), key=lambda kv: -kv[1])
-    made.append(hbar_chart("v3_params_by_part", "Where v3's 8,483,616 parameters go", "All int8 except the Q.8 embeddings",
+    made.append(hbar_chart("v3_params_by_part", "Where the 8,483,616 parameters go", "All int8 except the Q.8 embeddings",
                            [(k, v) for k, v in pp], cls="s4", ml=180))
     # 7. UPS benchmark
     ub = F["ups_bench"]
@@ -283,7 +283,7 @@ def charts():
                            "SGD step", "% letters predicted correctly", ylim=(0, 80), notes=[(9250, "weights blow up", "point")],
                            yfmt=lambda v: f"{v:.0f}"))
     made.append(line_chart("trainer_weights", "In-game trainer: largest weight",
-                           "Fixed learning rate, no clipping: weights stay near 35K, then jump to 38M by step 9,250",
+                           "Fixed learning rate, no clipping: weights stay near 36K, then jump to 38M by step 9,250",
                            [("max |weight|", "s4", [(p["step"], max(p["max_abs_weight"], 1)) for p in tcur])],
                            "SGD step", "largest |weight| (log)", ylog=True, ylim=(1e4, 1e9)))
     return made

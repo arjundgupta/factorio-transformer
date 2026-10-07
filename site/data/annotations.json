@@ -6,7 +6,9 @@
   "key": "#ffe8cc",
   "opt": "#ffd8a8",
   "good": "#b2f2bb",
-  "grey": "#e9e4d8"
+  "grey": "#e9e4d8",
+  "red": "#ff8a80",
+  "green": "#8ce99a"
  },
  "world_context": [
   {
@@ -17,7 +19,7 @@
     227
    ],
    "c": "grey",
-   "k": "v1",
+   "k": "1M version",
    "t": "1M-parameter GPT",
    "side": "right",
    "faint": true,
@@ -49,7 +51,7 @@
     399
    ],
    "c": "good",
-   "k": "v3",
+   "k": "The GPT",
    "t": "8.5M params, 8 layers",
    "side": "above",
    "terms": [
@@ -82,7 +84,7 @@
    ],
    "c": "grey",
    "k": "Layer 3 of 8",
-   "t": "171 tiles wide, like all 8",
+   "t": "one of 8 identical layers",
    "side": "below",
    "faint": true,
    "terms": [
@@ -143,7 +145,7 @@
    ],
    "c": "weight",
    "k": "Constant combinator",
-   "t": "278 int8 weights, one row",
+   "t": "one row: 278 int8 weights, zeros left out",
    "side": "left",
    "terms": [
     "constant combinator next to it"
@@ -487,7 +489,7 @@
    ],
    "c": "good",
    "k": "Letter bus",
-   "t": "K → screen cell at C + 3",
+   "t": "K → screen cell at CUR + 3",
    "side": "right",
    "terms": [
     "A letter bus"
@@ -764,6 +766,342 @@
    "terms": [
     "predicting"
    ]
+  }
+ ],
+ "toy_dot": [
+  {
+   "box": [
+    702,
+    -9,
+    1,
+    1
+   ],
+   "c": "red",
+   "k": "Constant combinator",
+   "t": "x on the red wire: A 3, B −1, C 2",
+   "side": "left"
+  },
+  {
+   "box": [
+    702,
+    -6,
+    1,
+    1
+   ],
+   "c": "green",
+   "k": "Constant combinator",
+   "t": "w on the green wire: A 2, B 4, C 1",
+   "side": "left"
+  },
+  {
+   "box": [
+    705,
+    -7.5,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Arithmetic",
+   "t": "each[red] × each[green] → N",
+   "side": "above"
+  },
+  {
+   "box": [
+    709,
+    -8,
+    1,
+    1
+   ],
+   "c": "key",
+   "k": "Display panel",
+   "t": "shows N = 4",
+   "side": "right"
+  }
+ ],
+ "toy_types": [
+  {
+   "box": [
+    702,
+    2,
+    1,
+    1
+   ],
+   "c": "weight",
+   "k": "Constant combinator",
+   "t": "holds A = 3",
+   "side": "left"
+  },
+  {
+   "box": [
+    706,
+    2,
+    1,
+    2
+   ],
+   "c": "resid",
+   "k": "Arithmetic combinator",
+   "t": "A × 2",
+   "side": "above"
+  },
+  {
+   "box": [
+    710,
+    2,
+    1,
+    2
+   ],
+   "c": "good",
+   "k": "Decider combinator",
+   "t": "if A > 0, pass A on",
+   "side": "above"
+  },
+  {
+   "box": [
+    714,
+    2,
+    1,
+    2
+   ],
+   "c": "opt",
+   "k": "Selector combinator",
+   "t": "select max",
+   "side": "above"
+  },
+  {
+   "box": [
+    718,
+    3,
+    1,
+    1
+   ],
+   "c": "key",
+   "k": "Display panel",
+   "t": "shows A = 6",
+   "side": "right"
+  },
+  {
+   "box": [
+    712,
+    1,
+    1,
+    1
+   ],
+   "c": "grey",
+   "k": "Electric pole",
+   "t": "power",
+   "side": "above"
+  }
+ ],
+ "toy_tokens": [
+  {
+   "box": [
+    701,
+    9,
+    1,
+    2
+   ],
+   "c": "key",
+   "k": "“ THE”",
+   "t": "rail chain signal",
+   "side": "below"
+  },
+  {
+   "box": [
+    704,
+    9,
+    1,
+    2
+   ],
+   "c": "key",
+   "k": "“ BELT”",
+   "t": "coal liquefaction",
+   "side": "below"
+  },
+  {
+   "box": [
+    707,
+    9,
+    1,
+    2
+   ],
+   "c": "key",
+   "k": "“ LAMP”",
+   "t": "steel plate",
+   "side": "below"
+  },
+  {
+   "box": [
+    710,
+    9,
+    1,
+    2
+   ],
+   "c": "key",
+   "k": "“ IRON”",
+   "t": "burner mining drill",
+   "side": "below"
+  },
+  {
+   "box": [
+    713,
+    9,
+    1,
+    2
+   ],
+   "c": "key",
+   "k": "“WHY”",
+   "t": "flying robot damaged explosion",
+   "side": "below"
+  }
+ ],
+ "toy_sum": [
+  {
+   "box": [
+    720,
+    -10,
+    1,
+    1
+   ],
+   "c": "red",
+   "k": "Constant combinator",
+   "t": "A = 3",
+   "side": "left"
+  },
+  {
+   "box": [
+    720,
+    -7,
+    1,
+    1
+   ],
+   "c": "red",
+   "k": "Constant combinator",
+   "t": "A = 4, on the same red wire",
+   "side": "left"
+  },
+  {
+   "box": [
+    724,
+    -9,
+    1,
+    1
+   ],
+   "c": "key",
+   "k": "Display panel",
+   "t": "the wire carries A = 7",
+   "side": "right"
+  }
+ ],
+ "toy_max": [
+  {
+   "box": [
+    720,
+    2,
+    1,
+    1
+   ],
+   "c": "weight",
+   "k": "Constant combinator",
+   "t": "A 5, B 9, C 2",
+   "side": "left"
+  },
+  {
+   "box": [
+    723,
+    2,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Selector",
+   "t": "select max → B = 9 only",
+   "side": "above"
+  },
+  {
+   "box": [
+    726,
+    2,
+    1,
+    1
+   ],
+   "c": "key",
+   "k": "Display panel",
+   "t": "shows the winner, B",
+   "side": "right"
+  }
+ ],
+ "toy_factory": [
+  {
+   "box": [
+    740,
+    -6,
+    3,
+    6
+   ],
+   "c": "opt",
+   "k": "Mining drills",
+   "t": "dig iron ore",
+   "side": "left"
+  },
+  {
+   "box": [
+    743,
+    -6,
+    1,
+    9
+   ],
+   "c": "grey",
+   "k": "Belts",
+   "t": "carry the ore",
+   "side": "left"
+  },
+  {
+   "box": [
+    748,
+    -1,
+    10,
+    2
+   ],
+   "c": "red",
+   "k": "Furnaces",
+   "t": "smelt ore into iron plates",
+   "side": "above"
+  },
+  {
+   "box": [
+    748,
+    1,
+    9,
+    1
+   ],
+   "c": "resid",
+   "k": "Inserters",
+   "t": "load and unload the furnaces",
+   "side": "below"
+  },
+  {
+   "box": [
+    766,
+    -4,
+    3,
+    3
+   ],
+   "c": "good",
+   "k": "Assembling machine",
+   "t": "turns plates into gears",
+   "side": "above"
+  },
+  {
+   "box": [
+    770,
+    -3,
+    1,
+    1
+   ],
+   "c": "key",
+   "k": "Chest",
+   "t": "collects the gears",
+   "side": "right"
   }
  ]
 }

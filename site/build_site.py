@@ -1,38 +1,36 @@
-"""Build the web page: site/index.html from site/factoriogpt.md, charts, drawings and the in-game media.
+"""Build the web page: site/index.html from site/factoriogpt.md, as scroll scenes.
 
   .venv/bin/python site/build_site.py
 
-Wide screens: contents | text | a sticky stage (the game on top, the drawing or chart below) that the text drives
-as you scroll. Phones: one column, figures in the text, screenshots with numbered labels that open full screen.
-Content (markdown, figures, captions) comes unchanged from build_html.py; this file only arranges it.
+The markdown is split into sections (## N. Title) and scenes (### Heading + <!-- scene: ITEM; ITEM -->). On wide
+screens each scene's short text stays pinned while its visual on the right (the panel) builds step by step; on phones
+the panel sits on top and the text scrolls under it. ITEM is one of
+  VIS A-B / VIS A        steps A..B of a visual drawn in code (app/scroll/scenes/VIS.mjs)
+  clock scrub N          a visual scrubbed by scroll, over N screens
+  world STEP STEP ...    the real map (shot:NAME, view:NAME, toy:NAME), one shared camera that flies between steps
+  chart NAME | widget NAME | video NAME
+Inside a scene the page shows only the text: images, tables, videos and widget comments in the markdown are for the
+plain-Markdown edition of the post. <details> deep dives become flow blocks after their scene.
 
-Page code is in site/app/ (plain CSS and ES modules, no bundler) and site/machine/ ("Ask v3"); the build adds
-content hashes so browsers never run a stale copy. It also writes assets/app/data.json (widget data) and the small
-copies of the screenshots in assets/shots/sm/ (1280 px WebP) used on phones and while the full image loads.
+Writes index.html, assets/app/meta.json (screenshots, views, world steps), assets/app/data.json (widget data), the
+1280 px WebP copies of the screenshots (assets/shots/sm/), and runs scenes_export.mjs (the scenes' real numbers).
 """
 from __future__ import annotations
 
 import hashlib
+import html as H
 import json
+import os
 import re
-from pathlib import Path
+import struct
+import subprocess
 
 from PIL import Image
 
 import build_html as B
 
 ROOT = B.ROOT
-APP = ROOT / "app"
 SHOTS = ROOT / "assets" / "shots"
-
-# ---- sections from the shared body (h2 ids and order as in the markdown)
-secs = []
-for p in re.split(r'(?=<h2 id=")', B.body):
-    m = re.match(r'<h2 id="([^"]+)"><span class="secnum">(\d+) /</span>', p)
-    if m:
-        p = re.sub(r"\s*<hr\s*/?>\s*$", "", p.strip())
-        secs.append(f'<section class="sec" data-num="{m.group(2)}" id="s-{m.group(1)}">{p}</section>')
-assert len(secs) == 15, len(secs)
 
 # ---- where each screenshot was taken (harness/hq_capture.py FRAMES): centre x, y in tiles, zoom, capture w, h
 CAPTURE = {
@@ -53,14 +51,22 @@ CAPTURE = {
     "world_context": (-185, 575, 0.13, 6000, 5000),
     "trainer_full": (-163, 508, 0.24, 2048, 2048),
     "trainer_display": (-282, 632, 3.0, 1600, 600),
+    # small circuits built for the page in the test world, outside the mapped area (x ~700)
+    "toy_dot": (706, -7, 3.0, 1152, 672),
+    "toy_factory": (755, -1.5, 2.0, 2176, 832),
+    "toy_types": (710.5, 3, 3.0, 2016, 480),
+    "toy_tokens": (707.5, 9.5, 3.0, 1536, 288),
+    "toy_sum": (722.5, -8, 3.0, 672, 576),
+    "toy_max": (724, 2.75, 3.0, 960, 528),
 }
 PLACE = {
-    "v3_full": "v3", "v3_embedding": "v3 · embedding", "v3_attention_kv": "v3 · layer 1 · attention",
-    "v3_softmax": "v3 · layer 1 · softmax", "v3_neuron": "v3 · layer 1 · Q, K, V", "v3_neurons_block": "v3 · layer 1 · Q, K, V",
-    "v3_norm": "v3 · RMSNorm", "v3_head": "v3 · output head", "v3_detok": "v3 · detokenizer",
-    "v3_controller": "v3 · controller", "v3_keyboard": "v3 · keyboard", "v3_layer0": "v3 · layer 1",
-    "v3_section": "v3 · layers 1 to 3", "v3_power_lanes": "v3 · power", "world_context": "the world",
-    "trainer_full": "the trainer", "trainer_display": "the trainer · display",
+    "v3_full": "the GPT", "v3_embedding": "embedding", "v3_attention_kv": "layer 1 · attention",
+    "v3_softmax": "layer 1 · softmax", "v3_neuron": "layer 1 · one neuron", "v3_neurons_block": "layer 1 · q, k, v",
+    "v3_norm": "RMSNorm", "v3_head": "output head", "v3_detok": "detokenizer",
+    "v3_controller": "controller", "v3_keyboard": "keyboard", "v3_layer0": "one full layer",
+    "v3_section": "layers 1 and 2", "v3_power_lanes": "power and wires", "world_context": "the world",
+    "trainer_full": "the trainer", "trainer_display": "the trainer · its display",
+    "toy_dot": "the same circuit, in the game", "toy_factory": "a small factory", "toy_types": "four combinators on red and green wires", "toy_tokens": "five tokens, five signals", "toy_sum": "two sources, one wire", "toy_max": "select max",
 }
 
 
@@ -71,11 +77,12 @@ def world_rect(name):
     return [x - wt / 2, y - ht / 2, wt, ht]
 
 
-# Labels over the screenshots (site/data/annotations.json): boxes from entity positions in the world, details from
-# each entity's actual settings. Box colours match the drawings' fills; text links use a darker shade of the same hue.
+# Labels over the screenshots (data/annotations.json): boxes from entity positions in the world, details from each
+# entity's actual settings. Box colours match the palette; text uses a darker shade of the same hue.
 ANNF = json.loads((ROOT / "data" / "annotations.json").read_text())
 FILL = ANNF["_colours"]
-TEXT = {"weight": "#7048e8", "resid": "#1c7ed6", "key": "#c2620e", "opt": "#cc5d00", "good": "#2b8a3e", "grey": "#999999"}
+TEXT = {"weight": "#7048e8", "resid": "#1c7ed6", "key": "#c2620e", "opt": "#cc5d00", "good": "#2b8a3e", "grey": "#999999",
+        "red": "#c9372c", "green": "#2f8f46"}
 
 
 def ann(name):
@@ -88,101 +95,282 @@ def ann(name):
     return out
 
 
-# Regions of v3 along x, for labels on the zoomed-out map. Layer k's KV-cache write deciders start at these x
-# positions in the world (read over RCON); a layer is 171 tiles wide.
-KV_X0 = [-857, -686, -515, -342, -171, 0, 171, 344]
-REGIONS = [["Embed", -880]] + [[f"L{i + 1}", x + 55] for i, x in enumerate(KV_X0)] + [["Head", 503]]
-BOUNDS = [x - 30 for x in KV_X0] + [KV_X0[-1] + 141]
-# The four builds in the world (entity clusters read over RCON): label position in tiles
-BUILDS = [["v0", 112, -24], ["v1", -48, 116], ["trainer", -176, 372], ["v3", -184, 752]]
-pyr = json.loads((ROOT / "assets" / "map" / "meta.json").read_text()) if (ROOT / "assets" / "map" / "meta.json").exists() else None
-WORLD = [pyr["x0"], pyr["y0"], pyr["w"], pyr["h"]] if pyr else [-954, -62, 1536, 1280]
-
-meta = {"_data": "", "_v3": world_rect("v3_full"), "_regions": REGIONS, "_bounds": BOUNDS, "_builds": BUILDS, "_world": WORLD}
-for name in CAPTURE:
-    meta[name] = {"place": PLACE.get(name, ""), "rect": world_rect(name), "ann": ann(name)}
 unknown = set(ANNF) - set(CAPTURE) - {"_about", "_colours"}
 assert not unknown, f"annotations for unknown shots: {unknown}"
 
+# Regions of v3 along x (labels on the zoomed-out map). Layer k's KV-cache write deciders start at these x positions;
+# a layer is 171 tiles wide.
+KV_X0 = [-857, -686, -515, -342, -171, 0, 171, 344]
+REGIONS = [["Embed", -880]] + [[f"L{i + 1}", x + 55] for i, x in enumerate(KV_X0)] + [["Head", 503]]
+BOUNDS = [x - 30 for x in KV_X0] + [KV_X0[-1] + 141]
+# The four builds in the world: label position in tiles (above each build)
+BUILDS = [["prototype", 112, -24], ["1M version", -48, 116], ["trainer", -176, 372], ["the GPT", -184, 752]]
+pyr = json.loads((ROOT / "assets" / "map" / "meta.json").read_text()) if (ROOT / "assets" / "map" / "meta.json").exists() else None
+WORLD = [pyr["x0"], pyr["y0"], pyr["w"], pyr["h"]] if pyr else [-954, -62, 1536, 1280]
+V3 = world_rect("v3_full")
 
-# ---- small copies of the screenshots (phones, and the first frame on wide screens while the full one loads)
+
+def screen_rect():
+    """v3's screen: the bounding box of its 768 display panels (site/assets/machine/layout.bin, role 'panel')."""
+    lm = json.loads((ROOT / "assets" / "machine" / "layout.json").read_text())
+    buf = (ROOT / "assets" / "machine" / "layout.bin").read_bytes()
+    roles = [g.split("|")[1] for g in lm["groups"]]
+    x0 = y0 = 1e9
+    x1 = y1 = -1e9
+    for i in range(lm["n"]):
+        x, y, w, h, g = struct.unpack_from("<ffBBH", buf, i * 18)
+        if roles[g] in ("panel", "screen"):
+            x0, y0, x1, y1 = min(x0, x - w / 2), min(y0, y - h / 2), max(x1, x + w / 2), max(y1, y + h / 2)
+    return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8]
+
+
+# Camera views (world tiles [x0, y0, w, h]); v0, v1 and the trainer from their entities' extents (read over RCON)
+_wc = world_rect("world_context")
+VIEWS = {"world": [_wc[0], _wc[1] + 22, _wc[2], _wc[3] - 30],   # the captured world, without its empty top rows
+         "v3": V3, "screen": screen_rect(),
+         "v0": [26, -8, 160, 132], "v1": [-295, 112, 512, 258], "trainer": [-292, 372, 256, 272]}
+VIEW_TITLE = {"world": "the world", "v3": "the GPT · 1,418 × 394 tiles", "screen": "the screen: 768 display panels",
+              "v0": "the prototype · 17K parameters", "v1": "the 1M-parameter version", "trainer": "the trainer"}
+
+
+# ---- small copies of the screenshots (phones, and the first frame while the full one loads)
 def small_shots():
     (SHOTS / "sm").mkdir(exist_ok=True)
-    widths = {}
     for jpg in sorted(SHOTS.glob("*.jpg")):
-        im = Image.open(jpg)
-        widths[jpg.stem] = im.width
         dst = SHOTS / "sm" / f"{jpg.stem}.webp"
         if dst.exists() and dst.stat().st_mtime >= jpg.stat().st_mtime:
             continue
+        im = Image.open(jpg)
         w = min(1280, im.width)
         im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(dst, quality=80, method=6)
-    return widths
 
 
-WIDTHS = small_shots()
+small_shots()
+
+# ---- the markdown: hero, then sections of scenes
+md = (ROOT / "factoriogpt.md").read_text()
+md = re.sub(r"^---.*?---\s*", "", md, flags=re.S)
+_, rest = md.split("## Contents", 1)
+rest = rest.split("\n---\n", 1)[1]                                   # drop the markdown contents list
+
+SHORT = {1: "Factorio", 2: "Walkthrough", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
+         8: "Next token", 9: "Back to letters", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
+         14: "Learning in-game"}
+CUSTOM = set()            # visuals drawn in code that the page imports
+DOMVIS = {}               # chart:/widget:/video: layers, in order of first use
+WORLD_STEPS = []
+QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
 
 
-def srcset(m):
-    """Phones get the 1280 px copy (or the full one on dense screens); the full JPG stays the link target."""
-    tag, src = m.group(0), m.group(1)
-    name = Path(src).stem
-    return tag.replace(f'src="{src}"', f'src="{src}" srcset="assets/shots/sm/{name}.webp 1280w, {src} {WIDTHS[name]}w" '
-                       f'sizes="100vw" width="{WIDTHS[name]}" height="{Image.open(SHOTS / Path(src).name).height}"')
+def slug(s):
+    return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
-body = "\n".join(secs)
-body = re.sub(r'<img loading="lazy" alt="[^"]*" src="(assets/shots/[^"]+\.jpg)">', srcset, body)
-# videos play only while on screen (stage.mjs / main.mjs), so the page doesn't download all of them up front
-body = re.sub(r"<video ([^>]*?)autoplay ([^>]*)>", r'<video \1\2 preload="none">', body)
-body = re.sub(r'(<video [^>]*?)poster="', r'\1data-poster="', body)
-# videos carry their size (from the poster frame), so the stage can shape its card before the video loads
-def _vsize(m):
-    from PIL import Image
-    poster = ROOT / m.group(2)
-    if not poster.exists():
-        return m.group(0)
-    w, h = Image.open(poster).size
-    return f'{m.group(1)}data-w="{w}" data-h="{h}" data-poster="{m.group(2)}"'
-body = re.sub(r'(<video [^>]*?)data-poster="([^"]+)"', _vsize, body)
-# phones get a 960 px encode of the heavy videos (assets/video/*.sm.mp4) where there is one
-body = re.sub(r'<video src="(assets/video/([\w]+)\.mp4)"', lambda m: m.group(0) + (
-    f' data-sm="assets/video/{m.group(2)}.sm.mp4"' if (ROOT / "assets" / "video" / f"{m.group(2)}.sm.mp4").exists() else ""), body)
-# drawings load as their passage comes up (stage.mjs reveal); the browser would otherwise fetch all 13 at once
-body = re.sub(r'(<figure class="drawing"><a [^>]*><img loading="lazy" alt="[^"]*") src="', r'\1 data-src="', body)
+def parse_items(marker):
+    items = []
+    for it in [s.strip() for s in marker.split(";") if s.strip()]:
+        parts = it.split()
+        vis = parts[0]
+        if vis == "world":
+            start = len(WORLD_STEPS)
+            for st in parts[1:]:
+                kind, name = st.split(":", 1)
+                assert kind in ("shot", "view", "toy"), st
+                key = f"toy_{name}" if kind == "toy" else name
+                if kind == "view":
+                    assert key in VIEWS, f"unknown view {key}"
+                else:
+                    assert key in CAPTURE, f"unknown shot {key}"
+                WORLD_STEPS.append({"kind": kind, "name": key})
+            items.append({"vis": "world", "from": start, "n": len(parts) - 1})
+        elif vis in ("chart", "widget", "video"):
+            key = f"{vis}:{parts[1]}"
+            DOMVIS.setdefault(key, parts[1])
+            items.append({"vis": key, "from": 0, "n": 1})
+        elif len(parts) > 2 and parts[1] == "scrub":
+            CUSTOM.add(vis)
+            items.append({"vis": vis, "from": 0, "n": int(parts[2]), "scrub": True})
+        else:
+            CUSTOM.add(vis)
+            a, _, b = parts[1].partition("-")
+            items.append({"vis": vis, "from": int(a), "n": int(b or a) - int(a) + 1})
+    return items
 
-SHORT = ["Factorio", "Overview", "Numbered wires", "Tokens", "Embeddings", "Attention", "MLP and RMSNorm",
-         "Next token", "Back to letters", "The clock", "Training", "Proof", "Building it", "Scaling up",
-         "Learning in-game"]
-toc_html = '<a href="#top" data-id="top">Start</a>' + "".join(
-    f'<a href="#{i}" data-id="{i}">{SHORT[n]}</a>' for n, (i, t) in enumerate(B.toc))
 
-hero = f"""<section class="sec hero" data-num="00" id="s-top"><h2 id="top" class="sr">Start</h2>
-<div class="kicker">A GPT made of Factorio combinators</div>
-<h1>I built an 8.5-million-parameter GPT out of Factorio combinators</h1>
-<p class="lede">No mods. No Space Age. No scripts doing the math. 100,093 vanilla entities that form a real transformer, with a tokenizer, attention, a KV cache and a screen, and that chat back. A smaller sibling even trains itself inside the game.</p>
-<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt for v3"><button type="submit">Run it on the machine</button></form>
-<figure class="mapview" data-view="world"></figure>
-<div class="tiles">{B.tiles_html}</div>
-<figure class="vid"><video src="assets/video/chat_v3_joke.mp4" data-w="1920" data-h="300" data-poster="assets/video/chat_v3_joke.jpg" muted loop playsinline preload="none"></video><figcaption>v3's screen, answering <span class="prompt">"TELL ME A JOKE"</span>. Time-lapse: 137 seconds of game time in 13 seconds. The prompt is fed in one letter per step; the reply comes out one token (about 3 letters) per step.</figcaption></figure>
-</section>"""
+EDIT = os.environ.get("FG_EDIT") == "1"   # edit mode (edit_server.py): mark each piece of text with its source
 
-# ---- page code: hashed URLs (?v=) for the stylesheets and every module, via an import map
-CODE = ["app/base.css", "app/layout.css", "app/main.mjs", "app/stage.mjs", "app/widgets.mjs",
-        "machine/machine.mjs", "machine/engine.mjs"]
-ver = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest()[:10] for f in CODE}
+
+def ed(html, file, old, val=None):
+    """Edit mode: tag the first element of html with where its text comes from (file, the exact source, the part to edit)."""
+    if not EDIT:
+        return html
+    a = f' data-ef="{H.escape(file)}" data-eo="{H.escape(old)}" data-ev="{H.escape(old if val is None else val)}"'
+    return re.sub(r"^(\s*<[a-z0-9]+)", lambda m: m.group(1) + a, html, count=1)
+
+
+
+
+def scene_text(body, pq=False):
+    """The page shows only a scene's prose: images, tables, videos, captions and widget comments are markdown-only."""
+    keep, skip_caption = [], False
+    for line in body.split("\n"):
+        s = line.strip()
+        if s.startswith(("![", "|", "<video", "<!--", "---")):
+            skip_caption = s.startswith(("![", "<video"))
+            continue
+        if skip_caption and re.fullmatch(r"\*[^*].*\*", s):
+            skip_caption = False
+            continue
+        if s:
+            skip_caption = False
+        keep.append(line)
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", "\n".join(keep)) if b.strip()]
+    out = "\n".join(ed(B.md_html(b), "factoriogpt.md", b) for b in blocks)
+    for q in QUOTED:
+        cls = "prompt pq" if pq and q == "TELL ME A JOKE" else "prompt"   # pq: the attention scene follows the reader's prompt
+        out = re.sub(r'(?<![\w>])"' + re.escape(q) + '"', f'“<span class="{cls}">{q}</span>”', out)
+    return out
+
+
+def glance(block):
+    """The appendix: its table as a grid of figures."""
+    rows = re.findall(r"^\| (?!---)([^|]+?) \| ([^|]+?) \|$", block, flags=re.M)
+    cells = "".join(f'<div class="g"><div class="k">{H.escape(k)}</div><div class="v">{B.md_html(v).removeprefix("<p>").removesuffix("</p>")}</div></div>'
+                    for k, v in rows if k.strip())
+    title = re.search(r"<summary><b>(.*?)</b></summary>", block).group(1)
+    return f'<div class="flow"><div class="glance"><div class="gt">{H.escape(title.split(": ")[-1].capitalize())}</div>{cells}</div></div>'
+
+
+def deep_dive(block):
+    if "at a glance" in block.lower():
+        return glance(block)
+    h = B.md_html(block.replace("<details>", '<details markdown="1">'))
+    if EDIT:   # each plain paragraph of a deep dive, editable in place
+        inner = re.sub(r"^<details>\s*<summary>.*?</summary>|</details>\s*$", "", block.strip(), flags=re.S)
+        for par in re.split(r"\n\s*\n", inner):
+            par = par.strip()
+            if not par or par[0] in "|<-!`*" or par[:2].isdigit() or "\n" in par and par.lstrip()[0] in "|-":
+                continue
+            ph = B.md_html(par)
+            if ph.startswith("<p>") and h.count(ph) == 1:
+                h = h.replace(ph, ed(ph, "factoriogpt.md", par), 1)
+    h = re.sub(r"<p>\s*<img [^>]*>\s*</p>", "", h)                       # hand-drawn figures: markdown edition only
+    h = re.sub(r"<img [^>]*>", "", h)
+    if "<img" in block:
+        h = re.sub(r"<p><em>[^<]*</em></p>", "", h)
+    return f'<div class="flow">{h}</div>'
+
+
+sections, toc = [], ['<a class="s" href="#top" data-sec="top" data-scene="top">Start</a>']
+for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
+    head, _, body = chunk.partition("\n")
+    m = re.match(r"(\d+)\. (.*)", head.strip())
+    num, stitle = int(m.group(1)), m.group(2)
+    sid = slug(f"{num}-{stitle}")
+    out, links = [], []
+    for k, sc in enumerate(re.split(r"^### ", body, flags=re.M)[1:]):
+        heading, _, sbody = sc.partition("\n")
+        heading = heading.strip()
+        marker = re.search(r"<!-- scene: (.*?) -->", sbody)
+        assert marker, f"scene without a marker: {heading}"
+        notext = "; notext" in marker.group(1)
+        items = parse_items(marker.group(1).replace("; notext", ""))
+        total = sum(1 if it.get("scrub") else it["n"] for it in items)
+        height = items[0]["n"] if items[0].get("scrub") else total
+        dives = re.findall(r"<details>.*?</details>", sbody, flags=re.S)   # <details data-md>: the markdown edition's copy of a deep-dive scene
+        prose = re.sub(r"<details( data-md)?>.*?</details>", "", sbody, flags=re.S)
+        scid = f"{sid}--{slug(heading)}"
+        kicker = ""
+        pq = any(it["vis"] == "attn" for it in items)
+        out.append(f'<div class="scene{" notext" if notext else ""}" id="{scid}" data-sec="{sid}" data-items=\'{json.dumps(items)}\' style="--n:{height}">'
+                   + (f'<div class="pin"><h3 class="sr">{H.escape(heading)}</h3></div></div>' if notext else
+                   f'<div class="pin">{kicker}{ed(f"<h3>{H.escape(heading)}</h3>", "factoriogpt.md", f"### {heading}" + chr(10) + marker.group(0), heading)}{scene_text(prose, pq)}</div></div>'))
+        out.extend(deep_dive(d) for d in dives)
+        links.append(f'<a href="#{scid}" data-scene="{scid}">{H.escape(heading)}</a>')
+    # contents: the section (jumps to its first scene); its scenes show while it is the current one
+    toc.append(f'<a class="s" href="{links[0].split(chr(34))[1]}" data-sec="{sid}" data-scene="{links[0].split(chr(34))[3]}">{SHORT[num]}</a>'
+               + (f'<div class="sub" data-sec="{sid}">{"".join(links)}</div>' if len(links) > 1 else ""))
+    sections.append(f'<section class="sec" id="{sid}">{"".join(out)}</section>')
+
+# ---- the visuals' DOM layers (charts, widgets, videos), moved into the panel by the page
+VIDEO_TITLE = {"chat_v3_realtime": "real time · “DO YOU LIKE IRON?”", "trainer_learning": "the trainer learning, from scratch to step 4,500", "flyover_v3": "fly-over: keyboard to output head"}
+
+
+def video_tag(name):
+    sm = f' data-sm="assets/video/{name}.sm.mp4"' if (ROOT / "assets" / "video" / f"{name}.sm.mp4").exists() else ""
+    w, h = Image.open(ROOT / "assets" / "video" / f"{name}.jpg").size
+    return (f'<video src="assets/video/{name}.mp4"{sm} data-poster="assets/video/{name}.jpg" data-w="{w}" data-h="{h}" '
+            f'muted loop playsinline preload="none"></video>')
+
+
+layers = []
+for key, name in DOMVIS.items():
+    kind = key.split(":")[0]
+    inner = B.chart_svg(name) if kind == "chart" else {"tokenizer": B.TOKW, "attention": B.ATTW}.get(name, "") if kind == "widget" else video_tag(name)
+    title = VIDEO_TITLE.get(name, "") if kind == "video" else ""
+    layers.append(f'<div class="vlayer {kind}l" data-vis="{key}" data-title="{H.escape(title)}">{inner}</div>')
+
+# ---- meta: everything the visuals need about the world
+shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.jpg").exists()} for n in CAPTURE}
+meta = {"shots": shots, "V3": V3, "WORLD": WORLD, "regions": REGIONS, "bounds": BOUNDS, "builds": BUILDS,
+        "views": VIEWS, "viewTitles": VIEW_TITLE, "worldSteps": WORLD_STEPS, "custom": sorted(CUSTOM),
+        "hero": {"video": video_tag("chat_v3_joke")}}
 (ROOT / "assets" / "app").mkdir(parents=True, exist_ok=True)
+meta_json = json.dumps(meta, separators=(",", ":"), ensure_ascii=False)
+(ROOT / "assets" / "app" / "meta.json").write_text(meta_json)
 data_json = json.dumps(B.data, separators=(",", ":"))
 (ROOT / "assets" / "app" / "data.json").write_text(data_json)
-ver["data"] = hashlib.sha256(data_json.encode()).hexdigest()[:10]
-meta["_data"] = f"assets/app/data.json?v={ver['data']}"
+
+# scene data (real numbers, default prompt)
+r = subprocess.run(["node", str(ROOT / "scenes_export.mjs")], capture_output=True, text=True)
+assert r.returncode == 0, "scenes_export.mjs failed:\n" + r.stderr
+print(r.stdout.strip().split("\n")[-1])
+scenes_json = (ROOT / "assets" / "app" / "scenes.json").read_bytes()
+
+# ---- page code: hashed URLs (?v=) for the stylesheets and every module, via an import map
+CODE = (["app/base.css", "app/machine.css", "app/scroll/page.css"]
+        + sorted(str(p.relative_to(ROOT)) for p in (ROOT / "app" / "scroll").rglob("*.mjs") if p.name != "test.mjs")
+        + ["app/stage.mjs", "app/widgets.mjs", "machine/machine.mjs", "machine/engine.mjs"])
+ver = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest()[:10] for f in CODE}
+for k, b in (("data", data_json.encode()), ("meta", meta_json.encode()), ("scenes", scenes_json)):
+    ver[k] = hashlib.sha256(b).hexdigest()[:10]
+# the old map component hosts "Ask v3" (app/stage.mjs) and wants these under its own names
+host = {"_data": f"assets/app/data.json?v={ver['data']}", "_v3": V3, "_world": WORLD, "_regions": REGIONS, "_bounds": BOUNDS,
+        "_builds": BUILDS, "world_context": {"rect": world_rect("world_context")}}
+urls = {"meta": f"assets/app/meta.json?v={ver['meta']}", "scenes": f"assets/app/scenes.json?v={ver['scenes']}", "data": host["_data"]}
 importmap = {"imports": {f"./{f}": f"./{f}?v={ver[f]}" for f in CODE if f.endswith(".mjs")}}
 css_links = "\n".join(f'<link rel="stylesheet" href="{f}?v={ver[f]}">' for f in CODE if f.endswith(".css"))
 
+H1 = "I built an 8.5-million-parameter GPT out of Factorio combinators"
+BYLINE = "November 2026"
+# the opening: the title, then the in-game screen answering, then the prompt
+hero = f"""<header class="top" id="top">
+{ed(f'<h1>{H1}</h1>', "build_site.py", H1)}
+{ed(f'<div class="byline">{BYLINE}</div>', "build_site.py", BYLINE)}
+<div class="hfig">
+<figure id="hscreen"><div class="hvid">{video_tag("chat_hero").replace('preload="none"', 'autoplay preload="metadata"').replace(' data-poster=', ' poster=')}</div></figure>
+<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it <span aria-hidden="true">→</span></button></form>
+</div>
+</header>"""
+
 TITLE = "I built an 8.5M-parameter GPT out of Factorio combinators"
-DESC = ("A real transformer with attention, a BPE tokenizer and a KV cache, built from 100,093 vanilla Factorio "
-        "entities and checked bit-for-bit. A smaller sibling trains itself inside the game.")
-html = f"""<!doctype html>
+DESC = ("A real transformer with attention, a KV cache and a 768-token BPE vocabulary, built from 100,093 vanilla Factorio "
+        "entities and checked bit-for-bit against a reference. A smaller sibling trains itself inside the game.")
+MACHINE = """<div class="game" id="game">
+  <canvas id="cam" role="img" aria-label="The Factorio world"></canvas>
+  <div class="ann" id="ann"></div>
+  <div class="ctl"><button class="back" type="button" title="Back to this part">↺ back</button><button class="zout" type="button" aria-label="Zoom out">−</button><button class="zin" type="button" aria-label="Zoom in">+</button><a id="gopen" href="#" target="_blank" rel="noopener" title="Open the screenshot full size" aria-label="Open the screenshot full size">↗</a></div>
+  <button class="gclose" type="button" aria-label="Close">✕</button>
+  <div class="diag empty" id="diag" hidden></div>
+</div>
+<div class="machine" id="machine" role="dialog" aria-label="The model, running your prompt">
+  <div class="m-top"><div class="m-title"><span id="m-status" aria-live="polite"></span><small id="m-sub"></small><button id="m-skip" type="button" hidden>Fast-forward to the reply</button></div>
+  <div class="m-ctl"><div class="m-seg" role="group" aria-label="Speed"><button type="button" data-s="1">1×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button></div><button type="button" id="m-pause" aria-label="Pause">❚❚</button><button type="button" id="m-follow">Follow</button><button type="button" id="m-details">Details</button><button type="button" id="m-close" aria-label="Close">✕</button></div></div>
+  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#ffb040"></i>positive value</span><span><i style="background:#56a6ff"></i>negative value</span><span><i style="background:#ffec96"></i>attention weight</span><span><i style="background:#ffd6aa"></i>KV-cache write</span><span><i style="background:#78ff96"></i>chosen token</span><span class="m-lnote">brighter = bigger · each light is one combinator, on the tick it settles · <span class="hv">hover</span><span class="tp">tap</span> one when zoomed in</span></div></div></div>
+  <div class="m-tip" id="m-tip" hidden></div>
+</div>"""
+
+page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -192,7 +380,7 @@ html = f"""<!doctype html>
 <meta name="theme-color" content="#fbfbfb">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
-<meta property="og:description" content="No mods. 100,093 entities. A real BPE tokenizer. Every reply verified bit for bit.">
+<meta property="og:description" content="No mods. 100,093 entities. A 768-token BPE vocabulary. Tested replies match a bit-exact reference.">
 <meta property="og:image" content="assets/shots/v3_og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1b19'/%3E%3Crect x='7' y='12' width='18' height='8' rx='1.5' fill='%23f2c94c'/%3E%3C/svg%3E">
@@ -201,35 +389,25 @@ html = f"""<!doctype html>
 </head>
 <body>
 <a class="skip" href="#askin">Skip to the article</a>
-<main class="split">
-<nav id="toc" aria-label="Contents">{toc_html}</nav>
-<article id="text">
 {hero}
-{body}
-<footer>FactorioGPT · Factorio 2.1, base game · All numbers on this page come from the build's logs, measurements and verification runs. Screenshots and videos are captured in-game.</footer>
-</article>
-<aside id="stage" aria-label="In the game, and on the drawing">
-  <div class="game" id="game">
-    <canvas id="cam" role="img" aria-label="The Factorio world, at the part the text is about"></canvas>
-    <div class="ann" id="ann"></div>
-    <div class="ctl"><button class="back" type="button" title="Back to this part">↺ back</button><button class="zout" type="button" aria-label="Zoom out">−</button><button class="zin" type="button" aria-label="Zoom in">+</button><a id="gopen" href="#" target="_blank" rel="noopener" title="Open the screenshot full size" aria-label="Open the screenshot full size">↗</a></div>
-    <button class="gclose" type="button" aria-label="Close">✕</button>
-  </div>
-  <div class="diag empty" id="diag"></div>
-</aside>
+<div class="pv">
+<nav id="toc" aria-label="Contents">{"".join(toc)}</nav>
+<main id="flow">
+{"".join(sections)}
+<footer>FactorioGPT · Factorio 2.1, base game · All numbers on this page come from the build's logs, measurements and verification runs, or are computed by the bit-exact reference of the model. Screenshots and videos are captured in-game.</footer>
 </main>
-<button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">Contents</button>
-<div class="machine" id="machine" role="dialog" aria-label="v3, running your prompt">
-  <div class="m-top"><div class="m-title"><span id="m-status" aria-live="polite"></span><small id="m-sub"></small><button id="m-skip" type="button" hidden>Fast-forward to the reply</button></div>
-  <div class="m-ctl"><div class="m-seg" role="group" aria-label="Speed"><button type="button" data-s="1">1×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button></div><button type="button" id="m-pause" aria-label="Pause">❚❚</button><button type="button" id="m-follow">Follow</button><button type="button" id="m-details">Details</button><button type="button" id="m-close" aria-label="Close">✕</button></div></div>
-  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#ffb040"></i>positive value</span><span><i style="background:#56a6ff"></i>negative value</span><span><i style="background:#ffec96"></i>attention weight</span><span><i style="background:#ffd6aa"></i>KV-cache write</span><span><i style="background:#78ff96"></i>chosen token</span><span class="m-lnote">brighter = bigger · each light is one real combinator, on the tick it settles · <span class="hv">hover</span><span class="tp">tap</span> one when zoomed in</span></div></div></div>
-  <div class="m-tip" id="m-tip" hidden></div>
+<aside id="stage" aria-label="The scene for the text"><div class="panel"><div class="ttl" aria-live="polite"></div></div></aside>
 </div>
+<button id="tocbtn" type="button" aria-controls="toc" aria-expanded="false">Contents</button>
+<div id="visdom" hidden>{"".join(layers)}</div>
+{MACHINE}
 <div id="tip" role="tooltip"></div>
-<script type="application/json" id="meta">{json.dumps(meta, separators=(",", ":"), ensure_ascii=False)}</script>
-<script type="module" src="./app/main.mjs?v={ver['app/main.mjs']}"></script>
+<script type="application/json" id="meta">{json.dumps(host, separators=(",", ":"))}</script>
+<script type="application/json" id="urls">{json.dumps(urls)}</script>
+<script type="module" src="./app/scroll/main.mjs?v={ver['app/scroll/main.mjs']}"></script>{'<script type="module" src="./app/edit.mjs"></script>' if EDIT else ''}
 </body>
 </html>"""
-(ROOT / "index.html").write_text(html)
-print(f"wrote {ROOT / 'index.html'} ({len(html) / 1e3:.0f} kB) · annotated shots: "
-      f"{sum(1 for n in CAPTURE if ANNF.get(n))}/{len(CAPTURE)} · map tiles: {'yes' if pyr else 'no (fallback pictures)'}")
+(ROOT / "index.html").write_text(page)
+n_scenes = page.count('class="scene')
+print(f"wrote {ROOT / 'index.html'} ({len(page) / 1e3:.0f} kB) · {n_scenes} scenes · world steps {len(WORLD_STEPS)} · "
+      f"layers {len(DOMVIS)} · custom {sorted(CUSTOM)} · map tiles: {'yes' if pyr else 'no'}")

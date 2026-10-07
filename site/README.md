@@ -2,11 +2,12 @@
 
 | File | What |
 |---|---|
-| `index.html` | the web page (built; don't edit by hand) |
-| `factoriogpt.md` | the article, also published as a plain Markdown blog post (charts as SVG images, videos as `<video>` tags) |
-| `build_site.py` | builds `index.html`: layout, labels over the screenshots, phone copies of the images, hashed code URLs |
-| `build_html.py` | the content step: `factoriogpt.md` to HTML (figures, inline charts, widgets, their data) |
-| `app/` | page code, plain CSS and ES modules: `main.mjs` (entry), `stage.mjs` (map camera, scroll-driven stage, phone layout), `widgets.mjs` (chart tooltips, tokenizer, attention explorer), `base.css`, `layout.css` |
+| `index.html` | the web page (built; don't edit by hand): scroll scenes, see Layout |
+| `factoriogpt.md` | the article: sections (`## N.`) of scenes (`### Heading` + `<!-- scene: … -->` + short text). Also published as a plain Markdown post; its images, tables and videos are for that edition (the page shows the scenes' visuals instead) |
+| `build_site.py` | builds `index.html` from the scenes, `assets/app/meta.json` (screenshots, views, world steps), phone copies of the images, hashed code URLs; runs `scenes_export.mjs` |
+| `scenes_export.mjs` | the scenes' real numbers (`assets/app/scenes.json`): runs every `app/scroll/data/*.mjs` on the bit-exact engine |
+| `build_html.py` | content helpers: markdown to HTML, inline charts, the widgets' markup and data |
+| `app/` | `scroll/` (the page: `main.mjs` entry, `scroll.mjs` scene engine, `kit.mjs` drawing kit, `world.mjs` map tiles, `scenes/*.mjs` one visual each, `scenes/worldcam.mjs` the world camera, `data/*.mjs` their numbers, `page.css`), `stage.mjs` + `machine.css` (the full-screen map that hosts Ask v3), `widgets.mjs`, `base.css`. `test.html?vis=NAME` shows one visual step by step |
 | `machine/` | "Ask v3": `engine.mjs` (bit-exact port of `fgpt/intsim.py`), `machine.mjs` (lights the real build tick by tick), `export_machine.py` (writes `assets/machine/`), Node tests |
 | `data/annotations.json` | labels over the screenshots: boxes in world tiles from real entity positions, text from each entity's settings |
 | `assets/shots/` | in-game screenshots (4096+ px JPEG); `sm/` has 1280 px WebP copies for phones (made by `build_site.py`) |
@@ -19,13 +20,11 @@
 
 ## Layout
 
-Wide screens (900 px and up): contents | text | a sticky stage. The stage has the game on top (one canvas camera
-over the real world map, flying between screenshots placed at their exact world positions, with mono labels) and
-the drawing, chart or widget for the same passage below. Scrolling the text drives both.
-
-Phones: one column. Figures stay in the text; screenshots show numbered labels with a legend (tap one to
-spotlight it) and open full screen in the same camera, where you can pan and pinch down to single combinators.
-Charts switch to their phone versions. "Ask v3" runs full screen, following the activity.
+Wide screens: contents | text | panel. Each scene's short text stays pinned while you scroll through it; the scroll
+position picks a step of its visual in the panel, and each step builds in (and unbuilds when you scroll back).
+Visuals are drawn in code from real numbers (the bit-exact engine), or are the real world (one camera flying between
+the in-game screenshots), charts, the two widgets, or videos. Deep dives sit between scenes and widen over the panel
+when opened. Phones: the panel is pinned on top and the text scrolls under it. "Ask v3" opens the full-screen machine.
 
 ## Build
 
@@ -35,7 +34,7 @@ Charts switch to their phone versions. "Ask v3" runs full screen, following the 
 PYTHONPATH=. .venv/bin/python site/drawings/export_data.py   # real numbers for the drawings
 (cd site/drawings && npm install && npm run build)          # hand-drawn figures
 .venv/bin/python site/machine/export_machine.py              # weights + layout for "Ask v3"
-.venv/bin/python site/build_site.py   # index.html
+.venv/bin/python site/build_site.py   # index.html, meta.json, scenes.json
 ```
 
 Preview: the page uses ES modules and fetches its data, so serve the folder instead of opening the file:

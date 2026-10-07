@@ -12,20 +12,20 @@
 <rect class="bg" width="400" height="284"/>
 <text class="t1 ttl" x="0" y="24" font-size="17.5">Game ticks per step (one token)</text>
 <text class="t2 ttl" x="0" y="45" font-size="13" font-style="italic">60 ticks = 1 second at normal speed</text>
-<text class="t2" x="110" y="103.0" font-size="11" text-anchor="end">v0</text>
-<rect class="s1" x="120" y="91" width="39.1" height="16" data-tip="v0||52"/>
+<text class="t2" x="110" y="103.0" font-size="11" text-anchor="end">prototype</text>
+<rect class="s1" x="120" y="91" width="39.1" height="16" data-tip="prototype||52"/>
 <text class="t1" x="167.1" y="103.0" font-size="11">52</text>
-<text class="t2" x="110" y="133.0" font-size="11" text-anchor="end">v1 (chars)</text>
-<rect class="s1" x="120" y="121" width="111.4" height="16" data-tip="v1 (chars)||148"/>
+<text class="t2" x="110" y="133.0" font-size="11" text-anchor="end">1M · letters</text>
+<rect class="s1" x="120" y="121" width="111.4" height="16" data-tip="1M · letters||148"/>
 <text class="t1" x="239.4" y="133.0" font-size="11">148</text>
-<text class="t2" x="110" y="163.0" font-size="11" text-anchor="end">v3 (chars)</text>
-<rect class="s1" x="120" y="151" width="207.7" height="16" data-tip="v3 (chars)||276"/>
+<text class="t2" x="110" y="163.0" font-size="11" text-anchor="end">8.5M · letters</text>
+<rect class="s1" x="120" y="151" width="207.7" height="16" data-tip="8.5M · letters||276"/>
 <text class="t1" x="335.7" y="163.0" font-size="11">276</text>
-<text class="t2" x="110" y="193.0" font-size="11" text-anchor="end">v1</text>
-<rect class="s1" x="120" y="181" width="119.7" height="16" data-tip="v1||159"/>
+<text class="t2" x="110" y="193.0" font-size="11" text-anchor="end">1M · tokens</text>
+<rect class="s1" x="120" y="181" width="119.7" height="16" data-tip="1M · tokens||159"/>
 <text class="t1" x="247.7" y="193.0" font-size="11">159</text>
-<text class="t2" x="110" y="223.0" font-size="11" text-anchor="end">v3</text>
-<rect class="s1" x="120" y="211" width="216.0" height="16" data-tip="v3||287"/>
+<text class="t2" x="110" y="223.0" font-size="11" text-anchor="end">8.5M · tokens</text>
+<rect class="s1" x="120" y="211" width="216.0" height="16" data-tip="8.5M · tokens||287"/>
 <text class="t1" x="344.0" y="223.0" font-size="11">287</text>
 <text class="t2" x="110" y="253.0" font-size="11" text-anchor="end">trainer</text>
 <rect class="s1" x="120" y="241" width="47.4" height="16" data-tip="trainer||63"/>
