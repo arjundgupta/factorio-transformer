@@ -10,7 +10,7 @@ It chats with a real **BPE tokenizer** like production LLMs, and a second, small
 | **v0** (proof) | 17K | 2.2K | ~1 char/s | character-level; matches the integer simulator bit-for-bit |
 | **v1** (chat) | 1.0M | 22.2K | ~0.9 s/char | 768-token BPE tokenizer, 4 layers |
 | **trainer** (in-game learning) | 3K | 9.4K | ~1 SGD step/s | learns Factorio words from a ROM |
-| **v3** (scale-up) | **8.48M** | **100.1K** | ~1.6 s/char | 768-token BPE tokenizer, 8 layers; bigger than the previous 6.4M-param Factorio GPT, base game only |
+| **v3** (scale-up) | **8.48M** | **100.1K** | ~1.6 s/char | 768-token BPE tokenizer, 8 layers, base game only |
 
 The first chat builds were character-level (v1: 815K params, v3: 8.07M). Their blueprints are kept as
 `blueprints/factoriogpt_v1.txt` / `factoriogpt_v3.txt` (v3 is gitignored for size).

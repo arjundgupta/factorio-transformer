@@ -51,30 +51,31 @@ body = re.sub(r'<p><img alt="([^"]*)" src="(assets/shots/[^"]+)" ?/?></p>', shot
 
 def drawing(m):
     alt, src, note = m.group(1), m.group(2), m.group(3)
+    cap = f"<figcaption>{note}</figcaption>" if note else ""
     return (f'<figure class="drawing"><a href="{src}" target="_blank" rel="noopener"><img loading="lazy" alt="{alt}" src="{src}"></a>'
-            f'<figcaption><span class="lbl">On the drawing</span>{note}</figcaption></figure>')
+            f'{cap}</figure>')
 
 
-# hand-drawn mechanism figures (site/drawings): image + its "On the drawing" note
-body = re.sub(r'<p><img alt="([^"]*)" src="(assets/drawings/[^"]+)" ?/?></p>\s*<p><em>On the drawing: (.*?)</em></p>', drawing, body, flags=re.S)
+# hand-drawn mechanism figures (site/drawings): image + an optional key to its colours
+body = re.sub(r'<p><img alt="([^"]*)" src="(assets/drawings/[^"]+)" ?/?></p>(?:\s*<p><em>(.*?)</em></p>)?', drawing, body, flags=re.S)
 body = re.sub(r'(?:<p>)?<video ([^>]*)></video>(?:</p>)?\s*<p><em>(.*?)</em></p>',
               lambda m: f'<figure class="vid"><video {m.group(1)}></video><figcaption>{m.group(2)}</figcaption></figure>', body, flags=re.S)
 
 TOKW = """
 <div class="widget" id="tokw">
-  <div class="wh"><b>Try the tokenizer</b><span>the real 768-token vocabulary, running in your browser</span></div>
+  <div class="wh"><b>Try the tokenizer</b></div>
   <input id="tokin" value="WHY DID THE BELT STOP? IT WAS TIRED!" maxlength="200" aria-label="Text to tokenize" spellcheck="false">
   <div id="tokout" class="chips" aria-live="polite"></div>
   <div id="tokstat" class="wstat"></div>
-  <div id="tokinfo" class="winfo">Hover or tap a token to see the Factorio signal it travels on.</div>
+  <div id="tokinfo" class="winfo">Hover or tap a token to see its Factorio signal.</div>
 </div>"""
 
 ATTW = """
 <div class="widget" id="attw">
-  <div class="wh"><b>Attention inside v3</b><span>while answering "TELL ME A JOKE" (bit-exact reference)</span></div>
+  <div class="wh"><b>Attention inside v3</b></div>
   <div class="ctrls"><div class="pills" id="attL" role="group" aria-label="Layer"><span class="k">Layer</span></div><div class="pills" id="attH" role="group" aria-label="Head"><span class="k">Head</span></div></div>
   <div class="attwrap"><canvas id="attc" role="img" aria-label="Attention heatmap"></canvas></div>
-  <div id="attinfo" class="winfo">Each row is a token being processed; each column is an earlier token. Brighter = more attention.</div>
+  <div id="attinfo" class="winfo">Rows: the token being read. Columns: earlier tokens. Brighter: more attention.</div>
 </div>"""
 
 body = body.replace("<!-- widget:tokenizer -->", TOKW).replace("<p><!-- widget:tokenizer --></p>", TOKW)
@@ -97,7 +98,7 @@ data = {
     "att": F["attention_example"],
 }
 
-tiles = [("8,483,616", "parameters (the previous Factorio record was 6.4M)"),
+tiles = [("8,483,616", "parameters, 8 layers, width 288"),
          ("100,093", "vanilla entities and 205,349 wires"),
          ("768", "BPE tokens: replies in ~3× fewer steps than letter by letter"),
          ("287", "game ticks per token (4.8 s at normal speed)"),

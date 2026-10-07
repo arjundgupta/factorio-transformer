@@ -32,7 +32,7 @@ for p in re.split(r'(?=<h2 id=")', B.body):
     if m:
         p = re.sub(r"\s*<hr\s*/?>\s*$", "", p.strip())
         secs.append(f'<section class="sec" data-num="{m.group(2)}" id="s-{m.group(1)}">{p}</section>')
-assert len(secs) == 17, len(secs)
+assert len(secs) == 15, len(secs)
 
 # ---- where each screenshot was taken (harness/hq_capture.py FRAMES): centre x, y in tiles, zoom, capture w, h
 CAPTURE = {
@@ -136,15 +136,24 @@ body = re.sub(r'<img loading="lazy" alt="[^"]*" src="(assets/shots/[^"]+\.jpg)">
 # videos play only while on screen (stage.mjs / main.mjs), so the page doesn't download all of them up front
 body = re.sub(r"<video ([^>]*?)autoplay ([^>]*)>", r'<video \1\2 preload="none">', body)
 body = re.sub(r'(<video [^>]*?)poster="', r'\1data-poster="', body)
+# videos carry their size (from the poster frame), so the stage can shape its card before the video loads
+def _vsize(m):
+    from PIL import Image
+    poster = ROOT / m.group(2)
+    if not poster.exists():
+        return m.group(0)
+    w, h = Image.open(poster).size
+    return f'{m.group(1)}data-w="{w}" data-h="{h}" data-poster="{m.group(2)}"'
+body = re.sub(r'(<video [^>]*?)data-poster="([^"]+)"', _vsize, body)
 # phones get a 960 px encode of the heavy videos (assets/video/*.sm.mp4) where there is one
 body = re.sub(r'<video src="(assets/video/([\w]+)\.mp4)"', lambda m: m.group(0) + (
     f' data-sm="assets/video/{m.group(2)}.sm.mp4"' if (ROOT / "assets" / "video" / f"{m.group(2)}.sm.mp4").exists() else ""), body)
 # drawings load as their passage comes up (stage.mjs reveal); the browser would otherwise fetch all 13 at once
 body = re.sub(r'(<figure class="drawing"><a [^>]*><img loading="lazy" alt="[^"]*") src="', r'\1 data-src="', body)
 
-SHORT = ["Overview", "The rules", "Numbered wires", "Tokens", "Embeddings", "Attention", "MLP and RMSNorm",
+SHORT = ["Factorio", "Overview", "Numbered wires", "Tokens", "Embeddings", "Attention", "MLP and RMSNorm",
          "Next token", "Back to letters", "The clock", "Training", "Proof", "Building it", "Scaling up",
-         "Learning in-game", "What went wrong", "What's next"]
+         "Learning in-game"]
 toc_html = '<a href="#top" data-id="top">Start</a>' + "".join(
     f'<a href="#{i}" data-id="{i}">{SHORT[n]}</a>' for n, (i, t) in enumerate(B.toc))
 
@@ -153,12 +162,9 @@ hero = f"""<section class="sec hero" data-num="00" id="s-top"><h2 id="top" class
 <h1>I built an 8.5-million-parameter GPT out of Factorio combinators</h1>
 <p class="lede">No mods. No Space Age. No scripts doing the math. 100,093 vanilla entities that form a real transformer, with a tokenizer, attention, a KV cache and a screen, and that chat back. A smaller sibling even trains itself inside the game.</p>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt for v3"><button type="submit">Run it on the machine</button></form>
-<p class="ask-note">Your prompt goes through the real v3, combinator by combinator, at game speed. Up to 31 characters (v3 has 31 keys): A to Z, 0 to 9, space and . ? !</p>
-<p class="explore-hint"><span class="w">This is the actual world. Drag the map to look around and pinch or ⌘-scroll to zoom in until you can read single combinators.</span><span class="n">This is the actual world. Tap the map to open it, then drag and pinch to zoom in until you can read single combinators.</span></p>
 <figure class="mapview" data-view="world"></figure>
 <div class="tiles">{B.tiles_html}</div>
-<p>This is the whole build, end to end. Each section explains one part of a GPT twice: first how it works in a normal GPT, then how I built it out of combinators. If you train models for a living, open the <b>Deep dive</b> boxes; they have the exact integer math.</p>
-<figure class="vid"><video src="assets/video/chat_v3_joke.mp4" data-poster="assets/video/chat_v3_joke.jpg" muted loop playsinline preload="none"></video><figcaption>v3's screen, answering <span class="prompt">"TELL ME A JOKE"</span>. Time-lapse: 137 seconds of game time in 13 seconds. The prompt is fed in one letter per step; the reply comes out one token (about 3 letters) per step.</figcaption></figure>
+<figure class="vid"><video src="assets/video/chat_v3_joke.mp4" data-w="1920" data-h="300" data-poster="assets/video/chat_v3_joke.jpg" muted loop playsinline preload="none"></video><figcaption>v3's screen, answering <span class="prompt">"TELL ME A JOKE"</span>. Time-lapse: 137 seconds of game time in 13 seconds. The prompt is fed in one letter per step; the reply comes out one token (about 3 letters) per step.</figcaption></figure>
 </section>"""
 
 # ---- page code: hashed URLs (?v=) for the stylesheets and every module, via an import map
