@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Where v3&#x27;s 8,483,616 parameters go" class="fgchart">
+<style>
+ .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
+ .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
+ .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
+ text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+</style>
+<rect class="bg" width="400" height="284"/>
+<text class="t1 ttl" x="0" y="24" font-size="17.5">Where v3&#x27;s 8,483,616 parameters go</text>
+<text class="t2 ttl" x="0" y="45" font-size="13" font-style="italic">All int8 except the Q.8 embeddings</text>
+<text class="t2" x="130" y="103.0" font-size="11" text-anchor="end">MLP</text>
+<rect class="s4" x="140" y="91" width="196.0" height="16" data-tip="MLP||5.31M"/>
+<text class="t1" x="344.0" y="103.0" font-size="11">5.31M</text>
+<text class="t2" x="130" y="133.0" font-size="11" text-anchor="end">attention (q,k,v,o)</text>
+<rect class="s4" x="140" y="121" width="98.0" height="16" data-tip="attention (q,k,v,o)||2.65M"/>
+<text class="t1" x="246.0" y="133.0" font-size="11">2.65M</text>
+<text class="t2" x="130" y="163.0" font-size="11" text-anchor="end">token embedding</text>
+<rect class="s4" x="140" y="151" width="8.2" height="16" data-tip="token embedding||221.2K"/>
+<text class="t1" x="156.2" y="163.0" font-size="11">221.2K</text>
+<text class="t2" x="130" y="193.0" font-size="11" text-anchor="end">output head</text>
+<rect class="s4" x="140" y="181" width="8.2" height="16" data-tip="output head||221.2K"/>
+<text class="t1" x="156.2" y="193.0" font-size="11">221.2K</text>
+<text class="t2" x="130" y="223.0" font-size="11" text-anchor="end">position embedding</text>
+<rect class="s4" x="140" y="211" width="2.7" height="16" data-tip="position embedding||73.7K"/>
+<text class="t1" x="150.7" y="223.0" font-size="11">73.7K</text>
+<text class="t2" x="130" y="253.0" font-size="11" text-anchor="end">norm gains</text>
+<rect class="s4" x="140" y="241" width="2.0" height="16" data-tip="norm gains||4,896"/>
+<text class="t1" x="150.0" y="253.0" font-size="11">4,896</text>
+<line class="base" x1="140" x2="140" y1="84" y2="264"/>
+</svg>

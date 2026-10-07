@@ -119,8 +119,10 @@ out["v3_params_by_part"] = {"token embedding": V * d, "position embedding": Tn *
 out["ups_bench"] = {"D=128": [[2500, 1439], [5000, 763], [12500, 437], [25000, 214]],
                     "D=512": [[2500, 606], [5000, 290], [12500, 103]]}
 
-# ---- speed: same prompt, character v3 vs tokenizer v3, measured at normal game speed (60 UPS)
-out["reply_time"] = {"prompt": "DO YOU LIKE IRON?", "v3 (chars)": 322, "v3 (tokens)": round(8356 / 60)}
+# ---- speed: same prompt, character v3 vs tokenizer v3, at normal game speed (60 UPS)
+# Tokens: measured in game, 8,356 ticks from the prompt being in to the reply finished (29 steps of 287 ticks + 33).
+# Characters: the same reply takes 58 steps of 276 ticks (fgpt.intsim.generate), plus the same 33-tick start.
+out["reply_time"] = {"prompt": "DO YOU LIKE IRON?", "v3 (chars)": round((58 * 276 + 33) / 60), "v3 (tokens)": round(8356 / 60)}
 
 # ---- trainer learning curve (integer reference; the game matches it exactly)
 h = json.loads((D / "trainer_curve.json").read_text())

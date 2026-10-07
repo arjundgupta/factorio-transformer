@@ -1,0 +1,769 @@
+{
+ "_about": "Labels over the in-game screenshots. box = [x, y, w, h] in world tiles (entity footprints read from the live world or site/assets/machine/layout.bin). c = colour name (see _colours). k = mono label, t = one-line detail (must be true of the entity's actual settings). side = where the label sits. faint = dashed outline for context parts. terms = exact phrases in the nearby text that highlight this part on hover.",
+ "_colours": {
+  "weight": "#d0bfff",
+  "resid": "#a5d8ff",
+  "key": "#ffe8cc",
+  "opt": "#ffd8a8",
+  "good": "#b2f2bb",
+  "grey": "#e9e4d8"
+ },
+ "world_context": [
+  {
+   "box": [
+    -298,
+    126,
+    516,
+    227
+   ],
+   "c": "grey",
+   "k": "v1",
+   "t": "1M-parameter GPT",
+   "side": "right",
+   "faint": true,
+   "terms": [
+    "v1"
+   ]
+  },
+  {
+   "box": [
+    -298,
+    374,
+    274,
+    267
+   ],
+   "c": "grey",
+   "k": "Trainer",
+   "t": "learns in-game, 3,040 params",
+   "side": "right",
+   "faint": true,
+   "terms": [
+    "trainer"
+   ]
+  },
+  {
+   "box": [
+    -898,
+    766,
+    1424,
+    399
+   ],
+   "c": "good",
+   "k": "v3",
+   "t": "8.5M params, 8 layers",
+   "side": "above",
+   "terms": [
+    "v3"
+   ]
+  }
+ ],
+ "v3_full": [
+  {
+   "box": [
+    -890,
+    768,
+    38,
+    48
+   ],
+   "c": "opt",
+   "k": "Keyboard, controller",
+   "t": "31 keys, 34 combinators",
+   "side": "below",
+   "terms": [
+    "The keyboard and controller"
+   ]
+  },
+  {
+   "box": [
+    -537,
+    778,
+    171,
+    286
+   ],
+   "c": "grey",
+   "k": "Layer 3 of 8",
+   "t": "171 tiles wide, like all 8",
+   "side": "below",
+   "faint": true,
+   "terms": [
+    "8 identical transformer layers"
+   ]
+  },
+  {
+   "box": [
+    -891,
+    1067,
+    80,
+    95
+   ],
+   "c": "good",
+   "k": "Screen",
+   "t": "768 cells, one letter each",
+   "side": "right",
+   "terms": [
+    "The screen"
+   ]
+  }
+ ],
+ "v3_section": [
+  {
+   "box": [
+    -782,
+    778,
+    27,
+    61
+   ],
+   "c": "resid",
+   "k": "Layer 1 softmax",
+   "t": "8 heads: max, then exp",
+   "side": "below",
+   "terms": []
+  },
+  {
+   "box": [
+    -687,
+    778,
+    75,
+    286
+   ],
+   "c": "key",
+   "k": "Layer 2 attention",
+   "t": "K, V cache + scores, 256 rows",
+   "side": "left",
+   "terms": []
+  }
+ ],
+ "v3_neuron": [
+  {
+   "box": [
+    -876,
+    780,
+    1,
+    1
+   ],
+   "c": "weight",
+   "k": "Constant combinator",
+   "t": "278 int8 weights, one row",
+   "side": "left",
+   "terms": [
+    "constant combinator next to it"
+   ]
+  },
+  {
+   "box": [
+    -875,
+    780,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Arithmetic",
+   "t": "each × each → one signal",
+   "side": "right",
+   "terms": [
+    "one arithmetic combinator"
+   ]
+  }
+ ],
+ "v3_neurons_block": [
+  {
+   "box": [
+    -876,
+    778,
+    12,
+    16
+   ],
+   "c": "resid",
+   "k": "Q · K · V neurons",
+   "t": "64 neurons, one input wire",
+   "side": "below",
+   "terms": [
+    "many of these side by side"
+   ]
+  },
+  {
+   "box": [
+    -861,
+    778,
+    2,
+    10
+   ],
+   "c": "resid",
+   "k": "Shifts >> s",
+   "t": "one per output wire",
+   "side": "right",
+   "terms": []
+  }
+ ],
+ "v3_embedding": [
+  {
+   "box": [
+    -887,
+    783,
+    1,
+    1
+   ],
+   "c": "weight",
+   "k": "Constant combinator",
+   "t": "column i of both tables",
+   "side": "left",
+   "terms": [
+    "constant combinator"
+   ]
+  },
+  {
+   "box": [
+    -886,
+    783,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Arithmetic",
+   "t": "each × each → x_i",
+   "side": "below",
+   "terms": [
+    "288 neurons"
+   ]
+  },
+  {
+   "box": [
+    -880,
+    781,
+    2,
+    13
+   ],
+   "c": "grey",
+   "k": "1/√x deciders",
+   "t": "RMSNorm, §7",
+   "side": "right",
+   "faint": true
+  }
+ ],
+ "v3_norm": [
+  {
+   "box": [
+    -880,
+    778,
+    2,
+    2
+   ],
+   "c": "resid",
+   "k": "Sum of squares",
+   "t": "each >> 4, then each ^ 2 → S",
+   "side": "right",
+   "terms": [
+    "sum of squares"
+   ]
+  },
+  {
+   "box": [
+    -880,
+    780,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Mean square",
+   "t": "S / 288 → M",
+   "side": "left",
+   "terms": [
+    "one division"
+   ]
+  },
+  {
+   "box": [
+    -880,
+    781,
+    2,
+    15
+   ],
+   "c": "grey",
+   "k": "1/√x decider bank",
+   "t": "60 deciders, M ≥ 1 … 65536",
+   "side": "left",
+   "faint": true,
+   "terms": [
+    "bank of deciders"
+   ]
+  },
+  {
+   "box": [
+    -880,
+    790,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Decider",
+   "t": "M ≥ 12 → I = −1689",
+   "side": "right",
+   "terms": [
+    "geometric buckets"
+   ]
+  }
+ ],
+ "v3_attention_kv": [
+  {
+   "box": [
+    -858,
+    788,
+    2,
+    1
+   ],
+   "c": "opt",
+   "k": "Write pulse",
+   "t": "fires at tick 13",
+   "side": "above",
+   "terms": [
+    "a pulse"
+   ]
+  },
+  {
+   "box": [
+    -855,
+    788,
+    5,
+    1
+   ],
+   "c": "key",
+   "k": "Memory cell",
+   "t": "write + hold deciders",
+   "side": "below",
+   "terms": [
+    "memory cell"
+   ]
+  },
+  {
+   "box": [
+    -847,
+    788,
+    25,
+    1
+   ],
+   "c": "resid",
+   "k": "Scores",
+   "t": "q · k, one per head",
+   "side": "above",
+   "terms": [
+    "each × each"
+   ]
+  }
+ ],
+ "v3_softmax": [
+  {
+   "box": [
+    -782,
+    780,
+    27,
+    1
+   ],
+   "c": "opt",
+   "k": "Selector · max",
+   "t": "one per head, select max",
+   "side": "above",
+   "terms": [
+    "selector combinator"
+   ]
+  },
+  {
+   "box": [
+    -782,
+    784,
+    2,
+    32
+   ],
+   "c": "grey",
+   "k": "exp staircase",
+   "t": "one column per head",
+   "side": "left",
+   "faint": true,
+   "terms": [
+    "bank of 47 decider combinators"
+   ]
+  },
+  {
+   "box": [
+    -782,
+    790,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Decider",
+   "t": "each > 1792 → +50",
+   "side": "right",
+   "terms": [
+    "each decider adds one step"
+   ]
+  }
+ ],
+ "v3_head": [
+  {
+   "box": [
+    492,
+    778,
+    2,
+    16
+   ],
+   "c": "grey",
+   "k": "Final RMSNorm",
+   "t": "same as in each layer",
+   "side": "left",
+   "faint": true,
+   "terms": [
+    "A final norm"
+   ]
+  },
+  {
+   "box": [
+    496,
+    778,
+    9,
+    16
+   ],
+   "c": "resid",
+   "k": "Output head",
+   "t": "768 neurons, 48 per block",
+   "side": "below",
+   "terms": [
+    "768 neurons"
+   ]
+  },
+  {
+   "box": [
+    506,
+    780,
+    2,
+    2
+   ],
+   "c": "good",
+   "k": "Argmax",
+   "t": "select max → one-hot",
+   "side": "right",
+   "terms": [
+    "selector combinator set to \"select max\"",
+    "A decider turns it into a one-hot"
+   ]
+  }
+ ],
+ "v3_detok": [
+  {
+   "box": [
+    510,
+    780,
+    1,
+    30
+   ],
+   "c": "weight",
+   "k": "Letter tables 1–8",
+   "t": "768, 726, 596 … 12 entries",
+   "side": "left",
+   "terms": [
+    "Eight letter tables"
+   ]
+  },
+  {
+   "box": [
+    511,
+    787,
+    2,
+    1
+   ],
+   "c": "resid",
+   "k": "Letter code",
+   "t": "token · table → K",
+   "side": "right",
+   "terms": [
+    "Dotting the committed token's one-hot"
+   ]
+  },
+  {
+   "box": [
+    511,
+    788,
+    2,
+    3
+   ],
+   "c": "good",
+   "k": "Letter bus",
+   "t": "K → screen cell at C + 3",
+   "side": "right",
+   "terms": [
+    "A letter bus"
+   ]
+  }
+ ],
+ "v3_controller": [
+  {
+   "box": [
+    -889,
+    778,
+    2,
+    2
+   ],
+   "c": "opt",
+   "k": "Clock",
+   "t": "selector reads the game tick",
+   "side": "left",
+   "terms": [
+    "selector combinator in clock mode"
+   ]
+  },
+  {
+   "box": [
+    -889,
+    782,
+    2,
+    2
+   ],
+   "c": "opt",
+   "k": "Phase",
+   "t": "(tick − start) mod 287",
+   "side": "right",
+   "terms": [
+    "counts through each step"
+   ]
+  },
+  {
+   "box": [
+    -889,
+    784,
+    2,
+    5
+   ],
+   "c": "key",
+   "k": "Position register",
+   "t": "P + 1 on each commit pulse",
+   "side": "left",
+   "terms": [
+    "position counter"
+   ]
+  },
+  {
+   "box": [
+    -889,
+    790,
+    2,
+    4
+   ],
+   "c": "opt",
+   "k": "Done flag",
+   "t": "set when the model predicts <",
+   "side": "left",
+   "terms": []
+  }
+ ],
+ "v3_keyboard": [
+  {
+   "box": [
+    -889,
+    768,
+    37,
+    1
+   ],
+   "c": "weight",
+   "k": "31 keys",
+   "t": "one character each",
+   "side": "above",
+   "terms": [
+    "31 keys"
+   ]
+  },
+  {
+   "box": [
+    -870,
+    769,
+    1,
+    2
+   ],
+   "c": "opt",
+   "k": "Length decider",
+   "t": "anything ≠ 0 → N = 1",
+   "side": "right",
+   "terms": []
+  },
+  {
+   "box": [
+    -870,
+    771,
+    1,
+    2
+   ],
+   "c": "good",
+   "k": "Key gate",
+   "t": "P = 15 → passes key 16",
+   "side": "right",
+   "terms": []
+  }
+ ],
+ "v3_power_lanes": [
+  {
+   "box": [
+    -652,
+    778,
+    12,
+    16
+   ],
+   "c": "grey",
+   "k": "Block",
+   "t": "4 slots × 16 rows",
+   "side": "left",
+   "faint": true,
+   "terms": [
+    "4-wide blocks of slots"
+   ]
+  },
+  {
+   "box": [
+    -652,
+    794,
+    12,
+    2
+   ],
+   "c": "resid",
+   "k": "Lane",
+   "t": "2 tiles between blocks",
+   "side": "below",
+   "terms": [
+    "2-tile lanes"
+   ]
+  },
+  {
+   "box": [
+    -640,
+    794,
+    2,
+    2
+   ],
+   "c": "opt",
+   "k": "Substation",
+   "t": "powers an 18 × 18 area",
+   "side": "right",
+   "terms": [
+    "1,807 substations"
+   ]
+  },
+  {
+   "box": [
+    -624,
+    776,
+    12,
+    2
+   ],
+   "c": "key",
+   "k": "Big poles",
+   "t": "relay nets too long to wire",
+   "side": "above",
+   "terms": [
+    "1,436 big electric poles"
+   ]
+  }
+ ],
+ "v3_layer0": [
+  {
+   "box": [
+    -876,
+    778,
+    93,
+    286
+   ],
+   "c": "key",
+   "k": "Attention",
+   "t": "Q, K, V + 256-row KV grid",
+   "side": "above",
+   "terms": []
+  },
+  {
+   "box": [
+    -741,
+    778,
+    31,
+    286
+   ],
+   "c": "weight",
+   "k": "MLP",
+   "t": "1,152 up, 288 down",
+   "side": "right",
+   "terms": []
+  }
+ ],
+ "trainer_full": [
+  {
+   "box": [
+    -278,
+    386,
+    72,
+    76
+   ],
+   "c": "resid",
+   "k": "Attention",
+   "t": "causal grid + its backward",
+   "side": "below",
+   "terms": [
+    "attention (including the softmax Jacobian)"
+   ]
+  },
+  {
+   "box": [
+    -206,
+    386,
+    129,
+    227
+   ],
+   "c": "weight",
+   "k": "Weight rows",
+   "t": "memory + forward + backward",
+   "side": "below",
+   "terms": [
+    "Weights live in memory cells",
+    "gradient as an outer product"
+   ]
+  },
+  {
+   "box": [
+    -77,
+    386,
+    36,
+    76
+   ],
+   "c": "good",
+   "k": "Softmax, loss",
+   "t": "p − one-hot",
+   "side": "below",
+   "terms": [
+    "softmax cross-entropy gradient"
+   ]
+  }
+ ],
+ "trainer_display": [
+  {
+   "box": [
+    -288,
+    629,
+    8,
+    1
+   ],
+   "c": "key",
+   "k": "Target",
+   "t": "word being trained",
+   "side": "below",
+   "terms": []
+  },
+  {
+   "box": [
+    -288,
+    631,
+    8,
+    1
+   ],
+   "c": "good",
+   "k": "Prediction",
+   "t": "its guess for each next letter",
+   "side": "below",
+   "terms": [
+    "predicting"
+   ]
+  }
+ ]
+}

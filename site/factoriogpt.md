@@ -5,9 +5,9 @@ description: "No mods. A real transformer with attention, a BPE tokenizer and a 
 
 # I built an 8.5-million-parameter GPT out of Factorio combinators
 
-**No mods. No Space Age. No scripts doing the math.** Just 100,093 vanilla entities: arithmetic combinators, decider combinators, constant combinators, display panels and the poles that power them. They form a real GPT-style transformer with token embeddings, 8 layers of multi-head attention, a KV cache, MLPs, RMSNorm, a BPE tokenizer and a screen.
+**No mods. No Space Age. No scripts doing the math.** Just 100,093 vanilla entities: arithmetic combinators, decider combinators, selector combinators, constant combinators, display panels and the poles that power them. They form a real GPT-style transformer with token embeddings, 8 layers of multi-head attention, a KV cache, MLPs, RMSNorm, a BPE tokenizer and a screen.
 
-You type a question into a row of constant combinators. A few minutes later, the answer appears on the display panels, a few letters at a time:
+You type a question into a row of constant combinators. A little over a minute later, the answer starts to appear on the display panels, a few letters at a time:
 
 <video src="assets/video/chat_v3_joke.mp4" poster="assets/video/chat_v3_joke.jpg" autoplay muted loop playsinline width="100%"></video>
 
@@ -17,7 +17,7 @@ You type a question into a row of constant combinators. A few minutes later, the
 |---|---|
 | **8,483,616** parameters | bigger than the previous Factorio GPT record (6.4M) |
 | **100,093** entities, **205,349** wires | 1,418 × 394 tiles of combinators |
-| **768-token BPE tokenizer** | the first in a Factorio GPT; replies are ~3× faster than letter-by-letter |
+| **768-token BPE tokenizer** | the first in a Factorio GPT; replies take ~3× fewer steps than letter by letter |
 | **287 ticks per token** | about 4.8 seconds at normal game speed |
 | **0** mods | base game only (Factorio 2.1) |
 | **100%** | of tested replies match a bit-exact integer reference, letter for letter |
@@ -54,11 +54,11 @@ This is a normal Factorio world: default map settings, trees, lakes and biters. 
 
 ![The whole world: v0, v1, the trainer and v3 among normal terrain](assets/shots/world_context.jpg)
 
-v3 reads left to right like a diagram of a transformer. The keyboard and controller are at the top left, then the embeddings, then **8 identical transformer layers**, then the output head and detokenizer at the far right. The screen runs along the bottom left.
+v3 reads left to right like a diagram of a transformer. The keyboard and controller are at the top left, then the embeddings, then **8 identical transformer layers**, then the output head and detokenizer at the far right. The screen is the block at the bottom left.
 
 ![v3 from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
 
-![Closer: the attention grids, softmax banks and MLPs of layers 1 to 3](assets/shots/v3_section.jpg)
+![Closer: the attention grids and softmax banks of layers 1 and 2, with layer 1's MLP between them](assets/shots/v3_section.jpg)
 
 <video src="assets/video/flyover_v3.mp4" poster="assets/video/flyover_v3.jpg" autoplay muted loop playsinline width="100%"></video>
 
@@ -123,7 +123,7 @@ I measured every behavior the model depends on in a test world before writing an
 | `>>` | arithmetic shift, amount taken mod 32 | rescaling after a matmul |
 | Latency | 1 tick per combinator | the clock design |
 | Wire reach | ~9 tiles, measured edge to edge between bounding boxes | layout and routing |
-| Cost | ≈ **1.5 ns per signal-multiply per tick** (M5 MacBook) | speed is proportional to parameter count |
+| Cost | ≈ **1.5 ns per signal-multiply per tick** (M5 MacBook) | time per tick grows with parameter count |
 
 There are no floats. Every number in the model is an integer with an implied binary point (fixed point).
 </details>
@@ -199,23 +199,23 @@ Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables
 
 This is the heart of a transformer, and the biggest part of v3: **45,056 entities**, almost half the build.
 
-**How a GPT does it.** For the current token, each layer computes three vectors from the residual stream: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). It compares the query with the keys of *every previous token* (dot products), turns those scores into weights that add up to 1 (**softmax**), and takes the weighted average of the previous tokens' values. This is how "IT" can find "BELT" twenty tokens back. v3 does this 8 times in parallel per layer (**8 heads** of 36 dimensions each), in all 8 layers.
+**How a GPT does it.** For the current token, each layer computes three vectors from the residual stream: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). It compares the query with the keys of *every previous token* (dot products), turns those scores into weights that add up to 1 (**softmax**), and takes the weighted average of the previous tokens' values. This is how "IT" can find "BELT" a few tokens back. v3 does this 8 times in parallel per layer (**8 heads** of 36 dimensions each), in all 8 layers.
 
 Keys and values of past tokens never change, so a GPT keeps them in a **KV cache** instead of recomputing them for every new token.
 
 **How I built it.**
 
 1. **Q, K, V** are three 288-neuron matrix-vector products (864 neurons per layer).
-2. **The KV cache is memory.** For every layer and every one of the 256 context positions, there's a key cell and a value cell. Each is a classic Factorio memory cell: two deciders, one that writes and one that holds. When the current token's K and V have settled, a pulse writes them into the cells for its position, where they stay until RESET.
+2. **The KV cache is memory.** For every layer and every one of the 256 context positions, there's a key cell and a value cell. Each is a classic Factorio memory cell: two deciders, one that writes and one that holds. When the current token's K and V have settled, a pulse writes them into the cells for its position, where they stay for the rest of the conversation.
 3. **Scores.** Next to every cached key sits one `each × each` combinator per head, dotting the current query with that position's key. The result lands on a shared wire as one signal per position: the attention scores, in one tick, for all 256 positions at once.
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
-*On the drawing: the red wire carries the same query to every cached key; positions that haven't been written yet (dashed) produce no score.*
+*On the drawing: the red wire carries the same query to every cached key; positions that haven't been written yet (dashed) are masked out before the softmax.*
 
 ![The attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
 
-4. **Softmax without floats or exp.** A selector combinator finds the **max** score. Each score is shifted so the max sits at a fixed point, then passed through a **bank of 64 decider combinators** that build e<sup>x</sup> as a staircase: each decider adds one step when its threshold is passed. Summing the result gives the normalizer Z.
+4. **Softmax without floats or exp.** A selector combinator finds the **max** score. Each score is shifted so the max sits at a fixed point, then passed through a **bank of 47 decider combinators** that build e<sup>x</sup> as a staircase: each decider adds one step when its threshold is passed. Summing the result gives the normalizer Z.
 5. **Weighted values.** Next to every cached value sits a combinator that multiplies it by that position's weight. The sum lands on one wire, and a single division by Z finishes the softmax average.
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
@@ -224,7 +224,7 @@ Keys and values of past tokens never change, so a GPT keeps them in a **KV cache
 
 ![The softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/shots/v3_softmax.jpg)
 
-Here is real attention from v3 while it answers "TELL ME A JOKE", computed by the bit-exact reference (so it's exactly what the combinators compute). Each row is the token being generated; brighter cells are the earlier tokens it attends to.
+Here is real attention from v3 while it answers "TELL ME A JOKE", computed by the bit-exact reference (so it's exactly what the combinators compute). Each row is one step, labelled with the token v3 is reading; brighter cells are the earlier tokens it attends to.
 
 <!-- widget:attention -->
 
@@ -241,12 +241,13 @@ s[j]     = (raw[j] + 2^28) >> 8         (2^28 keeps every valid score non-zero:
                                          a zero signal is indistinguishable from "absent")
 m        = max_j s[j]                   (selector combinator, select max)
 e[j]     = EXP[(m − s[j])]              (64-level LUT, step 32 in Q.8 = 0.125,
-                                         e = round(1024 · exp(−k/8)), 0 beyond 8.0)
+                                         e = round(1024 · exp(−k/8)), 0 beyond 8.0;
+                                         only the 47 levels that change e need a decider)
 Z        = Σ e[j]
 out      = (Σ_j e[j] · v_j) / Z          (one division, truncating toward zero)
 ```
 
-Causal masking is free. A position's cells are empty until it has been written, and a mask wire (`position ≤ current`) gates the scores. Training uses the same staircase as a straight-through estimator: the forward pass uses the exact LUT value, the backward pass the gradient of the true exp.
+Causal masking costs one decider per head. The 2^28 offset is added to every position, written or not, so a decider passes only the scores of positions on a mask wire (`position ≤ current`). Training uses the same staircase as a straight-through estimator: the forward pass uses the exact LUT value, the backward pass the gradient of the true exp.
 </details>
 
 ---
@@ -259,20 +260,20 @@ Causal masking is free. A position's cells are empty until it has been written, 
 
 - **MLP:** 1,152 neurons up and 288 neurons down per layer: **23,072 entities** across the 8 layers.
 - **ReLU** is one decider combinator: `each > 0 → each`, which passes the positive values and drops the rest.
-- **Residual add costs nothing.** Wires add everything connected to them, so connecting the layer's output to the same wire as its input *is* the residual addition.
-- **RMSNorm** is the fiddly one. `each ^ 2 → one signal` gives the sum of squares in one combinator, and one division gives the mean. Then it needs 1/√mean, and there's no square root. So a **bank of deciders** implements 1/√x as a lookup table with geometric buckets 2<sup>¼</sup> apart. A final `each × INV` multiplies every element by the result.
+- **Residual add costs almost nothing.** Wires add everything connected to them. One combinator copies x onto a fresh wire, the block writes f(x) onto that same wire, and the game adds them: x + f(x) for one copy per residual.
+- **RMSNorm** is the fiddly one. `each ^ 2 → one signal` gives the sum of squares in one combinator, and one division gives the mean. Then it needs 1/√mean, and there's no square root. So a **bank of deciders** implements 1/√x as a lookup table with geometric buckets 2<sup>¼</sup> apart (above 8; below that, one per integer). A final `each × INV`, then a shift, multiplies every element by the result.
 
 ![The residual add happens on the wire](assets/drawings/mlp-r1.svg)
 
-*On the drawing: f(x) joins the blue wire at the dot, and the game adds it to x.*
+*On the drawing: x is copied onto a fresh wire; f(x) joins it at the dot, and the game adds them.*
 
 ![RMSNorm without a square root: a bank of deciders](assets/drawings/mlp-r2.svg)
 
-*On the drawing: the row of boxes is the decider bank; the mean square switches on every decider up to its value, and their sum is INV.*
+*On the drawing: the row of boxes is the decider bank; the mean square switches on every decider up to its value, and their corrections plus a starting constant give INV.*
 
 ![RMSNorm: a sum-of-squares combinator, a divider, and a bank of deciders that approximates 1/√x](assets/shots/v3_norm.jpg)
 
-The model has **no biases** (like Llama), which saves a combinator per neuron.
+The model has **no biases** (like Llama), so there are no bias constants to wire in.
 
 ---
 
@@ -340,7 +341,7 @@ A combinator circuit has no "program counter"; everything runs every tick. So th
 
 *On the drawing: the blue marks are the real ticks at which each layer writes its K and V; the red line is the commit pulse.*
 
-The controller is 34 combinators. The keyboard is 31 constant combinators: you switch RESET on, put one letter signal in each key, and switch RESET off.
+The controller is 34 combinators. The keyboard is 31 keys, each a constant combinator plus two deciders that measure and gate it: you switch RESET on, put one letter signal in each key, and switch RESET off.
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 
@@ -352,11 +353,11 @@ The controller is 34 combinators. The keyboard is 31 constant combinators: you s
 
 The game runs the model; it doesn't train this one. The 8.5M weights were learned in PyTorch, then baked into the constant combinators. (A smaller model *does* train in the game; see [section 15](#15-it-can-learn-inside-the-game-for-a-while).)
 
-**Data.** There's no "Factorio chat" dataset, so I generated one. An LLM, prompted to play **FACTO**, a cheerful robot made of wires, wrote **172,316 short dialogues** (14.2M characters), using only the 40 characters the screen can show. It cost **$174.76** in API calls.
+**Data.** There's no "Factorio chat" dataset, so I generated one. An LLM, prompted to play **FACTO**, a cheerful robot made of wires, wrote **172,316 short dialogues** (14.2M characters), using only 40 characters: A–Z, 0–9, space and `.` `?` `!`. It cost **$174.76** in API calls.
 
 ![The dataset: 172,316 dialogues, most with one or two turns](assets/charts/dataset_turns.svg)
 
-**Quantization-aware training.** A model trained in floats and rounded to int8 afterwards breaks: the errors add up through 8 layers. So training ran in two phases:
+**Quantization-aware training.** A model trained in floats and rounded to int8 afterwards loses accuracy: the rounding errors add up through 8 layers. So training ran in two phases:
 
 1. **12,000 steps in float** (AdamW, cosine schedule).
 2. **3,000 steps of quantization-aware training (QAT)**. The forward pass does *exactly* the circuit's integer math: int8 weights, power-of-two shifts, truncating division, the exp staircase, the 1/√x table. Gradients flow through the rounding with straight-through estimators.
@@ -379,7 +380,7 @@ The tokenizer didn't just make replies faster; it made the model better. On the 
 - **Matmul:** `floor((x @ round(W·2^s).clamp(−127, 127)ᵀ) / 2^s)` with straight-through gradients for both round and floor. Shifts `s` are frozen per matrix after the float phase, as `floor(log2(127 / max|W|))`.
 - **RMSNorm:** `x >> 4`, then `Σ x² / d`. The 1/√ value comes from the *same* decider-bank table the circuit uses (forward), with the gradient of the true 1/√.
 - **Attention:** the scores use the same `>> 8`; softmax uses the exp staircase; the division truncates (`trunc_ste`).
-- **Export:** int8 matrices plus shift amounts, Q.8 embeddings. Python's integer reference then replays the validation set: **1,962 of 1,962** next-token predictions match the QAT model exactly.
+- **Export:** int8 matrices plus shift amounts, Q.8 embeddings. Python's integer reference then replays the first 40 validation chats: **1,962 of 1,962** next-token predictions match the QAT model exactly.
 </details>
 
 ---
@@ -390,14 +391,14 @@ It's easy to build something that *looks* like it works. This one is checked at 
 
 | Level | What's compared | Result |
 |---|---|---|
-| Training | QAT model vs the integer reference, every validation position | 1,962 / 1,962 tokens |
+| Training | QAT model vs the integer reference, every position of 40 validation chats | 1,962 / 1,962 tokens |
 | Bench world | in-game screen vs reference, fresh test world | 10 / 10 prompts across v1 and v3, plus the "screen full" stop |
 | Blueprint | the exported 85 MB blueprint pasted into an empty world | matches |
 | Your world | v3 deployed in the normal save | matches |
 
-The integer reference (`intsim.py`) is about 160 lines of NumPy. Each line is one combinator: int32 wraparound, truncating division and arithmetic shifts, in the same order as the circuit. If the game and the reference disagree on a single letter anywhere, something is wired wrong.
+The integer reference (`intsim.py`) is about 160 lines of NumPy. Each operation mirrors one combinator: int32 wraparound, truncating division and arithmetic shifts, in the same order as the circuit. If the game and the reference disagree on a single letter anywhere, something is wired wrong.
 
-The tests pass prompts the model hasn't seen in its samples ("WHAT DO YOU THINK OF TRAINS?" → "TRAINS AND TRAINS. CHOO CHOO!"). It's a small model, and some answers are odd, but they are *exactly* the answers the math says it should give.
+The test prompts go beyond the demos ("WHAT DO YOU THINK OF TRAINS?" → "TRAINS AND TRAINS. CHOO CHOO!"). It's a small model, and some answers are odd, but they are *exactly* the answers the math says it should give.
 
 ---
 
@@ -415,9 +416,9 @@ Nobody places 100,093 entities by hand, so the circuit is generated by a Python 
 
 ![Where v3's 8,483,616 parameters go](assets/charts/v3_params_by_part.svg)
 
-**Power.** Arithmetic, decider and selector combinators draw 1 kW each, and v3 has 74,037 of them: about **74 MW**. That's roughly a large steam setup or several thousand solar panels. The test world uses an editor power source.
+**Power.** Arithmetic, decider and selector combinators draw 1 kW each, and v3 has 74,037 of them: about **74 MW**. That's a large steam setup, or about 1,800 solar panels with accumulators for the night. The worlds here use an editor power source instead (the purple box just outside v3's top-left corner).
 
-**Speed.** I benchmarked how fast the game runs as models grow. The cost is about **1.5 ns per signal-multiply per tick** on an M5 MacBook, so game speed scales with parameter count, and around 10M parameters is the limit for real time.
+**Speed.** I benchmarked how fast the game runs as models grow. With every input changing every tick, the worst case, the cost is about **1.5 ns per signal-multiply per tick** on an M5 MacBook, so the time per tick grows with parameter count. A real build is cheaper than that: the letter-level v3 (8.07M parameters) ran at about **200 updates per second**, over 3× real time, so real time should hold up to roughly 25M parameters.
 
 ![Game speed vs number of neurons](assets/charts/ups_bench.svg)
 
@@ -439,7 +440,7 @@ The project went up a ladder. Each step reused the same generator and was verifi
 
 ![Parameters per build](assets/charts/ladder_params.svg)
 
-The tokenizer costs a few ticks per step (the detokenizer and tie-proof argmax) but cuts the steps per reply by about 3×:
+The tokenizer costs a few ticks per step (the detokenizer and tie-proof argmax) but cuts the steps per reply by about 3×. Your prompt is still read one letter per step, so a whole exchange is about 2× faster:
 
 ![Time to answer "DO YOU LIKE IRON?", characters vs tokens](assets/charts/reply_time.svg)
 
@@ -472,9 +473,9 @@ It's 9,366 entities. After 100 steps in-game, **all 3,040 weights equal the inte
 
 <video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
-*The trainer learning from scratch, from its starting weights to step 4,500 (5 steps per frame, then 20). The top row is the word being trained, the second row is the model's prediction for each next letter, and a lamp lights when it's right. It starts by guessing "IZKZIPGV" for "TRAIN"; by the end it predicts "SUIENCE." for "SCIENCE.".*
+*The trainer learning from scratch, from its starting weights to step 4,500 (5 steps per frame, then 20). The top row is the word being trained, the second row is the model's prediction for each next letter, and the row of lamps fills up as it puts more probability on the right letters. It starts by guessing "IZKZIPGV" for "TRAIN"; by the end it predicts "SUIENCE." for "SCIENCE.".*
 
-And here's the honest part. It learns fast: about **74% of letters correct by step 4,000**. The first letter of a word can't be predicted, so that's close to the ceiling. Then, **between steps 9,000 and 9,250**, the weights blow up from about 36,000 to 38 million and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the training recipe. Plain SGD in integers, with a fixed learning rate and no gradient clipping, holds steady for thousands of steps, then one run of oversized updates sends the weights out of range, and it never recovers.
+And here's the honest part. It learns fast: **74% of letters correct by step 4,000**. That's the ceiling: no model can do better on these 40 words, because a word's first letter can't be predicted and words like STEEL, STONE and STEAM share their start. Then, **between steps 9,000 and 9,250**, the weights blow up from about 36,000 to 38 million and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the training recipe. Plain SGD in integers, with a fixed learning rate and no gradient clipping, holds steady for thousands of steps, then one run of oversized updates sends the weights out of range, and it never recovers.
 
 ![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
 
@@ -506,9 +507,9 @@ A selection from the git history:
 
 - **It's a small model.** 8.5M parameters trained on synthetic chats gives a cheerful, simple chatbot that loves belts. It's not a general assistant.
 - **It always picks the top token** (greedy decoding), so the same question always gets the same answer. Sampling needs a random-number circuit and a weighted pick; both are buildable.
-- **One question at a time.** The context window is 256 tokens and the data already has multi-turn chats, but the controller clears everything on RESET. Multi-turn chat is mostly a controller change.
+- **One question at a time.** The context window is 256 tokens and the data already has multi-turn chats, but RESET starts the controller over from position 0. Multi-turn chat is mostly a controller change.
 - **The trainer diverges.** Clipping or a learning-rate schedule would fix it.
-- **Speed.** The letter-level v3 ran at about 200 updates per second on a laptop, over 3× real time. Around 10M parameters is where a build like this stops running in real time.
+- **Speed.** The letter-level v3 ran at about 200 updates per second on a laptop, over 3× real time. Somewhere around 25M parameters, a build like this stops running in real time.
 
 Everything above, including the circuit generator, the integer reference, training, the test harness and the blueprints, was built in about 27 hours, from the first commit to the tokenizer being verified in the world.
 

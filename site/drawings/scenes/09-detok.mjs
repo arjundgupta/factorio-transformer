@@ -9,8 +9,8 @@ export default function (data) {
     const [x, y] = at(0);
     s.panel('k1', x, y, PW, PH + 140, { title: '1. One token, up to 8 letters', question: 'How does “ BELT” reach the screen?' });
     // committed token
-    s.rect(x + 50, y + 330, 160, 56, { fill: F.yellow, strokeWidth: 1.8, roughness: 0.6 });
-    s.text(x + 130, y + 358, `“␣BELT” ${b.id}`, { size: 20, align: 'center', valign: 'middle', font: 8 });
+    s.rect(x + 40, y + 330, 170, 56, { fill: F.yellow, strokeWidth: 1.8, roughness: 0.6 });
+    s.text(x + 120, y + 358, `“␣BELT” ${b.id}`, { size: 19, align: 'center', valign: 'middle', font: 8 });
     s.text(x + 50, y + 396, 'committed token\n(a one-hot)', { size: 17, stroke: C.muted });
     // eight letter tables + LEN
     const rx = x + 300;
@@ -26,7 +26,7 @@ export default function (data) {
       cells(s, rx + 176, ry + 1, [v === null ? null : v], { fill: j < 8 ? F.grey : F.yellow, size: 40, textSize: 17, dashEmpty: true });
       if (j < 5) s.text(rx + 228, ry + 10, `“${letters[j] === ' ' ? '␣' : letters[j]}”`, { size: 17, stroke: C.muted });
     }
-    s.text(rx + 176, y + 150 + 5 * 52 + 6, '   ← empty: the token\n      is only 5 long', { size: 16, stroke: C.muted });
+    s.text(rx + 228, y + 150 + 5 * 52 + 2, '← empty: the token\n   is only 5 long', { size: 16, stroke: C.muted });
     // bus
     const bx = x + 640;
     s.text(bx + 30, y + 112, 'one wire: (cell, letter) pairs', { size: 19 });

@@ -1,0 +1,277 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 398" role="img" aria-label="In-game trainer: largest weight" class="fgchart">
+<style>
+ .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
+ .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
+ .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
+ text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+</style>
+<rect class="bg" width="400" height="398"/>
+<text class="t1 ttl" x="0" y="24" font-size="17.5">In-game trainer: largest weight</text>
+<text class="t2 ttl" x="0" y="45" font-size="13" font-style="italic">Fixed learning rate, no clipping: weights stay near 35K,</text>
+<text class="t2 ttl" x="0" y="63" font-size="13" font-style="italic">then jump to 38M by step 9,250</text>
+<line class="grid" x1="52" x2="384" y1="350.0" y2="350.0"/>
+<text class="mu" x="44" y="354.0" font-size="10.5" text-anchor="end">10K</text>
+<line class="grid" x1="52" x2="384" y1="302.8" y2="302.8"/>
+<text class="mu" x="44" y="306.8" font-size="10.5" text-anchor="end">100K</text>
+<line class="grid" x1="52" x2="384" y1="255.6" y2="255.6"/>
+<text class="mu" x="44" y="259.6" font-size="10.5" text-anchor="end">1M</text>
+<line class="grid" x1="52" x2="384" y1="208.4" y2="208.4"/>
+<text class="mu" x="44" y="212.4" font-size="10.5" text-anchor="end">10M</text>
+<line class="grid" x1="52" x2="384" y1="161.2" y2="161.2"/>
+<text class="mu" x="44" y="165.2" font-size="10.5" text-anchor="end">100M</text>
+<line class="grid" x1="52" x2="384" y1="114.0" y2="114.0"/>
+<text class="mu" x="44" y="118.0" font-size="10.5" text-anchor="end">1B</text>
+<text class="mu" x="52.0" y="368" font-size="10.5" text-anchor="middle">0</text>
+<text class="mu" x="162.7" y="368" font-size="10.5" text-anchor="middle">20K</text>
+<text class="mu" x="273.3" y="368" font-size="10.5" text-anchor="middle">40K</text>
+<text class="mu" x="384.0" y="368" font-size="10.5" text-anchor="middle">60K</text>
+<line class="base" x1="52" x2="384" y1="350" y2="350"/>
+<text class="mu" x="384" y="390" font-size="10" text-anchor="end">SGD STEP</text>
+<text class="mu" x="52" y="104" font-size="10">LARGEST |WEIGHT| (LOG)</text>
+<path class="ln s4" d="M52.0,326.2 L53.4,326.7 L54.8,325.9 L56.1,325.5 L57.5,325.3 L58.9,325.5 L60.3,326.1 L61.7,326.2 L63.1,326.0 L64.5,326.4 L65.8,326.1 L67.2,323.6 L68.6,324.4 L70.0,324.0 L71.4,324.2 L72.8,324.2 L74.1,324.4 L75.5,323.7 L76.9,323.5 L78.3,323.4 L79.7,323.4 L81.0,323.2 L82.4,323.1 L83.8,324.1 L85.2,324.6 L86.6,324.5 L88.0,324.4 L89.3,324.1 L90.7,324.4 L92.1,324.4 L93.5,324.2 L94.9,324.3 L96.3,324.4 L97.7,324.1 L99.0,324.0 L100.4,323.9 L101.8,323.7 L103.2,180.8 L104.6,157.6 L106.0,151.0 L107.3,148.5 L108.7,145.4 L110.1,143.3 L111.5,139.9 L112.9,136.3 L114.2,135.1 L115.6,133.6 L117.0,135.3 L118.4,134.5 L119.8,133.7 L121.2,131.8 L122.5,132.5 L123.9,132.4 L125.3,133.6 L126.7,132.6 L128.1,132.6 L129.5,131.6 L130.8,130.6 L132.2,132.3 L133.6,131.5 L135.0,131.6 L136.4,131.8 L137.8,132.0 L139.2,130.8 L140.5,131.0 L141.9,130.2 L143.3,129.1 L144.7,130.7 L146.1,130.0 L147.4,128.7 L148.8,128.6 L150.2,130.6 L151.6,131.4 L153.0,129.9 L154.4,129.9 L155.8,128.8 L157.1,129.3 L158.5,129.2 L159.9,128.1 L161.3,128.3 L162.7,127.8 L164.1,127.6 L165.4,128.6 L166.8,129.9 L168.2,128.4 L169.6,128.7 L171.0,128.6 L172.3,127.7 L173.7,126.7 L175.1,125.5 L176.5,124.6 L177.9,126.4 L179.3,128.2 L180.7,127.8 L182.0,128.0 L183.4,128.5 L184.8,127.2 L186.2,127.6 L187.6,127.0 L188.9,128.2 L190.3,127.6 L191.7,126.6 L193.1,125.8 L194.5,125.8 L195.9,126.7 L197.2,126.7 L198.6,127.2 L200.0,128.1 L201.4,127.0 L202.8,126.8 L204.2,127.0 L205.6,126.3 L206.9,126.3 L208.3,126.8 L209.7,126.1 L211.1,126.6 L212.5,125.8 L213.8,126.1 L215.2,126.7 L216.6,126.3 L218.0,127.3 L219.4,125.4 L220.8,124.2 L222.1,124.3 L223.5,124.3 L224.9,124.7 L226.3,124.6 L227.7,124.9 L229.1,124.3 L230.4,123.6 L231.8,123.0 L233.2,122.9 L234.6,122.9 L236.0,123.0 L237.4,122.7 L238.8,123.0 L240.1,122.7 L241.5,122.5 L242.9,122.4 L244.3,122.1 L245.7,122.3 L247.1,122.8 L248.4,122.6 L249.8,121.8 L251.2,122.3 L252.6,121.6 L254.0,121.5 L255.4,120.3 L256.7,120.7 L258.1,119.7 L259.5,119.4 L260.9,119.2 L262.3,120.0 L263.6,120.2 L265.0,119.9 L266.4,119.7 L267.8,119.4 L269.2,120.1 L270.6,120.5 L271.9,120.4 L273.3,120.0 L274.7,120.3 L276.1,120.3 L277.5,121.0 L278.9,121.0 L280.2,121.0 L281.6,120.8 L283.0,120.1 L284.4,120.8 L285.8,121.1 L287.2,120.7 L288.6,120.6 L289.9,120.6 L291.3,121.0 L292.7,121.3 L294.1,121.1 L295.5,122.0 L296.9,121.3 L298.2,121.3 L299.6,121.7 L301.0,121.2 L302.4,120.4 L303.8,120.5 L305.1,119.9 L306.5,120.5 L307.9,120.8 L309.3,120.3 L310.7,120.5 L312.1,120.0 L313.4,119.3 L314.8,119.7 L316.2,120.1 L317.6,119.6 L319.0,119.8 L320.4,120.2 L321.8,120.7 L323.1,120.5 L324.5,120.4 L325.9,120.0 L327.3,120.4 L328.7,120.5 L330.1,120.2 L331.4,119.6 L332.8,119.4 L334.2,118.1 L335.6,118.1 L337.0,118.2 L338.4,118.6 L339.7,119.1 L341.1,119.4 L342.5,119.2 L343.9,118.9 L345.3,118.5 L346.6,118.6 L348.0,118.2 L349.4,118.3 L350.8,118.4 L352.2,119.1 L353.6,119.0 L354.9,118.9 L356.3,118.0 L357.7,117.1 L359.1,116.7 L360.5,117.0 L361.9,117.2 L363.2,116.6 L364.6,116.2 L366.0,116.1 L367.4,116.3 L368.8,116.3 L370.2,115.7 L371.6,115.0 L372.9,115.2 L374.3,115.4 L375.7,115.5 L377.1,116.4 L378.5,116.8 L379.9,116.8 L381.2,116.8 L382.6,117.5 L384.0,117.0"/>
+<circle fill="transparent" r="5" cx="52.0" cy="326.2" data-tip="max |weight||SGD step 0|31.9K"/>
+<circle fill="transparent" r="5" cx="53.4" cy="326.7" data-tip="max |weight||SGD step 250|31.2K"/>
+<circle fill="transparent" r="5" cx="54.8" cy="325.9" data-tip="max |weight||SGD step 500|32.3K"/>
+<circle fill="transparent" r="5" cx="56.1" cy="325.5" data-tip="max |weight||SGD step 750|33.1K"/>
+<circle fill="transparent" r="5" cx="57.5" cy="325.3" data-tip="max |weight||SGD step 1,000|33.4K"/>
+<circle fill="transparent" r="5" cx="58.9" cy="325.5" data-tip="max |weight||SGD step 1,250|33.1K"/>
+<circle fill="transparent" r="5" cx="60.3" cy="326.1" data-tip="max |weight||SGD step 1,500|32.1K"/>
+<circle fill="transparent" r="5" cx="61.7" cy="326.2" data-tip="max |weight||SGD step 1,750|32K"/>
+<circle fill="transparent" r="5" cx="63.1" cy="326.0" data-tip="max |weight||SGD step 2,000|32.3K"/>
+<circle fill="transparent" r="5" cx="64.5" cy="326.4" data-tip="max |weight||SGD step 2,250|31.7K"/>
+<circle fill="transparent" r="5" cx="65.8" cy="326.1" data-tip="max |weight||SGD step 2,500|32K"/>
+<circle fill="transparent" r="5" cx="67.2" cy="323.6" data-tip="max |weight||SGD step 2,750|36.3K"/>
+<circle fill="transparent" r="5" cx="68.6" cy="324.4" data-tip="max |weight||SGD step 3,000|34.9K"/>
+<circle fill="transparent" r="5" cx="70.0" cy="324.0" data-tip="max |weight||SGD step 3,250|35.5K"/>
+<circle fill="transparent" r="5" cx="71.4" cy="324.2" data-tip="max |weight||SGD step 3,500|35.2K"/>
+<circle fill="transparent" r="5" cx="72.8" cy="324.2" data-tip="max |weight||SGD step 3,750|35.2K"/>
+<circle fill="transparent" r="5" cx="74.1" cy="324.4" data-tip="max |weight||SGD step 4,000|34.9K"/>
+<circle fill="transparent" r="5" cx="75.5" cy="323.7" data-tip="max |weight||SGD step 4,250|36.1K"/>
+<circle fill="transparent" r="5" cx="76.9" cy="323.5" data-tip="max |weight||SGD step 4,500|36.5K"/>
+<circle fill="transparent" r="5" cx="78.3" cy="323.4" data-tip="max |weight||SGD step 4,750|36.6K"/>
+<circle fill="transparent" r="5" cx="79.7" cy="323.4" data-tip="max |weight||SGD step 5,000|36.7K"/>
+<circle fill="transparent" r="5" cx="81.0" cy="323.2" data-tip="max |weight||SGD step 5,250|36.9K"/>
+<circle fill="transparent" r="5" cx="82.4" cy="323.1" data-tip="max |weight||SGD step 5,500|37.1K"/>
+<circle fill="transparent" r="5" cx="83.8" cy="324.1" data-tip="max |weight||SGD step 5,750|35.3K"/>
+<circle fill="transparent" r="5" cx="85.2" cy="324.6" data-tip="max |weight||SGD step 6,000|34.6K"/>
+<circle fill="transparent" r="5" cx="86.6" cy="324.5" data-tip="max |weight||SGD step 6,250|34.7K"/>
+<circle fill="transparent" r="5" cx="88.0" cy="324.4" data-tip="max |weight||SGD step 6,500|34.9K"/>
+<circle fill="transparent" r="5" cx="89.3" cy="324.1" data-tip="max |weight||SGD step 6,750|35.3K"/>
+<circle fill="transparent" r="5" cx="90.7" cy="324.4" data-tip="max |weight||SGD step 7,000|34.8K"/>
+<circle fill="transparent" r="5" cx="92.1" cy="324.4" data-tip="max |weight||SGD step 7,250|34.8K"/>
+<circle fill="transparent" r="5" cx="93.5" cy="324.2" data-tip="max |weight||SGD step 7,500|35.2K"/>
+<circle fill="transparent" r="5" cx="94.9" cy="324.3" data-tip="max |weight||SGD step 7,750|35.1K"/>
+<circle fill="transparent" r="5" cx="96.3" cy="324.4" data-tip="max |weight||SGD step 8,000|34.9K"/>
+<circle fill="transparent" r="5" cx="97.7" cy="324.1" data-tip="max |weight||SGD step 8,250|35.4K"/>
+<circle fill="transparent" r="5" cx="99.0" cy="324.0" data-tip="max |weight||SGD step 8,500|35.5K"/>
+<circle fill="transparent" r="5" cx="100.4" cy="323.9" data-tip="max |weight||SGD step 8,750|35.8K"/>
+<circle fill="transparent" r="5" cx="101.8" cy="323.7" data-tip="max |weight||SGD step 9,000|36K"/>
+<circle fill="transparent" r="5" cx="103.2" cy="180.8" data-tip="max |weight||SGD step 9,250|38.46M"/>
+<circle fill="transparent" r="5" cx="104.6" cy="157.6" data-tip="max |weight||SGD step 9,500|119.40M"/>
+<circle fill="transparent" r="5" cx="106.0" cy="151.0" data-tip="max |weight||SGD step 9,750|164.66M"/>
+<circle fill="transparent" r="5" cx="107.3" cy="148.5" data-tip="max |weight||SGD step 10K|186.10M"/>
+<circle fill="transparent" r="5" cx="108.7" cy="145.4" data-tip="max |weight||SGD step 10.2K|216.49M"/>
+<circle fill="transparent" r="5" cx="110.1" cy="143.3" data-tip="max |weight||SGD step 10.5K|239.45M"/>
+<circle fill="transparent" r="5" cx="111.5" cy="139.9" data-tip="max |weight||SGD step 10.8K|282.17M"/>
+<circle fill="transparent" r="5" cx="112.9" cy="136.3" data-tip="max |weight||SGD step 11K|336.53M"/>
+<circle fill="transparent" r="5" cx="114.2" cy="135.1" data-tip="max |weight||SGD step 11.2K|356.89M"/>
+<circle fill="transparent" r="5" cx="115.6" cy="133.6" data-tip="max |weight||SGD step 11.5K|383.50M"/>
+<circle fill="transparent" r="5" cx="117.0" cy="135.3" data-tip="max |weight||SGD step 11.8K|353.39M"/>
+<circle fill="transparent" r="5" cx="118.4" cy="134.5" data-tip="max |weight||SGD step 12K|367.47M"/>
+<circle fill="transparent" r="5" cx="119.8" cy="133.7" data-tip="max |weight||SGD step 12.2K|382.70M"/>
+<circle fill="transparent" r="5" cx="121.2" cy="131.8" data-tip="max |weight||SGD step 12.5K|419.06M"/>
+<circle fill="transparent" r="5" cx="122.5" cy="132.5" data-tip="max |weight||SGD step 12.8K|404.69M"/>
+<circle fill="transparent" r="5" cx="123.9" cy="132.4" data-tip="max |weight||SGD step 13K|407.90M"/>
+<circle fill="transparent" r="5" cx="125.3" cy="133.6" data-tip="max |weight||SGD step 13.2K|384.35M"/>
+<circle fill="transparent" r="5" cx="126.7" cy="132.6" data-tip="max |weight||SGD step 13.5K|403.17M"/>
+<circle fill="transparent" r="5" cx="128.1" cy="132.6" data-tip="max |weight||SGD step 13.8K|402.62M"/>
+<circle fill="transparent" r="5" cx="129.5" cy="131.6" data-tip="max |weight||SGD step 14K|423.78M"/>
+<circle fill="transparent" r="5" cx="130.8" cy="130.6" data-tip="max |weight||SGD step 14.2K|445.79M"/>
+<circle fill="transparent" r="5" cx="132.2" cy="132.3" data-tip="max |weight||SGD step 14.5K|409.11M"/>
+<circle fill="transparent" r="5" cx="133.6" cy="131.5" data-tip="max |weight||SGD step 14.8K|426.83M"/>
+<circle fill="transparent" r="5" cx="135.0" cy="131.6" data-tip="max |weight||SGD step 15K|422.89M"/>
+<circle fill="transparent" r="5" cx="136.4" cy="131.8" data-tip="max |weight||SGD step 15.2K|419.08M"/>
+<circle fill="transparent" r="5" cx="137.8" cy="132.0" data-tip="max |weight||SGD step 15.5K|416.29M"/>
+<circle fill="transparent" r="5" cx="139.2" cy="130.8" data-tip="max |weight||SGD step 15.8K|441.15M"/>
+<circle fill="transparent" r="5" cx="140.5" cy="131.0" data-tip="max |weight||SGD step 16K|436.31M"/>
+<circle fill="transparent" r="5" cx="141.9" cy="130.2" data-tip="max |weight||SGD step 16.2K|453.46M"/>
+<circle fill="transparent" r="5" cx="143.3" cy="129.1" data-tip="max |weight||SGD step 16.5K|477.82M"/>
+<circle fill="transparent" r="5" cx="144.7" cy="130.7" data-tip="max |weight||SGD step 16.8K|441.83M"/>
+<circle fill="transparent" r="5" cx="146.1" cy="130.0" data-tip="max |weight||SGD step 17K|458.98M"/>
+<circle fill="transparent" r="5" cx="147.4" cy="128.7" data-tip="max |weight||SGD step 17.2K|487.63M"/>
+<circle fill="transparent" r="5" cx="148.8" cy="128.6" data-tip="max |weight||SGD step 17.5K|491.45M"/>
+<circle fill="transparent" r="5" cx="150.2" cy="130.6" data-tip="max |weight||SGD step 17.8K|444.08M"/>
+<circle fill="transparent" r="5" cx="151.6" cy="131.4" data-tip="max |weight||SGD step 18K|428.72M"/>
+<circle fill="transparent" r="5" cx="153.0" cy="129.9" data-tip="max |weight||SGD step 18.2K|459.92M"/>
+<circle fill="transparent" r="5" cx="154.4" cy="129.9" data-tip="max |weight||SGD step 18.5K|459.54M"/>
+<circle fill="transparent" r="5" cx="155.8" cy="128.8" data-tip="max |weight||SGD step 18.8K|486M"/>
+<circle fill="transparent" r="5" cx="157.1" cy="129.3" data-tip="max |weight||SGD step 19K|473.47M"/>
+<circle fill="transparent" r="5" cx="158.5" cy="129.2" data-tip="max |weight||SGD step 19.2K|477.03M"/>
+<circle fill="transparent" r="5" cx="159.9" cy="128.1" data-tip="max |weight||SGD step 19.5K|502.96M"/>
+<circle fill="transparent" r="5" cx="161.3" cy="128.3" data-tip="max |weight||SGD step 19.8K|497.27M"/>
+<circle fill="transparent" r="5" cx="162.7" cy="127.8" data-tip="max |weight||SGD step 20K|508.87M"/>
+<circle fill="transparent" r="5" cx="164.1" cy="127.6" data-tip="max |weight||SGD step 20.2K|516.05M"/>
+<circle fill="transparent" r="5" cx="165.4" cy="128.6" data-tip="max |weight||SGD step 20.5K|490.03M"/>
+<circle fill="transparent" r="5" cx="166.8" cy="129.9" data-tip="max |weight||SGD step 20.8K|461.03M"/>
+<circle fill="transparent" r="5" cx="168.2" cy="128.4" data-tip="max |weight||SGD step 21K|496.34M"/>
+<circle fill="transparent" r="5" cx="169.6" cy="128.7" data-tip="max |weight||SGD step 21.2K|487.73M"/>
+<circle fill="transparent" r="5" cx="171.0" cy="128.6" data-tip="max |weight||SGD step 21.5K|491.54M"/>
+<circle fill="transparent" r="5" cx="172.3" cy="127.7" data-tip="max |weight||SGD step 21.8K|513.80M"/>
+<circle fill="transparent" r="5" cx="173.7" cy="126.7" data-tip="max |weight||SGD step 22K|538.93M"/>
+<circle fill="transparent" r="5" cx="175.1" cy="125.5" data-tip="max |weight||SGD step 22.2K|569.99M"/>
+<circle fill="transparent" r="5" cx="176.5" cy="124.6" data-tip="max |weight||SGD step 22.5K|596.86M"/>
+<circle fill="transparent" r="5" cx="177.9" cy="126.4" data-tip="max |weight||SGD step 22.8K|545.87M"/>
+<circle fill="transparent" r="5" cx="179.3" cy="128.2" data-tip="max |weight||SGD step 23K|500.31M"/>
+<circle fill="transparent" r="5" cx="180.7" cy="127.8" data-tip="max |weight||SGD step 23.2K|508.98M"/>
+<circle fill="transparent" r="5" cx="182.0" cy="128.0" data-tip="max |weight||SGD step 23.5K|504.11M"/>
+<circle fill="transparent" r="5" cx="183.4" cy="128.5" data-tip="max |weight||SGD step 23.8K|493.26M"/>
+<circle fill="transparent" r="5" cx="184.8" cy="127.2" data-tip="max |weight||SGD step 24K|525.66M"/>
+<circle fill="transparent" r="5" cx="186.2" cy="127.6" data-tip="max |weight||SGD step 24.2K|515.84M"/>
+<circle fill="transparent" r="5" cx="187.6" cy="127.0" data-tip="max |weight||SGD step 24.5K|530.35M"/>
+<circle fill="transparent" r="5" cx="188.9" cy="128.2" data-tip="max |weight||SGD step 24.8K|501.06M"/>
+<circle fill="transparent" r="5" cx="190.3" cy="127.6" data-tip="max |weight||SGD step 25K|515.83M"/>
+<circle fill="transparent" r="5" cx="191.7" cy="126.6" data-tip="max |weight||SGD step 25.2K|539.51M"/>
+<circle fill="transparent" r="5" cx="193.1" cy="125.8" data-tip="max |weight||SGD step 25.5K|563.55M"/>
+<circle fill="transparent" r="5" cx="194.5" cy="125.8" data-tip="max |weight||SGD step 25.8K|563.16M"/>
+<circle fill="transparent" r="5" cx="195.9" cy="126.7" data-tip="max |weight||SGD step 26K|536.93M"/>
+<circle fill="transparent" r="5" cx="197.2" cy="126.7" data-tip="max |weight||SGD step 26.2K|536.96M"/>
+<circle fill="transparent" r="5" cx="198.6" cy="127.2" data-tip="max |weight||SGD step 26.5K|524.51M"/>
+<circle fill="transparent" r="5" cx="200.0" cy="128.1" data-tip="max |weight||SGD step 26.8K|503.39M"/>
+<circle fill="transparent" r="5" cx="201.4" cy="127.0" data-tip="max |weight||SGD step 27K|530.73M"/>
+<circle fill="transparent" r="5" cx="202.8" cy="126.8" data-tip="max |weight||SGD step 27.2K|536.45M"/>
+<circle fill="transparent" r="5" cx="204.2" cy="127.0" data-tip="max |weight||SGD step 27.5K|530.23M"/>
+<circle fill="transparent" r="5" cx="205.6" cy="126.3" data-tip="max |weight||SGD step 27.8K|547.99M"/>
+<circle fill="transparent" r="5" cx="206.9" cy="126.3" data-tip="max |weight||SGD step 28K|550.05M"/>
+<circle fill="transparent" r="5" cx="208.3" cy="126.8" data-tip="max |weight||SGD step 28.2K|535.65M"/>
+<circle fill="transparent" r="5" cx="209.7" cy="126.1" data-tip="max |weight||SGD step 28.5K|554.84M"/>
+<circle fill="transparent" r="5" cx="211.1" cy="126.6" data-tip="max |weight||SGD step 28.8K|540.10M"/>
+<circle fill="transparent" r="5" cx="212.5" cy="125.8" data-tip="max |weight||SGD step 29K|563.57M"/>
+<circle fill="transparent" r="5" cx="213.8" cy="126.1" data-tip="max |weight||SGD step 29.2K|554.16M"/>
+<circle fill="transparent" r="5" cx="215.2" cy="126.7" data-tip="max |weight||SGD step 29.5K|539.47M"/>
+<circle fill="transparent" r="5" cx="216.6" cy="126.3" data-tip="max |weight||SGD step 29.8K|548.65M"/>
+<circle fill="transparent" r="5" cx="218.0" cy="127.3" data-tip="max |weight||SGD step 30K|522.72M"/>
+<circle fill="transparent" r="5" cx="219.4" cy="125.4" data-tip="max |weight||SGD step 30.2K|573.67M"/>
+<circle fill="transparent" r="5" cx="220.8" cy="124.2" data-tip="max |weight||SGD step 30.5K|607.82M"/>
+<circle fill="transparent" r="5" cx="222.1" cy="124.3" data-tip="max |weight||SGD step 30.8K|606.43M"/>
+<circle fill="transparent" r="5" cx="223.5" cy="124.3" data-tip="max |weight||SGD step 31K|604.68M"/>
+<circle fill="transparent" r="5" cx="224.9" cy="124.7" data-tip="max |weight||SGD step 31.2K|592.29M"/>
+<circle fill="transparent" r="5" cx="226.3" cy="124.6" data-tip="max |weight||SGD step 31.5K|595.21M"/>
+<circle fill="transparent" r="5" cx="227.7" cy="124.9" data-tip="max |weight||SGD step 31.8K|587.57M"/>
+<circle fill="transparent" r="5" cx="229.1" cy="124.3" data-tip="max |weight||SGD step 32K|604.16M"/>
+<circle fill="transparent" r="5" cx="230.4" cy="123.6" data-tip="max |weight||SGD step 32.2K|626.85M"/>
+<circle fill="transparent" r="5" cx="231.8" cy="123.0" data-tip="max |weight||SGD step 32.5K|643.42M"/>
+<circle fill="transparent" r="5" cx="233.2" cy="122.9" data-tip="max |weight||SGD step 32.8K|649.17M"/>
+<circle fill="transparent" r="5" cx="234.6" cy="122.9" data-tip="max |weight||SGD step 33K|648.77M"/>
+<circle fill="transparent" r="5" cx="236.0" cy="123.0" data-tip="max |weight||SGD step 33.2K|644.26M"/>
+<circle fill="transparent" r="5" cx="237.4" cy="122.7" data-tip="max |weight||SGD step 33.5K|652.91M"/>
+<circle fill="transparent" r="5" cx="238.8" cy="123.0" data-tip="max |weight||SGD step 33.8K|643.22M"/>
+<circle fill="transparent" r="5" cx="240.1" cy="122.7" data-tip="max |weight||SGD step 34K|653.26M"/>
+<circle fill="transparent" r="5" cx="241.5" cy="122.5" data-tip="max |weight||SGD step 34.2K|660.53M"/>
+<circle fill="transparent" r="5" cx="242.9" cy="122.4" data-tip="max |weight||SGD step 34.5K|664.94M"/>
+<circle fill="transparent" r="5" cx="244.3" cy="122.1" data-tip="max |weight||SGD step 34.8K|673.94M"/>
+<circle fill="transparent" r="5" cx="245.7" cy="122.3" data-tip="max |weight||SGD step 35K|667.13M"/>
+<circle fill="transparent" r="5" cx="247.1" cy="122.8" data-tip="max |weight||SGD step 35.2K|650.29M"/>
+<circle fill="transparent" r="5" cx="248.4" cy="122.6" data-tip="max |weight||SGD step 35.5K|657.47M"/>
+<circle fill="transparent" r="5" cx="249.8" cy="121.8" data-tip="max |weight||SGD step 35.8K|685.15M"/>
+<circle fill="transparent" r="5" cx="251.2" cy="122.3" data-tip="max |weight||SGD step 36K|668.65M"/>
+<circle fill="transparent" r="5" cx="252.6" cy="121.6" data-tip="max |weight||SGD step 36.2K|691.50M"/>
+<circle fill="transparent" r="5" cx="254.0" cy="121.5" data-tip="max |weight||SGD step 36.5K|692.95M"/>
+<circle fill="transparent" r="5" cx="255.4" cy="120.3" data-tip="max |weight||SGD step 36.8K|736.11M"/>
+<circle fill="transparent" r="5" cx="256.7" cy="120.7" data-tip="max |weight||SGD step 37K|719.88M"/>
+<circle fill="transparent" r="5" cx="258.1" cy="119.7" data-tip="max |weight||SGD step 37.2K|758.23M"/>
+<circle fill="transparent" r="5" cx="259.5" cy="119.4" data-tip="max |weight||SGD step 37.5K|769.14M"/>
+<circle fill="transparent" r="5" cx="260.9" cy="119.2" data-tip="max |weight||SGD step 37.8K|776.47M"/>
+<circle fill="transparent" r="5" cx="262.3" cy="120.0" data-tip="max |weight||SGD step 38K|747.71M"/>
+<circle fill="transparent" r="5" cx="263.6" cy="120.2" data-tip="max |weight||SGD step 38.2K|740.76M"/>
+<circle fill="transparent" r="5" cx="265.0" cy="119.9" data-tip="max |weight||SGD step 38.5K|749.83M"/>
+<circle fill="transparent" r="5" cx="266.4" cy="119.7" data-tip="max |weight||SGD step 38.8K|758.69M"/>
+<circle fill="transparent" r="5" cx="267.8" cy="119.4" data-tip="max |weight||SGD step 39K|769.46M"/>
+<circle fill="transparent" r="5" cx="269.2" cy="120.1" data-tip="max |weight||SGD step 39.2K|741.24M"/>
+<circle fill="transparent" r="5" cx="270.6" cy="120.5" data-tip="max |weight||SGD step 39.5K|728.53M"/>
+<circle fill="transparent" r="5" cx="271.9" cy="120.4" data-tip="max |weight||SGD step 39.8K|732.96M"/>
+<circle fill="transparent" r="5" cx="273.3" cy="120.0" data-tip="max |weight||SGD step 40K|746.58M"/>
+<circle fill="transparent" r="5" cx="274.7" cy="120.3" data-tip="max |weight||SGD step 40.2K|735.96M"/>
+<circle fill="transparent" r="5" cx="276.1" cy="120.3" data-tip="max |weight||SGD step 40.5K|736.06M"/>
+<circle fill="transparent" r="5" cx="277.5" cy="121.0" data-tip="max |weight||SGD step 40.8K|709.35M"/>
+<circle fill="transparent" r="5" cx="278.9" cy="121.0" data-tip="max |weight||SGD step 41K|711.51M"/>
+<circle fill="transparent" r="5" cx="280.2" cy="121.0" data-tip="max |weight||SGD step 41.2K|709.29M"/>
+<circle fill="transparent" r="5" cx="281.6" cy="120.8" data-tip="max |weight||SGD step 41.5K|716.09M"/>
+<circle fill="transparent" r="5" cx="283.0" cy="120.1" data-tip="max |weight||SGD step 41.8K|742.20M"/>
+<circle fill="transparent" r="5" cx="284.4" cy="120.8" data-tip="max |weight||SGD step 42K|716.59M"/>
+<circle fill="transparent" r="5" cx="285.8" cy="121.1" data-tip="max |weight||SGD step 42.2K|708.75M"/>
+<circle fill="transparent" r="5" cx="287.2" cy="120.7" data-tip="max |weight||SGD step 42.5K|720.93M"/>
+<circle fill="transparent" r="5" cx="288.6" cy="120.6" data-tip="max |weight||SGD step 42.8K|723.42M"/>
+<circle fill="transparent" r="5" cx="289.9" cy="120.6" data-tip="max |weight||SGD step 43K|723.56M"/>
+<circle fill="transparent" r="5" cx="291.3" cy="121.0" data-tip="max |weight||SGD step 43.2K|709.50M"/>
+<circle fill="transparent" r="5" cx="292.7" cy="121.3" data-tip="max |weight||SGD step 43.5K|699.03M"/>
+<circle fill="transparent" r="5" cx="294.1" cy="121.1" data-tip="max |weight||SGD step 43.8K|708.92M"/>
+<circle fill="transparent" r="5" cx="295.5" cy="122.0" data-tip="max |weight||SGD step 44K|675.25M"/>
+<circle fill="transparent" r="5" cx="296.9" cy="121.3" data-tip="max |weight||SGD step 44.2K|698.93M"/>
+<circle fill="transparent" r="5" cx="298.2" cy="121.3" data-tip="max |weight||SGD step 44.5K|700.94M"/>
+<circle fill="transparent" r="5" cx="299.6" cy="121.7" data-tip="max |weight||SGD step 44.8K|688.46M"/>
+<circle fill="transparent" r="5" cx="301.0" cy="121.2" data-tip="max |weight||SGD step 45K|704.18M"/>
+<circle fill="transparent" r="5" cx="302.4" cy="120.4" data-tip="max |weight||SGD step 45.2K|732.96M"/>
+<circle fill="transparent" r="5" cx="303.8" cy="120.5" data-tip="max |weight||SGD step 45.5K|728.94M"/>
+<circle fill="transparent" r="5" cx="305.1" cy="119.9" data-tip="max |weight||SGD step 45.8K|751.50M"/>
+<circle fill="transparent" r="5" cx="306.5" cy="120.5" data-tip="max |weight||SGD step 46K|726.62M"/>
+<circle fill="transparent" r="5" cx="307.9" cy="120.8" data-tip="max |weight||SGD step 46.2K|718.74M"/>
+<circle fill="transparent" r="5" cx="309.3" cy="120.3" data-tip="max |weight||SGD step 46.5K|734.40M"/>
+<circle fill="transparent" r="5" cx="310.7" cy="120.5" data-tip="max |weight||SGD step 46.8K|728M"/>
+<circle fill="transparent" r="5" cx="312.1" cy="120.0" data-tip="max |weight||SGD step 47K|746.88M"/>
+<circle fill="transparent" r="5" cx="313.4" cy="119.3" data-tip="max |weight||SGD step 47.2K|772.49M"/>
+<circle fill="transparent" r="5" cx="314.8" cy="119.7" data-tip="max |weight||SGD step 47.5K|758.39M"/>
+<circle fill="transparent" r="5" cx="316.2" cy="120.1" data-tip="max |weight||SGD step 47.8K|742M"/>
+<circle fill="transparent" r="5" cx="317.6" cy="119.6" data-tip="max |weight||SGD step 48K|761.56M"/>
+<circle fill="transparent" r="5" cx="319.0" cy="119.8" data-tip="max |weight||SGD step 48.2K|752.06M"/>
+<circle fill="transparent" r="5" cx="320.4" cy="120.2" data-tip="max |weight||SGD step 48.5K|738.62M"/>
+<circle fill="transparent" r="5" cx="321.8" cy="120.7" data-tip="max |weight||SGD step 48.8K|719.75M"/>
+<circle fill="transparent" r="5" cx="323.1" cy="120.5" data-tip="max |weight||SGD step 49K|728.07M"/>
+<circle fill="transparent" r="5" cx="324.5" cy="120.4" data-tip="max |weight||SGD step 49.2K|731.70M"/>
+<circle fill="transparent" r="5" cx="325.9" cy="120.0" data-tip="max |weight||SGD step 49.5K|745.59M"/>
+<circle fill="transparent" r="5" cx="327.3" cy="120.4" data-tip="max |weight||SGD step 49.8K|732.96M"/>
+<circle fill="transparent" r="5" cx="328.7" cy="120.5" data-tip="max |weight||SGD step 50K|729.43M"/>
+<circle fill="transparent" r="5" cx="330.1" cy="120.2" data-tip="max |weight||SGD step 50.2K|740.53M"/>
+<circle fill="transparent" r="5" cx="331.4" cy="119.6" data-tip="max |weight||SGD step 50.5K|761.81M"/>
+<circle fill="transparent" r="5" cx="332.8" cy="119.4" data-tip="max |weight||SGD step 50.8K|768.32M"/>
+<circle fill="transparent" r="5" cx="334.2" cy="118.1" data-tip="max |weight||SGD step 51K|819M"/>
+<circle fill="transparent" r="5" cx="335.6" cy="118.1" data-tip="max |weight||SGD step 51.2K|817.44M"/>
+<circle fill="transparent" r="5" cx="337.0" cy="118.2" data-tip="max |weight||SGD step 51.5K|813.99M"/>
+<circle fill="transparent" r="5" cx="338.4" cy="118.6" data-tip="max |weight||SGD step 51.8K|800.57M"/>
+<circle fill="transparent" r="5" cx="339.7" cy="119.1" data-tip="max |weight||SGD step 52K|779.39M"/>
+<circle fill="transparent" r="5" cx="341.1" cy="119.4" data-tip="max |weight||SGD step 52.2K|769.31M"/>
+<circle fill="transparent" r="5" cx="342.5" cy="119.2" data-tip="max |weight||SGD step 52.5K|776.83M"/>
+<circle fill="transparent" r="5" cx="343.9" cy="118.9" data-tip="max |weight||SGD step 52.8K|787.24M"/>
+<circle fill="transparent" r="5" cx="345.3" cy="118.5" data-tip="max |weight||SGD step 53K|804.74M"/>
+<circle fill="transparent" r="5" cx="346.6" cy="118.6" data-tip="max |weight||SGD step 53.2K|797.86M"/>
+<circle fill="transparent" r="5" cx="348.0" cy="118.2" data-tip="max |weight||SGD step 53.5K|815.63M"/>
+<circle fill="transparent" r="5" cx="349.4" cy="118.3" data-tip="max |weight||SGD step 53.8K|809.80M"/>
+<circle fill="transparent" r="5" cx="350.8" cy="118.4" data-tip="max |weight||SGD step 54K|806.35M"/>
+<circle fill="transparent" r="5" cx="352.2" cy="119.1" data-tip="max |weight||SGD step 54.2K|777.97M"/>
+<circle fill="transparent" r="5" cx="353.6" cy="119.0" data-tip="max |weight||SGD step 54.5K|782M"/>
+<circle fill="transparent" r="5" cx="354.9" cy="118.9" data-tip="max |weight||SGD step 54.8K|786.89M"/>
+<circle fill="transparent" r="5" cx="356.3" cy="118.0" data-tip="max |weight||SGD step 55K|823.98M"/>
+<circle fill="transparent" r="5" cx="357.7" cy="117.1" data-tip="max |weight||SGD step 55.2K|861.31M"/>
+<circle fill="transparent" r="5" cx="359.1" cy="116.7" data-tip="max |weight||SGD step 55.5K|874.82M"/>
+<circle fill="transparent" r="5" cx="360.5" cy="117.0" data-tip="max |weight||SGD step 55.8K|865.88M"/>
+<circle fill="transparent" r="5" cx="361.9" cy="117.2" data-tip="max |weight||SGD step 56K|856.94M"/>
+<circle fill="transparent" r="5" cx="363.2" cy="116.6" data-tip="max |weight||SGD step 56.2K|880.14M"/>
+<circle fill="transparent" r="5" cx="364.6" cy="116.2" data-tip="max |weight||SGD step 56.5K|898.42M"/>
+<circle fill="transparent" r="5" cx="366.0" cy="116.1" data-tip="max |weight||SGD step 56.8K|903.90M"/>
+<circle fill="transparent" r="5" cx="367.4" cy="116.3" data-tip="max |weight||SGD step 57K|892.59M"/>
+<circle fill="transparent" r="5" cx="368.8" cy="116.3" data-tip="max |weight||SGD step 57.2K|894.54M"/>
+<circle fill="transparent" r="5" cx="370.2" cy="115.7" data-tip="max |weight||SGD step 57.5K|921.52M"/>
+<circle fill="transparent" r="5" cx="371.6" cy="115.0" data-tip="max |weight||SGD step 57.8K|953.52M"/>
+<circle fill="transparent" r="5" cx="372.9" cy="115.2" data-tip="max |weight||SGD step 58K|941.26M"/>
+<circle fill="transparent" r="5" cx="374.3" cy="115.4" data-tip="max |weight||SGD step 58.2K|934.74M"/>
+<circle fill="transparent" r="5" cx="375.7" cy="115.5" data-tip="max |weight||SGD step 58.5K|931.47M"/>
+<circle fill="transparent" r="5" cx="377.1" cy="116.4" data-tip="max |weight||SGD step 58.8K|889.33M"/>
+<circle fill="transparent" r="5" cx="378.5" cy="116.8" data-tip="max |weight||SGD step 59K|873.58M"/>
+<circle fill="transparent" r="5" cx="379.9" cy="116.8" data-tip="max |weight||SGD step 59.2K|872.05M"/>
+<circle fill="transparent" r="5" cx="381.2" cy="116.8" data-tip="max |weight||SGD step 59.5K|870.42M"/>
+<circle fill="transparent" r="5" cx="382.6" cy="117.5" data-tip="max |weight||SGD step 59.8K|845.06M"/>
+<circle fill="transparent" r="5" cx="384.0" cy="117.0" data-tip="max |weight||SGD step 60K|863.76M"/>
+</svg>

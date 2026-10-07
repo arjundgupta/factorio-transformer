@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 182" role="img" aria-label="Time to answer “DO YOU LIKE IRON?”" class="fgchart">
+<style>
+ .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
+ .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
+ .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
+ text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+</style>
+<rect class="bg" width="400" height="182"/>
+<text class="t1 ttl" x="0" y="24" font-size="17.5">Time to answer “DO YOU LIKE IRON?”</text>
+<text class="t2 ttl" x="0" y="45" font-size="13" font-style="italic">v3 at normal game speed (60 ticks per second), prompt</text>
+<text class="t2 ttl" x="0" y="63" font-size="13" font-style="italic">typed in to reply finished</text>
+<text class="t2" x="130" y="121.0" font-size="11" text-anchor="end">v3 · characters</text>
+<rect class="s2" x="140" y="109" width="196.0" height="16" data-tip="v3 · characters||267 s"/>
+<text class="t1" x="344.0" y="121.0" font-size="11">267 s</text>
+<text class="t2" x="130" y="151.0" font-size="11" text-anchor="end">v3 · BPE tokens</text>
+<rect class="s1" x="140" y="139" width="102.0" height="16" data-tip="v3 · BPE tokens||139 s"/>
+<text class="t1" x="250.0" y="151.0" font-size="11">139 s</text>
+<line class="base" x1="140" x2="140" y1="102" y2="162"/>
+</svg>

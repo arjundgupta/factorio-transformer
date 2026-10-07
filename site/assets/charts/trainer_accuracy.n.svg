@@ -1,0 +1,278 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 416" role="img" aria-label="In-game trainer: letter accuracy" class="fgchart">
+<style>
+ .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
+ .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
+ .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
+ text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+</style>
+<rect class="bg" width="400" height="416"/>
+<text class="t1 ttl" x="0" y="24" font-size="17.5">In-game trainer: letter accuracy</text>
+<text class="t2 ttl" x="0" y="45" font-size="13" font-style="italic">Integer reference, which the game matches exactly.</text>
+<text class="t2 ttl" x="0" y="63" font-size="13" font-style="italic">Learns in ~4,000 steps, then collapses between steps</text>
+<text class="t2 ttl" x="0" y="81" font-size="13" font-style="italic">9,000 and 9,250.</text>
+<line class="grid" x1="52" x2="384" y1="368.0" y2="368.0"/>
+<text class="mu" x="44" y="372.0" font-size="10.5" text-anchor="end">0</text>
+<line class="grid" x1="52" x2="384" y1="309.0" y2="309.0"/>
+<text class="mu" x="44" y="313.0" font-size="10.5" text-anchor="end">20</text>
+<line class="grid" x1="52" x2="384" y1="250.0" y2="250.0"/>
+<text class="mu" x="44" y="254.0" font-size="10.5" text-anchor="end">40</text>
+<line class="grid" x1="52" x2="384" y1="191.0" y2="191.0"/>
+<text class="mu" x="44" y="195.0" font-size="10.5" text-anchor="end">60</text>
+<line class="grid" x1="52" x2="384" y1="132.0" y2="132.0"/>
+<text class="mu" x="44" y="136.0" font-size="10.5" text-anchor="end">80</text>
+<text class="mu" x="52.0" y="386" font-size="10.5" text-anchor="middle">0</text>
+<text class="mu" x="162.7" y="386" font-size="10.5" text-anchor="middle">20K</text>
+<text class="mu" x="273.3" y="386" font-size="10.5" text-anchor="middle">40K</text>
+<text class="mu" x="384.0" y="386" font-size="10.5" text-anchor="middle">60K</text>
+<line class="base" x1="52" x2="384" y1="368" y2="368"/>
+<text class="mu" x="384" y="408" font-size="10" text-anchor="end">SGD STEP</text>
+<text class="mu" x="52" y="122" font-size="10">% LETTERS PREDICTED CORRECTLY</text>
+<path class="note" d="M149.2,301.6 Q110.1,301.6 103.2,350.6"/><circle class="t1" cx="103.2" cy="350.6" r="2.5"/>
+<rect class="notebox" x="149.2" y="291.6" width="117.5" height="19" rx="2"/><text class="t2" x="156.2" y="305.1" font-size="10.5">weights blow up</text>
+<path class="ln s3" d="M52.0,353.1 L53.4,260.2 L54.8,242.8 L56.1,203.1 L57.5,196.9 L58.9,192.0 L60.3,174.6 L61.7,169.7 L63.1,154.8 L64.5,157.3 L65.8,164.7 L67.2,185.8 L68.6,157.3 L70.0,154.8 L71.4,203.1 L72.8,153.6 L74.1,148.6 L75.5,148.6 L76.9,152.3 L78.3,151.1 L79.7,148.6 L81.0,148.6 L82.4,214.3 L83.8,169.7 L85.2,148.6 L86.6,148.6 L88.0,151.1 L89.3,151.1 L90.7,148.6 L92.1,148.6 L93.5,151.1 L94.9,151.1 L96.3,148.6 L97.7,148.6 L99.0,151.1 L100.4,152.3 L101.8,149.8 L103.2,350.6 L104.6,360.6 L106.0,351.9 L107.3,356.8 L108.7,358.1 L110.1,353.1 L111.5,353.1 L112.9,358.1 L114.2,360.6 L115.6,340.7 L117.0,365.5 L118.4,363.0 L119.8,353.1 L121.2,360.6 L122.5,350.6 L123.9,354.4 L125.3,361.8 L126.7,359.3 L128.1,365.5 L129.5,360.6 L130.8,361.8 L132.2,350.6 L133.6,364.3 L135.0,361.8 L136.4,354.4 L137.8,356.8 L139.2,354.4 L140.5,353.1 L141.9,350.6 L143.3,360.6 L144.7,350.6 L146.1,351.9 L147.4,360.6 L148.8,354.4 L150.2,354.4 L151.6,360.6 L153.0,358.1 L154.4,356.8 L155.8,354.4 L157.1,351.9 L158.5,360.6 L159.9,355.6 L161.3,360.6 L162.7,359.3 L164.1,358.1 L165.4,349.4 L166.8,359.3 L168.2,356.8 L169.6,358.1 L171.0,350.6 L172.3,351.9 L173.7,361.8 L175.1,364.3 L176.5,355.6 L177.9,363.0 L179.3,351.9 L180.7,354.4 L182.0,364.3 L183.4,354.4 L184.8,354.4 L186.2,359.3 L187.6,361.8 L188.9,359.3 L190.3,356.8 L191.7,355.6 L193.1,360.6 L194.5,359.3 L195.9,353.1 L197.2,358.1 L198.6,360.6 L200.0,353.1 L201.4,356.8 L202.8,348.2 L204.2,361.8 L205.6,348.2 L206.9,364.3 L208.3,358.1 L209.7,353.1 L211.1,351.9 L212.5,360.6 L213.8,358.1 L215.2,363.0 L216.6,349.4 L218.0,355.6 L219.4,355.6 L220.8,358.1 L222.1,359.3 L223.5,356.8 L224.9,360.6 L226.3,360.6 L227.7,354.4 L229.1,355.6 L230.4,351.9 L231.8,348.2 L233.2,358.1 L234.6,358.1 L236.0,358.1 L237.4,355.6 L238.8,350.6 L240.1,354.4 L241.5,351.9 L242.9,356.8 L244.3,361.8 L245.7,346.9 L247.1,350.6 L248.4,361.8 L249.8,356.8 L251.2,359.3 L252.6,361.8 L254.0,356.8 L255.4,359.3 L256.7,355.6 L258.1,359.3 L259.5,350.6 L260.9,356.8 L262.3,359.3 L263.6,355.6 L265.0,361.8 L266.4,363.0 L267.8,353.1 L269.2,355.6 L270.6,361.8 L271.9,351.9 L273.3,361.8 L274.7,359.3 L276.1,359.3 L277.5,355.6 L278.9,360.6 L280.2,360.6 L281.6,351.9 L283.0,365.5 L284.4,354.4 L285.8,364.3 L287.2,356.8 L288.6,354.4 L289.9,356.8 L291.3,361.8 L292.7,360.6 L294.1,359.3 L295.5,353.1 L296.9,358.1 L298.2,354.4 L299.6,361.8 L301.0,363.0 L302.4,356.8 L303.8,350.6 L305.1,355.6 L306.5,359.3 L307.9,361.8 L309.3,356.8 L310.7,354.4 L312.1,359.3 L313.4,358.1 L314.8,354.4 L316.2,359.3 L317.6,355.6 L319.0,356.8 L320.4,354.4 L321.8,356.8 L323.1,360.6 L324.5,358.1 L325.9,356.8 L327.3,355.6 L328.7,355.6 L330.1,356.8 L331.4,354.4 L332.8,359.3 L334.2,345.7 L335.6,355.6 L337.0,359.3 L338.4,358.1 L339.7,361.8 L341.1,363.0 L342.5,359.3 L343.9,350.6 L345.3,360.6 L346.6,355.6 L348.0,366.8 L349.4,358.1 L350.8,353.1 L352.2,359.3 L353.6,354.4 L354.9,355.6 L356.3,354.4 L357.7,355.6 L359.1,350.6 L360.5,356.8 L361.9,348.2 L363.2,353.1 L364.6,355.6 L366.0,353.1 L367.4,360.6 L368.8,360.6 L370.2,354.4 L371.6,346.9 L372.9,363.0 L374.3,360.6 L375.7,363.0 L377.1,351.9 L378.5,359.3 L379.9,356.8 L381.2,354.4 L382.6,356.8 L384.0,361.8"/>
+<circle fill="transparent" r="5" cx="52.0" cy="353.1" data-tip="accuracy|SGD step 0|5"/>
+<circle fill="transparent" r="5" cx="53.4" cy="260.2" data-tip="accuracy|SGD step 250|37"/>
+<circle fill="transparent" r="5" cx="54.8" cy="242.8" data-tip="accuracy|SGD step 500|42"/>
+<circle fill="transparent" r="5" cx="56.1" cy="203.1" data-tip="accuracy|SGD step 750|56"/>
+<circle fill="transparent" r="5" cx="57.5" cy="196.9" data-tip="accuracy|SGD step 1,000|58"/>
+<circle fill="transparent" r="5" cx="58.9" cy="192.0" data-tip="accuracy|SGD step 1,250|60"/>
+<circle fill="transparent" r="5" cx="60.3" cy="174.6" data-tip="accuracy|SGD step 1,500|66"/>
+<circle fill="transparent" r="5" cx="61.7" cy="169.7" data-tip="accuracy|SGD step 1,750|67"/>
+<circle fill="transparent" r="5" cx="63.1" cy="154.8" data-tip="accuracy|SGD step 2,000|72"/>
+<circle fill="transparent" r="5" cx="64.5" cy="157.3" data-tip="accuracy|SGD step 2,250|71"/>
+<circle fill="transparent" r="5" cx="65.8" cy="164.7" data-tip="accuracy|SGD step 2,500|69"/>
+<circle fill="transparent" r="5" cx="67.2" cy="185.8" data-tip="accuracy|SGD step 2,750|62"/>
+<circle fill="transparent" r="5" cx="68.6" cy="157.3" data-tip="accuracy|SGD step 3,000|71"/>
+<circle fill="transparent" r="5" cx="70.0" cy="154.8" data-tip="accuracy|SGD step 3,250|72"/>
+<circle fill="transparent" r="5" cx="71.4" cy="203.1" data-tip="accuracy|SGD step 3,500|56"/>
+<circle fill="transparent" r="5" cx="72.8" cy="153.6" data-tip="accuracy|SGD step 3,750|73"/>
+<circle fill="transparent" r="5" cx="74.1" cy="148.6" data-tip="accuracy|SGD step 4,000|74"/>
+<circle fill="transparent" r="5" cx="75.5" cy="148.6" data-tip="accuracy|SGD step 4,250|74"/>
+<circle fill="transparent" r="5" cx="76.9" cy="152.3" data-tip="accuracy|SGD step 4,500|73"/>
+<circle fill="transparent" r="5" cx="78.3" cy="151.1" data-tip="accuracy|SGD step 4,750|74"/>
+<circle fill="transparent" r="5" cx="79.7" cy="148.6" data-tip="accuracy|SGD step 5,000|74"/>
+<circle fill="transparent" r="5" cx="81.0" cy="148.6" data-tip="accuracy|SGD step 5,250|74"/>
+<circle fill="transparent" r="5" cx="82.4" cy="214.3" data-tip="accuracy|SGD step 5,500|52"/>
+<circle fill="transparent" r="5" cx="83.8" cy="169.7" data-tip="accuracy|SGD step 5,750|67"/>
+<circle fill="transparent" r="5" cx="85.2" cy="148.6" data-tip="accuracy|SGD step 6,000|74"/>
+<circle fill="transparent" r="5" cx="86.6" cy="148.6" data-tip="accuracy|SGD step 6,250|74"/>
+<circle fill="transparent" r="5" cx="88.0" cy="151.1" data-tip="accuracy|SGD step 6,500|74"/>
+<circle fill="transparent" r="5" cx="89.3" cy="151.1" data-tip="accuracy|SGD step 6,750|74"/>
+<circle fill="transparent" r="5" cx="90.7" cy="148.6" data-tip="accuracy|SGD step 7,000|74"/>
+<circle fill="transparent" r="5" cx="92.1" cy="148.6" data-tip="accuracy|SGD step 7,250|74"/>
+<circle fill="transparent" r="5" cx="93.5" cy="151.1" data-tip="accuracy|SGD step 7,500|74"/>
+<circle fill="transparent" r="5" cx="94.9" cy="151.1" data-tip="accuracy|SGD step 7,750|74"/>
+<circle fill="transparent" r="5" cx="96.3" cy="148.6" data-tip="accuracy|SGD step 8,000|74"/>
+<circle fill="transparent" r="5" cx="97.7" cy="148.6" data-tip="accuracy|SGD step 8,250|74"/>
+<circle fill="transparent" r="5" cx="99.0" cy="151.1" data-tip="accuracy|SGD step 8,500|74"/>
+<circle fill="transparent" r="5" cx="100.4" cy="152.3" data-tip="accuracy|SGD step 8,750|73"/>
+<circle fill="transparent" r="5" cx="101.8" cy="149.8" data-tip="accuracy|SGD step 9,000|74"/>
+<circle fill="transparent" r="5" cx="103.2" cy="350.6" data-tip="accuracy|SGD step 9,250|6"/>
+<circle fill="transparent" r="5" cx="104.6" cy="360.6" data-tip="accuracy|SGD step 9,500|3"/>
+<circle fill="transparent" r="5" cx="106.0" cy="351.9" data-tip="accuracy|SGD step 9,750|5"/>
+<circle fill="transparent" r="5" cx="107.3" cy="356.8" data-tip="accuracy|SGD step 10K|4"/>
+<circle fill="transparent" r="5" cx="108.7" cy="358.1" data-tip="accuracy|SGD step 10.2K|3"/>
+<circle fill="transparent" r="5" cx="110.1" cy="353.1" data-tip="accuracy|SGD step 10.5K|5"/>
+<circle fill="transparent" r="5" cx="111.5" cy="353.1" data-tip="accuracy|SGD step 10.8K|5"/>
+<circle fill="transparent" r="5" cx="112.9" cy="358.1" data-tip="accuracy|SGD step 11K|3"/>
+<circle fill="transparent" r="5" cx="114.2" cy="360.6" data-tip="accuracy|SGD step 11.2K|3"/>
+<circle fill="transparent" r="5" cx="115.6" cy="340.7" data-tip="accuracy|SGD step 11.5K|9"/>
+<circle fill="transparent" r="5" cx="117.0" cy="365.5" data-tip="accuracy|SGD step 11.8K|1"/>
+<circle fill="transparent" r="5" cx="118.4" cy="363.0" data-tip="accuracy|SGD step 12K|2"/>
+<circle fill="transparent" r="5" cx="119.8" cy="353.1" data-tip="accuracy|SGD step 12.2K|5"/>
+<circle fill="transparent" r="5" cx="121.2" cy="360.6" data-tip="accuracy|SGD step 12.5K|3"/>
+<circle fill="transparent" r="5" cx="122.5" cy="350.6" data-tip="accuracy|SGD step 12.8K|6"/>
+<circle fill="transparent" r="5" cx="123.9" cy="354.4" data-tip="accuracy|SGD step 13K|5"/>
+<circle fill="transparent" r="5" cx="125.3" cy="361.8" data-tip="accuracy|SGD step 13.2K|2"/>
+<circle fill="transparent" r="5" cx="126.7" cy="359.3" data-tip="accuracy|SGD step 13.5K|3"/>
+<circle fill="transparent" r="5" cx="128.1" cy="365.5" data-tip="accuracy|SGD step 13.8K|1"/>
+<circle fill="transparent" r="5" cx="129.5" cy="360.6" data-tip="accuracy|SGD step 14K|3"/>
+<circle fill="transparent" r="5" cx="130.8" cy="361.8" data-tip="accuracy|SGD step 14.2K|2"/>
+<circle fill="transparent" r="5" cx="132.2" cy="350.6" data-tip="accuracy|SGD step 14.5K|6"/>
+<circle fill="transparent" r="5" cx="133.6" cy="364.3" data-tip="accuracy|SGD step 14.8K|1"/>
+<circle fill="transparent" r="5" cx="135.0" cy="361.8" data-tip="accuracy|SGD step 15K|2"/>
+<circle fill="transparent" r="5" cx="136.4" cy="354.4" data-tip="accuracy|SGD step 15.2K|5"/>
+<circle fill="transparent" r="5" cx="137.8" cy="356.8" data-tip="accuracy|SGD step 15.5K|4"/>
+<circle fill="transparent" r="5" cx="139.2" cy="354.4" data-tip="accuracy|SGD step 15.8K|5"/>
+<circle fill="transparent" r="5" cx="140.5" cy="353.1" data-tip="accuracy|SGD step 16K|5"/>
+<circle fill="transparent" r="5" cx="141.9" cy="350.6" data-tip="accuracy|SGD step 16.2K|6"/>
+<circle fill="transparent" r="5" cx="143.3" cy="360.6" data-tip="accuracy|SGD step 16.5K|3"/>
+<circle fill="transparent" r="5" cx="144.7" cy="350.6" data-tip="accuracy|SGD step 16.8K|6"/>
+<circle fill="transparent" r="5" cx="146.1" cy="351.9" data-tip="accuracy|SGD step 17K|5"/>
+<circle fill="transparent" r="5" cx="147.4" cy="360.6" data-tip="accuracy|SGD step 17.2K|3"/>
+<circle fill="transparent" r="5" cx="148.8" cy="354.4" data-tip="accuracy|SGD step 17.5K|5"/>
+<circle fill="transparent" r="5" cx="150.2" cy="354.4" data-tip="accuracy|SGD step 17.8K|5"/>
+<circle fill="transparent" r="5" cx="151.6" cy="360.6" data-tip="accuracy|SGD step 18K|3"/>
+<circle fill="transparent" r="5" cx="153.0" cy="358.1" data-tip="accuracy|SGD step 18.2K|3"/>
+<circle fill="transparent" r="5" cx="154.4" cy="356.8" data-tip="accuracy|SGD step 18.5K|4"/>
+<circle fill="transparent" r="5" cx="155.8" cy="354.4" data-tip="accuracy|SGD step 18.8K|5"/>
+<circle fill="transparent" r="5" cx="157.1" cy="351.9" data-tip="accuracy|SGD step 19K|5"/>
+<circle fill="transparent" r="5" cx="158.5" cy="360.6" data-tip="accuracy|SGD step 19.2K|3"/>
+<circle fill="transparent" r="5" cx="159.9" cy="355.6" data-tip="accuracy|SGD step 19.5K|4"/>
+<circle fill="transparent" r="5" cx="161.3" cy="360.6" data-tip="accuracy|SGD step 19.8K|3"/>
+<circle fill="transparent" r="5" cx="162.7" cy="359.3" data-tip="accuracy|SGD step 20K|3"/>
+<circle fill="transparent" r="5" cx="164.1" cy="358.1" data-tip="accuracy|SGD step 20.2K|3"/>
+<circle fill="transparent" r="5" cx="165.4" cy="349.4" data-tip="accuracy|SGD step 20.5K|6"/>
+<circle fill="transparent" r="5" cx="166.8" cy="359.3" data-tip="accuracy|SGD step 20.8K|3"/>
+<circle fill="transparent" r="5" cx="168.2" cy="356.8" data-tip="accuracy|SGD step 21K|4"/>
+<circle fill="transparent" r="5" cx="169.6" cy="358.1" data-tip="accuracy|SGD step 21.2K|3"/>
+<circle fill="transparent" r="5" cx="171.0" cy="350.6" data-tip="accuracy|SGD step 21.5K|6"/>
+<circle fill="transparent" r="5" cx="172.3" cy="351.9" data-tip="accuracy|SGD step 21.8K|5"/>
+<circle fill="transparent" r="5" cx="173.7" cy="361.8" data-tip="accuracy|SGD step 22K|2"/>
+<circle fill="transparent" r="5" cx="175.1" cy="364.3" data-tip="accuracy|SGD step 22.2K|1"/>
+<circle fill="transparent" r="5" cx="176.5" cy="355.6" data-tip="accuracy|SGD step 22.5K|4"/>
+<circle fill="transparent" r="5" cx="177.9" cy="363.0" data-tip="accuracy|SGD step 22.8K|2"/>
+<circle fill="transparent" r="5" cx="179.3" cy="351.9" data-tip="accuracy|SGD step 23K|5"/>
+<circle fill="transparent" r="5" cx="180.7" cy="354.4" data-tip="accuracy|SGD step 23.2K|5"/>
+<circle fill="transparent" r="5" cx="182.0" cy="364.3" data-tip="accuracy|SGD step 23.5K|1"/>
+<circle fill="transparent" r="5" cx="183.4" cy="354.4" data-tip="accuracy|SGD step 23.8K|5"/>
+<circle fill="transparent" r="5" cx="184.8" cy="354.4" data-tip="accuracy|SGD step 24K|5"/>
+<circle fill="transparent" r="5" cx="186.2" cy="359.3" data-tip="accuracy|SGD step 24.2K|3"/>
+<circle fill="transparent" r="5" cx="187.6" cy="361.8" data-tip="accuracy|SGD step 24.5K|2"/>
+<circle fill="transparent" r="5" cx="188.9" cy="359.3" data-tip="accuracy|SGD step 24.8K|3"/>
+<circle fill="transparent" r="5" cx="190.3" cy="356.8" data-tip="accuracy|SGD step 25K|4"/>
+<circle fill="transparent" r="5" cx="191.7" cy="355.6" data-tip="accuracy|SGD step 25.2K|4"/>
+<circle fill="transparent" r="5" cx="193.1" cy="360.6" data-tip="accuracy|SGD step 25.5K|3"/>
+<circle fill="transparent" r="5" cx="194.5" cy="359.3" data-tip="accuracy|SGD step 25.8K|3"/>
+<circle fill="transparent" r="5" cx="195.9" cy="353.1" data-tip="accuracy|SGD step 26K|5"/>
+<circle fill="transparent" r="5" cx="197.2" cy="358.1" data-tip="accuracy|SGD step 26.2K|3"/>
+<circle fill="transparent" r="5" cx="198.6" cy="360.6" data-tip="accuracy|SGD step 26.5K|3"/>
+<circle fill="transparent" r="5" cx="200.0" cy="353.1" data-tip="accuracy|SGD step 26.8K|5"/>
+<circle fill="transparent" r="5" cx="201.4" cy="356.8" data-tip="accuracy|SGD step 27K|4"/>
+<circle fill="transparent" r="5" cx="202.8" cy="348.2" data-tip="accuracy|SGD step 27.2K|7"/>
+<circle fill="transparent" r="5" cx="204.2" cy="361.8" data-tip="accuracy|SGD step 27.5K|2"/>
+<circle fill="transparent" r="5" cx="205.6" cy="348.2" data-tip="accuracy|SGD step 27.8K|7"/>
+<circle fill="transparent" r="5" cx="206.9" cy="364.3" data-tip="accuracy|SGD step 28K|1"/>
+<circle fill="transparent" r="5" cx="208.3" cy="358.1" data-tip="accuracy|SGD step 28.2K|3"/>
+<circle fill="transparent" r="5" cx="209.7" cy="353.1" data-tip="accuracy|SGD step 28.5K|5"/>
+<circle fill="transparent" r="5" cx="211.1" cy="351.9" data-tip="accuracy|SGD step 28.8K|5"/>
+<circle fill="transparent" r="5" cx="212.5" cy="360.6" data-tip="accuracy|SGD step 29K|3"/>
+<circle fill="transparent" r="5" cx="213.8" cy="358.1" data-tip="accuracy|SGD step 29.2K|3"/>
+<circle fill="transparent" r="5" cx="215.2" cy="363.0" data-tip="accuracy|SGD step 29.5K|2"/>
+<circle fill="transparent" r="5" cx="216.6" cy="349.4" data-tip="accuracy|SGD step 29.8K|6"/>
+<circle fill="transparent" r="5" cx="218.0" cy="355.6" data-tip="accuracy|SGD step 30K|4"/>
+<circle fill="transparent" r="5" cx="219.4" cy="355.6" data-tip="accuracy|SGD step 30.2K|4"/>
+<circle fill="transparent" r="5" cx="220.8" cy="358.1" data-tip="accuracy|SGD step 30.5K|3"/>
+<circle fill="transparent" r="5" cx="222.1" cy="359.3" data-tip="accuracy|SGD step 30.8K|3"/>
+<circle fill="transparent" r="5" cx="223.5" cy="356.8" data-tip="accuracy|SGD step 31K|4"/>
+<circle fill="transparent" r="5" cx="224.9" cy="360.6" data-tip="accuracy|SGD step 31.2K|3"/>
+<circle fill="transparent" r="5" cx="226.3" cy="360.6" data-tip="accuracy|SGD step 31.5K|3"/>
+<circle fill="transparent" r="5" cx="227.7" cy="354.4" data-tip="accuracy|SGD step 31.8K|5"/>
+<circle fill="transparent" r="5" cx="229.1" cy="355.6" data-tip="accuracy|SGD step 32K|4"/>
+<circle fill="transparent" r="5" cx="230.4" cy="351.9" data-tip="accuracy|SGD step 32.2K|5"/>
+<circle fill="transparent" r="5" cx="231.8" cy="348.2" data-tip="accuracy|SGD step 32.5K|7"/>
+<circle fill="transparent" r="5" cx="233.2" cy="358.1" data-tip="accuracy|SGD step 32.8K|3"/>
+<circle fill="transparent" r="5" cx="234.6" cy="358.1" data-tip="accuracy|SGD step 33K|3"/>
+<circle fill="transparent" r="5" cx="236.0" cy="358.1" data-tip="accuracy|SGD step 33.2K|3"/>
+<circle fill="transparent" r="5" cx="237.4" cy="355.6" data-tip="accuracy|SGD step 33.5K|4"/>
+<circle fill="transparent" r="5" cx="238.8" cy="350.6" data-tip="accuracy|SGD step 33.8K|6"/>
+<circle fill="transparent" r="5" cx="240.1" cy="354.4" data-tip="accuracy|SGD step 34K|5"/>
+<circle fill="transparent" r="5" cx="241.5" cy="351.9" data-tip="accuracy|SGD step 34.2K|5"/>
+<circle fill="transparent" r="5" cx="242.9" cy="356.8" data-tip="accuracy|SGD step 34.5K|4"/>
+<circle fill="transparent" r="5" cx="244.3" cy="361.8" data-tip="accuracy|SGD step 34.8K|2"/>
+<circle fill="transparent" r="5" cx="245.7" cy="346.9" data-tip="accuracy|SGD step 35K|7"/>
+<circle fill="transparent" r="5" cx="247.1" cy="350.6" data-tip="accuracy|SGD step 35.2K|6"/>
+<circle fill="transparent" r="5" cx="248.4" cy="361.8" data-tip="accuracy|SGD step 35.5K|2"/>
+<circle fill="transparent" r="5" cx="249.8" cy="356.8" data-tip="accuracy|SGD step 35.8K|4"/>
+<circle fill="transparent" r="5" cx="251.2" cy="359.3" data-tip="accuracy|SGD step 36K|3"/>
+<circle fill="transparent" r="5" cx="252.6" cy="361.8" data-tip="accuracy|SGD step 36.2K|2"/>
+<circle fill="transparent" r="5" cx="254.0" cy="356.8" data-tip="accuracy|SGD step 36.5K|4"/>
+<circle fill="transparent" r="5" cx="255.4" cy="359.3" data-tip="accuracy|SGD step 36.8K|3"/>
+<circle fill="transparent" r="5" cx="256.7" cy="355.6" data-tip="accuracy|SGD step 37K|4"/>
+<circle fill="transparent" r="5" cx="258.1" cy="359.3" data-tip="accuracy|SGD step 37.2K|3"/>
+<circle fill="transparent" r="5" cx="259.5" cy="350.6" data-tip="accuracy|SGD step 37.5K|6"/>
+<circle fill="transparent" r="5" cx="260.9" cy="356.8" data-tip="accuracy|SGD step 37.8K|4"/>
+<circle fill="transparent" r="5" cx="262.3" cy="359.3" data-tip="accuracy|SGD step 38K|3"/>
+<circle fill="transparent" r="5" cx="263.6" cy="355.6" data-tip="accuracy|SGD step 38.2K|4"/>
+<circle fill="transparent" r="5" cx="265.0" cy="361.8" data-tip="accuracy|SGD step 38.5K|2"/>
+<circle fill="transparent" r="5" cx="266.4" cy="363.0" data-tip="accuracy|SGD step 38.8K|2"/>
+<circle fill="transparent" r="5" cx="267.8" cy="353.1" data-tip="accuracy|SGD step 39K|5"/>
+<circle fill="transparent" r="5" cx="269.2" cy="355.6" data-tip="accuracy|SGD step 39.2K|4"/>
+<circle fill="transparent" r="5" cx="270.6" cy="361.8" data-tip="accuracy|SGD step 39.5K|2"/>
+<circle fill="transparent" r="5" cx="271.9" cy="351.9" data-tip="accuracy|SGD step 39.8K|5"/>
+<circle fill="transparent" r="5" cx="273.3" cy="361.8" data-tip="accuracy|SGD step 40K|2"/>
+<circle fill="transparent" r="5" cx="274.7" cy="359.3" data-tip="accuracy|SGD step 40.2K|3"/>
+<circle fill="transparent" r="5" cx="276.1" cy="359.3" data-tip="accuracy|SGD step 40.5K|3"/>
+<circle fill="transparent" r="5" cx="277.5" cy="355.6" data-tip="accuracy|SGD step 40.8K|4"/>
+<circle fill="transparent" r="5" cx="278.9" cy="360.6" data-tip="accuracy|SGD step 41K|3"/>
+<circle fill="transparent" r="5" cx="280.2" cy="360.6" data-tip="accuracy|SGD step 41.2K|3"/>
+<circle fill="transparent" r="5" cx="281.6" cy="351.9" data-tip="accuracy|SGD step 41.5K|5"/>
+<circle fill="transparent" r="5" cx="283.0" cy="365.5" data-tip="accuracy|SGD step 41.8K|1"/>
+<circle fill="transparent" r="5" cx="284.4" cy="354.4" data-tip="accuracy|SGD step 42K|5"/>
+<circle fill="transparent" r="5" cx="285.8" cy="364.3" data-tip="accuracy|SGD step 42.2K|1"/>
+<circle fill="transparent" r="5" cx="287.2" cy="356.8" data-tip="accuracy|SGD step 42.5K|4"/>
+<circle fill="transparent" r="5" cx="288.6" cy="354.4" data-tip="accuracy|SGD step 42.8K|5"/>
+<circle fill="transparent" r="5" cx="289.9" cy="356.8" data-tip="accuracy|SGD step 43K|4"/>
+<circle fill="transparent" r="5" cx="291.3" cy="361.8" data-tip="accuracy|SGD step 43.2K|2"/>
+<circle fill="transparent" r="5" cx="292.7" cy="360.6" data-tip="accuracy|SGD step 43.5K|3"/>
+<circle fill="transparent" r="5" cx="294.1" cy="359.3" data-tip="accuracy|SGD step 43.8K|3"/>
+<circle fill="transparent" r="5" cx="295.5" cy="353.1" data-tip="accuracy|SGD step 44K|5"/>
+<circle fill="transparent" r="5" cx="296.9" cy="358.1" data-tip="accuracy|SGD step 44.2K|3"/>
+<circle fill="transparent" r="5" cx="298.2" cy="354.4" data-tip="accuracy|SGD step 44.5K|5"/>
+<circle fill="transparent" r="5" cx="299.6" cy="361.8" data-tip="accuracy|SGD step 44.8K|2"/>
+<circle fill="transparent" r="5" cx="301.0" cy="363.0" data-tip="accuracy|SGD step 45K|2"/>
+<circle fill="transparent" r="5" cx="302.4" cy="356.8" data-tip="accuracy|SGD step 45.2K|4"/>
+<circle fill="transparent" r="5" cx="303.8" cy="350.6" data-tip="accuracy|SGD step 45.5K|6"/>
+<circle fill="transparent" r="5" cx="305.1" cy="355.6" data-tip="accuracy|SGD step 45.8K|4"/>
+<circle fill="transparent" r="5" cx="306.5" cy="359.3" data-tip="accuracy|SGD step 46K|3"/>
+<circle fill="transparent" r="5" cx="307.9" cy="361.8" data-tip="accuracy|SGD step 46.2K|2"/>
+<circle fill="transparent" r="5" cx="309.3" cy="356.8" data-tip="accuracy|SGD step 46.5K|4"/>
+<circle fill="transparent" r="5" cx="310.7" cy="354.4" data-tip="accuracy|SGD step 46.8K|5"/>
+<circle fill="transparent" r="5" cx="312.1" cy="359.3" data-tip="accuracy|SGD step 47K|3"/>
+<circle fill="transparent" r="5" cx="313.4" cy="358.1" data-tip="accuracy|SGD step 47.2K|3"/>
+<circle fill="transparent" r="5" cx="314.8" cy="354.4" data-tip="accuracy|SGD step 47.5K|5"/>
+<circle fill="transparent" r="5" cx="316.2" cy="359.3" data-tip="accuracy|SGD step 47.8K|3"/>
+<circle fill="transparent" r="5" cx="317.6" cy="355.6" data-tip="accuracy|SGD step 48K|4"/>
+<circle fill="transparent" r="5" cx="319.0" cy="356.8" data-tip="accuracy|SGD step 48.2K|4"/>
+<circle fill="transparent" r="5" cx="320.4" cy="354.4" data-tip="accuracy|SGD step 48.5K|5"/>
+<circle fill="transparent" r="5" cx="321.8" cy="356.8" data-tip="accuracy|SGD step 48.8K|4"/>
+<circle fill="transparent" r="5" cx="323.1" cy="360.6" data-tip="accuracy|SGD step 49K|3"/>
+<circle fill="transparent" r="5" cx="324.5" cy="358.1" data-tip="accuracy|SGD step 49.2K|3"/>
+<circle fill="transparent" r="5" cx="325.9" cy="356.8" data-tip="accuracy|SGD step 49.5K|4"/>
+<circle fill="transparent" r="5" cx="327.3" cy="355.6" data-tip="accuracy|SGD step 49.8K|4"/>
+<circle fill="transparent" r="5" cx="328.7" cy="355.6" data-tip="accuracy|SGD step 50K|4"/>
+<circle fill="transparent" r="5" cx="330.1" cy="356.8" data-tip="accuracy|SGD step 50.2K|4"/>
+<circle fill="transparent" r="5" cx="331.4" cy="354.4" data-tip="accuracy|SGD step 50.5K|5"/>
+<circle fill="transparent" r="5" cx="332.8" cy="359.3" data-tip="accuracy|SGD step 50.8K|3"/>
+<circle fill="transparent" r="5" cx="334.2" cy="345.7" data-tip="accuracy|SGD step 51K|8"/>
+<circle fill="transparent" r="5" cx="335.6" cy="355.6" data-tip="accuracy|SGD step 51.2K|4"/>
+<circle fill="transparent" r="5" cx="337.0" cy="359.3" data-tip="accuracy|SGD step 51.5K|3"/>
+<circle fill="transparent" r="5" cx="338.4" cy="358.1" data-tip="accuracy|SGD step 51.8K|3"/>
+<circle fill="transparent" r="5" cx="339.7" cy="361.8" data-tip="accuracy|SGD step 52K|2"/>
+<circle fill="transparent" r="5" cx="341.1" cy="363.0" data-tip="accuracy|SGD step 52.2K|2"/>
+<circle fill="transparent" r="5" cx="342.5" cy="359.3" data-tip="accuracy|SGD step 52.5K|3"/>
+<circle fill="transparent" r="5" cx="343.9" cy="350.6" data-tip="accuracy|SGD step 52.8K|6"/>
+<circle fill="transparent" r="5" cx="345.3" cy="360.6" data-tip="accuracy|SGD step 53K|3"/>
+<circle fill="transparent" r="5" cx="346.6" cy="355.6" data-tip="accuracy|SGD step 53.2K|4"/>
+<circle fill="transparent" r="5" cx="348.0" cy="366.8" data-tip="accuracy|SGD step 53.5K|0"/>
+<circle fill="transparent" r="5" cx="349.4" cy="358.1" data-tip="accuracy|SGD step 53.8K|3"/>
+<circle fill="transparent" r="5" cx="350.8" cy="353.1" data-tip="accuracy|SGD step 54K|5"/>
+<circle fill="transparent" r="5" cx="352.2" cy="359.3" data-tip="accuracy|SGD step 54.2K|3"/>
+<circle fill="transparent" r="5" cx="353.6" cy="354.4" data-tip="accuracy|SGD step 54.5K|5"/>
+<circle fill="transparent" r="5" cx="354.9" cy="355.6" data-tip="accuracy|SGD step 54.8K|4"/>
+<circle fill="transparent" r="5" cx="356.3" cy="354.4" data-tip="accuracy|SGD step 55K|5"/>
+<circle fill="transparent" r="5" cx="357.7" cy="355.6" data-tip="accuracy|SGD step 55.2K|4"/>
+<circle fill="transparent" r="5" cx="359.1" cy="350.6" data-tip="accuracy|SGD step 55.5K|6"/>
+<circle fill="transparent" r="5" cx="360.5" cy="356.8" data-tip="accuracy|SGD step 55.8K|4"/>
+<circle fill="transparent" r="5" cx="361.9" cy="348.2" data-tip="accuracy|SGD step 56K|7"/>
+<circle fill="transparent" r="5" cx="363.2" cy="353.1" data-tip="accuracy|SGD step 56.2K|5"/>
+<circle fill="transparent" r="5" cx="364.6" cy="355.6" data-tip="accuracy|SGD step 56.5K|4"/>
+<circle fill="transparent" r="5" cx="366.0" cy="353.1" data-tip="accuracy|SGD step 56.8K|5"/>
+<circle fill="transparent" r="5" cx="367.4" cy="360.6" data-tip="accuracy|SGD step 57K|3"/>
+<circle fill="transparent" r="5" cx="368.8" cy="360.6" data-tip="accuracy|SGD step 57.2K|3"/>
+<circle fill="transparent" r="5" cx="370.2" cy="354.4" data-tip="accuracy|SGD step 57.5K|5"/>
+<circle fill="transparent" r="5" cx="371.6" cy="346.9" data-tip="accuracy|SGD step 57.8K|7"/>
+<circle fill="transparent" r="5" cx="372.9" cy="363.0" data-tip="accuracy|SGD step 58K|2"/>
+<circle fill="transparent" r="5" cx="374.3" cy="360.6" data-tip="accuracy|SGD step 58.2K|3"/>
+<circle fill="transparent" r="5" cx="375.7" cy="363.0" data-tip="accuracy|SGD step 58.5K|2"/>
+<circle fill="transparent" r="5" cx="377.1" cy="351.9" data-tip="accuracy|SGD step 58.8K|5"/>
+<circle fill="transparent" r="5" cx="378.5" cy="359.3" data-tip="accuracy|SGD step 59K|3"/>
+<circle fill="transparent" r="5" cx="379.9" cy="356.8" data-tip="accuracy|SGD step 59.2K|4"/>
+<circle fill="transparent" r="5" cx="381.2" cy="354.4" data-tip="accuracy|SGD step 59.5K|5"/>
+<circle fill="transparent" r="5" cx="382.6" cy="356.8" data-tip="accuracy|SGD step 59.8K|4"/>
+<circle fill="transparent" r="5" cx="384.0" cy="361.8" data-tip="accuracy|SGD step 60K|2"/>
+</svg>

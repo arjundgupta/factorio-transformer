@@ -32,10 +32,10 @@ export default function (data) {
         cells(s, x + 760, ry, [`s_{${j}}`], { fill: F.grey, size: 40, textSize: 18 });
       }
     }
-    s.text(x + 300, y + 470, 'not written yet: no score at all', { size: 20, stroke: C.red });
+    s.text(x + 300, y + 470, 'not written yet: masked out', { size: 20, stroke: C.red });
     s.text(x + 1020, y + 196, 'each row is\nwritten once,\nwhen its token\nis processed', { size: 18, stroke: C.muted });
     s.mathBox(x + 60, y + 580, 1100, 96);
-    s.lines(x + 84, y + 594, ['s_{j} = (q · k_{j} + 2^{28}) >> 8', [`one combinator per (position, head): all ${m.T} scores in one tick; masking is free`, { size: 19, stroke: C.red }]], { size: 22 });
+    s.lines(x + 84, y + 594, ['s_{j} = (q · k_{j} + 2^{28}) >> 8', [`one combinator per (position, head): all ${m.T} scores in one tick; one decider masks the rest`, { size: 19, stroke: C.red }]], { size: 22 });
   }
 
   // ---------------------------------------------------------------- a2: softmax from a staircase
@@ -46,11 +46,11 @@ export default function (data) {
     for (let k = 0; k < K; k++) pts.push([k, E[k]], [k + 1, E[k]]);
     const { X, Y } = chart(s, x + 110, y + 190, 520, 290, {
       xr: [0, K], yr: [0, 1024], xticks: [0, 8, 16, 24], yticks: [0, 512, 1024],
-      xlabel: '(max − s) in steps of 0.125', ylabel: 'e   (1024 = 1.0)', line: pts, lineColor: F.residInk,
+      xlabel: '(max − s) in steps of 0.125 (8 steps = 1.0)', ylabel: 'e   (1024 = 1.0)', line: pts, lineColor: F.residInk,
     });
     s.arrow([[X(9.5), Y(560)], [X(4.6), Y(E[4]) - 6]], { stroke: C.red, strokeWidth: 2, roughness: 1 });
-    s.text(X(9.8), Y(640), `each step is one decider:\nit adds Δ once its threshold\npasses (e₀ = ${E[0]}, e₁ = ${E[1]}, e₂ = ${E[2]} …)`, { size: 18, stroke: C.red });
-    s.text(x + 110, y + 560, `${data.exp.levels} deciders cover max − 8.0; below that, e = 0`, { size: 19, stroke: C.muted });
+    s.text(X(9.8), Y(640), `each step is one decider:\nit adds Δ once its threshold\npasses (levels ${E[0]}, ${E[1]}, ${E[2]} …)`, { size: 18, stroke: C.red });
+    s.text(x + 110, y + 560, `${data.exp.levels} levels down to max − 8.0 (then e = 0); only the ${data.exp.deciders} that change e need a decider`, { size: 19, stroke: C.muted });
     // then: weight the values, add, divide once
     const rx = x + 770;
     s.text(rx, y + 160, 'then, per position:', { size: 20 });

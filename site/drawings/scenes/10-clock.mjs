@@ -26,8 +26,12 @@ export default function (data) {
     s.bracket(X(kv[0]), X(kv[1]), ay + 60, '', { h: -10 });
     s.text((X(kv[0]) + X(kv[1])) / 2, ay + 72, `${kv[1] - kv[0]} ticks\nper layer`, { size: 18, align: 'center', stroke: C.red });
     // head + argmax, then the commit pulse
-    s.rect(X(kv[7]) + 6, ay - 52, X(P - 1) - X(kv[7]) - 12, 40, { fill: F.grey, strokeWidth: 1.4, roughness: 0.6 });
-    s.text((X(kv[7]) + X(P - 1)) / 2, ay - 32, 'head, argmax', { size: 17, align: 'center', valign: 'middle' });
+    // after L8's K and V: the rest of L8, the head and argmax (the prediction settles at PRED), then the letters
+    const pr = data.clock.pred;
+    s.rect(X(kv[7]) + 5, ay - 60, X(pr) - X(kv[7]) - 7, 48, { fill: F.grey, strokeWidth: 1.4, roughness: 0.6 });
+    s.text((X(kv[7]) + X(pr)) / 2, ay - 36, 'rest of L8,\nhead, argmax', { size: 13, align: 'center', valign: 'middle' });
+    s.rect(X(pr) + 3, ay - 60, X(P - 1) - X(pr) - 10, 48, { fill: F.key, strokeWidth: 1.4, roughness: 0.6 });
+    s.text(X(P - 1) - 8, ay - 84, 'letters', { size: 15, align: 'right', stroke: C.muted });
     s.line([[X(P - 1), ay + 4], [X(P - 1), ay - 190]], { stroke: C.red, strokeWidth: 4 });
     s.text(X(P - 1) - 8, ay - 232, `commit at ${P - 1}`, { size: 21, align: 'right', stroke: C.red });
     s.text(x + 700, ay + 90, `commit pulse: latch the next token,\nposition + 1, write the screen`, { size: 20, stroke: C.red });

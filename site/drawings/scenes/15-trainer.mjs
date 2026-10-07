@@ -14,7 +14,7 @@ export default function (data) {
     cells(s, x + 330, y + 176, ['0', '0', '1', '0'], { fill: (i) => (i === 2 ? F.good : '#ffffff'), size: 54 });
     s.text(x + 330, y + 238, 'one-hot of the next letter', { size: 17, stroke: F.goodInk });
     s.text(x + 562, y + 186, '=', { size: 34 });
-    cells(s, x + 600, y + 176, ['p_{0}', 'p_{1}', 'p_{2}−1', 'p_{3}'], { fill: F.grey, size: 54, textSize: 16 });
+    cells(s, x + 600, y + 176, ['p_{0}', 'p_{1}', 'p_{2} − 1', 'p_{3}'], { fill: F.grey, size: 54, textSize: 12 });
     s.text(x + 840, y + 186, 'dl', { size: 26 });
     // 2. outer product
     s.text(x + 60, y + 300, 'backprop gives an error per row; times the input gives one gradient per weight', { size: 20 });
@@ -31,9 +31,11 @@ export default function (data) {
     s.text(x + 668, y + 380, `÷ −${tr.div}`, { size: 22, stroke: F.optInk });
     for (let i = 0; i < 4; i++) cells(s, x + 800, y + 360 + i * 38, ['', '', '', '', ''], { fill: F.weight, size: 34, stroke: F.optInk });
     s.text(x + 800, y + 520, 'W: memory cells', { size: 17, stroke: F.weightInk });
-    s.text(x + 990, y + 380, `once per step\n(${tr.ticks} ticks):\nW += grad ÷ −${tr.div}`, { size: 20, stroke: F.optInk });
-    s.mathBox(x + 60, y + 580, 1100, 96);
-    s.lines(x + 84, y + 594, ['∂L/∂logits = p − onehot(y)       ∂L/∂W = error ⊗ input       W ← W − lr · ∂L/∂W', [`all ${tr.params.toLocaleString('en-US')} weights update on the same tick: plain SGD, learning rate 2^{−${tr.LR}}`, { size: 19, stroke: C.red }]], { size: 21 });
+    s.text(x + 1004, y + 380, `once per step\n(${tr.ticks} ticks):\nW += grad ÷ −${tr.div}`, { size: 20, stroke: F.optInk });
+    s.mathBox(x + 60, y + 568, 1100, 124);
+    s.lines(x + 84, y + 582, ['∂L/∂logits = p − onehot(y)       ∂L/∂W = error ⊗ input       W ← W − lr · ∂L/∂W',
+      [`all ${tr.params.toLocaleString('en-US')} weights update on the same tick: plain SGD, learning rate 2^{−${tr.LR}}`, { size: 19, stroke: C.red }],
+      [`÷ ${tr.div} is that 2^{−${tr.LR}} plus the fixed-point scales of gradient and weight (embedding rows: ÷ ${tr.div_emb})`, { size: 19, stroke: C.red }]], { size: 21 });
   }
   return s;
 }

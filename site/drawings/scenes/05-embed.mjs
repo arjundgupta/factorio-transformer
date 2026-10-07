@@ -13,16 +13,22 @@ export default function (data) {
     s.text(tx, y + 124, 'input wire: two one-hots', { size: 20, stroke: F.residInk });
     cells(s, tx, y + 196, [null, null, 1, null, null, '…'], { size: Z, fill: (i, v) => hot(v), labels: ['0', '1', String(b.id), '', '', ''] });
     cells(s, px, y + 196, [null, 1, null, null, '…'], { size: Z, fill: (i, v) => hot(v), labels: ['p0', 'p1', '', '', ''] });
-    s.bracket(tx, tx + 6 * step - G, y + 256, '', { h: -10 });
+    s.bracket(tx, tx + 6 * step - G, y + 256, '', { h: -10, stroke: C.muted, width: 1.6 });
     s.text(tx + (6 * step) / 2, y + 266, `${m.V} token signals`, { size: 18, align: 'center', stroke: C.muted });
-    s.bracket(px, px + 5 * step - G, y + 256, '', { h: -10 });
+    s.bracket(px, px + 5 * step - G, y + 256, '', { h: -10, stroke: C.muted, width: 1.6 });
     s.text(px + (5 * step) / 2, y + 266, `${m.T} position signals`, { size: 18, align: 'center', stroke: C.muted });
     // the weight column of neuron i
     s.text(tx, y + 440, "neuron i's constant combinator: column i of both tables", { size: 20, stroke: F.weightInk });
-    cells(s, tx, y + 372, ['E₀', 'E₁', `E${b.id}`, '', '', '…'], { size: Z, fill: F.weight, textSize: 15 });
+    const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
+    cells(s, tx, y + 372, ['E₀', 'E₁', `E${sub(b.id)}`, '', '', '…'], { size: Z, fill: F.weight, textSize: 15 });
     cells(s, px, y + 372, ['P₀', 'P₁', '', '', '…'], { size: Z, fill: F.weight, textSize: 15 });
     // the two products that survive: red outlines around each 1 and its weight
-    for (const cx of [tx + 2 * step, px + step]) s.rect(cx - 7, y + 189, Z + 14, 240, { stroke: C.red, strokeWidth: 2.4, roughness: 1 });
+    // (two boxes per pair, joined by a dashed line, so they don't cut through the labels between them)
+    for (const cx of [tx + 2 * step, px + step]) {
+      s.rect(cx - 6, y + 191, Z + 12, Z + 11, { stroke: C.red, strokeWidth: 2.4, roughness: 1 });
+      s.rect(cx - 7, y + 365, Z + 14, Z + 14, { stroke: C.red, strokeWidth: 2.4, roughness: 1 });
+      s.line([[cx + Z / 2, y + 296], [cx + Z / 2, y + 363]], { stroke: C.red, strokeWidth: 2, strokeStyle: 'dashed' });
+    }
     combinator(s, x + 720, y + 270, 'each × each → x_{i}', { w: 230 });
     arrowTo(s, x + 680, y + 221, x + 716, y + 282);
     arrowTo(s, x + 680, y + 397, x + 716, y + 322);

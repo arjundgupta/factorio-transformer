@@ -28,7 +28,7 @@ export default function (data) {
     // the token is a signal
     s.fatArrow(x + 760, y + 515, x + 860, y + 515, { label: 'travels as' });
     s.tag(x + 880, y + 488, `${b.signal} ${b.type}`, { size: 20, fill: F.yellow, round: false });
-    s.text(x + 870, y + 556, `token ${b.id} = one Factorio signal`, { size: 20 });
+    s.text(x + 840, y + 556, `token ${b.id} = one Factorio signal`, { size: 19 });
     s.mathBox(x + 760, y + 140, 420, 200);
     s.lines(x + 784, y + 160, [`${m.chars} characters`, `+ ${m.merges} learned merges`, `= ${m.V} tokens (signals)`, [`no token longer than ${m.lmax} letters`, { stroke: C.red, size: 20 }]], { size: 23 });
   }
