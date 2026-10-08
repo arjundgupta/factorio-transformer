@@ -10,7 +10,7 @@
 | `app/` | `scroll/` (the page: `main.mjs` entry, `scroll.mjs` scene engine, `kit.mjs` drawing kit, `world.mjs` map tiles, `scenes/*.mjs` one visual each, `scenes/worldcam.mjs` the world camera, `data/*.mjs` their numbers, `page.css`), `stage.mjs` + `machine.css` (the full-screen map that hosts Ask v3), `widgets.mjs`, `base.css`. `test.html?vis=NAME` shows one visual step by step |
 | `machine/` | "Ask v3": `engine.mjs` (bit-exact port of `fgpt/intsim.py`), `machine.mjs` (lights the real build tick by tick), `export_machine.py` (writes `assets/machine/`), Node tests |
 | `data/annotations.json` | labels over the screenshots: boxes in world tiles from real entity positions, text from each entity's settings |
-| `assets/shots/` | in-game screenshots (4096+ px JPEG); `sm/` has 1280 px WebP copies for phones (made by `build_site.py`) |
+| `assets/shots/` | in-game screenshots, cut out (transparent): full size as AVIF, `sm/` 1280 px WebP copies; `v3_og.jpg` is the link preview on white |
 | `assets/video/` | in-game videos (H.264) with poster frames; `*.sm.mp4` are 960 px encodes for phones |
 | `assets/charts/` | SVG charts from real data; `*.n.svg` are the 400-wide phone versions |
 | `assets/drawings/` | hand-drawn (Excalidraw-style) mechanism figures, one SVG per panel, fonts embedded |
@@ -45,12 +45,25 @@ Preview: the page uses ES modules and fetches its data, so serve the folder inst
 Host the `site/` folder as static files. Everything is local, with no external requests. Two folders are too big
 for git and are optional:
 
-- `assets/map/` (330 MB): the explorable deep-zoom world. Without it the camera falls back to two whole-world
+- `assets/map/`: the explorable deep-zoom world, transparent tiles. Without it the camera falls back to two whole-world
   pictures (`world_context`, `v3_full`) and still works.
-- `assets/shots_full/` (134 MB): full-size masters behind the ↗ button. Without it the button opens the page copies.
 
-Both are made by `harness/hq_capture.py` (needs a player connected: their client renders the screenshots).
-Full-resolution originals and video frames are also kept out of git (`site/raw/`, `site/frames/`).
+### How the game imagery is made
+
+Every picture of the game is cut out of its background, so it sits straight on the page. The world has a pure white
+floor (the base game's `lab-white` tile) under everything that is filmed; the original floor is in the save
+`backup_before_white_floor.zip`.
+
+- Photos and the map: `harness/matte_capture.py`. Each picture is rendered twice, over `lab-white` and over the flat
+  `lab-dark-1`, with the game paused; the difference gives a true alpha channel (wires, shadows, glows). Laid back
+  over each floor, the cut-out must reproduce both renders: the error is printed per picture (scenes with animated
+  belts are rendered a whole number of animation cycles apart: `aligned`). Masters (lossless RGBA PNG) go to
+  `captures/masters/`, outside the site.
+- Videos (on the white floor; web video can't reliably be transparent): `harness/record_chat.py` (the screen, as
+  four 16-cell lines), `harness/record_trainer.py`, `harness/flyover.py`.
+
+All of them need a player connected: their client renders the screenshots. Video frames are kept out of git
+(`site/frames/`).
 
 Hand-drawn figures are used only where a drawing explains a mechanism better than text (tensors, a
 computation step by step, a timeline). Data stays in the editorial charts, and the game in the screenshots.

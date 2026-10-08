@@ -103,7 +103,7 @@ function signals(g, S, D) {
   const withShot = !!(shotD && shotD.have !== false), top = withShot ? 150 : 252, rh = 34;
   D.five.forEach((r, i) => {
     const s = stag(a4, i, 5, .5), y = top + i * rh;
-    if (withShot) tag(g, 44, y + 13, i + 1, shotD.ann[i]?.c || C.faint, s);
+    if (withShot) tag(g, 44, y + 13, i + 1, shotD.ann[i]?.tc || shotD.ann[i]?.c || C.faint, s);
     chip(g, 62, y, 110, 26, vis(r.t), { stroke: C.ink2, color: C.ink, size: 13, alpha: s });
     text(g, String(r.id), 184, y + 18, { size: 11, color: C.muted, alpha: s });
     arrow(g, 222, y + 13, 262, y + 13, C.faint, s, 1.2, s);
@@ -113,13 +113,13 @@ function signals(g, S, D) {
   if (withShot) {   // the photo, framed to its own shape (no crop), with tags matching the rows
     const fit = Math.min(520 / shotD.rect[2], 190 / shotD.rect[3]), w = shotD.rect[2] * fit, h = shotD.rect[3] * fit, x = 300 - w / 2, y = top + 5 * rh + 22;
     shot(g, im, shotD.rect, shotD.ann, x, y, w, h, { alpha: ease(a4 * 1.6 - .4), labels: 0 });
-    shotD.ann.forEach((n, i) => { const p = place(shotD.rect, shotD.ann, x, y, w, h, n.box); tag(g, Math.max(x + 10, Math.min(x + w - 10, p[0])), Math.max(y + 10, p[1]), i + 1, n.c, ease(a4 * 1.6 - .6)); });
+    shotD.ann.forEach((n, i) => { const p = place(shotD.rect, shotD.ann, x, y, w, h, n.box); tag(g, Math.max(x + 10, Math.min(x + w - 10, p[0])), Math.max(y + 10, p[1]), i + 1, n.tc || n.c, ease(a4 * 1.6 - .6)); });
   }
 }
 function tag(g, x, y, i, c, a) {
   if (a <= 0) return;
   g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = '#141311'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
+  g.fillStyle = '#fff'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
 }
 // kit.shot's framing (cover, centred on the labels), to put tags on the photo's boxes
 function place(rect, ann, x, y, w, h, b) {

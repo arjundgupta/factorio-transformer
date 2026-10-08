@@ -125,22 +125,22 @@ function game(g, S) {
   const fit = sd ? Math.min(FR[2] / sd.rect[2], FR[3] / sd.rect[3]) : 1, w = sd ? sd.rect[2] * fit : FR[2] * .82, h = sd ? sd.rect[3] * fit : FR[3];
   const x = 300 - w / 2, y = FR[1], fin = ease(S.a(0) * 1.5);
   if (!sd) {   // not photographed yet
-    box(g, x, y, w, h, { fill: '#1c1b19', stroke: null, r: 8, alpha: fin });
+    box(g, x, y, w, h, { fill: C.cell, stroke: null, r: 8, alpha: fin });
     text(g, 'in-game photo', x + w / 2, y + h / 2 + 4, { size: 11, color: '#8b857a', align: 'center', alpha: fin });
     return;
   }
   shot(g, S.img('toy_dot'), sd.rect, sd.ann, x, y, w, h, { alpha: fin, labels: 0 });
   const [X, Y] = frame(sd.rect, sd.ann, x, y, w, h), k = (X(1) - X(0));
   sd.ann.slice(0, 4).forEach((n, i) => {
-    const [bx, by, bw, bh] = n.box, c = PARTS[i][2] === C.ink ? '#f3efe6' : PARTS[i][2];
+    const [bx, by, bw, bh] = n.box, c = PARTS[i][2];
     g.save(); g.globalAlpha *= lit[i]; g.strokeStyle = c; g.lineWidth = i === cur ? 3 : 1.6; g.strokeRect(X(bx), Y(by), bw * k, bh * k); g.restore();
-    tag(g, X(bx), Y(by), i + 1, c, tagsOn);   // ink badges turn light on the dark photo
+    tag(g, X(bx), Y(by), i + 1, c, tagsOn);
   });
 }
 function tag(g, x, y, i, c, a) {
   if (a <= 0) return;
   g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = c === C.ink ? '#fff' : '#141311'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
+  g.fillStyle = '#fff'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
 }
 // kit.shot's framing (cover, centred on the labels): world tiles -> panel
 function frame(rect, ann, x, y, w, h) {

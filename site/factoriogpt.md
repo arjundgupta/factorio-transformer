@@ -9,9 +9,9 @@ description: "No mods. A real transformer with attention, a KV cache and a 768-t
 
 You type a question into a row of constant combinators. A little over a minute later, the answer starts to appear on the display panels, a few letters at a time:
 
-<video src="assets/video/chat_v3_joke.mp4" poster="assets/video/chat_v3_joke.jpg" autoplay muted loop playsinline width="100%"></video>
+<video src="assets/white/video/chat_v3_joke.mp4" poster="assets/white/video/chat_v3_joke.jpg" autoplay muted loop playsinline width="100%"></video>
 
-*The full conversation on the screen. Time-lapse: 137 seconds of game time in 13 seconds. The prompt is fed in one letter per step; the reply comes out one token (about 3 letters) per step.*
+*The full conversation on the screen. Time-lapse: 138 seconds of game time in 15 seconds. The prompt is fed in one letter per step; the reply comes out one token (about 3 letters) per step.*
 
 | | |
 |---|---|
@@ -60,7 +60,7 @@ To control a factory, the game has a **circuit network**: red and green wires th
 
 Those four combinators, the wires, display panels for a screen and poles for power are the only parts this build uses. 100,093 of them make an **8.5M-parameter GPT** that reads a question and writes its answer on the screen.
 
-![The world: the GPT, the in-game trainer and two smaller test builds](assets/shots/world_context.jpg)
+![The world: the GPT, the in-game trainer and two smaller test builds](assets/white/shots/sm/world_context.webp)
 
 ---
 
@@ -69,9 +69,9 @@ Those four combinators, the wires, display panels for a screen and poles for pow
 ### Walkthrough
 <!-- scene: world view:v3 shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok view:screen; video flyover_v3; notext -->
 
-![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
+![The GPT from above: 1,418 × 394 tiles](assets/white/shots/sm/v3_full.webp)
 
-<video src="assets/video/flyover_v3.mp4" poster="assets/video/flyover_v3.jpg" autoplay muted loop playsinline width="100%"></video>
+<video src="assets/white/video/flyover_v3.mp4" poster="assets/white/video/flyover_v3.jpg" autoplay muted loop playsinline width="100%"></video>
 
 *Fly-over: from the keyboard, across all 8 layers to the output head, then out to the whole build.*
 
@@ -108,9 +108,9 @@ A layer is many of these side by side, all reading the same input wire. Each wri
 
 Each neuron is that pair: a constant combinator holding one row of weights, and the arithmetic combinator beside it. One layer's query, key and value products take 864 of them.
 
-![One neuron: a constant combinator holds the weight row (red), an arithmetic combinator computes each × each (blue)](assets/shots/v3_neuron.jpg)
+![One neuron: a constant combinator holds the weight row (red), an arithmetic combinator computes each × each (blue)](assets/white/shots/sm/v3_neuron.webp)
 
-![A block of neurons in the first layer](assets/shots/v3_neurons_block.jpg)
+![A block of neurons in the first layer](assets/white/shots/sm/v3_neurons_block.webp)
 
 ### Deep dive: the measured rules
 <!-- scene: rules 0-9 -->
@@ -206,7 +206,7 @@ Neuron *i*'s constant combinator holds column *i* of both tables, 1,024 numbers.
 
 ![An embedding lookup as one dot product](assets/drawings/embed-e1.svg)
 
-![The embedding block: 288 neurons, each holding one column of the token and position tables](assets/shots/v3_embedding.jpg)
+![The embedding block: 288 neurons, each holding one column of the token and position tables](assets/white/shots/sm/v3_embedding.webp)
 
 ### Deep dive: fixed point
 <!-- scene: fixed 0-3 -->
@@ -257,9 +257,9 @@ Beside every cached value sit 8 combinators, one per head, that multiply it by t
 
 Layer 3 in the build, lit with the same numbers. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end. All 256 rows are built; only the first 16 hold anything yet. Across the 8 layers, the KV cache and score grid take 45,056 entities, 45% of the build.
 
-![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
+![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/white/shots/sm/v3_attention_kv.webp)
 
-![Layer 1's softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/shots/v3_softmax.jpg)
+![Layer 1's softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/white/shots/sm/v3_softmax.webp)
 
 ### What it looks at
 <!-- scene: widget attention -->
@@ -316,7 +316,7 @@ Before each block, **RMSNorm** rescales the vector to a standard size. `each ^ 2
 
 ![RMSNorm without a square root: a bank of deciders](assets/drawings/mlp-r2.svg)
 
-![RMSNorm: a sum-of-squares combinator, a divider, and a bank of deciders that approximates 1/√x](assets/shots/v3_norm.jpg)
+![RMSNorm: a sum-of-squares combinator, a divider, and a bank of deciders that approximates 1/√x](assets/white/shots/sm/v3_norm.webp)
 
 ---
 
@@ -332,7 +332,7 @@ A final norm, then the **output head**: 768 neurons, one per token, each writing
 
 Every score is first made unique, so ties go to the lower token id, as in `numpy.argmax`. A **selector combinator** set to select max then picks the winner (greedy decoding) in one tick, and a decider turns it into a one-hot: the next input token.
 
-![The output head: 768 neurons, then a selector combinator that picks the top token](assets/shots/v3_head.jpg)
+![The output head: 768 neurons, then a selector combinator that picks the top token](assets/white/shots/sm/v3_head.webp)
 
 ### Deep dive: making argmax deterministic
 <!-- scene: tieproof 0-2 -->
@@ -371,14 +371,14 @@ A display panel shows one icon, and a token can be up to 8 letters. So the build
 
 A memory cell, CUR, counts the letters on screen. Letter *j* goes to cell CUR + *j*: one bus carries up to 8 (cell, letter) pairs at once, then CUR grows by the token's length. Each of the 768 screen cells is a memory cell and a display panel with 42 records: "if my value is 5, show E".
 
-![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
+![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/white/shots/sm/v3_detok.webp)
 
 ### At real speed
 <!-- scene: video chat_v3_realtime -->
 
 Not sped up: the model answering "DO YOU LIKE IRON?", from the moment the prompt is in. A token lands about every 4.8 seconds, often a whole word.
 
-<video src="assets/video/chat_v3_realtime.mp4" poster="assets/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video>
+<video src="assets/white/video/chat_v3_realtime.mp4" poster="assets/white/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video>
 
 ---
 
@@ -396,9 +396,9 @@ Every combinator updates every tick, and a signal moves one combinator per tick.
 
 To ask, you switch RESET on, put one letter signal in each of the 31 keys (each a constant combinator and two deciders), and switch it off. A selector combinator in clock mode reads the game tick; releasing RESET latches the start tick, and PHASE = (tick − start) mod 287 counts through each step. The controller is 34 combinators: the clock, PHASE, a position register, and a flag that stops when the model writes `<`.
 
-![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
+![The controller: clock, phase counter, position and token registers](assets/white/shots/sm/v3_controller.webp)
 
-![The keyboard row: 31 keys, one character each](assets/shots/v3_keyboard.jpg)
+![The keyboard row: 31 keys, one character each](assets/white/shots/sm/v3_keyboard.webp)
 
 ---
 
@@ -471,14 +471,14 @@ Asked "DO YOU LIKE IRON?", the game's screen reads "YES! IRON PLATES ARE MY FAVO
 
 The circuit is generated by a Python program, placed in a test world by a Lua script that only places entities and never computes, and exported as an ordinary blueprint.
 
-![One full transformer layer](assets/shots/v3_layer0.jpg)
+![One full transformer layer](assets/white/shots/sm/v3_layer0.webp)
 
 ### Power and wires
 <!-- scene: world shot:v3_power_lanes -->
 
 Each module is a column of blocks, 4 slots wide and 16 rows tall; a slot holds a combinator and its constant combinator. The blocks are separated by 2-tile lanes, with **1,807 substations** at the crossings powering the 74,037 combinators that need it, 1 kW each: about **74 MW** (in the save, one editor-only power source). Combinator wires reach about 9 tiles, so each net is wired as a minimum spanning tree; the 352 nets that span too far are bridged by **1,436 big electric poles** in the lanes. That's **205,349 wires**.
 
-![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/shots/v3_power_lanes.jpg)
+![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/white/shots/sm/v3_power_lanes.webp)
 
 ### Where it all goes
 <!-- scene: chart v3_entities_by_part; chart v3_params_by_part -->
@@ -505,7 +505,7 @@ In the worst case, every input changing every tick, the game costs about **1.5 n
 
 A second, much smaller build also does its own training: forward pass, loss, backpropagation and gradient descent, all in combinators. A ROM holds 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…). A one-layer transformer with attention, **3,040 parameters**, sees one word per step and learns to predict each next letter. It's 9,366 entities.
 
-![The trainer: weight memory, forward and backward passes, and a display row](assets/shots/trainer_full.jpg)
+![The trainer: weight memory, forward and backward passes, and a display row](assets/white/shots/sm/trainer_full.webp)
 
 ### One step of gradient descent
 <!-- scene: trainer 0-4 -->
@@ -519,20 +519,20 @@ The weights live in memory cells so they can change. The forward pass runs over 
 
 From its starting weights it learns fast: **74% of letters correct by step 4,000**. That's the ceiling: a word's first letter can't be predicted, and words like STEEL, STONE and STEAM share their start.
 
-<video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
+<video src="assets/white/video/trainer_learning.mp4" poster="assets/white/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
-*The trainer learning from scratch, to step 4,500. The top row is the word being trained, the second the model's prediction for each next letter, and the lamps fill as it puts more probability on the right letters. It starts by guessing "IZKZIPGV" for "TRAIN"; by the end it predicts "SUIENCE." for "SCIENCE.".*
+*The trainer learning from scratch, to step 4,500. The top row is the word being trained, the second the model's prediction for each next letter, and the lamps fill as it puts more probability on the right letters. It starts by guessing "IXZZGZKD" for "SULFUR."; by the end it predicts "SARRET." for "TURRET.".*
 
 ![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
 
 ### Then it breaks
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
-Between steps 9,000 and 9,250 the weights blow up from about 36,000 to 38 million, and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the recipe: plain SGD in integers, with a fixed learning rate and no clipping. Left running, it predicted "NLCKUJLH" for "PIPE". Gradient clipping or a decaying learning rate would likely fix it.
+Between steps 9,000 and 9,250 the weights blow up from about 36,000 to 38 million, and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the recipe: plain SGD in integers, with a fixed learning rate and no clipping. Left running, it predicted "XLPNUYFZ" for "STONE". Gradient clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
-![The diverged trainer: target PIPE, prediction NLCKUJLH](assets/shots/trainer_display.jpg)
+![The diverged trainer: target STONE, prediction XLPNUYFZ](assets/white/shots/sm/trainer_display.webp)
 
 ---
 

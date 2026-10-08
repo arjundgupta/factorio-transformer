@@ -233,7 +233,7 @@ function values(g, S, a) {
 }
 
 // ---- the same numbers on the real build: the rows lined up with layer 3's grid, then the whole grid, then v3
-const LIT = { mem: [255, 214, 150], amber: [255, 168, 40], exp: [110, 176, 255] };
+const LIT = { mem: [214, 150, 60], amber: [230, 120, 10], exp: [40, 110, 210] };   // on the white page: deeper than the old night colours
 function build(g, S, a) {
   const e17 = S.e(17), e18 = S.e(18), e19 = S.e(19);
   if (!LAY) { text(g, 'loading the build…', 300, 380, { size: 11, color: C.muted, align: 'center', alpha: e17 }); return; }
@@ -263,10 +263,11 @@ function build(g, S, a) {
   const cx = lerp(lerp(v17[0], v18[0], e18), v19[0], e19), cy = lerp(lerp(v17[1], v18[1], e18), v19[1], e19);
   const X = (wx) => R[0] + R[2] / 2 + (wx - cx) * s, Y = (wy) => R[1] + R[3] / 2 + (wy - cy) * s;
   g.save(); g.globalAlpha *= e17;
-  g.beginPath(); g.roundRect ? g.roundRect(R[0], R[1], R[2], R[3], 8) : g.rect(R[0], R[1], R[2], R[3]); g.fillStyle = '#1c1b19'; g.fill(); g.clip();
+  g.beginPath(); g.roundRect ? g.roundRect(R[0], R[1], R[2], R[3], 8) : g.rect(R[0], R[1], R[2], R[3]); g.fillStyle = '#ffffff'; g.fill(); g.clip();
   g.save(); g.translate(R[0] + R[2] / 2, R[1] + R[3] / 2); g.scale(s, s); g.translate(-cx, -cy);
   world.draw(g, cx, cy, s * S.vk, R[2] * S.vk, R[3] * S.vk, S.dpr);
-  g.fillStyle = `rgba(14,13,12,${.3 + .25 * e18 * (1 - e19)})`; g.fillRect(cx - R[2] / s, cy - R[3] / s, 2 * R[2] / s, 2 * R[3] / s);
+  // a white wash fades the (cut-out) entities so the lights read
+  g.fillStyle = `rgba(255,255,255,${.62 + .12 * e18 * (1 - e19)})`; g.fillRect(cx - R[2] / s, cy - R[3] / s, 2 * R[2] / s, 2 * R[3] / s);
   // light this layer's attention with the scene's own numbers
   const m = (arr) => maxAbs(arr), mq = m(a.q288), mk = m(a.k288), mv = m(a.v288), wmax = a.attnAll.map((r) => Math.max(...r));
   const x0 = cx - R[2] / 2 / s - 2, x1 = cx + R[2] / 2 / s + 2, y0 = cy - R[3] / 2 / s - 2, y1 = cy + R[3] / 2 / s + 2;
@@ -275,7 +276,7 @@ function build(g, S, a) {
     const r = LAY.role[LAY.g[i]], ai = LAY.a[i], bi = LAY.b[i]; let c = null, al = 0;
     if (r === 'kcell' || r === 'vcell' || r === 'kvwrite') { if (ai <= a.pos) { c = LIT.mem; al = .5; } }
     else if (r === 'score' || r === 'wval') { if (ai <= a.pos) { c = LIT.amber; al = .12 + .78 * Math.pow(a.attnAll[bi][ai] / wmax[bi], .7); } }
-    else if (r === 'q' || r === 'k' || r === 'v') { const v = (r === 'q' ? a.q288 : r === 'k' ? a.k288 : a.v288)[ai], mm = r === 'q' ? mq : r === 'k' ? mk : mv; c = v < 0 ? [90, 150, 255] : [255, 150, 60]; al = .2 + .6 * Math.abs(v) / mm; }
+    else if (r === 'q' || r === 'k' || r === 'v') { const v = (r === 'q' ? a.q288 : r === 'k' ? a.k288 : a.v288)[ai], mm = r === 'q' ? mq : r === 'k' ? mk : mv; c = v < 0 ? [40, 110, 210] : [230, 120, 10]; al = .2 + .6 * Math.abs(v) / mm; }
     else if (r === 'exp') { let n = 0; for (const v of a.shAll[bi]) if (v > ai) n++; if (n) { c = LIT.exp; al = .2 + .7 * n / (a.pos + 1); } }
     else if (r === 'softmax') { c = LIT.exp; al = .45; }
     if (!c) continue;
@@ -283,11 +284,11 @@ function build(g, S, a) {
     g.fillRect(x - LAY.w[i] / 2 + .1, y - LAY.h[i] / 2 + .1, LAY.w[i] - .2, LAY.h[i] - .2);
   }
   // all 8 layers' attention blocks, outlined
-  if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1, ay1] = attention(LAY, l).box; g.strokeStyle = `rgba(242,201,76,${e19 * (l === a.l ? 1 : .7)})`; g.lineWidth = 2 / s; g.strokeRect(ax0, ay0, ax1 - ax0, ay1 - ay0); }
+  if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1, ay1] = attention(LAY, l).box; g.strokeStyle = `rgba(192,127,18,${e19 * (l === a.l ? 1 : .55)})`; g.lineWidth = 2 / s; g.strokeRect(ax0, ay0, ax1 - ax0, ay1 - ay0); }
   g.restore();
   // head 3's score column, outlined, while the rows line up
   const hx = X(HX[a.h]), on17 = e17 * (1 - e18);
-  if (on17 > 0) { g.strokeStyle = `rgba(255,255,255,${.85 * on17})`; g.lineWidth = 1.5; g.strokeRect(hx - s * 1.05, Y(wy0) - s * .55, s * 2.1, s * (a.pos + 1.1)); }
+  if (on17 > 0) { g.strokeStyle = `rgba(26,25,23,${.85 * on17})`; g.lineWidth = 1.5; g.strokeRect(hx - s * 1.05, Y(wy0) - s * .55, s * 2.1, s * (a.pos + 1.1)); }
   g.restore();
   // labels
   if (on17 > 0) {
@@ -299,7 +300,7 @@ function build(g, S, a) {
   if (on18 > 0) {
     const cols = [['q k v', (mid('q') + mid('v')) / 2], ['key cells', mid('kcell')], ['scores', mid('score')], ['value cells', mid('vcell')], ['weighted v', mid('wval')], ['softmax', mid('exp')]];
     cols.forEach(([t, wx]) => text(g, t, X(wx), R[1] - 8, { size: 10, color: C.ink2, align: 'center', alpha: on18 }));
-    text(g, `rows ${a.pos + 1}–255 continue below, empty`, R[0] + R[2] - 10, R[1] + R[3] - 10, { size: 10.5, color: '#f3efe6', align: 'right', alpha: on18 });
+    text(g, `rows ${a.pos + 1}–255 continue below, empty`, R[0] + R[2] - 10, R[1] + R[3] - 10, { size: 10.5, color: C.muted, align: 'right', alpha: on18 });
   }
   if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1] = attention(LAY, l).box; text(g, `L${l + 1}`, X((ax0 + ax1) / 2), Y(ay0) - 6, { size: 10, color: l === a.l ? C.ink : C.muted, align: 'center', alpha: e19, weight: l === a.l ? 600 : 400 }); }
 }

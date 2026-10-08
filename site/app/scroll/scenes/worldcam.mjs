@@ -95,7 +95,7 @@ export function makeWorld(meta) {
   function syncInset() { if (xbtn) xbtn.classList.toggle('on', active); if (inset) inset.classList.toggle('on', active && !!steps[Math.max(0, cur)]?.video); const v = inset?.querySelector('video'); if (v) { if (inset.classList.contains('on')) { if (!v.src) { v.src = v.dataset.src; v.poster = v.dataset.poster; } v.play().catch(() => {}); } else v.pause(); } }
 
   const mod = {
-    world: true, dark: true,
+    world: true,
     steps: steps.map((s) => ({ t: s.title, c: 'muted', dur: .9 })),
     get live() { return !!fl || labelT < 1; },
     init(e) {
@@ -107,7 +107,7 @@ export function makeWorld(meta) {
       if (meta.hero?.video && e.panel) {
         inset = document.createElement('div'); inset.className = 'winset';
         const short = matchMedia('(max-width:899px)').matches;
-        inset.innerHTML = `<span>${short ? 'the screen · “TELL ME A JOKE”' : 'the screen answering “TELL ME A JOKE” · 137 s of game time in 13 s'}</span>` + meta.hero.video.replace(' src=', ' data-src=');
+        inset.innerHTML = `<span>${short ? 'the screen · “TELL ME A JOKE”' : 'the screen answering “TELL ME A JOKE” · 138 s of game time in 15 s'}</span>` + meta.hero.video.replace(' src=', ' data-src=');
         e.panel.append(inset);
         const v = inset.querySelector('video'); if (matchMedia('(max-width:899px)').matches && v.dataset.sm) v.dataset.src = v.dataset.sm;
       }
@@ -115,7 +115,7 @@ export function makeWorld(meta) {
     activate(on) { if (on && !active) reentry = true; active = on; syncInset(); },
     onStep(i) {
       // the title sits on the map (light) or on the paper above a card (dark)
-      const r = env.panel.getBoundingClientRect(); if (r.width) mod.steps[i].c = layout(i, r.width, r.height, r.width < 600 && !matchMedia('(min-width:900px)').matches).card ? 'ink' : 'paper';
+      mod.steps[i].c = 'ink';   // the map is on white now: the title reads the same everywhere
       // prefetch the neighbours' screenshots
       for (const j of [i, i - 1, i + 1, i + 2]) if (steps[j]?.shot) bmp(steps[j].shot);
     },
@@ -123,8 +123,8 @@ export function makeWorld(meta) {
       const { W, H, dpr } = S, mobile = !!S.mobile, now = S.t;
       const i = Math.max(0, S.step), L = layout(i, W, H, mobile);
       if (inset && steps[i].video) {   // its caption reads on whatever it sits on
-        const sp = inset.querySelector('span'), mode = L.card ? 'paper' : 'map';
-        if (sp.dataset.mode !== mode) { sp.dataset.mode = mode; Object.assign(sp.style, mode === 'paper' ? { color: C.ink2, textShadow: 'none' } : { color: '#efe9da', textShadow: '0 1px 3px #000' }); }
+        const sp = inset.querySelector('span');
+        if (!sp.dataset.mode) { sp.dataset.mode = 'paper'; Object.assign(sp.style, { color: C.ink2, textShadow: 'none' }); }
       }
       if (i !== cur || !cam) {
         const prev = cur; cur = i; syncInset(); labelT = 0;
@@ -150,7 +150,7 @@ export function makeWorld(meta) {
       // paper, then the frame with the map in it
       g.fillStyle = C.card; g.fillRect(0, 0, W, H);
       const [fx, fy, fw, fh, fr] = frame, [cx, cy, k] = cam;
-      g.save(); g.beginPath(); g.roundRect ? g.roundRect(fx, fy, fw, fh, fr) : g.rect(fx, fy, fw, fh); g.fillStyle = '#1c1b19'; g.fill(); g.clip();
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(fx, fy, fw, fh, fr) : g.rect(fx, fy, fw, fh); g.fillStyle = '#ffffff'; g.fill(); g.clip();
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
       world.draw(g, cx, cy, k, W, H, dpr);
       // screenshots of this step (and the one we come from, during a flight), sharp at their place
@@ -158,7 +158,7 @@ export function makeWorld(meta) {
         if (!st.shot) continue;
         const im = S.img(st.shot), [rx, ry, rw, rh] = st.rect;
         if (im) { const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im); g.drawImage(src, rx, ry, rw, rh); }
-        else if (st.toy) { g.strokeStyle = 'rgba(239,233,218,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
+        else if (st.toy) { g.strokeStyle = 'rgba(26,25,23,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + (y - cy) * k, la = ease(labelT);
@@ -166,7 +166,7 @@ export function makeWorld(meta) {
       // named views: the builds, or v3's regions
       if (st.kind === 'view' && la > 0) {
         g.font = `600 ${mobile ? 10 : 11}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-        g.shadowColor = '#000'; g.shadowBlur = 5;
+        g.shadowColor = '#fff'; g.shadowBlur = 6;   // a white halo keeps a label readable over entities
         // labels stay inside the frame and never overprint each other (short names when space is tight)
         const drawn = [];
         const label = (t, x0, y0, short) => {
@@ -175,11 +175,11 @@ export function makeWorld(meta) {
           let p = at(t);
           if (hits(p) && short) { t = short; p = at(t); }
           if (hits(p)) return;
-          drawn.push([p[0], p[2], p[1]]); g.fillStyle = `rgba(243,239,230,${la})`; g.fillText(t, p[0], p[1]);
+          drawn.push([p[0], p[2], p[1]]); g.fillStyle = `rgba(26,25,23,${la})`; g.fillText(t, p[0], p[1]);
         };
         if (st.name === 'world') for (const [n, x, y] of meta.builds) label(n.toUpperCase(), X(x), Y(y));
         if (st.name === 'v3') {
-          const V3 = meta.V3; g.strokeStyle = `rgba(243,239,230,${.22 * la})`; g.lineWidth = 1;
+          const V3 = meta.V3; g.strokeStyle = `rgba(26,25,23,${.14 * la})`; g.lineWidth = 1;
           for (const b of meta.bounds) { g.beginPath(); g.moveTo(X(b), Y(V3[1]) + 16); g.lineTo(X(b), Y(V3[1] + V3[3])); g.stroke(); }
           // the layers first, then the ends, which get short names if they would touch a layer label
           const regs = [...meta.regions.filter(([n]) => /^L\d/.test(n)), ...meta.regions.filter(([n]) => !/^L\d/.test(n))];
@@ -192,13 +192,13 @@ export function makeWorld(meta) {
         const placed = [], ins = (x, y) => [Math.min(fx + fw - 11, Math.max(fx + 11, x)), Math.min(fy + fh - 11, Math.max(fy + 11, y))];
         st.ann.forEach((n, j) => {
           const [bx, by, bw, bh] = n.box, x0 = X(bx), y0 = Y(by), x1 = X(bx + bw), y1 = Y(by + bh); g.globalAlpha = la;
-          g.strokeStyle = n.c; g.lineWidth = 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+          g.strokeStyle = n.tc || n.c; g.lineWidth = 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
           // try the box's corners and edge midpoints; take the first spot at least 24 px from every tag already placed
           const cand = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]].map(([x, y]) => ins(x, y));
           const free = (p) => placed.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= 24);
           let at = cand.find(free);
           if (!at) { at = cand[0]; for (let d = 24; d < 200 && !free(at); d += 12) at = ins(cand[0][0] + d, cand[0][1]); }
-          placed.push(at); tag(g, at[0], at[1], j + 1, n.c);
+          placed.push(at); tag(g, at[0], at[1], j + 1, n.tc || n.c);
           g.globalAlpha = 1;
         });
       }
@@ -207,18 +207,18 @@ export function makeWorld(meta) {
       if (st.ann.length && la > 0) {
         const rows = st.ann.slice(0, mobile ? 4 : 6), lh = mobile ? 16 : 20, fs = mobile ? 10.5 : 12;
         const ly0 = L.card ? fy + fh + 14 : H - rows.length * lh - 14;
-        if (!L.card) { g.fillStyle = `rgba(20,19,17,${.82 * la})`; g.beginPath(); g.roundRect ? g.roundRect(8, ly0 - 10, W - 16, rows.length * lh + 14, 8) : g.rect(8, ly0 - 10, W - 16, rows.length * lh + 14); g.fill(); }
+        if (!L.card) { g.fillStyle = `rgba(255,255,255,${.92 * la})`; g.beginPath(); g.roundRect ? g.roundRect(8, ly0 - 10, W - 16, rows.length * lh + 14, 8) : g.rect(8, ly0 - 10, W - 16, rows.length * lh + 14); g.fill(); }
         rows.forEach((n, j) => {
           const y = ly0 + j * lh + lh / 2; g.globalAlpha = la;
-          tag(g, 24, y - 1, j + 1, n.c);
-          g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = L.card ? (n.tc || C.ink) : n.c;
+          tag(g, 24, y - 1, j + 1, n.tc || n.c);
+          g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = n.tc || C.ink;
           g.fillText(n.k, 40, y); const kw = g.measureText(n.k).width;
-          g.font = `${fs}px ${MONO}`; g.fillStyle = L.card ? C.ink2 : '#efe9da';
+          g.font = `${fs}px ${MONO}`; g.fillStyle = C.ink2;
           let t = n.t.replace('_i', 'ᵢ'); const max = W - 56 - kw; while (t.length > 4 && g.measureText(t).width > max) t = t.slice(0, -2) + '…';
           g.fillText(t, 50 + kw, y); g.globalAlpha = 1;
         });
       }
-      if (fade > 0) { g.fillStyle = `rgba(244,243,239,${fade})`; g.fillRect(0, 0, W, H); }
+      if (fade > 0) { g.fillStyle = `rgba(255,255,255,${fade})`; g.fillRect(0, 0, W, H); }
       lastS = S;
     },
   };
@@ -226,5 +226,5 @@ export function makeWorld(meta) {
 }
 function tag(g, x, y, i, c) {
   g.save(); g.fillStyle = c; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = '#141311'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
+  g.fillStyle = '#ffffff'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
 }

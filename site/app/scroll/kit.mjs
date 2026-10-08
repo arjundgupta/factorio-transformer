@@ -2,7 +2,7 @@
 // Scenes draw in a virtual 600 x 760 box (scaled to the panel), except world scenes, which draw in panel pixels.
 export const VW = 600, VH = 760;
 export const C = {
-  ink: '#1a1a1a', ink2: '#4a4a4a', muted: '#8b8b8b', faint: '#c9c7c0', line: '#d9d7d0', cell: '#ecebe6', card: '#f4f3ef',
+  ink: '#1a1a1a', ink2: '#4a4a4a', muted: '#8b8b8b', faint: '#c9c7c0', line: '#d9d7d0', cell: '#ecebe6', card: '#ffffff',
   red: '#c9372c', green: '#2f8f46', amber: '#c07f12', blue: '#2f6db5', purple: '#7a52c7', paper: '#fbfbf9',
 };
 export const MONO = '"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace';
@@ -94,7 +94,7 @@ export function pulse(g, pts, t, color, r = 4) {
 export function shot(g, im, rect, ann, x, y, w, h, o = {}) {
   const { alpha = 1, labels = 1, focus = null } = o;
   if (alpha <= 0) return;
-  g.save(); g.globalAlpha *= alpha; rrect(g, x, y, w, h, 8); g.fillStyle = '#1c1b19'; g.fill(); g.clip();
+  g.save(); g.globalAlpha *= alpha; rrect(g, x, y, w, h, 8); g.clip();   // cut-out photos: straight on the page
   if (im && im.naturalWidth) {   // cover the frame, centred on the labels
     const [rx, ry, rw, rh] = rect, k = Math.max(w / rw, h / rh);
     let cx = rx + rw / 2, cy = ry + rh / 2;
@@ -105,14 +105,14 @@ export function shot(g, im, rect, ann, x, y, w, h, o = {}) {
     if (labels > 0 && ann) ann.forEach((n, i) => {
       if (focus !== null && focus !== i) return;
       const [bx, by, bw, bh] = n.box; g.globalAlpha = alpha * labels;
-      g.strokeStyle = n.c; g.lineWidth = 2; g.strokeRect(X(bx), Y(by), bw * k, bh * k);
-      tag(g, Math.min(x + w - 10, Math.max(x + 10, X(bx))), Math.min(y + h - 10, Math.max(y + 10, Y(by))), i + 1, n.c);
+      g.strokeStyle = n.tc || n.c; g.lineWidth = 2; g.strokeRect(X(bx), Y(by), bw * k, bh * k);
+      tag(g, Math.min(x + w - 10, Math.max(x + 10, X(bx))), Math.min(y + h - 10, Math.max(y + 10, Y(by))), i + 1, n.tc || n.c);
     });
   }
   g.restore();
   if (labels > 0 && ann) ann.forEach((n, i) => {   // the legend
     const ly = y + h + 22 + i * 21, a = alpha * labels;
-    g.save(); g.globalAlpha *= a; tag(g, x + 9, ly - 4, i + 1, n.c); g.restore();
+    g.save(); g.globalAlpha *= a; tag(g, x + 9, ly - 4, i + 1, n.tc || n.c); g.restore();
     text(g, n.k, x + 26, ly, { size: 12, color: n.tc || C.ink, weight: 600, alpha: a });
     g.save(); g.font = `600 ${12 * K.boost}px ${MONO}`; const kw = g.measureText(n.k).width; g.restore();
     text(g, n.t, x + 26 + kw + 10, ly, { size: 12, color: C.ink2, alpha: a });
@@ -120,5 +120,5 @@ export function shot(g, im, rect, ann, x, y, w, h, o = {}) {
 }
 function tag(g, x, y, i, c) {
   g.save(); g.fillStyle = c; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = '#141311'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
+  g.fillStyle = '#ffffff'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
 }

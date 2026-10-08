@@ -30,7 +30,7 @@ from PIL import Image
 import build_html as B
 
 ROOT = B.ROOT
-SHOTS = ROOT / "assets" / "shots"
+SHOTS = ROOT / "assets" / "white" / "shots"     # the cut-out photos (harness/matte_capture.py)
 
 # ---- where each screenshot was taken (harness/hq_capture.py FRAMES): centre x, y in tiles, zoom, capture w, h
 CAPTURE = {
@@ -133,10 +133,13 @@ VIEW_TITLE = {"world": "the world", "v3": "the GPT · 1,418 × 394 tiles", "scre
               "v0": "the prototype · 17K parameters", "v1": "the 1M-parameter version", "trainer": "the trainer"}
 
 
-# ---- small copies of the screenshots (phones, and the first frame while the full one loads)
+# ---- small copies of the screenshots (phones, and the first frame while the full one loads). The cut-out captures
+# (harness/matte_capture.py) write their own transparent NAME.webp and sm/NAME.webp; this only covers older JPEGs.
 def small_shots():
     (SHOTS / "sm").mkdir(exist_ok=True)
     for jpg in sorted(SHOTS.glob("*.jpg")):
+        if (SHOTS / f"{jpg.stem}.avif").exists():
+            continue
         dst = SHOTS / "sm" / f"{jpg.stem}.webp"
         if dst.exists() and dst.stat().st_mtime >= jpg.stat().st_mtime:
             continue
@@ -145,7 +148,6 @@ def small_shots():
         im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(dst, quality=80, method=6)
 
 
-small_shots()
 
 # ---- the markdown: hero, then sections of scenes
 md = (ROOT / "factoriogpt.md").read_text()
@@ -297,9 +299,9 @@ VIDEO_TITLE = {"chat_v3_realtime": "real time · “DO YOU LIKE IRON?”", "trai
 
 
 def video_tag(name):
-    sm = f' data-sm="assets/video/{name}.sm.mp4"' if (ROOT / "assets" / "video" / f"{name}.sm.mp4").exists() else ""
-    w, h = Image.open(ROOT / "assets" / "video" / f"{name}.jpg").size
-    return (f'<video src="assets/video/{name}.mp4"{sm} data-poster="assets/video/{name}.jpg" data-w="{w}" data-h="{h}" '
+    sm = f' data-sm="assets/white/video/{name}.sm.mp4"' if (ROOT / "assets" / "white" / "video" / f"{name}.sm.mp4").exists() else ""
+    w, h = Image.open(ROOT / "assets" / "white" / "video" / f"{name}.jpg").size
+    return (f'<video src="assets/white/video/{name}.mp4"{sm} data-poster="assets/white/video/{name}.jpg" data-w="{w}" data-h="{h}" '
             f'muted loop playsinline preload="none"></video>')
 
 
@@ -311,7 +313,7 @@ for key, name in DOMVIS.items():
     layers.append(f'<div class="vlayer {kind}l" data-vis="{key}" data-title="{H.escape(title)}">{inner}</div>')
 
 # ---- meta: everything the visuals need about the world
-shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.jpg").exists()} for n in CAPTURE}
+shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.avif").exists() or (SHOTS / f"{n}.jpg").exists()} for n in CAPTURE}
 meta = {"shots": shots, "V3": V3, "WORLD": WORLD, "regions": REGIONS, "bounds": BOUNDS, "builds": BUILDS,
         "views": VIEWS, "viewTitles": VIEW_TITLE, "worldSteps": WORLD_STEPS, "custom": sorted(CUSTOM),
         "hero": {"video": video_tag("chat_v3_joke")}}
@@ -348,7 +350,7 @@ hero = f"""<header class="top" id="top">
 {ed(f'<h1>{H1}</h1>', "build_site.py", H1)}
 {ed(f'<div class="byline">{BYLINE}</div>', "build_site.py", BYLINE)}
 <div class="hfig">
-<figure id="hscreen"><div class="hvid">{video_tag("chat_hero").replace('preload="none"', 'autoplay preload="metadata"').replace(' data-poster=', ' poster=')}</div></figure>
+<figure id="hscreen"><div class="hvid">{video_tag("chat_hero").replace('preload="none"', 'autoplay preload="metadata"').replace(' data-poster=', ' poster=').replace('<video ', '<video style="aspect-ratio:' + "/".join(map(str, Image.open(ROOT / "assets/white/video/chat_hero.jpg").size)) + '" ')}</div></figure>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it <span aria-hidden="true">→</span></button></form>
 </div>
 </header>"""
@@ -381,7 +383,7 @@ page = f"""<!doctype html>
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="No mods. 100,093 entities. A 768-token BPE vocabulary. Tested replies match a bit-exact reference.">
-<meta property="og:image" content="assets/shots/v3_og.jpg">
+<meta property="og:image" content="assets/white/shots/v3_og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1b19'/%3E%3Crect x='7' y='12' width='18' height='8' rx='1.5' fill='%23f2c94c'/%3E%3C/svg%3E">
 {css_links}

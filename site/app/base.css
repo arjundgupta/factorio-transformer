@@ -1,6 +1,6 @@
 /* Base type, charts and widgets (editorial STYLE.md look). The page layout is app/scroll/page.css. */
-:root{color-scheme:light;--page:#f7f4ec;--surface:#fbf9f3;--surface2:#efeadd;--ink:#1a1917;--ink2:#4a4741;--muted:#7d786d;
---grid:#e6e1d4;--base:#bdb6a6;--ring:rgba(26,25,23,.16);--accent:#1a1917;--link:#1a1917;
+:root{color-scheme:light;--page:#ffffff;--surface:#fafafa;--surface2:#f1f1ef;--ink:#1a1917;--ink2:#4a4741;--muted:#7d786d;
+--grid:#ececec;--base:#bdb6a6;--ring:rgba(26,25,23,.16);--accent:#1a1917;--link:#1a1917;
 --s1:#1a1917;--s2:#9b9485;--s3:#2f8a57;--s4:#7a4fb0;--s5:#b26f12;--s6:#2f6fb5;--chip0:#ebe4d1;--chip1:#e2e4dc;
 --serif:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
 --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}

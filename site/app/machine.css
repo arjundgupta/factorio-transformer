@@ -102,3 +102,7 @@ html.machine-open{overflow:hidden}
 .machine.on{opacity:1;transition:opacity .5s ease var(--mdelay,.5s)}
 @starting-style{.machine.on{opacity:0}}
 .hfly{position:fixed;z-index:45;border-radius:6px;transform-origin:0 0;pointer-events:none;transition:transform .8s cubic-bezier(.65,0,.35,1),opacity .4s ease .8s,border-radius .8s}
+/* the explorer: the cut-out map on white, labels in ink with a white halo */
+.game.explore{background:#fff}
+.game.explore .sl{color:#1a1917;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
+.game .ann .dim{fill:#fff}
