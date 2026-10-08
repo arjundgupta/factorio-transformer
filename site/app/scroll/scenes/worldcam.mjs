@@ -8,10 +8,13 @@ import { createWorld } from '../world.mjs';
 import { C, MONO, clamp01, lerp } from '../kit.mjs';
 
 const ease = (t) => (1 - Math.cos(Math.PI * clamp01(t))) / 2;
+const VIEWSHOT = { v3: 'v3_full', world: 'world_context' };
+// the build a step shows (what the camera is clipped to): the toy's own render, a photo's build, or the GPT for its views   // a whole-build view draws the build's own photo (sharper than the map)
 function zoomPath(p0, p1, rho = 1.3) {   // van Wijk & Nuij: [cx, cy, w] -> [cx, cy, w]
   const [ux0, uy0, w0] = p0, [ux1, uy1, w1] = p1, dx = ux1 - ux0, dy = uy1 - uy0, d2 = dx * dx + dy * dy, r2 = rho * rho, r4 = r2 * r2;
   let S, f;
-  if (d2 < 1e-9) { S = Math.log(w1 / w0) / rho; f = (t) => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)]; }
+  // (almost) no pan: a pure zoom. The general formula divides by the distance and turns to NaN as it nears 0
+  if (d2 < 1e-9 || Math.sqrt(d2) < 1e-3 * Math.max(w0, w1)) { S = Math.log(w1 / w0) / rho; f = (t) => [ux0 + t * dx, uy0 + t * dy, w0 * Math.exp(rho * t * S)]; }
   else {
     const d1 = Math.sqrt(d2), b0 = (w1 * w1 - w0 * w0 + r4 * d2) / (2 * w0 * r2 * d1), b1 = (w1 * w1 - w0 * w0 - r4 * d2) / (2 * w1 * r2 * d1);
     const q0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), q1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1); S = (q1 - q0) / rho;
@@ -30,6 +33,7 @@ export function makeWorld(meta) {
     if (st.kind === 'toy' && s.have === false) return { kind: 'view', name: 'v3', rect: meta.views.v3, title: meta.viewTitles.v3 || 'the GPT', ann: [], fallback: true };
     return { ...st, rect: s.rect, title: s.place, ann: s.ann || [], shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name) };
   });
+  const buildRect = (st) => st.toy ? st.rect : st.ctx && st.ctx !== WORLD ? st.ctx : (st.kind === 'view' && (st.name === 'v3' || st.name === 'screen')) ? meta.views.v3 : st.kind === 'view' && meta.views[st.name] && st.name !== 'world' ? meta.views[st.name] : null;
   let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true;
 
   // where step i sits on a W x H panel: the frame (panel px) the map is clipped to, and the camera [cx, cy, k]
@@ -39,37 +43,33 @@ export function makeWorld(meta) {
     const vid = st.video ? (W - 36) * 300 / 1920 + 34 : 0;
     const ax = mobile ? 8 : 16, aw = W - 2 * ax, ay = top, ah = H - top - Math.max(legend, vid) - (mobile ? 8 : 14);
     if (st.shot && !st.toy) {
-      // a screenshot: zoom so its labelled parts (with a margin) fill the area above the legend, between showing the
-      // whole shot and covering the area with it; then keep the area inside the shot, or else inside its build
+      // a screenshot: a framed card around its labelled parts (with a margin), as large as the area allows, never
+      // reaching past the photo itself. On the white page a crop must read as a window, so it gets a hairline frame.
       let [bx, by, bw, bh] = st.rect;
       if (st.ann.length) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of st.ann) { const [x, y, w, h] = n.box; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + w); d = Math.max(d, y + h); } [bx, by, bw, bh] = [a, b, c - a, d - b]; }
       const px = bw * .12 + 1.5, py = bh * .12 + 1.5; bx -= px; by -= py; bw += 2 * px; bh += 2 * py;
-      const kCover = Math.max(aw / rw, ah / rh), kBox = Math.min(aw / bw, ah / bh);
-      const k = Math.min(kCover, kBox);   // never so close that a labelled part leaves the area
-      let cx = bx + bw / 2 - (ax + aw / 2 - W / 2) / k, cy = by + bh / 2 - (ay + ah / 2 - H / 2) / k;
-      // what the whole panel shows, kept inside the shot (or else the build it belongs to) on each axis where it fits
-      const [qx, qy, qw, qh] = st.ctx;
-      for (const [lo, hi, lo2, hi2, axis] of [[rx, rx + rw, qx, qx + qw, 0], [ry, ry + rh, qy, qy + qh, 1]]) {
-        const P = axis ? H : W, c0 = axis ? cy : cx, span = P / k, wlo = (c) => c - P / 2 / k;
-        let c = c0;
-        const fit = (L, Hh) => { if (span > Hh - L) return false; const l = wlo(c); if (l < L) c += L - l; else if (l + span > Hh) c -= l + span - Hh; return true; };
-        if (!fit(lo, hi)) { c = c0; fit(lo2, hi2); }
-        // the labelled parts must stay inside the area above the legend
-        const a0 = axis ? ay : ax, a1 = axis ? ay + ah : ax + aw, b0 = axis ? by : bx, b1 = b0 + (axis ? bh : bw);
-        // (the camera range that keeps them there; the fitted position is pulled into it)
-        const cLo = b1 - (a1 - P / 2) / k, cHi = b0 - (a0 - P / 2) / k;
-        c = cLo <= cHi ? Math.min(cHi, Math.max(cLo, c)) : c0;
-        if (axis) cy = c; else cx = c;
-      }
-      return clampWorld({ frame: [0, 0, W, H, 12], cam: [cx, cy, k], card: false }, W, H);
+      // grow the window towards the area's shape (more of the photo, same scale), then keep it inside the photo
+      const k0 = Math.min(aw / bw, ah / bh), gw = Math.min(rw, aw / k0), gh = Math.min(rh, ah / k0);
+      let cx = bx + bw / 2, cy = by + bh / 2; bw = Math.max(bw, gw); bh = Math.max(bh, gh);
+      bw = Math.min(bw, rw); bh = Math.min(bh, rh);
+      cx = Math.min(rx + rw - bw / 2, Math.max(rx + bw / 2, cx)); cy = Math.min(ry + rh - bh / 2, Math.max(ry + bh / 2, cy));
+      const k = Math.min(aw / bw, ah / bh), fw = bw * k, fh = bh * k, fx = (W - fw) / 2, fy = ay + (ah - fh) / 2;
+      return { frame: [fx, fy, fw, fh, 10], cam: [cx, cy - ((fy + fh / 2) - H / 2) / k, k], card: true, line: true };
     }
-    let k = Math.min(aw / rw, ah / rh) * (st.kind === 'view' ? .98 : 1);
-    // full bleed if the view stays inside the mapped world; otherwise a card exactly the size of the rectangle
-    const card = st.toy || W / k > WORLD[2] || H / k > WORLD[3];
+    // what to fit: a toy circuit's labelled parts (its render has empty margins), else the whole rectangle
+    let [qx, qy, qw, qh] = [rx, ry, rw, rh];
+    if (st.toy && st.ann.length) {
+      let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of st.ann) { const [x, y, w, h] = n.box; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + w); d = Math.max(d, y + h); }
+      const m = 1.2; a = Math.max(rx, a - m); b = Math.max(ry, b - m); c = Math.min(rx + rw, c + m); d = Math.min(ry + rh, d + m); [qx, qy, qw, qh] = [a, b, c - a, d - b];
+    }
+    let k = Math.min(aw / qw, ah / qh) * (st.kind === 'view' ? .98 : 1);
+    // the world is cut out (white): a whole-build view or a toy is a card exactly its own size, so the other builds
+    // floating around it never show; nothing else is full bleed
+    const card = true;
     if (card) {
-      const fw = rw * k, fh = rh * k, fx = (W - fw) / 2, fy = ay + (ah - fh) / 2;
+      const fw = qw * k, fh = qh * k, fx = (W - fw) / 2, fy = ay + (ah - fh) / 2;
       // the camera puts the rectangle's centre on the card's centre (not the panel's)
-      return { frame: [fx, fy, fw, fh, 8], cam: [rx + rw / 2, ry + rh / 2 - ((fy + fh / 2) - H / 2) / k, k], card: true };
+      return { frame: [fx, fy, fw, fh, 0], cam: [qx + qw / 2, qy + qh / 2 - ((fy + fh / 2) - H / 2) / k, k], card: true };
     }
     // full bleed: the rectangle in the middle of the area, the camera kept inside the world
     return clampWorld({ frame: [0, 0, W, H, 12], cam: [rx + rw / 2, ry + rh / 2 - ((ay + ah / 2) - H / 2) / k, k], card: false }, W, H);
@@ -117,7 +117,7 @@ export function makeWorld(meta) {
       // the title sits on the map (light) or on the paper above a card (dark)
       mod.steps[i].c = 'ink';   // the map is on white now: the title reads the same everywhere
       // prefetch the neighbours' screenshots
-      for (const j of [i, i - 1, i + 1, i + 2]) if (steps[j]?.shot) bmp(steps[j].shot);
+      for (const j of [i, i - 1, i + 1, i + 2]) { const sh = steps[j] && (steps[j].shot || VIEWSHOT[steps[j].name]); if (sh && meta.shots[sh]) bmp(sh); }
     },
     draw(g, S) {
       const { W, H, dpr } = S, mobile = !!S.mobile, now = S.t;
@@ -132,7 +132,7 @@ export function makeWorld(meta) {
         if (cut) { const fade = !!cam && !reentry && prev >= 0; cam = L.cam.slice(); frame = L.frame.slice(); fl = fade ? { fade: true, t0: now, ms: 380 } : null; }
         else {
           const path = zoomPath([cam[0], cam[1], W / cam[2]], [L.cam[0], L.cam[1], W / L.cam[2]]);
-          fl = { path, t0: now, ms: path.ms, f0: frame.slice(), f1: L.frame, fromToy };
+          fl = { path, t0: now, ms: path.ms, f0: frame.slice(), f1: L.frame, fromToy, prev };
         }
       }
       // advance the flight
@@ -140,7 +140,11 @@ export function makeWorld(meta) {
       if (fl) {
         const t = clamp01((now - fl.t0) * 1000 / fl.ms);
         if (fl.fade) { fade = 1 - t; cam = L.cam.slice(); frame = L.frame.slice(); }
-        else { const v = fl.path(ease(t)); cam = [v[0], v[1], W / v[2]]; frame = fl.f0.map((x, j) => lerp(x, fl.f1[j], ease(t))); }
+        else {
+          // the card opens to the whole panel mid-flight and closes on the destination: no shape morphing in between
+          const v = fl.path(ease(t)), FULL = [0, 0, W, H, 0], o = Math.sin(Math.PI * t);
+          cam = [v[0], v[1], W / v[2]]; frame = fl.f0.map((x, j) => lerp(lerp(x, fl.f1[j], ease(t)), FULL[j], o));
+        }
         if (t >= 1) { fl = null; cam = L.cam.slice(); frame = L.frame.slice(); }
       } else { cam = L.cam.slice(); frame = L.frame.slice(); }
       reentry = false;
@@ -152,15 +156,19 @@ export function makeWorld(meta) {
       const [fx, fy, fw, fh, fr] = frame, [cx, cy, k] = cam;
       g.save(); g.beginPath(); g.roundRect ? g.roundRect(fx, fy, fw, fh, fr) : g.rect(fx, fy, fw, fh); g.fillStyle = '#ffffff'; g.fill(); g.clip();
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
+      // only the build this step is about: the world is cut out (white), so other builds would float around it
+      const BR = buildRect(steps[i]) || (fl && !fl.fade && fl.prev >= 0 ? buildRect(steps[fl.prev]) : null);
+      if (BR) { g.beginPath(); g.rect(BR[0] - 2, BR[1] - 2, BR[2] + 4, BR[3] + 4); g.clip(); }
       world.draw(g, cx, cy, k, W, H, dpr);
       // screenshots of this step (and the one we come from, during a flight), sharp at their place
       for (const st of [steps[i]]) {
-        if (!st.shot) continue;
-        const im = S.img(st.shot), [rx, ry, rw, rh] = st.rect;
-        if (im) { const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im); g.drawImage(src, rx, ry, rw, rh); }
+        const sh = st.shot || VIEWSHOT[st.name]; if (!sh || !meta.shots[sh]) continue;
+        const im = S.img(sh), [rx, ry, rw, rh] = st.shot ? st.rect : meta.shots[sh].rect;
+        if (im) { const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(sh) || im); g.drawImage(src, rx, ry, rw, rh); }
         else if (st.toy) { g.strokeStyle = 'rgba(26,25,23,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (L.line && !fl) { g.strokeStyle = 'rgba(26,25,23,.12)'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(fx + .5, fy + .5, fw - 1, fh - 1, fr) : g.rect(fx + .5, fy + .5, fw - 1, fh - 1); g.stroke(); }
       const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + (y - cy) * k, la = ease(labelT);
       const st = steps[i];
       // named views: the builds, or v3's regions
@@ -179,8 +187,7 @@ export function makeWorld(meta) {
         };
         if (st.name === 'world') for (const [n, x, y] of meta.builds) label(n.toUpperCase(), X(x), Y(y));
         if (st.name === 'v3') {
-          const V3 = meta.V3; g.strokeStyle = `rgba(26,25,23,${.14 * la})`; g.lineWidth = 1;
-          for (const b of meta.bounds) { g.beginPath(); g.moveTo(X(b), Y(V3[1]) + 16); g.lineTo(X(b), Y(V3[1] + V3[3])); g.stroke(); }
+          const V3 = meta.V3;
           // the layers first, then the ends, which get short names if they would touch a layer label
           const regs = [...meta.regions.filter(([n]) => /^L\d/.test(n)), ...meta.regions.filter(([n]) => !/^L\d/.test(n))];
           for (const [n, x] of regs) label(n.toUpperCase(), X(x), Y(V3[1]) + 13, { Embed: 'E', Head: 'H' }[n] || null);

@@ -28,7 +28,7 @@ export function createWorld(kick) {
     for (let lv = Math.max(1, z - 3); lv <= z; lv++) {
       const [g, i0, i1, j0, j1] = range(lv, cx, cy, k, W, H); if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) continue; const s = g / T;
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
-        const im = tile(lv, i, j, lv === z); if (!im) continue;
+        const im = tile(lv, i, j, lv === z || lv === Math.max(1, z - 2)); if (!im) continue;   // a coarser level loads too: never blank while the fine tiles arrive
         if (lv < z) {   // skip a coarse tile once the finest tiles over it have loaded
           const f = 2 ** (z - lv); let full = true;
           for (let y = Math.max(j * f, zj0); full && y <= Math.min((j + 1) * f - 1, zj1); y++) for (let x = Math.max(i * f, zi0); x <= Math.min((i + 1) * f - 1, zi1); x++) if (!(sparse[z] && !sparse[z].has(x + '_' + y)) && !tiles.get(z + '/' + x + '_' + y)?._ok) { full = false; break; }   // an empty (absent) tile counts as loaded

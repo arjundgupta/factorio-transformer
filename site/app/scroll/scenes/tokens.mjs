@@ -112,7 +112,7 @@ function signals(g, S, D) {
   });
   if (withShot) {   // the photo, framed to its own shape (no crop), with tags matching the rows
     const fit = Math.min(520 / shotD.rect[2], 190 / shotD.rect[3]), w = shotD.rect[2] * fit, h = shotD.rect[3] * fit, x = 300 - w / 2, y = top + 5 * rh + 22;
-    shot(g, im, shotD.rect, shotD.ann, x, y, w, h, { alpha: ease(a4 * 1.6 - .4), labels: 0 });
+    shot(g, im, shotD.rect, shotD.ann, x, y, w, h, { alpha: ease(a4 * 1.6 - .4), labels: 0, line: false });
     shotD.ann.forEach((n, i) => { const p = place(shotD.rect, shotD.ann, x, y, w, h, n.box); tag(g, Math.max(x + 10, Math.min(x + w - 10, p[0])), Math.max(y + 10, p[1]), i + 1, n.tc || n.c, ease(a4 * 1.6 - .6)); });
   }
 }

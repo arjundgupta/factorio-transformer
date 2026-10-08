@@ -129,7 +129,7 @@ function game(g, S) {
     text(g, 'in-game photo', x + w / 2, y + h / 2 + 4, { size: 11, color: '#8b857a', align: 'center', alpha: fin });
     return;
   }
-  shot(g, S.img('toy_dot'), sd.rect, sd.ann, x, y, w, h, { alpha: fin, labels: 0 });
+  shot(g, S.img('toy_dot'), sd.rect, sd.ann, x, y, w, h, { alpha: fin, labels: 0, line: false });
   const [X, Y] = frame(sd.rect, sd.ann, x, y, w, h), k = (X(1) - X(0));
   sd.ann.slice(0, 4).forEach((n, i) => {
     const [bx, by, bw, bh] = n.box, c = PARTS[i][2];

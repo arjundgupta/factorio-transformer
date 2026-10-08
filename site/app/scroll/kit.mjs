@@ -92,7 +92,7 @@ export function pulse(g, pts, t, color, r = 4) {
 }
 // an in-game screenshot in a rounded frame, with its labels (boxes in world tiles, like the article's)
 export function shot(g, im, rect, ann, x, y, w, h, o = {}) {
-  const { alpha = 1, labels = 1, focus = null } = o;
+  const { alpha = 1, labels = 1, focus = null, line = true } = o;   // line: a hairline frame (for crops; a whole toy circuit doesn't need one)
   if (alpha <= 0) return;
   g.save(); g.globalAlpha *= alpha; rrect(g, x, y, w, h, 8); g.clip();   // cut-out photos: straight on the page
   if (im && im.naturalWidth) {   // cover the frame, centred on the labels
@@ -110,6 +110,7 @@ export function shot(g, im, rect, ann, x, y, w, h, o = {}) {
     });
   }
   g.restore();
+  if (line) { g.save(); g.globalAlpha *= alpha; g.strokeStyle = 'rgba(26,25,23,.12)'; g.lineWidth = 1; rrect(g, x + .5, y + .5, w - 1, h - 1, 8); g.stroke(); g.restore(); }
   if (labels > 0 && ann) ann.forEach((n, i) => {   // the legend
     const ly = y + h + 22 + i * 21, a = alpha * labels;
     g.save(); g.globalAlpha *= a; tag(g, x + 9, ly - 4, i + 1, n.tc || n.c); g.restore();

@@ -54,7 +54,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   for(let lv=Math.max(1,z-3); lv<=z; lv++){
    const [g,i0,i1,j0,j1]=tileRange(lv,cx,cy,k); if((i1-i0+1)*(j1-j0+1)>400) continue; const s=g/T;
    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){
-    const im=tileImg(lv,i,j,lv===z); if(!im) continue;
+    const im=tileImg(lv,i,j,lv===z||lv===Math.max(1,z-2)); if(!im) continue;
     if(lv<z){ const f=2**(z-lv); let full=true; for(let y=Math.max(j*f,zj0);full&&y<=Math.min((j+1)*f-1,zj1);y++) for(let x=Math.max(i*f,zi0);x<=Math.min((i+1)*f-1,zi1);x++) if(!(sparse[z]&&!sparse[z].has(x+'_'+y))&&!tiles.get(z+'/'+x+'_'+y)?._ok){ full=false; break; } if(full) continue; }
     ctx.drawImage(im, PYR.x0+i*g, PYR.y0+j*g, im.naturalWidth*s+o, im.naturalHeight*s+o); }
   }
@@ -135,7 +135,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   return v; }
  function zoomPath(p0,p1,rho=1.3){
   const [ux0,uy0,w0]=p0,[ux1,uy1,w1]=p1, dx=ux1-ux0, dy=uy1-uy0, d2=dx*dx+dy*dy, r2=rho*rho, r4=r2*r2; let S,f;
-  if(d2<1e-9){ S=Math.log(w1/w0)/rho; f=t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]; }
+  if(d2<1e-9||Math.sqrt(d2)<1e-3*Math.max(w0,w1)){ S=Math.log(w1/w0)/rho; f=t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]; }
   else { const d1=Math.sqrt(d2), b0=(w1*w1-w0*w0+r4*d2)/(2*w0*r2*d1), b1=(w1*w1-w0*w0-r4*d2)/(2*w1*r2*d1), q0=Math.log(Math.sqrt(b0*b0+1)-b0), q1=Math.log(Math.sqrt(b1*b1+1)-b1); S=(q1-q0)/rho;
    f=t=>{const s=t*S, c0=Math.cosh(q0), u=w0/(r2*d1)*(c0*Math.tanh(rho*s+q0)-Math.sinh(q0)); return [ux0+u*dx,uy0+u*dy,w0*c0/Math.cosh(rho*s+q0)]}; }
   f.ms=Math.min(1250,Math.max(750,Math.abs(S)*800)); return f;
@@ -167,7 +167,8 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   const night=overlay?Math.max(0,Math.min(1,overlay.night?overlay.night():1)):0, bgv=Math.round(255+(28-255)*night);
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
-  drawMap(cx,cy,k);
+  // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
+  if(overlay){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   for(const it of new Set([from,target])){
    if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?._ok) continue;
