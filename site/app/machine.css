@@ -156,3 +156,12 @@ html.machine-open{overflow:hidden}
  .m-legend{position:absolute;left:0;right:0;top:calc(100vh - 92px - 44px);margin:0}
  .machine.details .m-legend{top:calc(100vh - 92px - 96px)}
 }
+
+/* over a busy map (Follow, zoomed in) the words keep a soft white ground, and the key is anchored to the foot so its
+   explanation (Details) grows upward instead of into the readout */
+.m-top5,.m-screen,.m-tick{background:rgba(255,255,255,.9);box-shadow:0 0 18px 14px rgba(255,255,255,.9);border-radius:6px}
+.m-top5{padding:6px 10px}
+.m-legend{background:rgba(255,255,255,.9);box-shadow:0 0 18px 14px rgba(255,255,255,.9);border-radius:6px;padding:4px 10px}
+@media (min-width:900px) and (min-height:560px){
+ .m-legend,.machine.details .m-legend{top:calc(100vh - 92px - 22px);transform:translateY(-100%)}   /* (its foot 22 px off the window's foot: the readout box starts 92 px down) */
+}

@@ -36,7 +36,9 @@ body.reading #toc{opacity:1;pointer-events:auto}
 #toc.has-dot .toc-dot{opacity:1}
 @media (max-width:1400px){#toc{display:none}}
 /* (the stretches in the game span the window: where the contents are showing, they keep clear of them) */
-@media (min-width:1401px){.walk-pin,.walk.short .walk-pin{padding-left:218px}}
+@media (min-width:1401px){.walk-pin{padding-left:236px}.walk.short .walk-pin{padding-left:236px!important}}
+/* (while a stage fills the window the contents step back, so they never sit over its caption) */
+body.instage #toc{opacity:0;pointer-events:none}
 /* the column */
 .col{max-width:680px;margin:0 auto;padding:40px 24px 6vh}
 .col h2{font:400 34px/1.2 var(--serif);letter-spacing:-.005em;margin:3.4em 0 .2em}
@@ -63,7 +65,7 @@ figure.chart .cn{display:none}
    stop; the words for the stop are a caption that sits still beside the view. (The section is as tall as its stops,
    so the page's scroll position still says which stop is up.) */
 .walk{position:relative;width:100vw;margin:3vh 0 3vh calc(50% - 50vw);height:calc(100vh + (var(--n) - 1) * 70vh)}
-.walk-pin{position:sticky;top:0;height:100vh;box-sizing:border-box;padding:24px 28px;display:grid;grid-template-columns:minmax(320px,46%) minmax(0,1fr);column-gap:44px}
+.walk-pin{position:sticky;top:0;height:100vh;box-sizing:border-box;padding:24px 28px;display:grid;grid-template-columns:minmax(300px,38%) minmax(0,1fr);column-gap:36px;opacity:var(--vis,1)}
 .walk-cap{position:relative}
 /* a stage with one stop that is a wide recording: not pinned and not a full window, the caption beside the recording */
 .walk.short{height:auto}
@@ -72,7 +74,7 @@ figure.chart .cn{display:none}
 .walk.short .walk-step{position:static;transform:none}
 .walk .walk-step{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);opacity:0;transition:opacity .3s;pointer-events:none}
 .walk .walk-step.on{opacity:1;pointer-events:auto;transition:opacity .45s .12s}
-.walk .walk-step>*{max-width:580px;margin-left:auto}
+.walk .walk-step>*{max-width:500px;margin-left:auto}
 .walk .walk-step h2{margin-top:0;font-size:28px}
 /* a caption's type: the heading a clear step above its text (22 over 18), and a list of the picture's parts set like
    the key under a picture: a numbered square in the part's colour, its name in small caps, what it does beneath */
@@ -89,7 +91,10 @@ figure.chart .cn{display:none}
 .layer.on{opacity:1}
 .layer canvas{width:100%;height:100%;display:block}
 video.layer{width:100%;height:100%;object-fit:contain;background:#fff}
-.wexplore,.winset{display:none}
+.winset{display:none}
+.walk-stage .wexplore{position:absolute;right:10px;top:10px;z-index:6;width:32px;height:32px;border:0;border-radius:3px;background:#f3f3f3;color:#4a4a4a;font:15px/1 var(--serif);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .25s,background .15s}
+.walk-stage .wexplore.on{opacity:1;pointer-events:auto}
+.layer:not(.on) .wexplore{opacity:0!important;pointer-events:none!important}.walk-stage .wexplore:hover{background:#e8e8e8;color:#141414}
 /* a photograph of the build, gone through part by part: the whole picture above its key. Each part has a thin
    outline and a numbered square in its colour; at a stop about one part the picture moves in on it and everything
    else is washed toward white and slightly blurred, the part itself showing through as a clear copy. Outlines and copies are placed in the stage's own pixels and move
@@ -100,7 +105,7 @@ video.layer{width:100%;height:100%;object-fit:contain;background:#fff}
 .shot-clip{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.3) 2.5%,#000 7%,#000 93%,rgba(0,0,0,.3) 97.5%,transparent);mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.3) 2.5%,#000 7%,#000 93%,rgba(0,0,0,.3) 97.5%,transparent)}
 .shot-in{position:absolute;left:0;top:0;transform-origin:0 0;transition:transform var(--mv)}
 .shot-in img{width:100%;height:100%;display:block}
-.shot-wash{position:absolute;inset:0;background:rgba(255,255,255,.6);-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px);opacity:0;transition:opacity .5s}
+.shot-wash{position:absolute;inset:0;background:rgba(255,255,255,.42);opacity:0;transition:opacity .5s}
 .shot-wash.on{opacity:1}
 .shot-lit{position:absolute;inset:0;opacity:0;transition:opacity .5s,clip-path var(--mv)}
 .shot-lit.on{opacity:1}
@@ -124,6 +129,7 @@ video.layer{width:100%;height:100%;object-fit:contain;background:#fff}
 .key-item span{grid-column:2;font:13px/1.35 var(--serif);color:#4a4a4a}
 .still,.still *{transition:none!important}
 @media (max-width:899px){
+  .walk .walk-step>*{max-width:none}
   figure.fig,figure.chart{margin-left:0;margin-right:0}
   .walk-pin{grid-template-columns:1fr;grid-template-rows:58% 1fr;padding:8px 16px;row-gap:8px}
   .walk-stage{grid-row:1}.walk-cap{grid-row:2}

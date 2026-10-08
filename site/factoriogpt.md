@@ -528,11 +528,11 @@ From its starting weights it learns fast: **74% of letters correct by step 4,000
 ### Then it breaks
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
-Between steps 9,000 and 9,250 the weights blow up from about 36,000 to 38 million, and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the recipe: plain SGD in integers, with a fixed learning rate and no clipping. Left running, it predicted "NLCKUJLH" for "PIPE". Gradient clipping or a decaying learning rate would likely fix it.
+Between steps 9,000 and 9,250 the weights blow up from about 36,000 to 38 million, and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the recipe: plain SGD in integers, with a fixed learning rate and no clipping. Left running, it predicted "XLPNUYFZ" for "STONE". Gradient clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
-![The diverged trainer: target PIPE, prediction NLCKUJLH](assets/shots/trainer_display.jpg)
+![The diverged trainer: target STONE, prediction XLPNUYFZ](assets/shots/trainer_display.jpg)
 
 ---
 

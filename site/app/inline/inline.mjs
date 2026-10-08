@@ -10,7 +10,7 @@ import { VW, VH, K, ease } from '../scroll/kit.mjs';
 import { initStage } from '../stage.mjs';
 import { makeWorld } from '../scroll/scenes/worldcam.mjs';
 
-const PACE = 1, GAP = .15, LEAD = .12, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fail = (e) => { const b = document.getElementById('err'); if (b) { b.hidden = false; b.textContent = 'inline.mjs: ' + (e?.message || e); } console.error(e); };
 addEventListener('error', (e) => fail(e.error || e.message)); addEventListener('unhandledrejection', (e) => fail(e.reason));
 
@@ -71,9 +71,20 @@ function size(f) {
 //     stop (data-scrub: seconds it takes to play through instead);
 //   data-shot (kept until another is named), data-mark, data-label: a photograph, moving in on one labelled part
 //   (data-cap: the most px per game tile it may be shown at, for pictures that would look soft any larger).
+// the full-screen map (app/stage.mjs): Run it's live view and the explorer share it
+let stageHost = null;
+try { const h = document.getElementById('host'); if (h) stageHost = initStage(JSON.parse(h.textContent), { mobile: !matchMedia('(min-width:900px)').matches, host: true }); } catch (err) { console.warn('the full-screen map is unavailable:', err); }
+// explore: the stop's picture opens full screen, growing out of the stage it was in
+function explore(fromEl, st) {
+  if (!stageHost) return;
+  const g = document.getElementById('game'), r = fromEl.getBoundingClientRect();
+  [r.top, innerWidth - r.right, innerHeight - r.bottom, r.left].forEach((x, i) => g.style.setProperty(['--ft', '--fr', '--fb', '--fl'][i], Math.max(0, x) + 'px'));
+  stageHost.explore(st);
+}
 const cam = makeWorld(meta), camPanel = document.createElement('div'), camCv = document.createElement('canvas'), camG = camCv.getContext('2d');
 camPanel.className = 'layer'; camPanel.append(camCv);
 cam.init({ data, kick: () => { camDirty = true; kick(); }, img, panel: camPanel });
+cam.onExplore = (st) => explore(camPanel, st);
 let camWalk = null, camStep = -1, camSize = '';
 const ONCE = new Set(['flyover_v3']);   // recordings that play through once and stop, instead of looping
 
@@ -104,7 +115,9 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
       const box = mk('div', 'shot'), view = mk('div', 'shot-view'), clip = mk('div', 'shot-clip'), inner = mk('div', 'shot-in'), wash = mk('div', 'shot-wash'), key = mk('div', 'shot-key'), im = new Image(), hues = (d.hues || '').split('|');
       im.alt = sd.place || '';
       const inners = [inner], imgs = [im];
-      im.src = `assets/white/shots/sm/${name}.webp`; const full = new Image(); full.src = `assets/white/shots/${name}.avif`; full.decode().then(() => { for (const x of imgs) x.src = full.src; }).catch(() => {});
+      let self = null;   // (this layer, once made: the full picture's sharpness is recorded on it when it arrives)
+      im.src = `assets/white/shots/sm/${name}.webp`; const full = new Image(); full.src = `assets/white/shots/${name}.avif`;
+      full.decode().then(() => { for (const x of imgs) x.src = full.src; if (self) { self.ppt = full.naturalWidth / sd.rect[2]; for (const w of walks) if (w.layers['shot:' + name] === self && w.on >= 0 && w.steps[w.on]?.L === self) pose(self, w.steps[w.on], true); } }).catch(() => {});
       inner.append(im); clip.append(inner); view.append(clip, wash);
       // each labelled part: its outline and numbered square on the picture, and its entry in the key underneath
       const marks = sd.ann.map((n, i) => {
@@ -118,12 +131,17 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
       });
       for (const m of marks) view.append(m.lit);
       for (const m of marks) view.append(m.d);
-      box.append(view, key); return { el: box, view, inners, wash, key, marks, sd, cap: +d.cap || 0 };
+      box.append(view, key); self = { el: box, view, inners, wash, key, marks, sd, name, cap: +d.cap || 0, ppt: 0 }; return self;
     });
     steps.push({ el: st, kind: 'photo', L, mark: d.mark === undefined ? -1 : +d.mark, label: d.label || '', zoom: +d.zoom || 0 });
   }
   const count = document.createElement('div'); count.className = 'walk-count'; el.querySelector('.walk-cap').append(count);
-  return { el, stage, layers, steps, count, on: -1, seen: false, short: el.classList.contains('short'), world: steps.some((x) => x.kind === 'world') };
+  // a photograph's stop can be opened full screen, to drag and zoom (the camera's stops have the camera's own button)
+  const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'wexplore'; xb.setAttribute('aria-label', 'Explore full screen'); xb.textContent = '⤢';
+  stage.append(xb);
+  const w = { el, stage, layers, steps, count, xb, on: -1, seen: false, short: el.classList.contains('short'), world: steps.some((x) => x.kind === 'world') };
+  xb.onclick = () => { const s = w.steps[w.on]; if (s?.kind === 'photo') explore(stage, { shot: s.L.name, title: s.L.sd.place, rect: s.L.sd.rect, ann: s.L.sd.ann }); };
+  return w;
 });
 // a photograph: the whole picture fitted above its key (never larger than its own sharpness allows, where a stage
 // sets data-cap, in px per game tile). A stop about one part moves in on it: the picture, the outlines and each part's
@@ -131,9 +149,9 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
 // the part being talked about shows through it as its clear copy, which fades in where the part is (nothing travels).
 function pose(L, s, instant) {
   const W = L.view.clientWidth, H = L.view.clientHeight; if (!W || !H) return;
-  const [rx, ry, rw, rh] = L.sd.rect, k0 = Math.min(W / rw, H / rh, L.cap || 1e9), w0 = rw * k0, h0 = rh * k0;
+  const [rx, ry, rw, rh] = L.sd.rect, k0 = Math.min(W / rw, H / rh, L.cap || 1e9, L.ppt || 1e9), w0 = rw * k0, h0 = rh * k0;
   const m = s && s.mark >= 0 ? L.marks[s.mark] : null;
-  const z = reduced || !m ? 1 : Math.max(1, Math.min(s.zoom || 1.5, L.cap ? L.cap * 1.5 / k0 : 9)), k = k0 * z;
+  const z = reduced || !m ? 1 : Math.max(1, Math.min(s.zoom || 1.5, L.cap ? L.cap * 1.5 / k0 : 9, L.ppt ? L.ppt * 1.15 / k0 : 9)), k = k0 * z;   // (never far past its own pixels)
   // centred if it fits; otherwise the part goes to the middle, as far as the picture's edges allow
   const at = (c, size, room) => (size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, room / 2 - c)));
   const tx = at(m ? (m.n.box[0] + m.n.box[2] / 2 - rx) * k : 0, w0 * z, W), ty = at(m ? (m.n.box[1] + m.n.box[3] / 2 - ry) * k : 0, h0 * z, H);
@@ -157,6 +175,7 @@ function show(w) {
   const s = w.steps[w.on], up = s.kind === 'world' ? camPanel : s.L.el;
   w.steps.forEach((x, i) => x.el.classList.toggle('on', i === w.on));
   w.count.textContent = w.steps.length > 1 ? `${w.on + 1} / ${w.steps.length}` : '';
+  w.xb.classList.toggle('on', s.kind === 'photo' && !!stageHost);
   for (const L of Object.values(w.layers)) L.el.classList.toggle('on', L.el === up);
   if (camWalk === w) camPanel.classList.toggle('on', s.kind === 'world');
   for (const L of Object.values(w.layers)) {
@@ -189,15 +208,23 @@ function zones() {
   return walks.filter((w) => w.steps.length && !w.short).map((w) => { const top = Math.round(w.el.getBoundingClientRect().top + scrollY); return { w, start: top, end: top + Math.round((w.steps.length - 1) * STEP()), n: w.steps.length }; });
 }
 function layout() {
-  let active = null, most = 0;
+  let active = null, most = 0, pinned = false;
   for (const w of walks) {
     if (!w.steps.length) continue;
     const r = w.el.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), seen = vis > 0;
+    if (!w.short) {
+      // coming in and going out the whole stage fades, so nothing of it (a caption, a key) is left hanging at the
+      // window's edge while the reading carries on
+      const H = innerHeight, f = Math.max(0, Math.min(1, (H - r.top) / (H * .35), (r.bottom - H * .5) / (H * .3)));
+      w.el.style.setProperty('--vis', f.toFixed(3));
+      if (f > .02 && r.top < H * .8) pinned = true;   // (the contents come back only once the stage has gone)
+    }
     if (w.world && vis > most) { most = vis; active = w; }
     const best = Math.max(0, Math.min(w.steps.length - 1, Math.round(-r.top / STEP())));   // the stop the scroll position is on
     const full = vis >= innerHeight * .6;   // most of the window is the stage: what drops in on arrival can start
     if (best !== w.on || seen !== w.seen || full !== w.full) { w.on = best; w.seen = seen; w.full = full; w.pending = true; }
   }
+  document.body.classList.toggle('instage', pinned);
   // the one camera lives in whichever of its stages is on screen
   if (active !== camWalk) { cam.activate(false); camWalk = active; camStep = -1; if (active) { active.stage.append(camPanel); cam.activate(true); active.pending = true; } camDirty = true; }
   for (const w of walks) if (w.pending) { w.pending = false; show(w); }
@@ -286,9 +313,11 @@ function frame(now) {
       busy = true; f.dirty = true;
       if (f.wait > 0) f.wait -= dt;
       else {
-        const i = f.k - f.from, dur = f.durs[i] || f.durs[f.durs.length - 1] || (f.m.steps[f.k].dur || .7) / PACE;
-        f.a[f.k] = Math.min(1, f.a[f.k] + dt * (i ? 1 : 1 - f.start) / dur);
-        if (f.a[f.k] >= 1) { if (f.k < f.to) { f.k++; f.wait = GAP; } else { f.playing = false; f.done = true; } }
+        const i = f.k - f.from, dur = (f.durs[i] || f.durs[f.durs.length - 1] || (f.m.steps[f.k].dur || .7) / PACE) / SPEED;
+        // the reader sets the pace: once the figure's middle is up past the top third of the window, it hurries to its end
+        const r = f.el.getBoundingClientRect(), mid = (r.top + r.bottom) / 2 / innerHeight, hurry = mid < .3 ? 1 + 10 * Math.min(1, (.3 - mid) / .3) : 1;
+        f.a[f.k] = Math.min(1, f.a[f.k] + dt * hurry * (i ? 1 : 1 - f.start) / dur);
+        if (f.a[f.k] >= 1) { if (f.k < f.to) { f.k++; f.wait = hurry > 1 ? 0 : GAP; } else { f.playing = false; f.done = true; } }
       }
     }
     if (f.m.live && f.near) { f.dirty = true; busy = true; }
@@ -311,14 +340,17 @@ function frame(now) {
   if (busy) kick();
 }
 const near = new IntersectionObserver((es) => { for (const e of es) { const f = figs.find((x) => x.el === e.target); if (f) { f.near = e.isIntersecting; f.dirty = true; } } kick(); }, { rootMargin: '200px 0px' });
-// a figure starts once most of it (or most of the window, if it is taller) is in view, and after a short pause
-const seen = new IntersectionObserver((es) => {
-  for (const e of es) {
-    const f = figs.find((x) => x.el === e.target); if (!f || f.done || f.playing) continue;
-    if (e.intersectionRect.height / Math.max(1, Math.min(e.boundingClientRect.height, innerHeight)) >= .75) { f.playing = true; f.wait = LEAD; kick(); }
+// a figure starts as soon as it is properly on screen (its top an eighth of the way up the window), so nothing comes
+// into view blank; read past quickly, it hurries to its end (frame)
+function starts() {
+  const H = innerHeight;
+  for (const f of figs) {
+    if (f.done || f.playing) continue;
+    const r = f.el.getBoundingClientRect();
+    if (r.top < H * .88 && r.bottom > H * .1) { f.playing = true; f.wait = LEAD; kick(); }
   }
-}, { threshold: [0, .2, .4, .6, .7, .75, .8, .9, 1] });
-figs.forEach((f) => { near.observe(f.el); seen.observe(f.el); });
+}
+figs.forEach((f) => near.observe(f.el));
 
 // ---- contents: the section being read. A section that opens inside a stage has been reached once that stage is
 // pinned and has got to the section's stop (its captions all sit in the same place, so their position says nothing)
@@ -351,7 +383,7 @@ function contents() {
   tocSecs.forEach((x) => x.classList.toggle('open', x === sec));
   tocLinks.forEach((x) => x.classList.toggle('on', x === a || x === top));
   tocEl.classList.toggle('has-dot', !!a);
-  if (a) tocDot.style.top = a.offsetTop + a.offsetHeight / 2 + 'px';
+  if (a) { let y = a.offsetHeight / 2; for (let e = a; e && e !== tocEl; e = e.offsetParent) y += e.offsetTop; tocDot.style.top = y + 'px'; }   // (offsets summed up to the list: offsetTop alone is relative to the open section, and the section's opening animation would skew a measured box)
 }
 
 // ---- a figure or a chart that has been scrolled past is simply there: finished, and it stays finished. Only one coming
@@ -366,10 +398,10 @@ function passed() {
   }
   for (const c of charts) if (!c.classList.contains('in') && c.getBoundingClientRect().bottom < 0) c.classList.add('in', 'still');
 }
-addEventListener('scroll', () => { layout(); contents(); passed(); }, { passive: true });
+addEventListener('scroll', () => { layout(); contents(); passed(); starts(); }, { passive: true });
 // ---- charts draw themselves once, when most of one is on screen
 if (!reduced) {
-  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: .45 });
+  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: .2, rootMargin: '0px 0px -10% 0px' });
   for (const f of document.querySelectorAll('figure.chart')) { f.classList.add('anim'); seen.observe(f); }
 }
 // ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll
@@ -377,9 +409,9 @@ if (!reduced) {
 // prompt; the attention figures then show the reader's prompt instead of "TELL ME A JOKE" (the same bit-exact numbers,
 // recomputed here).
 const askForm = document.getElementById('askform'), askIn = document.getElementById('askin'), hostEl = document.getElementById('host');
-if (askForm && hostEl) try {   // (if the live view cannot start, the page still reads: only Run it is lost)
+if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, the page still reads: only Run it is lost)
   const $ = (id) => document.getElementById(id), wide = matchMedia('(min-width:900px)');
-  const stage = initStage(JSON.parse(hostEl.textContent), { mobile: !wide.matches, host: true });
+  const stage = stageHost;
   const band = () => {   // the free band between the live view's top bar and bottom readout
     const H = innerHeight; let y0 = 0, y1 = H;
     for (const el of document.querySelectorAll('#machine .m-top, #machine .m-bottom')) {
@@ -434,10 +466,10 @@ if (askForm && hostEl) try {   // (if the live view cannot start, the page still
     } catch (err) { fail(err); }
   });
 } catch (err) { console.warn('Run it is unavailable:', err); }
-const resize = () => { figs.forEach(size); place(); layout(); contents(); kick(); };
+const resize = () => { figs.forEach(size); place(); layout(); contents(); starts(); kick(); };
 addEventListener('resize', resize);
 ready = true;
-await document.fonts.ready; resize(); passed();
+await document.fonts.ready; resize(); passed(); starts();
 
 // charts' tooltips and tables, the tokenizer and the attention widget
 try { const { initWidgets } = await import('../widgets.mjs'); await initWidgets('assets/app/data.json'); } catch (err) { console.warn('widgets:', err); }

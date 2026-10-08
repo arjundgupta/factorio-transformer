@@ -29,7 +29,8 @@ function keyLayout(ann, W, mobile) {
 }
 // arriving at a step with parts: how long it plays (s) and how long it takes to undo on leaving, how far each outline
 // drops (px), how white the rest goes and how much it blurs (px)
-const ARRIVE = 1.1, LEAVE = .5, DROP = 14, WASH = .6, BLUR = 1.5, easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+const ARRIVE = 1.1, LEAVE = .5, DROP = 14, WASH = .42, BLUR = 0,   // (no blur: on the cut-out photos it read as smear)
+  easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
 // part j of n: the outlines start one after another over the first half of the arrival
 const arrive = (j, n, lt) => (lt == null ? 1 : clamp01((lt - (n > 1 ? j * .3 / (n - 1) : 0)) / .3));
 // part colours from the language: ember, blue and ink in turn; a part marked grey (the rest) stays grey
@@ -45,7 +46,7 @@ function zoomPath(p0, p1, rho = 1.3) {   // van Wijk & Nuij: [cx, cy, w] -> [cx,
     const q0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), q1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1); S = (q1 - q0) / rho;
     f = (t) => { const s = t * S, c0 = Math.cosh(q0), u = w0 / (r2 * d1) * (c0 * Math.tanh(rho * s + q0) - Math.sinh(q0)); return [ux0 + u * dx, uy0 + u * dy, w0 * c0 / Math.cosh(rho * s + q0)]; };
   }
-  f.ms = Math.min(1800, Math.max(1050, Math.abs(S) * 950)); return f;
+  f.ms = Math.min(1300, Math.max(750, Math.abs(S) * 750)); return f;   // (quick enough to keep up with a stop per scroll)
 }
 
 export function makeWorld(meta) {
@@ -73,8 +74,11 @@ export function makeWorld(meta) {
       let [bx, by, bw, bh] = st.rect;
       if (st.ann.length) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of st.ann) { const [x, y, w, h] = n.box; a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x + w); d = Math.max(d, y + h); } [bx, by, bw, bh] = [a, b, c - a, d - b]; }
       const px = bw * .12 + 1.5, py = bh * .12 + 1.5; bx -= px; by -= py; bw += 2 * px; bh += 2 * py;
-      const kCover = Math.max(aw / rw, ah / rh), kBox = Math.min(aw / bw, ah / bh);
-      const k = Math.min(kCover, kBox);   // never so close that a labelled part leaves the area
+      const kFit = Math.min(aw / rw, ah / rh), kCover = Math.max(aw / rw, ah / rh), kBox = Math.min(aw / bw, ah / bh);
+      // in on the labelled parts, but at most 1.6x past showing the whole shot (a tall panel would otherwise blow a wide
+      // photo up until it smears), and never past the photo's own sharpness (its pixels per tile, once loaded)
+      const im = env?.img?.(st.shot), ppt = im?.naturalWidth ? im.naturalWidth / rw : 1e9;
+      const k = Math.max(Math.min(kFit, ppt), Math.min(kCover, kBox, kFit * 1.6, ppt));
       let cx = bx + bw / 2 - (ax + aw / 2 - W / 2) / k, cy = by + bh / 2 - (ay + ah / 2 - H / 2) / k;
       // what the whole panel shows, kept inside the shot (or else the build it belongs to) on each axis where it fits
       const [qx, qy, qw, qh] = st.ctx;
@@ -253,7 +257,7 @@ export function makeWorld(meta) {
             const [bx, by, bw, bh] = n.box, x0 = X(bx), y0 = Y(by);
             g.beginPath(); g.rect(fx, fy, fw, fh); g.roundRect ? g.roundRect(x0, y0, bw * k, bh * k, 3) : g.rect(x0, y0, bw * k, bh * k); g.clip('evenodd');
           }
-          if ('filter' in g) {   // a touch of blur on what is washed out: the canvas redrawn onto itself through the clip
+          if (BLUR > 0 && 'filter' in g) {   // a touch of blur on what is washed out: the canvas redrawn onto itself through the clip
             g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${(BLUR * wash / WASH * dpr).toFixed(2)}px)`; g.drawImage(g.canvas, 0, 0);
             g.filter = 'none'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
           }

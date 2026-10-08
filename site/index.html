@@ -1218,7 +1218,7 @@
 <circle fill="transparent" r="5" cx="384.0" cy="361.8" data-tip="accuracy|SGD step 60K|2"/>
 <circle class="hl" cx="103.2" cy="350.6" r="5"/><text class="nt" x="115.2" y="337.6" font-size="13.5" text-anchor="start">weights blow up</text>
 </svg></div><figcaption><button class="tablebtn" type="button">Show data</button></figcaption></figure>
-<h3 id="14-it-can-learn-inside-the-game-for-a-while--then-it-breaks">Then it breaks</h3><p>Between steps 9,000 and 9,250 the weights blow up from about 36,000 to 38 million, and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the recipe: plain SGD in integers, with a fixed learning rate and no clipping. Left running, it predicted "NLCKUJLH" for "PIPE". Gradient clipping or a decaying learning rate would likely fix it.</p>
+<h3 id="14-it-can-learn-inside-the-game-for-a-while--then-it-breaks">Then it breaks</h3><p>Between steps 9,000 and 9,250 the weights blow up from about 36,000 to 38 million, and it collapses to guessing. The integer reference does exactly the same, so it isn't a wiring bug; it's the recipe: plain SGD in integers, with a fixed learning rate and no clipping. Left running, it predicted "XLPNUYFZ" for "STONE". Gradient clipping or a decaying learning rate would likely fix it.</p>
 <figure class="chart" data-chart="trainer_weights"><div class="cw"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="In-game trainer: largest weight" class="fgchart">
 
 <rect class="bg" width="760" height="380"/>

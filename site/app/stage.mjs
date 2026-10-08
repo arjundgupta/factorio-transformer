@@ -197,7 +197,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  function setView(v){ v[2]=Math.max(W/128,v[2]); view=bound(v); anim=null; game.classList.remove('flying'); if(!target?.free) game.classList.add('moved'); annEl.classList.remove('on'); kick(); }
  function zoomAt(f,px,py){ const [cx,cy,vw]=view, k=W/vw, wx=cx+(px-W/2)/k, wy=cy+(py-H/2)/k, nw=vw*f, nk=W/nw; setView([wx-(px-W/2)/nk, wy-(py-H/2)/nk, nw]); }
  let drag=null; const pts=new Map();
- game.addEventListener('pointerdown',e=>{ if(e.target.closest('.ctl,.sl,.hit')||!view) return; pts.set(e.pointerId,[e.clientX,e.clientY]); game.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,v:[...view]}; game.classList.add('drag'); });
+ game.addEventListener('pointerdown',e=>{ if(e.target.closest('.ctl,.sl,.hit,.gclose,button,a')||!view) return; pts.set(e.pointerId,[e.clientX,e.clientY]); game.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,v:[...view]}; game.classList.add('drag'); });
  game.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; const prev=pts.get(e.pointerId); pts.set(e.pointerId,[e.clientX,e.clientY]);
   if(pts.size===2){ const [a,b]=[...pts.values()]; const r=game.getBoundingClientRect(); const d1=Math.hypot(a[0]-b[0],a[1]-b[1]); const o=[...pts.entries()].find(([id])=>id!==e.pointerId)[1]; const d0=Math.hypot(prev[0]-o[0],prev[1]-o[1]); if(d0>0) zoomAt(d0/d1,(a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top); return; }
   const k=W/view[2]; if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>3) setView([drag.v[0]-(e.clientX-drag.x)/k, drag.v[1]-(e.clientY-drag.y)/k, view[2]]); });
