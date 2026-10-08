@@ -11,29 +11,29 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  const V3=META._v3, WORLD=META._world; let PYR=null;
  const imgs={};
  // full-size masters (up to 8192 px) if they're hosted; otherwise the page copies, which are already 4096+ px
- let fullDir='assets/shots/'; fetch('assets/shots_full/v3_neuron.jpg',{method:'HEAD'}).then(r=>{ if(r.ok) fullDir='assets/shots_full/'; }).catch(()=>{});
+ const fullDir='assets/white/shots/';
  // screenshots: a small copy first (fast), then the full-detail one
  // (upcoming shots only get the small copy; the full one loads when the camera actually goes there)
  const wantFull=new Set();
  function loadShot(name, full=true){
   if(full) wantFull.add(name);
-  if(!imgs[name]){ const im=new Image(); im.decoding='async'; im.src=`assets/shots/sm/${name}.webp`; imgs[name]=im; im.decode().then(()=>{ im._ok=1; im._at=im._at||performance.now(); kick(); fullShot(name); }).catch(()=>{}); }
+  if(!imgs[name]){ const im=new Image(); im.decoding='async'; im.src=`assets/white/shots/sm/${name}.webp`; imgs[name]=im; im.decode().then(()=>{ im._ok=1; im._at=im._at||performance.now(); kick(); fullShot(name); }).catch(()=>{}); }
   else fullShot(name);
   return imgs[name]; }
  function fullShot(name){ const im=imgs[name]; if(!wantFull.has(name)||!im._ok||im._full) return; im._full=1;
-  const f=new Image(); f.src=`assets/shots/${name}.jpg`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }
+  const f=new Image(); f.src=`assets/white/shots/${name}.avif`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }
  // drawings and video posters load as their passage comes up, not all at once
  const reveal=el=>{ if(!el) return; for(const m of el.querySelectorAll('img[data-src],video[data-poster]')){ if(m.dataset.src){ m.src=m.dataset.src; delete m.dataset.src; } if(m.dataset.poster){ m.poster=m.dataset.poster; delete m.dataset.poster; } } };
 
  // ---- map imagery: deep-zoom tiles when they exist, else the single v3 picture
  const tiles=new Map(); let tileUse=0;
  const sparse={}; let fallback=null;
- fetch('assets/map/meta.json').then(r=>{ if(!r.ok) throw r.status; return r.json(); }).then(p=>{ PYR=p; for(const [z,list] of Object.entries(p.sparse)) sparse[z]=new Set(list); kick(); })
-  .catch(()=>{ fallback=[['world_context',META.world_context.rect],['v3_full',V3]].map(([n,r])=>{ const im=new Image(); im.src=`assets/shots/sm/${n}.webp`; im.onload=kick; return [im,r]; }); });
+ fetch('assets/white/map/meta.json').then(r=>{ if(!r.ok) throw r.status; return r.json(); }).then(p=>{ PYR=p; for(const [z,list] of Object.entries(p.sparse)) sparse[z]=new Set(list); kick(); })
+  .catch(()=>{ fallback=[['world_context',META.world_context.rect],['v3_full',V3]].map(([n,r])=>{ const im=new Image(); im.src=`assets/white/shots/sm/${n}.webp`; im.onload=kick; return [im,r]; }); });
  function tileImg(z,x,y,load){
   const key=z+'/'+x+'_'+y; let t=tiles.get(key);
   if(!t){ if(!load) return null; if(sparse[z]&&!sparse[z].has(x+'_'+y)) return null;
-   t=new Image(); t.src=`assets/map/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); tiles.set(key,t); }
+   t=new Image(); t.src=`assets/white/map/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); tiles.set(key,t); }
   t._u=++tileUse; return t._ok?t:null;
  }
  function tileRange(lv,cx,cy,k){
@@ -49,13 +49,13 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  function drawMap(cx,cy,k){
   if(!PYR){ for(const [im,r] of fallback||[]) if(im.naturalWidth) ctx.drawImage(im,r[0],r[1],r[2],r[3]); return; }
   const T=PYR.tile, z=levelFor(k), o=.6/k;
-  const base=tileImg(0,0,0,true); if(base) ctx.drawImage(base,PYR.x0,PYR.y0,base.naturalWidth*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T,base.naturalHeight*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T);
+  const base=tileImg(0,0,0,true); if(base&&(z<=3||!PYR.alpha)) ctx.drawImage(base,PYR.x0,PYR.y0,base.naturalWidth*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T,base.naturalHeight*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T);
   const [,zi0,zi1,zj0,zj1]=tileRange(z,cx,cy,k);   // a coarser tile is skipped once the finest tiles over it have loaded
   for(let lv=Math.max(1,z-3); lv<=z; lv++){
    const [g,i0,i1,j0,j1]=tileRange(lv,cx,cy,k); if((i1-i0+1)*(j1-j0+1)>400) continue; const s=g/T;
    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){
-    const im=tileImg(lv,i,j,lv===z); if(!im) continue;
-    if(lv<z){ const f=2**(z-lv); let full=true; for(let y=Math.max(j*f,zj0);full&&y<=Math.min((j+1)*f-1,zj1);y++) for(let x=Math.max(i*f,zi0);x<=Math.min((i+1)*f-1,zi1);x++) if(!tiles.get(z+'/'+x+'_'+y)?._ok){ full=false; break; } if(full) continue; }
+    const im=tileImg(lv,i,j,lv===z||lv===Math.max(1,z-2)); if(!im) continue;
+    if(lv<z){ const f=2**(z-lv); let full=true; for(let y=Math.max(j*f,zj0);full&&y<=Math.min((j+1)*f-1,zj1);y++) for(let x=Math.max(i*f,zi0);x<=Math.min((i+1)*f-1,zi1);x++) if(!(sparse[z]&&!sparse[z].has(x+'_'+y))&&!tiles.get(z+'/'+x+'_'+y)?._ok){ full=false; break; } if(full) continue; }
     ctx.drawImage(im, PYR.x0+i*g, PYR.y0+j*g, im.naturalWidth*s+o, im.naturalHeight*s+o); }
   }
   if(tiles.size>700){ [...tiles.entries()].sort((a,b)=>a[1]._u-b[1]._u).slice(0,tiles.size-500).forEach(([k2])=>tiles.delete(k2)); }
@@ -135,7 +135,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   return v; }
  function zoomPath(p0,p1,rho=1.3){
   const [ux0,uy0,w0]=p0,[ux1,uy1,w1]=p1, dx=ux1-ux0, dy=uy1-uy0, d2=dx*dx+dy*dy, r2=rho*rho, r4=r2*r2; let S,f;
-  if(d2<1e-9){ S=Math.log(w1/w0)/rho; f=t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]; }
+  if(d2<1e-9||Math.sqrt(d2)<1e-3*Math.max(w0,w1)){ S=Math.log(w1/w0)/rho; f=t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]; }
   else { const d1=Math.sqrt(d2), b0=(w1*w1-w0*w0+r4*d2)/(2*w0*r2*d1), b1=(w1*w1-w0*w0-r4*d2)/(2*w1*r2*d1), q0=Math.log(Math.sqrt(b0*b0+1)-b0), q1=Math.log(Math.sqrt(b1*b1+1)-b1); S=(q1-q0)/rho;
    f=t=>{const s=t*S, c0=Math.cosh(q0), u=w0/(r2*d1)*(c0*Math.tanh(rho*s+q0)-Math.sinh(q0)); return [ux0+u*dx,uy0+u*dy,w0*c0/Math.cosh(rho*s+q0)]}; }
   f.ms=Math.min(1250,Math.max(750,Math.abs(S)*800)); return f;
@@ -163,9 +163,12 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  let overlay=null, paused=false;
  function draw(){
   if(!W||!view) return; const [cx,cy,vw]=view, k=W/vw;
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#1c1b19'; ctx.fillRect(0,0,W,H);
+  // the map is cut out (transparent): white for exploring, dark under the live machine's lights (it fades across)
+  const night=overlay?Math.max(0,Math.min(1,overlay.night?overlay.night():1)):0, bgv=Math.round(255+(28-255)*night);
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
-  drawMap(cx,cy,k);
+  // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
+  if(overlay){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   for(const it of new Set([from,target])){
    if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?._ok) continue;
@@ -176,17 +179,18 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   }
   if(overlay){ ctx.save(); overlay(ctx,{cx,cy,k,W,H,dpr,vw}); ctx.restore(); }
   ctx.setTransform(dpr,0,0,dpr,0,0); const X=x=>(x-cx)*k+W/2, Y=y=>(y-cy)*k+H/2;
-  ctx.font='10.5px "JetBrains Mono",ui-monospace,Menlo,monospace'; ctx.textAlign='center'; ctx.textBaseline='bottom';
+  ctx.font='400 10.5px "FG Palatino","Palatino","Palatino Linotype","Book Antiqua",Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
   // zoomed right out over the world: name the four builds
   const wOut=Math.max(0,Math.min(1,(vw*H/W/V3[3]-2.6)/.6));
-  if(wOut>0) for(const [n,x,y] of META._builds){ ctx.fillStyle=`rgba(242,236,222,${.9*wOut})`; ctx.fillText(n.toUpperCase(),X(x),Y(y)); }
+  const ink=night>.5?'242,236,222':'26,25,23';
+  if(wOut>0) for(const [n,x,y] of META._builds){ ctx.fillStyle=`rgba(${ink},${.9*wOut})`; ctx.fillText(n.toUpperCase(),X(x),Y(y)); }
   // over v3 (between sections): its regions, layer boundaries, and where we're heading
   const tgt=target&&!target.free?target:null;
   if(tgt){ const [x0,y0,rw,rh]=tgt.meta.rect, native=W/shotView(tgt)[2]; const out=Math.max(0,Math.min(1,(Math.log(native/k)-1.2)/1.2))*(1-wOut);
    if(out>0){
-    ctx.strokeStyle=`rgba(255,255,255,${.18*out})`; ctx.lineWidth=1; for(const b of META._bounds){ ctx.beginPath(); ctx.moveTo(X(b),Y(V3[1])); ctx.lineTo(X(b),Y(V3[1]+V3[3])); ctx.stroke(); }
-    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(242,201,76,${out})`:`rgba(220,214,200,${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
-    ctx.strokeStyle=`rgba(242,201,76,${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
+    ctx.strokeStyle=`rgba(${ink},${.18*out})`; ctx.lineWidth=1; for(const b of META._bounds){ ctx.beginPath(); ctx.moveTo(X(b),Y(V3[1])); ctx.lineTo(X(b),Y(V3[1]+V3[3])); ctx.stroke(); }
+    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${night>.5?'242,201,76':'194,80,29'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
+    ctx.strokeStyle=`rgba(${night>.5?'242,201,76':'194,80,29'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
  }
 
  // ---- free movement: drag to pan, pinch or ctrl/⌘-scroll to zoom (anywhere; the next scroll step flies back)
@@ -228,10 +232,10 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    const [x,y,w,h]=a.box, bx=X(x), by=Y(y), bw=w*k, bh=h*k;
    mask.append(set(document.createElementNS(NS,'rect'),{x:bx-2,y:by-2,width:bw+4,height:bh+4,rx:4,fill:'#000',class:'hole'}));
    const g=set(document.createElementNS(NS,'g'),{class:'part','data-i':i});
-   const box=set(document.createElementNS(NS,'rect'),{x:bx,y:by,width:bw,height:bh,rx:3,fill:'none',stroke:a.c,'stroke-width':1.5,'stroke-dasharray':a.faint?'4 3':'none'});
+   const box=set(document.createElementNS(NS,'rect'),{x:bx,y:by,width:bw,height:bh,rx:3,fill:'none',stroke:a.tc||a.c,'stroke-width':1.5,'stroke-dasharray':a.faint?'4 3':'none'});
    const hit=set(document.createElementNS(NS,'rect'),{x:bx,y:by,width:bw,height:bh,fill:'transparent',class:'hit'});
    hit.addEventListener('pointerenter',()=>focusPart(i)); hit.addEventListener('pointerleave',()=>focusPart('all'));
-   const lab=document.createElement('div'); lab.className='sl'; lab.dataset.i=i; lab.style.setProperty('--c',a.c);
+   const lab=document.createElement('div'); lab.className='sl'; lab.dataset.i=i; lab.style.setProperty('--c',a.tc||a.c);
    const kk=document.createElement('b'); kk.textContent=a.k; lab.append(kk, document.createTextNode(a.t.replace('_i','ᵢ')));
    lab.addEventListener('pointerenter',()=>focusPart(i)); lab.addEventListener('pointerleave',()=>focusPart('all'));
    annEl.append(lab);
@@ -248,7 +252,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    placed.push({x:lx,y:ly,w:lw,h:lh});
    if(a.side==='left'||a.side==='right') ey=Math.max(ly+4,Math.min(ly+lh-4,ey)); else if(a.side==='above') ey=Math.min(ey,ly+lh+4); else ey=Math.max(ey,ly-4);
    lab.style.left=lx+'px'; lab.style.top=ly+'px';
-   g.append(box, set(document.createElementNS(NS,'path'),{d:`M${ax} ${ay}L${ex} ${ey}`,stroke:a.c,'stroke-width':1,fill:'none'}), hit); svg.append(g);
+   g.append(box, set(document.createElementNS(NS,'path'),{d:`M${ax} ${ay}L${ex} ${ey}`,stroke:a.tc||a.c,'stroke-width':1,fill:'none'}), hit); svg.append(g);
   });
   renderFocus();
  }
@@ -258,7 +262,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  let fullItem=null, lastFocus=null;
  function openFull(it){
   fullItem=it; lastFocus=document.activeElement; game.classList.add('full','explore'); document.documentElement.classList.add('machine-open'); game.querySelector('.gclose').focus({preventScroll:true});
-  gopen.href=it.src?it.src.replace('assets/shots/',fullDir):'#'; gopen.style.display=it.src?'':'none';
+  gopen.href=it.src?it.src.replace('assets/white/shots/',fullDir):'#'; gopen.style.display=it.src?'':'none';
   from=null; view=null; flyTo(it,false);
   if(history.state?.fg!=='full') history.pushState({fg:'full'},'');
  }
@@ -281,7 +285,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   // the world map in the opening: a picture of the whole world, the four builds named, tap to explore
   const mv=document.querySelector('#text figure.mapview');
   if(mv){ const r=META.world_context.rect, card=document.createElement('button'); card.type='button'; card.className='gimg mapcard'; card.setAttribute('aria-label','Explore the world map');
-   const im=new Image(); im.alt='The whole world: the prototype, the 1M-parameter version, the trainer and the GPT'; im.src='assets/shots/sm/world_context.webp'; card.append(im);
+   const im=new Image(); im.alt='The whole world: the prototype, the 1M-parameter version, the trainer and the GPT'; im.src='assets/white/shots/sm/world_context.webp'; card.append(im);
    for(const [n,x,y] of META._builds){ const t=document.createElement('span'); t.className='bname'; t.textContent=n.toUpperCase(); t.style.left=pct(x,r[0],r[2])+'%'; t.style.top=pct(y+30,r[1],r[3])+'%'; card.append(t); }
    const go=document.createElement('span'); go.className='gx'; go.textContent='Explore ⤢'; card.append(go);
    card.onclick=()=>openFull({name:'world', src:'', onMap:true, free:true, meta:{place:'the world', rect:WORLD, ann:[]}});
@@ -298,13 +302,13 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    const legend=document.createElement('ol'); legend.className='glegend'; const parts=[];
    A.forEach((a,i)=>{ const [x,y,w,h]=a.box, pad=Math.max(.3,rw/300);
     mask.append(el('rect',{x:x-pad,y:y-pad,width:w+2*pad,height:h+2*pad,fill:'#000'}));
-    const r=el('rect',{x,y,width:w,height:h,fill:'none',stroke:a.c,'stroke-width':1.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':a.faint?'4 3':'none',class:'gpart'});
+    const r=el('rect',{x,y,width:w,height:h,fill:'none',stroke:a.tc||a.c,'stroke-width':1.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':a.faint?'4 3':'none',class:'gpart'});
     svg.append(r);
-    const tag=document.createElement('span'); tag.className='gtag'; tag.textContent=i+1; tag.style.setProperty('--c',a.c);
+    const tag=document.createElement('span'); tag.className='gtag'; tag.textContent=i+1; tag.style.setProperty('--c',a.tc||a.c);
     // the tag sits on the side the wide-screen label uses, so neighbouring parts don't share a spot
     const tx=a.side==='left'?x:a.side==='right'?x+w:x+w/2, ty=a.side==='above'?y:a.side==='below'?y+h:y+h/2;
     tag.style.left=`clamp(11px, ${pct(tx,x0,rw)}%, calc(100% - 11px))`; tag.style.top=`clamp(11px, ${pct(ty,y0,rh)}%, calc(100% - 11px))`; box.append(tag);
-    const li=document.createElement('li'); li.style.setProperty('--c',a.c);
+    const li=document.createElement('li'); li.style.setProperty('--c',a.tc||a.c);
     const b=document.createElement('button'); b.type='button'; const n=document.createElement('i'); n.textContent=i+1; const k=document.createElement('b'); k.textContent=a.k;
     const t=document.createElement('span'); t.textContent=a.t.replace('_i','ᵢ'); b.append(n,k,t); li.append(b); legend.append(li); parts.push([r,tag,li]);
     b.onclick=()=>{ const on=!li.classList.contains('on'); parts.forEach(([pr,pt,pl],j)=>{ const me=on&&j===i; pl.classList.toggle('on',me); pt.classList.toggle('off',on&&!me); pr.classList.toggle('off',on&&!me); });
@@ -321,7 +325,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  function showGame(it, newSection){
   if(cur.game===it) return; const prev=cur.game; cur.game=it; game.parentElement.classList.toggle('solo',!it);
   game.querySelectorAll('.flat.on').forEach(x=>{x.classList.remove('on'); x.querySelector('video')?.pause()});
-  gopen.href=it?.src?it.src.replace('assets/shots/',fullDir):'#'; gopen.style.display=it?.src&&it.onMap?'':'none';
+  gopen.href=it?.src?it.src.replace('assets/white/shots/',fullDir):'#'; gopen.style.display=it?.src&&it.onMap?'':'none';
   if(!it) return;
   if(it.onMap){ from=prev?.onMap&&!prev.free?prev:null; if(!prev||!prev.onMap) view=null; flyTo(it); }
   else { target=null; game.classList.remove('free','moved'); reveal(it.el); it.el.classList.add('on'); const v=it.el.querySelector('video'); if(v){v.muted=true; v.play().catch(()=>{})} annEl.classList.remove('on'); }
@@ -351,7 +355,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  const near=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ reveal(e.target); near.unobserve(e.target); } }),{rootMargin:'800px 0px'});
  document.querySelectorAll('#text figure.vid,#text figure.drawing').forEach(f=>near.observe(f));
  const api={ mobile, game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
-  explore:(st)=>openFull(st.shot?{name:st.shot, src:`assets/shots/${st.shot}.jpg`, onMap:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[]}}:{name:'rect', src:'', onMap:true, free:true, meta:{place:st.title, rect:st.rect, ann:[]}}),
+  explore:(st)=>openFull(st.shot?{name:st.shot, src:`assets/white/shots/${st.shot}.avif`, onMap:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[]}}:{name:'rect', src:'', onMap:true, free:true, meta:{place:st.title, rect:st.rect, ann:[]}}),
   flyToRect:(R)=>{ from=null; flyTo({name:'rect', src:'', onMap:true, free:true, meta:{place:'v3', rect:R, ann:[]}}, false); },
   pause:b=>{ paused=b; if(!b){ if(mobile){ target=null; annEl.classList.remove('on'); game.classList.remove('free','moved'); return; } cur.game=null; cur.sec=-1; sync(); } }, isMoved:()=>game.classList.contains('moved') };
 

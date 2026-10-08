@@ -1,4 +1,5 @@
-"""Build the web page: site/index.html from site/factoriogpt.md, as scroll scenes.
+"""Build the scroll edition of the page: site/scroll.html from site/factoriogpt.md, as scroll scenes (the front page,
+site/index.html, is the inline edition: build_inline.py, which uses the data this script writes).
 
   .venv/bin/python site/build_site.py
 
@@ -12,7 +13,7 @@ the panel sits on top and the text scrolls under it. ITEM is one of
 Inside a scene the page shows only the text: images, tables, videos and widget comments in the markdown are for the
 plain-Markdown edition of the post. <details> deep dives become flow blocks after their scene.
 
-Writes index.html, assets/app/meta.json (screenshots, views, world steps), assets/app/data.json (widget data), the
+Writes scroll.html, assets/app/meta.json (screenshots, views, world steps), assets/app/data.json (widget data), the
 1280 px WebP copies of the screenshots (assets/shots/sm/), and runs scenes_export.mjs (the scenes' real numbers).
 """
 from __future__ import annotations
@@ -390,7 +391,7 @@ MACHINE = """<div class="game" id="game">
 <div class="machine" id="machine" role="dialog" aria-label="The model, running your prompt">
   <div class="m-top"><div class="m-title"><span id="m-status" aria-live="polite"></span><small id="m-sub"></small><button id="m-skip" type="button" hidden>Fast-forward to the reply</button></div>
   <div class="m-ctl"><div class="m-seg" role="group" aria-label="Speed"><button type="button" data-s="1">1×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button></div><button type="button" id="m-pause" aria-label="Pause">❚❚</button><button type="button" id="m-follow">Follow</button><button type="button" id="m-details">Details</button><button type="button" id="m-close" aria-label="Close">✕</button></div></div>
-  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#ffb040"></i>positive value</span><span><i style="background:#56a6ff"></i>negative value</span><span><i style="background:#ffec96"></i>attention weight</span><span><i style="background:#ffd6aa"></i>KV-cache write</span><span><i style="background:#78ff96"></i>chosen token</span><span class="m-lnote">brighter = bigger · each light is one combinator, on the tick it settles · <span class="hv">hover</span><span class="tp">tap</span> one when zoomed in</span></div></div></div>
+  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#c2501d"></i>positive</span><span><i style="background:#2b5b98"></i>negative</span><span><i style="background:#141414"></i>written</span><span class="m-lnote">Each square is one combinator, coloured on the tick it settles; a stronger colour is a bigger value. Ink marks what is written: a memory cell, the chosen token. <span class="hv">Hover</span><span class="tp">Tap</span> a square when zoomed in.</span></div></div></div>
   <div class="m-tip" id="m-tip" hidden></div>
 </div>"""
 
@@ -431,7 +432,7 @@ page = f"""<!doctype html>
 <script type="module" src="./app/scroll/main.mjs?v={ver['app/scroll/main.mjs']}"></script>{'<script type="module" src="./app/edit.mjs"></script>' if EDIT else ''}
 </body>
 </html>"""
-(ROOT / "index.html").write_text(page)
+(ROOT / "scroll.html").write_text(page)
 n_scenes = page.count('class="scene')
-print(f"wrote {ROOT / 'index.html'} ({len(page) / 1e3:.0f} kB) · {n_scenes} scenes · world steps {len(WORLD_STEPS)} · "
+print(f"wrote {ROOT / 'scroll.html'} ({len(page) / 1e3:.0f} kB) · {n_scenes} scenes · world steps {len(WORLD_STEPS)} · "
       f"layers {len(DOMVIS)} · custom {sorted(CUSTOM)} · map tiles: {'yes' if pyr else 'no'}")

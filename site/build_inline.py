@@ -1,4 +1,4 @@
-"""The whole article in the inline format: site/inline.html.
+"""The front page: the whole article in the inline format, site/index.html.
 
   .venv/bin/python site/build_inline.py      (after build_site.py, which writes the data this page reads)
 
@@ -371,6 +371,12 @@ for sid, label, subs in tree:
     toc_html += (f'<div class="toc-sec{" has" if subs else ""}"><a class="toc-top" href="#{sid}">{H.escape(label)}</a>'
                  + (f'<div class="toc-sub">{inner}</div>' if subs else "") + "</div>")
 
+# "Run it": the full-screen live view of the model answering a prompt (the scroll page's, app/stage.mjs and
+# machine/machine.mjs). Its markup is build_site.py's, and the old map component wants these facts under its own names
+MACHINE = re.search(r'MACHINE = """(.*?)"""', (ROOT / "build_site.py").read_text(), flags=re.S).group(1)
+HOST = {"_data": "assets/app/data.json", "_v3": META["V3"], "_world": META["WORLD"], "_regions": META["regions"], "_bounds": META["bounds"],
+        "_builds": META["builds"], "world_context": {"rect": META["shots"]["world_context"]["rect"]}}
+
 TITLE = "I built an 8.5-million-parameter GPT out of Factorio combinators"
 page = f"""<!doctype html>
 <html lang="en">
@@ -382,6 +388,7 @@ page = f"""<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..500&display=swap">
 <link rel="stylesheet" href="app/base.css">
+<link rel="stylesheet" href="app/machine.css">
 <link rel="stylesheet" href="app/inline/inline.css">
 </head>
 <body>
@@ -390,8 +397,8 @@ page = f"""<!doctype html>
 <h1>{TITLE}</h1>
 <p class="dek">A language model that runs inside the game: 100,093 entities, one token every 287 ticks.</p>
 <div class="byline">November 2026</div>
-<video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline></video>
-<p class="hero-cap">The model's screen in the game, answering a prompt.</p>
+<div id="hscreen"><video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline></video></div>
+<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
 </header>
 <nav id="toc" aria-label="Contents">{toc_html}</nav>
 <article class="col">
@@ -401,10 +408,12 @@ page = f"""<!doctype html>
 <p>FactorioGPT · Factorio 2.1, base game · All numbers on this page come from the build's logs, measurements and verification runs, or are computed by the bit-exact reference of the model. Screenshots and videos are captured in-game.</p>
 <div class="end-map"><img src="assets/white/shots/v3_full.avif" alt="The whole machine, layer after layer" loading="lazy" decoding="async"></div>
 </footer>
+{MACHINE}
+<script type="application/json" id="host">{json.dumps(HOST, separators=(",", ":"))}</script>
 <div id="tip" role="tooltip"></div>
 <script type="module" src="app/inline/inline.mjs"></script>
 </body>
 </html>
 """
-(ROOT / "inline.html").write_text(page)
-print(f"wrote {ROOT / 'inline.html'} ({len(page) / 1e3:.0f} kB) · {n_fig} figures · {n_walk} stops in the game · world steps {world_i}")
+(ROOT / "index.html").write_text(page)
+print(f"wrote {ROOT / 'index.html'} ({len(page) / 1e3:.0f} kB) · {n_fig} figures · {n_walk} stops in the game · world steps {world_i}")

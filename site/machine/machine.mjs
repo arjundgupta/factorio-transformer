@@ -5,10 +5,14 @@ import { makeModel, run } from './engine.mjs';
 const BASE = 'assets/machine';
 const PERIOD = 287, TPS = 60;           // one step = 287 game ticks; the game runs 60 ticks per second
 const FLASH = 14;                       // ticks a combinator glows bright after it settles
+// On white, in the page's two colours: ember for a positive value (and an attention weight, which is one), blue for a
+// negative one (and the softmax staircase), ink for what gets written (a KV-cache cell, the chosen token), grey for
+// the rest. A square's strength is its opacity.
 const COL = {
-  pos: [255, 176, 64], neg: [86, 166, 255], attn: [255, 236, 150], mem: [255, 214, 170],
-  exp: [120, 190, 255], win: [120, 255, 150], idle: [235, 228, 210], key: [255, 214, 120],
+  pos: [194, 80, 29], neg: [43, 91, 152], attn: [194, 80, 29], mem: [20, 20, 20],
+  exp: [43, 91, 152], win: [20, 20, 20], idle: [150, 150, 150], key: [194, 80, 29],
 };
+const SERIF = '"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif';
 const PHASES = {  // what a tick is doing, by the parts that settle on it
   emb: 'embedding', norm: 'RMSNorm', q: 'query, key, value', k: 'query, key, value', v: 'query, key, value',
   'qkv.shift': 'query, key, value', kvwrite: 'writing the KV cache', kcell: 'writing the KV cache', vcell: 'writing the KV cache',
@@ -129,14 +133,15 @@ export function createMachine(stage, ui) {
   function resetState() {
     const n = LAY.n; held = new Float32Array(n); heldC = new Uint8Array(n * 3);
     const [x0, y0, w, h] = stage.V3; stateCanvas.width = Math.ceil(w * SPX); stateCanvas.height = Math.ceil(h * SPX);
-    sctx = stateCanvas.getContext('2d'); sctx.fillStyle = '#000'; sctx.fillRect(0, 0, stateCanvas.width, stateCanvas.height);
+    sctx = stateCanvas.getContext('2d'); sctx.clearRect(0, 0, stateCanvas.width, stateCanvas.height);   // clear: the squares are colour at their own opacity, over the white page
     bloom1.width = Math.ceil(w / 2); bloom1.height = Math.ceil(h / 2); bloom2.width = Math.ceil(w / 8); bloom2.height = Math.ceil(h / 8);
   }
   function paintHeld(i) {   // write one entity's held glow into the state texture
     const [x0, y0] = stage.V3, Lr = LAY, I = held[i];
-    const r = heldC[i * 3] * I | 0, g = heldC[i * 3 + 1] * I | 0, b = heldC[i * 3 + 2] * I | 0;
-    sctx.fillStyle = `rgb(${r},${g},${b})`;
-    sctx.fillRect((Lr.x[i] - Lr.w[i] / 2 - x0) * SPX + 0.5, (Lr.y[i] - Lr.h[i] / 2 - y0) * SPX + 0.5, Lr.w[i] * SPX - 1, Lr.h[i] * SPX - 1);
+    const px = (Lr.x[i] - Lr.w[i] / 2 - x0) * SPX + 0.5, py = (Lr.y[i] - Lr.h[i] / 2 - y0) * SPX + 0.5, pw = Lr.w[i] * SPX - 1, ph = Lr.h[i] * SPX - 1;
+    sctx.clearRect(px, py, pw, ph);
+    sctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${Math.min(1, I).toFixed(3)})`;
+    sctx.fillRect(px, py, pw, ph);
   }
 
   // v3 framed in the band between the top bar and the bottom readout (screen text, tick bar, legend)
@@ -208,7 +213,7 @@ export function createMachine(stage, ui) {
   function commit() {    // end of a step: the new token is written to the screen (its panels light up)
     const before = text.length; text = curStep.text.slice(1); updateScreen(); updateDetails();
     for (let j = before; j < text.length && j < LAY.panels.length; j++) {
-      const i = LAY.panels[j]; held[i] = text[j] === ' ' ? 0.15 : 0.8; const c = j <= prompt.length ? COL.idle : [255, 255, 255];
+      const i = LAY.panels[j]; held[i] = text[j] === ' ' ? 0.15 : 0.8; const c = j <= prompt.length ? COL.idle : [20, 20, 20];
       heldC[i * 3] = c[0]; heldC[i * 3 + 1] = c[1]; heldC[i * 3 + 2] = c[2]; paintHeld(i);
     }
   }
@@ -280,7 +285,8 @@ export function createMachine(stage, ui) {
       }
       ui.skip.hidden = s.phase !== 'prompt';
     }
-    setText(ui.tick, `step ${s.pos + 1} · tick ${String(t).padStart(3, '0')} / ${PERIOD} · ${where}`);
+    // one quiet line: what the machine is doing now (the step and tick counts only with Details on)
+    setText(ui.tick, ui.root.classList.contains('details') ? `step ${s.pos + 1} · tick ${String(t).padStart(3, '0')} / ${PERIOD} · ${where}` : where);
     ui.play.style.width = `${(tick / PERIOD) * 100}%`;
   }
   function followCam() {
@@ -294,12 +300,12 @@ export function createMachine(stage, ui) {
   }
 
   // drawn by the stage camera after the map: dim the world, then the machine's light
+  drawOverlay.night = () => 0;   // the stage's background stays white
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
-    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the world darkens gently as the lights come on
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(8,8,10,${(0.58 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build fades back to a faint ground as the squares come on
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(255,255,255,${(0.84 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
-    ctx.globalCompositeOperation = 'lighter';
     const [x0, y0, w, h] = stage.V3, Lr = LAY;
     const vx0 = cx - W / 2 / k, vy0 = cy - H / 2 / k, vx1 = cx + W / 2 / k, vy1 = cy + H / 2 / k;
     const zoomed = k > 5;
@@ -307,16 +313,17 @@ export function createMachine(stage, ui) {
     const b1 = bloom1.getContext('2d'), b2 = bloom2.getContext('2d');
     b1.clearRect(0, 0, bloom1.width, bloom1.height); b1.imageSmoothingQuality = 'high'; b1.drawImage(stateCanvas, 0, 0, bloom1.width, bloom1.height);
     b2.clearRect(0, 0, bloom2.width, bloom2.height); b2.imageSmoothingQuality = 'high'; b2.drawImage(bloom1, 0, 0, bloom2.width, bloom2.height);
-    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.9; ctx.drawImage(bloom2, x0 - 4, y0 - 4, w + 8, h + 8);
-    ctx.globalAlpha = 0.7; ctx.drawImage(bloom1, x0 - 1, y0 - 1, w + 2, h + 2); ctx.globalAlpha = 1;
-    if (!zoomed) { ctx.drawImage(stateCanvas, x0, y0, w, h); ctx.drawImage(stateCanvas, x0, y0, w, h); }
+    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.45; ctx.drawImage(bloom2, x0 - 4, y0 - 4, w + 8, h + 8);   // a soft tint around busy parts
+    ctx.globalAlpha = 0.35; ctx.drawImage(bloom1, x0 - 1, y0 - 1, w + 2, h + 2); ctx.globalAlpha = 1;
+    if (!zoomed) ctx.drawImage(stateCanvas, x0, y0, w, h);
     else {     // crisp: draw the visible entities themselves
       const B = 16;
       for (let bx = Math.floor(vx0 / B); bx <= Math.floor(vx1 / B); bx++) for (let by = Math.floor(vy0 / B); by <= Math.floor(vy1 / B); by++) {
         const arr = Lr.bucket.get(bx + ',' + by); if (!arr) continue;
         for (const i of arr) { const I = held[i]; if (I <= 0.01) continue;
-          ctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${Math.min(0.85, I * 1.1)})`;
-          ctx.fillRect(Lr.x[i] - Lr.w[i] / 2 + 0.08, Lr.y[i] - Lr.h[i] / 2 + 0.08, Lr.w[i] - 0.16, Lr.h[i] - 0.16); }
+          ctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${Math.min(0.92, I * 1.1)})`;
+          const ex = Lr.x[i] - Lr.w[i] / 2 + 0.08, ey = Lr.y[i] - Lr.h[i] / 2 + 0.08, ew = Lr.w[i] - 0.16, eh = Lr.h[i] - 0.16;
+          if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(ex, ey, ew, eh, 2 / k); ctx.fill(); } else ctx.fillRect(ex, ey, ew, eh); }
       }
     }
     // flashes: everything that settled in the last FLASH ticks
@@ -326,45 +333,44 @@ export function createMachine(stage, ui) {
         const f = 1 - d / FLASH;
         for (const i of Lr.byTick[t - d]) { const I = light.fire[i]; if (I <= 0) continue;
           const x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 3 || x > vx1 + 3 || y < vy0 - 3 || y > vy1 + 3) continue;
-          ctx.fillStyle = `rgba(${light.col[i * 3]},${light.col[i * 3 + 1]},${light.col[i * 3 + 2]},${0.55 * I * f * f})`;
+          ctx.fillStyle = `rgba(${light.col[i * 3]},${light.col[i * 3 + 1]},${light.col[i * 3 + 2]},${0.7 * I * f * f})`;
           ctx.fillRect(x - Lr.w[i] / 2 - pad, y - Lr.h[i] / 2 - pad, Lr.w[i] + 2 * pad, Lr.h[i] + 2 * pad); }
       }
     }
-    ctx.globalCompositeOperation = 'source-over';
     // the screen: every written letter on its own display panel, as in the game (once the panels are big enough to read)
     if (text && k * Lr.w[Lr.panels[0]] > 9) {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const px = Math.max(8, Math.min(40, k * 0.62));
-      ctx.font = `600 ${px}px "JetBrains Mono",ui-monospace,Menlo,monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `400 ${px}px ${SERIF}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       for (let j = 0; j < text.length && j < Lr.panels.length; j++) {
         const ch = text[j]; if (ch === ' ') continue;
         const i = Lr.panels[j], x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue;
         const X = (x - cx) * k + W / 2, Y = (y - cy) * k + H / 2, s = k * 0.86;
-        ctx.fillStyle = 'rgba(20,19,17,.88)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - s / 2, Y - s / 2, s, s, s * .14) : ctx.rect(X - s / 2, Y - s / 2, s, s); ctx.fill();
-        ctx.fillStyle = j <= prompt.length ? '#bdb6a6' : '#ffffff'; ctx.fillText(ch, X, Y + px * .04);
+        ctx.fillStyle = j <= prompt.length ? '#eeeeee' : '#ebb397'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - s / 2, Y - s / 2, s, s, Math.min(3, s * .1)) : ctx.rect(X - s / 2, Y - s / 2, s, s); ctx.fill();
+        ctx.fillStyle = j <= prompt.length ? '#4a4a4a' : '#141414'; ctx.fillText(ch, X, Y + px * .06);
       }
       ctx.restore();
     }
-    // which part of v3 is working: layer names along the top, the active one in yellow
+    // which part of v3 is working: layer names along the top, the active one in ember
     if (curStep && stage.regions) {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const X = (x) => (x - cx) * k + W / 2, Yt = (y0 - cy) * k + H / 2 - 8;
       const ph = LAY.phase[Math.min(PERIOD - 1, Math.floor(tick))], act = done ? -9 : ph.layer;
       const head = !done && ['head', 'head.post', 'detok', 'screen'].includes(ph.role), emb = !done && (ph.role === 'emb');
-      ctx.font = '11px "JetBrains Mono",ui-monospace,Menlo,monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.font = `400 10.5px ${SERIF}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.08em'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [name, x] of stage.regions) {
         const on = (name === 'Embed' && emb) || (name === 'Head' && head) || name === `L${act + 1}`;
-        ctx.fillStyle = on ? '#f2c94c' : 'rgba(225,218,200,0.55)'; ctx.fillText(name.toUpperCase(), X(x), Yt);
+        ctx.fillStyle = on ? '#c2501d' : '#8a8a8a'; ctx.fillText(name.toUpperCase(), X(x), Yt);
       }
       ctx.restore();
     }
     // letters: the prompt on the keyboard row, the reply on the screen panels (readable once zoomed in)
     if (k > 7) {
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `600 0.8px "JetBrains Mono",ui-monospace,Menlo,monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 0.8px ${SERIF}`;
       const draw = (i, ch, c) => { const x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1 || ch === ' ') return;
-        ctx.fillStyle = 'rgba(10,10,10,0.85)'; ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9); ctx.fillStyle = c; ctx.fillText(ch, x, y + 0.03); };
-      Lr.keys.forEach((i, j) => { if (j < prompt.length) draw(i, prompt[j], '#ffd27a'); });
-      Lr.panels.forEach((i, j) => { if (j < text.length) draw(i, text[j], j < prompt.length + 2 ? '#bfb8a8' : '#ffffff'); });
+        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9); ctx.fillStyle = c; ctx.fillText(ch, x, y + 0.05); };
+      Lr.keys.forEach((i, j) => { if (j < prompt.length) draw(i, prompt[j], '#c2501d'); });
+      Lr.panels.forEach((i, j) => { if (j < text.length) draw(i, text[j], j < prompt.length + 2 ? '#8a8a8a' : '#141414'); });
     }
   }
 

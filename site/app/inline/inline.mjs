@@ -1,4 +1,4 @@
-// The inline format (inline.html, built by build_inline.py). Two kinds of stretch alternate down the page:
+// The front page, in the inline format (index.html, built by build_inline.py). Two kinds of stretch alternate down the page:
 //   reading: one column, scrolled freely. Each figure sits under the sentences that introduce it and plays itself
 //     once when it is properly in view, ending on the finished drawing (click it to play again);
 //   the game: the page locks into a stage. The view is pinned to the window and each scroll moves one stop (the
@@ -7,6 +7,7 @@
 // Figures are the scroll scenes' own modules (app/scroll/scenes), each showing a run of their steps (data-from,
 // data-to), starting from the earlier steps named in data-on.
 import { VW, VH, K, ease } from '../scroll/kit.mjs';
+import { initStage } from '../stage.mjs';
 import { makeWorld } from '../scroll/scenes/worldcam.mjs';
 
 const PACE = 1, GAP = .15, LEAD = .12, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -226,7 +227,7 @@ function stepIn(z, d) {   // one stop on in direction d, if there is one
 }
 if (matchMedia('(min-width:900px)').matches) {
   addEventListener('wheel', (e) => {
-    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (e.ctrlKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || document.documentElement.classList.contains('machine-open')) return;
     const now = performance.now(), dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY, d = Math.sign(dy), y = scrollY; if (!d) return;
     // a new push: after a pause, a change of direction, or the wheel speeding up again
     if (now - push.at > 160 || Math.sign(push.last) !== d || Math.abs(dy) > Math.abs(push.last) * 1.6 + 10) push = { at: now, last: dy, acc: 0, moved: false, stepAt: push.stepAt };
@@ -245,7 +246,7 @@ if (matchMedia('(min-width:900px)').matches) {
     else if (gliding) e.preventDefault();
   }, { passive: false });
   addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName || '')) return;
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName || '') || document.documentElement.classList.contains('machine-open')) return;
     const d = ['ArrowDown', 'ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && !e.shiftKey) ? 1 : ['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey) ? -1 : 0;
     if (!d) return;
     const y = scrollY, z = zones().find((q) => y >= q.start - 2 && y <= q.end + 2);
@@ -371,6 +372,68 @@ if (!reduced) {
   const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: .45 });
   for (const f of document.querySelectorAll('figure.chart')) { f.classList.add('anim'); seen.observe(f); }
 }
+// ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll
+// page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
+// prompt; the attention figures then show the reader's prompt instead of "TELL ME A JOKE" (the same bit-exact numbers,
+// recomputed here).
+const askForm = document.getElementById('askform'), askIn = document.getElementById('askin'), hostEl = document.getElementById('host');
+if (askForm && hostEl) try {   // (if the live view cannot start, the page still reads: only Run it is lost)
+  const $ = (id) => document.getElementById(id), wide = matchMedia('(min-width:900px)');
+  const stage = initStage(JSON.parse(hostEl.textContent), { mobile: !wide.matches, host: true });
+  const band = () => {   // the free band between the live view's top bar and bottom readout
+    const H = innerHeight; let y0 = 0, y1 = H;
+    for (const el of document.querySelectorAll('#machine .m-top, #machine .m-bottom')) {
+      const b = el.getBoundingClientRect(); if (!b.height) continue;
+      if (b.top + b.height / 2 < H / 2) y0 = Math.max(y0, b.bottom + 8); else y1 = Math.min(y1, b.top - 8);
+    }
+    return [y0, y1];
+  };
+  // the opening's screen lifts off the page and lands on the real screen in the live map
+  const flyInto = (im, r) => {
+    const W = innerWidth, H = innerHeight, [y0, y1] = band(), asp = r.width / r.height;
+    const tw = Math.min(W * .86, (y1 - y0) * .8 * asp), th = tw / asp, tx = (W - tw) / 2, ty = (y0 + y1) / 2 - th / 2;
+    // the camera starts where the picture was filmed (the screen's top row, 18.3 tiles wide from x -890.15, y 1066.85;
+    // harness/record_chat.py), at the picture's own scale
+    const k = tw / 18.3;
+    stage.setView([-890.15 + (W / 2 - tx) / k, 1066.85 + (H / 2 - ty) / k, W / k]);
+    const c = document.createElement('canvas'); c.className = 'hfly';   // the video's current frame
+    c.width = im.videoWidth || 1800; c.height = im.videoHeight || 1061; try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } catch (e) {}
+    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    document.body.append(c); c.getBoundingClientRect();
+    c.style.transform = `translate(${tx - r.left}px, ${ty - r.top}px) scale(${tw / r.width})`;
+    c.style.opacity = '0';
+    setTimeout(() => c.remove(), 1600);
+  };
+  askIn.addEventListener('input', () => { askIn.value = askIn.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g, ''); });
+  let machine = null, mod = null;
+  askForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = (askIn.value || askIn.dataset.default || '').trim(); if (!v) return;   // an empty box runs the default prompt
+    if (!wide.matches) askIn.blur();
+    try {
+      if (!machine) {
+        mod = await import('../../machine/machine.mjs');
+        machine = mod.createMachine(stage, {
+          root: $('machine'), status: $('m-status'), screen: $('m-screen'), tick: $('m-tick'), play: $('m-play'), top: $('m-top'),
+          close: $('m-close'), sub: $('m-sub'), skip: $('m-skip'), tip: $('m-tip'), follow: $('m-follow'), details: $('m-details'),
+          pauseBtn: $('m-pause'), legend: $('m-legend'), speedBtns: [...document.querySelectorAll('#machine [data-s]')],
+        });
+      }
+      const im = document.querySelector('#hscreen video'), r = im?.getBoundingClientRect();
+      const fly = !!(r && r.bottom > 0 && r.top < innerHeight) && !document.documentElement.classList.contains('machine-open');
+      ['--ft', '--fr', '--fb', '--fl'].forEach((k) => $('game').style.setProperty(k, '0px'));
+      const opened = machine.open(v, { hold: fly ? 1150 : 0 });
+      if (fly) flyInto(im, r);
+      await opened;
+      const M = mod.getModel?.();
+      if (M && data.attn) {
+        const { attnScene } = await import('../scroll/data/attn.mjs');
+        data.attn = attnScene(M, v, data.attn.l, data.attn.h);
+        redraw();
+      }
+    } catch (err) { fail(err); }
+  });
+} catch (err) { console.warn('Run it is unavailable:', err); }
 const resize = () => { figs.forEach(size); place(); layout(); contents(); kick(); };
 addEventListener('resize', resize);
 ready = true;
