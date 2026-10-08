@@ -1,6 +1,6 @@
 """The v3 fly-over video (needs a connected player: their client renders the frames).
 
-  .venv/bin/python harness/flyover.py          # frames -> site/frames/flyover/, then site/assets/video/flyover_v3.mp4
+  .venv/bin/python harness/flyover.py          # frames -> site/frames/flyover/, then site/assets/white/video/flyover_v3.mp4
 
 From the keyboard, across all 8 layers to the output head, then out to the whole build, where it holds.
 Camera keyframes are in world tiles: (time s, centre x, centre y, visible width in tiles).
@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 from capture import FRAMES, VIDEO, multi  # noqa: E402
 
-W, H, FPS = 1600, 900, 30
+W, H, FPS = 1920, 1080, 30
 KEYS = [
     (0.0, -866, 778, 60),       # the keyboard and controller
     (1.5, -846, 800, 110),      # pull back
@@ -60,7 +60,8 @@ def main():
         print(f"frames {b}..{idx[-1]} of {n}", flush=True)
     dst = VIDEO / "flyover_v3.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(out / "%05d.png"),
-                    "-c:v", "libx264", "-preset", "slow", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+                    "-vf", "scale=1600:-2:flags=lanczos", "-c:v", "libx264", "-preset", "slower", "-crf", "26", "-tune",
+                    "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart",   # rendered at 1920, ~20 MB
                     str(dst)], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(dst), "-vf", "scale=960:-2", "-c:v", "libx264",
                     "-preset", "slow", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
