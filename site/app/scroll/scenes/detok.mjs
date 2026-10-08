@@ -1,97 +1,91 @@
-// Tokens back into letters: v3 commits " BELT" (token 190) in its reply to "TELL ME A JOKE". Eight letter tables and
-// a length table turn the one-hot into letter codes; CUR says where the screen is; one bus carries the (cell, letter)
-// pairs; each screen cell grabs its own address; CUR moves on. All numbers from the bit-exact engine.
-import { C, text, chip, box, wire, arrow, combinator, pulse, stag, ease, easeOut, lerp, clamp01 } from '../kit.mjs';
+// Tokens back into letters: v3 commits " BELT" (token 190) in its reply to "TELL ME A JOKE". The eight letter
+// tables are drawn whole, 768 entries each; the token is one column through all of them, and what that column
+// crosses is its letters (the ninth table gives its length). CUR marks where the screen is; each letter is paired
+// with its cell (CUR + j), drops into it, and CUR moves on. All numbers from the bit-exact engine.
+import { P, LX, GX0, GX1, T, cell, bracket, hair, tint, stag, ease, easeOut, lerp, clamp01 } from '../kit.mjs';
 
-const ROWY0 = 132, RH = 36, NROW = 9;                  // 8 letter tables + LEN
-const rowY = (j) => ROWY0 + j * RH + RH / 2;
-const TX = 30, TW = 104, FX = 162, RX = 186, RW = 78, GX = 282, CX = 308, CW = 44, BX = 436, PX = 452;
-const SY = 530, SCW = 15, NCELL = 36, SX = 30;           // screen: cells 1..36 of row 1
-const cellX = (k) => SX + (k - 1) * SCW;                 // k: 1-based cell number
+const R0 = 152, RP = 26, RH = 16, TW = 352, AX = 440, CX = 488, CW = 40, LEN_Y = R0 + 8 * RP + 10;   // table rows, address and code columns
+const SY = 500, NCELL = 36, SP = (GX1 - GX0) / NCELL, cellX = (k) => GX0 + (k - 1) * SP;                // screen: cells 1..36 of row 1
 const show = (ch) => (ch === ' ' ? '␣' : ch);
+let ROM = null;
+// the nine tables, from the vocabulary: entry t of table j is the code of token t's (j+1)th letter (0 if it has none)
+function tables(tokens) {
+  const code = {}; tokens.forEach((t, i) => { if (t.length === 1) code[t] = i + 1; });
+  const cv = document.createElement('canvas'); cv.width = tokens.length; cv.height = 9; const c = cv.getContext('2d');
+  tokens.forEach((t, i) => {
+    for (let j = 0; j < 8; j++) { const v = j < t.length ? code[t[j]] : 0; c.fillStyle = v ? tint(P.blue, .16 + .6 * v / 42) : P.pale; c.fillRect(i, j, 1, 1); }
+    c.fillStyle = tint(P.ember, .1 + .07 * t.length); c.fillRect(i, 8, 1, 1);
+  });
+  return cv;
+}
 
 export default {
-  box: [92, 612],
+  box: [92, 600],
   steps: [
-    { t: 'token 190: “␣BELT”', c: 'amber' },
-    { t: 'eight letter tables', c: 'purple', dur: 1 },
-    { t: 'and its length: 5', c: 'purple' },
-    { t: 'CUR: letters on screen so far', c: 'red' },
-    { t: 'one bus, up to 8 (cell, letter) pairs', c: 'blue', dur: .9 },
-    { t: 'each screen cell grabs its own address', c: 'green', dur: 1.1 },
-    { t: 'CUR += 5', c: 'red' },
+    { t: 'token 190: “␣BELT”', c: 'ink' },
+    { t: 'eight letter tables', c: 'ink', dur: 1.2 },
+    { t: 'and its length: 5', c: 'ink' },
+    { t: 'CUR: letters on screen so far', c: 'ink' },
+    { t: 'up to 8 (cell, letter) pairs on one bus', c: 'ink', dur: .9 },
+    { t: 'each screen cell grabs its own address', c: 'ink', dur: 1.2 },
+    { t: 'CUR += 5', c: 'ink' },
   ],
   draw(g, S) {
     const d = S.data.detok; if (!d) return;
-    const a0 = S.a(0), a1 = S.a(1), a2 = S.a(2), a3 = S.a(3), a4 = S.a(4), a5 = S.a(5), a6 = S.a(6);
-    const midY = rowY(4);
+    const toks = S.data.head?.tokens; if (toks && !ROM) ROM = tables(toks);
+    const a0 = S.a(0), a1 = S.a(1), a2 = S.a(2), a3 = S.a(3), a4 = S.a(4), a5 = S.a(5), a6 = S.a(6), e1 = S.e(1);
+    const V = d.screen, mx = GX0 + (d.id + .5) / V * TW;   // the token's column through the tables
 
-    // 0. the committed token: a one-hot on the red wire
-    const t0 = ease(a0 * 1.4), TXc = lerp(300 - TW / 2, TX, S.e(1));   // centred alone, moves left for the tables
-    chip(g, TXc, midY - 20, TW, 40, `“${show(d.tok[0])}${d.tok.slice(1)}”`, { fill: '#fff6e5', stroke: C.amber, color: C.ink, size: 15, weight: 600, alpha: t0 });
-    text(g, `token ${d.id}`, TXc + TW / 2, midY + 36, { size: 11, color: C.amber, align: 'center', alpha: t0 });
-    text(g, d.signal, TXc + TW / 2, midY + 54, { size: 10.5, color: C.muted, align: 'center', alpha: ease(a0 * 2 - .6) });
-    text(g, '= 1', TXc + TW / 2, midY + 68, { size: 10.5, color: C.muted, align: 'center', alpha: ease(a0 * 2 - .6) });
+    // 0. the committed token: one signal set to 1
+    const t0 = ease(a0 * 1.4), tw = 96, tx = lerp(300 - tw / 2, mx - tw / 2, e1), ty = lerp(250, 100, e1);
+    cell(g, tx, ty, tw, 30, P.ember1, { alpha: t0, label: `${show(d.tok[0])}${d.tok.slice(1)}`, size: 15 });
+    T(g, String(d.id), tx + tw + 9, ty + 20, { size: 13, color: P.ember, alpha: t0 });
+    T(g, `${d.signal} = 1`, tx + tw / 2, ty + 52, { size: 14, color: P.ink2, align: 'center', alpha: ease(a0 * 2 - .6) * (1 - e1) });
 
-    // 1-2. the tables: each constant combinator (purple) times the one-hot gives one number
-    for (let j = 0; j < NROW; j++) {
+    // 1-2. the tables, and the token's column through them
+    for (let j = 0; j < 9; j++) {
       const isLen = j === 8, a = isLen ? a2 : a1, s = isLen ? ease(a * 1.5) : stag(a, j, 8, .4);
       if (s <= 0) continue;
-      const y = rowY(j);
-      wire(g, [[TX + TW, midY], [FX, midY], [FX, y], [RX, y]], C.red, s, 1.3, .55);
-      box(g, RX, y - 12, RW, 24, { fill: '#e7defb', stroke: C.purple, lw: 1, r: 3, alpha: s });
-      text(g, isLen ? 'LEN' : `ROM ${j + 1}`, RX + RW / 2, y + 4, { size: 11, color: C.purple, align: 'center', alpha: s });
-      combinator(g, GX - 8, y - 9, 18, 18, '×', { size: 11, alpha: s });
-      arrow(g, GX + 12, y, CX - 3, y, C.ink2, s, 1.1, s);
-      const v = isLen ? d.len : j < d.len ? d.codes[j] : null, r = clamp01(s * 1.6 - .6);
-      if (v === null) box(g, CX, y - 12, CW, 24, { fill: null, stroke: C.faint, dash: [3, 3], r: 3, alpha: r });
-      else chip(g, CX, y - 12, CW, 24, String(v), { fill: isLen ? '#fff6e5' : '#ffffff', stroke: isLen ? C.amber : C.ink2, color: C.ink, size: 12.5, alpha: r });
-      if (!isLen && j < d.len) text(g, show(d.letters[j]), CX + CW + 10, y + 4, { size: 12, color: C.muted, alpha: r });
-      if (isLen) text(g, 'letters', CX + CW + 10, y + 4, { size: 10.5, color: C.muted, alpha: r });
+      const y = isLen ? LEN_Y : R0 + j * RP;
+      T(g, isLen ? 'len' : `rom ${j + 1}`, LX, y + 12, { caps: true, color: P.ink2, alpha: s });
+      if (ROM) { g.save(); g.globalAlpha *= s; g.imageSmoothingEnabled = false; g.beginPath(); g.roundRect ? g.roundRect(GX0, y, TW, RH, 2) : g.rect(GX0, y, TW, RH); g.clip(); g.drawImage(ROM, 0, j, V, 1, GX0, y, TW * easeOut(s), RH); g.restore(); }
+      // what the column reads here
+      const v = isLen ? d.len : j < d.len ? d.codes[j] : null, r = clamp01(s * 1.6 - .6), paired = !isLen && v !== null ? stag(a4, j, d.len, .45) : 0;
+      const fly = paired ? stag(a5, j, d.len, .5) : 0, mv = easeOut(fly), k = d.cur + j + 1;
+      if (v === null) cell(g, CX, y - 2, CW, RH + 4, P.pale, { alpha: r });
+      else if (isLen) cell(g, CX, y - 2, CW, RH + 4, P.ember1, { alpha: r, label: String(v), size: 13 });
+      else {
+        // the (cell, letter) pair, which then drops into its screen cell
+        const land = clamp01(fly * 2 - 1), px = lerp(CX, cellX(k), mv), py = lerp(y - 2, SY, mv);
+        cell(g, lerp(AX, cellX(k), mv), py, lerp(CW, SP - 2, mv), lerp(RH + 4, 24, mv), P.ember1, { alpha: paired * (1 - land), label: fly < .3 ? String(k) : null, size: 13 });
+        cell(g, px, py, lerp(CW, SP - 2, mv), lerp(RH + 4, 24, mv), P.blue1, { alpha: r * (1 - land), label: fly < .3 ? String(v) : null, size: 13 });
+        T(g, show(d.letters[j]), CX + CW + 12, y + 13, { size: 14, color: P.ink2, alpha: r * (1 - clamp01(fly * 3)) });
+      }
     }
-    text(g, 'codes: A = 1 … Z = 26, space = 37', CX - 2, ROWY0 - 8, { size: 10, color: C.muted, alpha: ease(a1 * 2) * (1 - S.e(4)) });
+    const col = ease(a1 * 1.6);
+    hair(g, mx, ty + 30, mx, lerp(ty + 30, R0 + 7 * RP + RH + 4, col) + (LEN_Y + RH - R0 - 7 * RP - RH) * ease(a2 * 1.5), P.ember, 1, col, 1.5);
+    T(g, 'ROM[t]', CX + CW / 2, R0 - 10, { size: 14, color: P.ink2, align: 'center', alpha: ease(a1 * 2 - .6) * (1 - clamp01(a5 * 3)) });
+    T(g, 'CUR + j', AX + CW / 2 - 8, R0 - 10, { size: 14, color: P.ink2, align: 'center', alpha: ease(a4 * 2) * (1 - clamp01(a5 * 3)) });
 
     // 3. the screen and CUR
     const t3 = ease(a3 * 1.4);
     if (t3 > 0) {
-      text(g, `screen · cells 1–${NCELL} of ${d.screen}`, SX, SY - 12, { size: 10.5, color: C.muted, alpha: t3 });
+      T(g, 'screen', LX, SY + 16, { caps: true, color: P.ink2, alpha: t3 });
       for (let k = 1; k <= NCELL; k++) {
-        const old = k <= d.cur, x = cellX(k);
-        box(g, x + .5, SY, SCW - 1, 24, { fill: '#1c1b19', stroke: null, r: 1.5, alpha: t3 });
-        if (old) text(g, show(d.text[k - 1]), x + SCW / 2, SY + 16, { size: 10.5, color: d.text[k - 1] === ' ' ? '#6d6a63' : '#efe9da', align: 'center', alpha: t3 });
+        const old = k <= d.cur, ch = old ? d.text[k - 1] : '';
+        cell(g, cellX(k), SY, SP - 2, 24, old && ch !== ' ' ? P.grey : P.pale, { alpha: t3 * clamp01(a3 * 4 - k / NCELL * 2), label: old && ch !== ' ' ? ch : null, size: 12, color: P.ink2 });
       }
-    }
-    // CUR marker: after the last letter written; slides on by LEN at step 6
-    const curNow = lerp(d.cur, d.next, ease(a6 * 1.2)), mx = SX + curNow * SCW;
-    if (t3 > 0) {
-      g.save(); g.globalAlpha *= t3; g.strokeStyle = C.red; g.lineWidth = 2; g.beginPath(); g.moveTo(mx, SY - 4); g.lineTo(mx, SY + 32); g.stroke(); g.restore();
-      const lab = a6 > 0 ? `CUR = ${d.cur} + ${d.len} = ${d.next}` : `CUR = ${d.cur}`;
-      text(g, lab, Math.min(mx, 470), SY + 50, { size: 12.5, color: C.red, align: 'center', alpha: t3, weight: 600 });
-    }
-
-    // 4. the bus: (cell, letter) pairs, cell = CUR + j
-    const t4 = ease(a4 * 1.6);
-    if (t4 > 0) {
-      wire(g, [[BX, rowY(0) - 6], [BX, rowY(d.len - 1) + 6]], C.blue, t4, 2.2, 1 - S.e(5) * .4);
-      text(g, 'bus', BX, ROWY0 - 8, { size: 10, color: C.blue, align: 'center', alpha: t4 * (1 - S.e(5)) });
-    }
-    for (let j = 0; j < d.len; j++) {
-      const s = stag(a4, j, d.len, .45), y = rowY(j), cell = d.cur + j + 1;
-      if (s <= 0) continue;
-      arrow(g, CX + CW + 26, y, BX - 4, y, C.blue, s, 1.1, s * .7);
-      // the pair travels down to its cell at step 5
-      const m = stag(a5, j, d.len, .5), tx = cellX(cell), ty = SY;
-      const px = lerp(PX, tx - 28, easeOut(m)), py = lerp(y - 12, ty - 30 - (d.len - 1 - j) * 0, easeOut(m));
-      const fade = clamp01(m * 2.2 - 1.2);
-      chip(g, px, py, 92, 24, `${cell} ← ${d.codes[j]}`, { fill: '#e6eefa', stroke: C.blue, color: C.blue, size: 11.5, alpha: s * (1 - fade) });
-      if (m > 0 && m < 1) pulse(g, [[PX + 46, y + 12], [tx + SCW / 2, ty]], m, C.green, 2.5);
-      // the cell takes its letter
-      const land = clamp01(m * 2 - 1);
-      if (land > 0) {
-        box(g, tx + .5, SY, SCW - 1, 24, { fill: '#2f8f46', stroke: null, r: 1.5, alpha: land });
-        text(g, show(d.letters[j]), tx + SCW / 2, SY + 16, { size: 10.5, color: '#ffffff', align: 'center', alpha: land, weight: 600 });
+      for (let j = 0; j < d.len; j++) {   // the letters that have landed
+        const land = clamp01(stag(a5, j, d.len, .5) * 2 - 1);
+        cell(g, cellX(d.cur + j + 1), SY, SP - 2, 24, P.ember1, { alpha: land, label: d.letters[j] === ' ' ? null : d.letters[j], size: 12 });
       }
+      // the marker: after the last letter written; it moves on by LEN at step 6
+      const cur = lerp(d.cur, d.next, ease(a6 * 1.2)), x = GX0 + cur * SP - 1;
+      hair(g, x, SY - 10, x, SY + 28, P.ember, 1, t3, 2); hair(g, x - 4, SY - 10, x + 4, SY - 10, P.ember, 1, t3, 2);
+      T(g, a6 > .5 ? `CUR = ${d.cur} + ${d.len} = ${d.next}` : `CUR = ${d.cur}`, x, SY - 18, { size: 14, color: P.ember, align: 'center', alpha: t3 * (1 - (a6 > 0 && a6 < 1 ? 1 - Math.abs(a6 * 2 - 1) : 0)) });
+      const b = clamp01(a5 * 2 - 1.2);
+      bracket(g, cellX(d.cur + 1), cellX(d.next) + SP - 2, SY + 30, P.ember, b * 1.5);
+      T(g, `${show(d.tok[0])}${d.tok.slice(1)}`, (cellX(d.cur + 1) + cellX(d.next) + SP - 2) / 2, SY + 56, { size: 14, color: P.ember, align: 'center', alpha: b });
     }
-    text(g, 'cell = CUR + j, j = 1 … 8', PX + 46, rowY(d.len - 1) + 34, { size: 10.5, color: C.blue, align: 'center', alpha: t4 * (1 - S.e(5)) });
   },
 };

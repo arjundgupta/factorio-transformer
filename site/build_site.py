@@ -30,7 +30,7 @@ from PIL import Image
 import build_html as B
 
 ROOT = B.ROOT
-SHOTS = ROOT / "assets" / "shots"
+SHOTS = ROOT / "assets" / "white" / "shots"     # the cut-out photos (harness/matte_capture.py)
 
 # ---- where each screenshot was taken (harness/hq_capture.py FRAMES): centre x, y in tiles, zoom, capture w, h
 CAPTURE = {
@@ -101,8 +101,10 @@ assert not unknown, f"annotations for unknown shots: {unknown}"
 # Regions of v3 along x (labels on the zoomed-out map). Layer k's KV-cache write deciders start at these x positions;
 # a layer is 171 tiles wide.
 KV_X0 = [-857, -686, -515, -342, -171, 0, 171, 344]
-REGIONS = [["Embed", -880]] + [[f"L{i + 1}", x + 55] for i, x in enumerate(KV_X0)] + [["Head", 503]]
-BOUNDS = [x - 30 for x in KV_X0] + [KV_X0[-1] + 141]
+# each layer's entities run from 23 tiles left of its KV grid to 148 right of it (measured on assets/machine/layout.bin),
+# so that is where the dividers go, and a layer's name sits over the middle of that span
+REGIONS = [["Embed", -880]] + [[f"L{i + 1}", x + 62.5] for i, x in enumerate(KV_X0)] + [["Head", 503]]
+BOUNDS = [x - 23 for x in KV_X0] + [KV_X0[-1] + 150]
 # The four builds in the world: label position in tiles (above each build)
 BUILDS = [["prototype", 112, -24], ["1M version", -48, 116], ["trainer", -176, 372], ["the GPT", -184, 752]]
 pyr = json.loads((ROOT / "assets" / "map" / "meta.json").read_text()) if (ROOT / "assets" / "map" / "meta.json").exists() else None
@@ -133,10 +135,13 @@ VIEW_TITLE = {"world": "the world", "v3": "the GPT · 1,418 × 394 tiles", "scre
               "v0": "the prototype · 17K parameters", "v1": "the 1M-parameter version", "trainer": "the trainer"}
 
 
-# ---- small copies of the screenshots (phones, and the first frame while the full one loads)
+# ---- small copies of the screenshots (phones, and the first frame while the full one loads). The cut-out captures
+# (harness/matte_capture.py) write their own transparent NAME.webp and sm/NAME.webp; this only covers older JPEGs.
 def small_shots():
     (SHOTS / "sm").mkdir(exist_ok=True)
     for jpg in sorted(SHOTS.glob("*.jpg")):
+        if (SHOTS / f"{jpg.stem}.avif").exists():
+            continue
         dst = SHOTS / "sm" / f"{jpg.stem}.webp"
         if dst.exists() and dst.stat().st_mtime >= jpg.stat().st_mtime:
             continue
@@ -145,7 +150,6 @@ def small_shots():
         im.convert("RGB").resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(dst, quality=80, method=6)
 
 
-small_shots()
 
 # ---- the markdown: hero, then sections of scenes
 md = (ROOT / "factoriogpt.md").read_text()
@@ -297,9 +301,9 @@ VIDEO_TITLE = {"chat_v3_realtime": "real time · “DO YOU LIKE IRON?”", "trai
 
 
 def video_tag(name):
-    sm = f' data-sm="assets/video/{name}.sm.mp4"' if (ROOT / "assets" / "video" / f"{name}.sm.mp4").exists() else ""
-    w, h = Image.open(ROOT / "assets" / "video" / f"{name}.jpg").size
-    return (f'<video src="assets/video/{name}.mp4"{sm} data-poster="assets/video/{name}.jpg" data-w="{w}" data-h="{h}" '
+    sm = f' data-sm="assets/white/video/{name}.sm.mp4"' if (ROOT / "assets" / "white" / "video" / f"{name}.sm.mp4").exists() else ""
+    w, h = Image.open(ROOT / "assets" / "white" / "video" / f"{name}.jpg").size
+    return (f'<video src="assets/white/video/{name}.mp4"{sm} data-poster="assets/white/video/{name}.jpg" data-w="{w}" data-h="{h}" '
             f'muted loop playsinline preload="none"></video>')
 
 
@@ -311,7 +315,27 @@ for key, name in DOMVIS.items():
     layers.append(f'<div class="vlayer {kind}l" data-vis="{key}" data-title="{H.escape(title)}">{inner}</div>')
 
 # ---- meta: everything the visuals need about the world
-shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.jpg").exists()} for n in CAPTURE}
+shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.avif").exists() or (SHOTS / f"{n}.jpg").exists()} for n in CAPTURE}
+# The small circuits' pictures were upscaled outside the game (2026-11) and four came back reframed (toy_dot kept its
+# framing, but its parts are measured too, so each outline hugs the machine and not its one-tile footprint). Each keeps its
+# centre and width in the toy area but takes the new picture's proportions, and its labelled parts are measured on
+# the new picture: (picture size in px, one box [x0, y0, x1, y1] in px per label, in the labels' order).
+REDRAWN = {
+    "toy_dot": ((2688, 1568), [[444, 339, 675, 554], [444, 1021, 675, 1230], [1139, 743, 1539, 1018], [2019, 521, 2238, 780]]),
+    "toy_types": ((1584, 672), [[67, 295, 265, 497], [354, 212, 610, 578], [693, 212, 907, 556], [986, 212, 1236, 576], [1327, 315, 1517, 541], [830, 20, 952, 208]]),
+    "toy_sum": ((1152, 928), [[177, 137, 340, 302], [176, 612, 338, 778], [819, 279, 971, 458]]),
+    "toy_max": ((1376, 768), [[134, 289, 277, 416], [561, 258, 812, 423], [968, 256, 1103, 415]]),
+    "toy_tokens": ((1584, 672), [[123, 228, 263, 477], [428, 228, 568, 477], [723, 228, 863, 477], [1036, 228, 1176, 477], [1336, 228, 1477, 477]]),
+}
+for n, ((pw, ph), boxes) in REDRAWN.items():
+    rx, ry, rw, rh = shots[n]["rect"]
+    t = rw / pw                                   # tiles per picture px
+    ry += rh / 2 - ph * t / 2
+    shots[n]["rect"] = [rx, ry, rw, ph * t]
+    assert len(boxes) == len(shots[n]["ann"]), n
+    for a_, (x0, y0, x1, y1) in zip(shots[n]["ann"], boxes):
+        m_ = pw * .006                            # a little air around each part
+        a_["box"] = [round(v, 3) for v in (rx + (x0 - m_) * t, ry + (y0 - m_) * t, (x1 - x0 + 2 * m_) * t, (y1 - y0 + 2 * m_) * t)]
 meta = {"shots": shots, "V3": V3, "WORLD": WORLD, "regions": REGIONS, "bounds": BOUNDS, "builds": BUILDS,
         "views": VIEWS, "viewTitles": VIEW_TITLE, "worldSteps": WORLD_STEPS, "custom": sorted(CUSTOM),
         "hero": {"video": video_tag("chat_v3_joke")}}
@@ -348,7 +372,7 @@ hero = f"""<header class="top" id="top">
 {ed(f'<h1>{H1}</h1>', "build_site.py", H1)}
 {ed(f'<div class="byline">{BYLINE}</div>', "build_site.py", BYLINE)}
 <div class="hfig">
-<figure id="hscreen"><div class="hvid">{video_tag("chat_hero").replace('preload="none"', 'autoplay preload="metadata"').replace(' data-poster=', ' poster=')}</div></figure>
+<figure id="hscreen"><div class="hvid">{video_tag("chat_hero").replace('preload="none"', 'autoplay preload="metadata"').replace(' data-poster=', ' poster=').replace('<video ', '<video style="aspect-ratio:' + "/".join(map(str, Image.open(ROOT / "assets/white/video/chat_hero.jpg").size)) + '" ')}</div></figure>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it <span aria-hidden="true">→</span></button></form>
 </div>
 </header>"""
@@ -381,7 +405,7 @@ page = f"""<!doctype html>
 <meta property="og:type" content="article">
 <meta property="og:title" content="{TITLE}">
 <meta property="og:description" content="No mods. 100,093 entities. A 768-token BPE vocabulary. Tested replies match a bit-exact reference.">
-<meta property="og:image" content="assets/shots/v3_og.jpg">
+<meta property="og:image" content="assets/white/shots/v3_og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1b19'/%3E%3Crect x='7' y='12' width='18' height='8' rx='1.5' fill='%23f2c94c'/%3E%3C/svg%3E">
 {css_links}

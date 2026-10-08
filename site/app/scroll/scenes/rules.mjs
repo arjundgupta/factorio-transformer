@@ -1,182 +1,194 @@
-// Deep dive: the measured rules of combinator arithmetic. Ten small demonstrations on one card layout (a setting,
-// its inputs, its output), each the behaviour the model depends on, as measured in a test world (Factorio 2.1.24).
-import { C, text, chip, box, wire, arrow, combinator, pulse, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
+// Deep dive: the measured rules of combinator arithmetic. Ten small figures, one per rule the model depends on, as
+// measured in a test world (Factorio 2.1.24). Each shows the rule happening rather than stating it: products dropping
+// into a sum, squares drawn as squares, a carry rippling through 32 bits, a value advancing one column per tick.
+import { P, LX, GX0, GX1, T, cell, bracket, hair, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
 
-const CX = 300;
+const CX = 300, CW = 56, CH = 32, GAP = 6, PT = CW + GAP;
 const W8 = 8483616, NS = 1.5;   // signal-multiplies per tick (one per weight), ns each (M5 MacBook, measured)
+const X3 = [3, -1, 2], col3 = (i) => CX - (3 * CW + 2 * GAP) / 2 + i * PT, mid3 = (i) => col3(i) + CW / 2;
 
 export default {
-  box: [150, 505],
+  box: [130, 520],
   steps: [
-    { t: 'each[red] × each[green] → one signal', c: 'ink' },
-    { t: 'each[red] × R[green] → each', c: 'ink' },
+    { t: 'each × each → one signal', c: 'ink' },
+    { t: 'each × R → each', c: 'ink' },
     { t: 'each ^ 2 → one signal', c: 'ink' },
-    { t: '1,210 signals on one wire', c: 'blue' },
-    { t: 'int32: wraps on overflow', c: 'red' },
-    { t: 'division truncates; x / 0 = 0', c: 'ink' },
-    { t: '>> is arithmetic; the amount is taken mod 32', c: 'ink' },
-    { t: 'one tick per combinator', c: 'amber', dur: 1.6 },
-    { t: 'wires reach ~9 tiles, edge to edge', c: 'green' },
-    { t: '≈ 1.5 ns per signal-multiply per tick', c: 'purple', dur: 1.1 },
+    { t: '1,210 signals on one wire', c: 'ink', dur: 1.2 },
+    { t: 'int32: wraps on overflow', c: 'ink', dur: 1.3 },
+    { t: 'division truncates toward zero; x / 0 = 0', c: 'ink', dur: 1 },
+    { t: '>> copies the sign in; the amount is taken mod 32', c: 'ink', dur: 1.1 },
+    { t: 'one tick per combinator', c: 'ink', dur: 1.8 },
+    { t: 'wires reach 9 tiles, edge to edge', c: 'ink', dur: 1 },
+    { t: '1.5 ns per signal-multiply per tick', c: 'ink', dur: 1.4 },
   ],
   draw(g, S) {
     const D = [dot, scalar, square, width, wrap, divide, shift, ticks, reach, cost];
     D.forEach((f, k) => {
-      const vis = S.e(k) * (k < D.length - 1 ? 1 - S.e(k + 1) : 1);   // each demonstration hands over to the next
-      if (vis <= 0) return;
-      g.save(); g.globalAlpha = vis; f(g, S.a(k)); g.restore();
+      // each figure clears before the next one builds: out over the first third of the step, in over the rest
+      const a = k ? clamp01((S.a(k) - .3) / .7) : S.a(0), out = k < D.length - 1 ? ease(clamp01(S.a(k + 1) * 3)) : 0;
+      const vis = (k ? ease(clamp01((S.a(k) - .3) * 5)) : 1) * (1 - out);
+      if (vis <= 0 || S.a(k) <= 0) return;
+      g.save(); g.globalAlpha = vis; f(g, a); g.restore();
     });
   },
 };
 
-// ---- shared pieces: a labelled row of signal chips, centred; the setting; the result
-function row(g, vals, y, color, a, label, names = ['A', 'B', 'C']) {
-  const n = vals.length, w = 56, gap = 14, x0 = CX - (n * w + (n - 1) * gap) / 2;
-  text(g, label, x0 - 16, y + 19, { size: 12, color, align: 'right', alpha: ease(a * 2) });
+// a row of three named cells, a sign between two rows, a row label
+function row3(g, vals, y, fill, a, o = {}) {
+  const { names = null, color = P.ink, label = null, fills = null } = o;
+  if (label) T(g, label, col3(0) - 18, y + CH / 2 + 5, { size: 15, align: 'right', alpha: ease(a * 2) });
   vals.forEach((v, i) => {
-    const s = stag(a, i, n, .5), x = x0 + i * (w + gap);
-    if (names[i]) text(g, names[i], x + w / 2, y - 6, { size: 10, color: C.muted, align: 'center', alpha: s });
-    chip(g, x, y - (1 - s) * 6, w, 28, num(v), { stroke: color, color, alpha: s, size: 14 });
+    const s = stag(a, i, 3, .5);
+    if (names) T(g, names[i], mid3(i), y - 10, { size: 12, color: P.ink2, align: 'center', alpha: s });
+    cell(g, col3(i), y + (1 - s) * 6, CW, CH, fills ? fills[i] : fill, { alpha: s, label: v === null ? null : num(v), size: 15, color });
   });
 }
-function setting(g, label, y, a, sub) { combinator(g, CX - 140, y, 280, 50, label, { alpha: ease(a), size: 14, sub }); }
-function result(g, label, y, a, color = C.amber) {
-  const s = ease(a);
-  chip(g, CX - 46, y, 92, 34, label, { fill: '#fff6e5', stroke: color, color: C.ink, alpha: s, size: 16, weight: 600 });
-}
-function flow(g, y0, y1, a) { arrow(g, CX, y0, CX, y1, C.ink2, easeOut(a), 1.3, ease(a * 2)); }
+const signs = (g, ch, y, a) => { for (let i = 0; i < 3; i++) T(g, ch, mid3(i), y, { size: 14, color: P.ink2, align: 'center', alpha: stag(a, i, 3, .5) }); };
 
 // 0 · a dot product in one entity
 function dot(g, a) {
-  row(g, [3, -1, 2], 170, C.red, stag(a, 0, 4), 'red');
-  row(g, [2, 4, 1], 236, C.green, stag(a, 1, 4), 'green');
-  flow(g, 272, 302, stag(a, 2, 4)); setting(g, 'each × each → N', 306, stag(a, 2, 4));
-  const r = stag(a, 3, 4);
-  text(g, '3·2 + (−1)·4 + 2·1', CX, 386, { size: 13, color: C.ink2, align: 'center', alpha: r });
-  flow(g, 394, 420, r); result(g, 'N = 4', 424, r);
+  const W = [2, 4, 1], s3 = stag(a, 2, 4), s4 = stag(a, 3, 4);
+  row3(g, X3, 176, P.ember1, stag(a, 0, 4), { names: 'ABC', label: 'x' });
+  signs(g, '×', 226, stag(a, 1, 4)); row3(g, W, 236, P.blue1, stag(a, 1, 4), { label: 'w' });
+  signs(g, '=', 286, s3); row3(g, X3.map((v, i) => v * W[i]), 296, P.grey, s3);
+  bracket(g, col3(0), col3(2) + CW, 336, P.ink, s4 * 1.6);
+  T(g, 'N = 6 − 4 + 2 = 4', CX, 364, { size: 16, align: 'center', alpha: clamp01(s4 * 2 - .8) });
 }
-// 1 · a scalar times a vector
+// 1 · one number times every signal: R is one cell, used under each name
 function scalar(g, a) {
-  row(g, [3, -1, 2], 170, C.red, stag(a, 0, 4), 'red');
-  row(g, [2], 236, C.green, stag(a, 1, 4), 'green', ['R']);
-  flow(g, 272, 302, stag(a, 2, 4)); setting(g, 'each × R → each', 306, stag(a, 2, 4));
-  const r = stag(a, 3, 4); flow(g, 362, 392, r);
-  row(g, [6, -2, 4], 404, C.amber, r, 'out', []);
-}
-// 2 · the sum of squares
-function square(g, a) {
-  row(g, [3, -1, 2], 190, C.red, stag(a, 0, 3), 'red');
-  flow(g, 226, 256, stag(a, 1, 3)); setting(g, 'each ^ 2 → N', 260, stag(a, 1, 3), 'RMSNorm');
-  const r = stag(a, 2, 3);
-  text(g, '9 + 1 + 4', CX, 340, { size: 13, color: C.ink2, align: 'center', alpha: r });
-  flow(g, 348, 374, r); result(g, 'N = 14', 378, r);
-}
-// 3 · how wide a vector a wire holds
-function width(g, a) {
-  const X0 = 60, X1 = 540, Y = 200, X = (n) => X0 + (X1 - X0) * n / 1210;
-  const lim = ease(a * 2);
-  box(g, X0, Y, X1 - X0, 34, { fill: C.cell, stroke: C.line, r: 3, alpha: lim });
-  for (let n = 0; n <= 1210; n += 110) { g.save(); g.globalAlpha *= lim * .5; g.fillStyle = C.faint; g.fillRect(X(n), Y + 34, 1, 5); g.restore(); }
-  text(g, '1,210 signals', X1, Y - 10, { size: 12, color: C.ink, align: 'right', alpha: lim, weight: 600 });
-  text(g, '0', X0, Y - 10, { size: 11, color: C.muted, alpha: lim });
-  [[288, C.blue, 'model width: 288', 280], [1152, C.amber, 'MLP width: 1,152', 360]].forEach(([n, col, lab, y], i) => {
-    const s = stag(a, i, 2, .6);
-    box(g, X0, y, (X(n) - X0) * easeOut(s), 26, { fill: col, stroke: null, r: 3, alpha: .85 * Math.min(1, s * 3) });
-    text(g, lab, X0, y - 8, { size: 12, color: col, alpha: s });
-    g.save(); g.globalAlpha *= s * .45; g.strokeStyle = col; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(n), Y + 34); g.lineTo(X(n), y); g.stroke(); g.restore();
-  });
-  text(g, `${(1210 - 1152).toLocaleString('en-US')} to spare`, X1, 410, { size: 11, color: C.muted, align: 'right', alpha: stag(a, 1, 2, .6) });
-}
-// 4 · int32 overflow
-function wrap(g, a) {
-  const s1 = stag(a, 0, 3), s2 = stag(a, 1, 3), s3 = stag(a, 2, 3);
-  chip(g, CX - 120, 170, 240, 36, '2,147,483,647', { stroke: C.ink2, color: C.ink, alpha: s1, size: 16 });
-  text(g, '2³¹ − 1, the largest int32', CX, 228, { size: 11, color: C.muted, align: 'center', alpha: s1 });
-  text(g, '+ 1', CX, 268, { size: 18, color: C.ink, align: 'center', alpha: s2, weight: 600 });
-  flow(g, 280, 312, s3);
-  chip(g, CX - 120, 318, 240, 36, '−2,147,483,648', { fill: '#fdecea', stroke: C.red, color: C.red, alpha: s3, size: 16, weight: 600 });
-  text(g, '0111…1111 + 1 = 1000…0000', CX, 384, { size: 12, color: C.ink2, align: 'center', alpha: s3 });
-}
-// 5 · truncating division
-function divide(g, a) {
-  [[7, 2, 3], [-7, 2, -3], [5, 0, 0]].forEach(([x, y, r], i) => {
-    const s = stag(a, i, 3, .5), Y = 190 + i * 80, CX = 270;
-    chip(g, CX - 200, Y, 64, 34, num(x), { stroke: C.red, color: C.red, alpha: s, size: 15 });
-    combinator(g, CX - 116, Y - 2, 72, 38, '/', { alpha: s, size: 16 });
-    chip(g, CX - 24, Y, 64, 34, num(y), { stroke: C.green, color: C.green, alpha: s, size: 15 });
-    text(g, '=', CX + 66, Y + 23, { size: 16, color: C.ink, align: 'center', alpha: s });
-    chip(g, CX + 92, Y, 64, 34, num(r), { fill: '#fff6e5', stroke: C.amber, color: C.ink, alpha: s, size: 15, weight: 600 });
-    text(g, ['3.5 → 3', 'toward 0', 'no error'][i], CX + 172, Y + 22, { size: 11, color: C.muted, alpha: s });
-  });
-}
-// 6 · arithmetic shift, amount mod 32
-function shift(g, a) {
-  const s1 = stag(a, 0, 2, .6), s2 = stag(a, 1, 2, .6);
-  const bits = (v) => [...Array(8)].map((_, i) => (v >> (7 - i)) & 1);   // low 8 bits of a two's-complement int
-  const cells = (b, x, y, col, al) => b.forEach((v, i) => chip(g, x + i * 26, y, 24, 26, String(v), { stroke: col, color: col, alpha: al, size: 12 }));
-  text(g, '−20', CX - 200, 186, { size: 15, color: C.red, align: 'right', alpha: s1 });
-  cells(bits(-20), CX - 180, 168, C.red, s1);
-  text(g, '…', CX + 34, 186, { size: 13, color: C.faint, alpha: s1 });
-  text(g, '>> 2', CX + 120, 186, { size: 14, color: C.ink, alpha: s1, weight: 600 });
-  arrow(g, CX - 76, 200, CX - 76, 226, C.ink2, s1, 1.2);
-  text(g, '−5', CX - 200, 252, { size: 15, color: C.amber, align: 'right', alpha: s1, weight: 600 });
-  cells(bits(-5), CX - 180, 234, C.amber, s1);
-  text(g, 'the sign bit is copied in', CX + 50, 252, { size: 11, color: C.muted, alpha: s1 });
-  box(g, CX - 230, 300, 460, 1, { fill: C.line, stroke: null, alpha: s2 });
-  text(g, '40 >> 33', CX - 70, 360, { size: 16, color: C.ink, align: 'right', alpha: s2 });
-  text(g, '=', CX, 360, { size: 16, color: C.ink, align: 'center', alpha: s2 });
-  text(g, '40 >> 1 = 20', CX + 70, 360, { size: 16, color: C.ink, alpha: s2, weight: 600 });
-  text(g, '33 mod 32 = 1', CX, 394, { size: 12, color: C.muted, align: 'center', alpha: s2 });
-}
-// 7 · a value moves one combinator per tick
-function ticks(g, a) {
-  const T = Math.min(3, Math.floor(clamp01(a * 1.15) * 4)), build = ease(a * 3);
-  const stages = [['5', 'constant'], ['+ 1', 'arithmetic'], ['× 2', 'arithmetic'], ['− 3', 'arithmetic']];
-  const vals = [5, 6, 12, 9], X = (i) => 70 + i * 140, Y = 230;
-  wire(g, [[X(0) + 50, Y + 25], [X(3) + 10, Y + 25]], C.red, build, 2);
-  stages.forEach(([lab, sub], i) => combinator(g, X(i) - 10, Y, 100, 50, lab, { sub, alpha: build, size: 15, color: i <= T ? C.ink : C.faint }));
-  for (let i = 0; i <= 3; i++) {
-    const on = i <= T, s = on ? 1 : 0;
-    chip(g, X(i) + 12, Y + 70, 56, 30, String(vals[i]), { fill: on ? '#fff6e5' : null, stroke: on ? C.amber : C.line, color: on ? C.ink : C.faint, alpha: build, size: 14, weight: on ? 600 : 400 });
-    text(g, `tick ${i}`, X(i) + 40, Y + 122, { size: 11, color: on ? C.ink2 : C.faint, align: 'center', alpha: build });
-    if (i > 0 && i === T) pulse(g, [[X(i - 1) + 90, Y + 25], [X(i) - 10, Y + 25]], clamp01((a * 1.15 * 4) % 1 + .2), C.red, 3);
-    void s;
+  const s2 = stag(a, 1, 3), s3 = stag(a, 2, 3);
+  row3(g, X3, 176, P.ember1, stag(a, 0, 3), { names: 'ABC', label: 'x' });
+  signs(g, '×', 226, s2);
+  T(g, 'R', col3(0) - 18, 236 + CH / 2 + 5, { size: 15, align: 'right', alpha: ease(s2 * 2) });
+  for (let i = 0; i < 3; i++) {   // the one cell, and where it is used again
+    const u = i ? stag(s2, i - 1, 2, .6) : ease(s2 * 2);
+    cell(g, lerp(col3(0), col3(i), easeOut(u)), 236, CW, CH, i ? P.blue0 : P.blue1, { alpha: i ? u : ease(s2 * 2), label: '2', size: 15, color: i ? P.blue : P.ink });
   }
-  text(g, `tick ${T}`, CX, 160, { size: 16, color: C.amber, align: 'center', alpha: build, weight: 600 });
+  signs(g, '=', 286, s3); row3(g, X3.map((v) => v * 2), 296, P.grey, s3);
 }
-// 8 · wire reach, measured between bounding boxes
-function reach(g, a) {
-  const P = 40, X0 = 60, Y = 230, s1 = stag(a, 0, 3), s2 = stag(a, 1, 3), s3 = stag(a, 2, 3);
-  for (let i = 0; i <= 12; i++) { g.save(); g.globalAlpha *= s1 * .5; g.fillStyle = C.line; g.fillRect(X0 + i * P, Y - 30, 1, P + 60); g.restore(); }
-  text(g, '1 tile', X0 + P / 2, Y - 40, { size: 10, color: C.muted, align: 'center', alpha: s1 });
-  const A = X0 + P, B = X0 + 11 * P;
-  box(g, A, Y, P, P, { fill: '#fdecea', stroke: C.red, lw: 1.5, r: 3, alpha: s1 });
-  box(g, B, Y, P, P, { fill: '#fdecea', stroke: C.red, lw: 1.5, r: 3, alpha: s1 });
-  wire(g, [[A + P / 2, Y + P / 2], [lerp(A + P / 2, B + P / 2, 1), Y + P / 2]], C.red, easeOut(s2), 2);
-  // the measured span: edge to edge; centre to centre is one tile more
-  arrow(g, A + P, Y + P + 34, B, Y + P + 34, C.green, s3, 1.6); arrow(g, B, Y + P + 34, A + P, Y + P + 34, C.green, s3, 1.6);
-  text(g, '9 tiles, edge to edge', (A + P + B) / 2, Y + P + 60, { size: 13, color: C.green, align: 'center', alpha: s3, weight: 600 });
-  g.save(); g.globalAlpha *= s3 * .5; g.strokeStyle = C.muted; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(A + P / 2, Y - 14); g.lineTo(B + P / 2, Y - 14); g.stroke(); g.restore();
-  text(g, '10 tiles centre to centre', (A + B + P) / 2, Y - 20, { size: 11, color: C.muted, align: 'center', alpha: s3 });
-}
-// 9 · what it costs to simulate, for this model
-function cost(g, a) {
-  const ms = W8 * NS / 1e6, ups = 1000 / ms;
-  const steps = [
-    [num(W8), 'multiplies per tick, one per weight', C.ink],
-    [`× ${NS} ns`, 'each, M5 MacBook', C.purple],
-    [`= ${ms.toFixed(1)} ms`, 'per tick', C.ink],
-    [`≈ ${Math.round(ups)} UPS`, 'updates per second (60 = real time)', C.amber],
-  ];
-  steps.forEach(([v, lab, col], i) => {
-    const s = stag(a, i, 4, .45), y = 160 + i * 66;
-    text(g, v, CX - 20, y + 22, { size: i === 3 ? 20 : 17, color: col, align: 'right', alpha: s, weight: 600 });
-    text(g, lab, CX, y + 21, { size: 12, color: C.ink2, alpha: s });
+// 2 · the sum of squares, drawn as squares: 3 makes nine of them, −1 one, 2 four
+function square(g, a) {
+  // the row, then each cell's squares growing out of it, then (after a beat) the squares going down into one row
+  const s1 = clamp01(a / .22), s2 = clamp01((a - .16) / .3), s3 = clamp01((a - .56) / .44), q = 12, qp = 14;
+  row3(g, X3, 170, P.ember1, s1, { names: 'ABC', label: 'x' });
+  const all = [];
+  X3.forEach((v, i) => { const k = Math.abs(v); for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) all.push([i, mid3(i) - k * qp / 2 + c * qp + 1, 222 + r * qp]); });
+  const x0 = CX - all.length * qp / 2 + 1, yr = 322;
+  all.forEach(([i, x, y], n) => {
+    const grow = stag(s2, i, 3, .6), mv = ease(stag(s3, n, all.length, .55));
+    cell(g, x, y, q, q, P.ember0, { alpha: grow, r: 1.5 });   // where it came from
+    cell(g, lerp(x, x0 + n * qp, mv), lerp(y, yr, mv), q, q, P.ember1, { alpha: grow, r: 1.5 });
   });
-  const s = stag(a, 3, 4, .45), X0 = 90, X1 = 510, Y = 440, X = (u) => X0 + (X1 - X0) * u / 100;
-  box(g, X0, Y, X1 - X0, 14, { fill: C.cell, stroke: null, r: 3, alpha: s });
-  box(g, X0, Y, (X(ups) - X0) * easeOut(s), 14, { fill: C.amber, stroke: null, r: 3, alpha: s });
-  g.save(); g.globalAlpha *= s; g.fillStyle = C.ink; g.fillRect(X(60) - 1, Y - 6, 2, 26); g.restore();
-  text(g, '60', X(60), Y + 36, { size: 11, color: C.ink, align: 'center', alpha: s });
-  text(g, 'worst case: every input changes every tick', CX, Y + 62, { size: 11, color: C.muted, align: 'center', alpha: s });
+  bracket(g, x0 - 1, x0 + all.length * qp - 1, yr + 18, P.ink, clamp01(s3 * 2 - .9));
+  T(g, 'N = 9 + 1 + 4 = 14', CX, yr + 46, { size: 16, align: 'center', alpha: clamp01(s3 * 2.4 - 1.4) });
+}
+// 3 · how wide a vector a wire holds: one square per signal name, the model's two widths filling them
+function width(g, a) {
+  const COLS = 55, N = 1210, x1 = 520, pt = (x1 - GX0) / COLS, sq = pt - 2, top = 176, ROWS = N / COLS;
+  const s0 = ease(a * 3), n1 = Math.round(288 * easeOut(clamp01(a * 3 - .4))), n2 = Math.round(288 + (1152 - 288) * ease(clamp01(a * 2 - .8)));
+  g.save(); const base = g.globalAlpha;
+  for (let k = 0; k < N; k++) {
+    g.globalAlpha = base * s0; g.fillStyle = k < n1 ? P.ember1 : k < n2 && n1 >= 288 ? P.blue1 : P.grey;
+    g.beginPath(); g.roundRect ? g.roundRect(GX0 + (k % COLS) * pt, top + ((k / COLS) | 0) * pt, sq, sq, 1.5) : g.rect(GX0 + (k % COLS) * pt, top + ((k / COLS) | 0) * pt, sq, sq); g.fill();
+  }
+  g.restore();
+  const yRow = (k) => top + (((k - 1) / COLS) | 0) * pt + sq;
+  T(g, '288', x1 + 10, yRow(288), { size: 14, color: P.ember, alpha: clamp01(a * 3 - 1.2) });
+  T(g, '1,152', x1 + 10, yRow(1152), { size: 14, color: P.blue, alpha: clamp01(a * 2.4 - 1.4) });
+  bracket(g, GX0, x1, top + ROWS * pt + 4, P.ink, clamp01(a * 2), s0);
+  T(g, '1,210', (GX0 + x1) / 2, top + ROWS * pt + 30, { size: 15, align: 'center', alpha: s0 });
+}
+// 32 bits on the grid (cells 13.5 wide on a 15.75 pitch)
+const BP = (GX1 - GX0) / 32, BW = BP - 2.25, BH = 20, bx = (i) => GX0 + i * BP;
+const bits32 = (v) => [...Array(32)].map((_, i) => (v >>> (31 - i)) & 1);
+function bit(g, x, y, v, a, hot = false) {
+  cell(g, x, y, BW, BH, hot ? P.ember : v ? P.ember1 : P.ember0, { alpha: a, label: String(v), size: 11, color: hot ? '#ffffff' : v ? P.ink : '#c9a491' });
+}
+// 4 · int32 overflow: add 1 to the largest number and the carry runs through every bit into the sign
+function wrap(g, a) {
+  const s1 = stag(a, 0, 3, .4), c = clamp01((a - .3) / .5), s3 = clamp01((a - .82) / .18), top = bits32(0x7fffffff);
+  top.forEach((v, i) => bit(g, bx(i), 186, v, s1));
+  bracket(g, GX0, GX1, 212, P.ink, s1 * 1.5); T(g, '2,147,483,647', CX, 238, { size: 15, align: 'center', alpha: s1 });
+  T(g, '+ 1', CX, 290, { size: 15, color: P.ink2, align: 'center', alpha: ease(c * 4) });
+  const done = Math.floor(c * 33);   // bits the carry has passed, from the right
+  for (let i = 0; i < 32; i++) {
+    const hit = 31 - i < done, v = i === 0 ? (hit ? 1 : 0) : (hit ? 0 : 1);
+    bit(g, bx(i), 300, v, ease(c * 4), (i === 0 && hit) || (31 - i === done - 1 && c < 1));
+  }
+  bracket(g, GX0, GX1, 326, P.ember, s3 * 1.5); T(g, '−2,147,483,648', CX, 352, { size: 15, color: P.ember, align: 'center', alpha: s3 });
+}
+// 5 · division drops the fraction, toward zero on both sides; dividing by zero gives zero
+function divide(g, a) {
+  const Y = 300, X = (v) => CX + v * 54, s0 = ease(a * 3);
+  hair(g, X(-4.4), Y, X(4.4), Y, P.ink, easeOut(a * 2.5));
+  for (let v = -4; v <= 4; v++) { hair(g, X(v), Y, X(v), Y + 5, P.ink, 1, s0); T(g, num(v), X(v), Y + 20, { size: 10, color: P.muted, align: 'center', alpha: s0 }); }
+  [[3.5, 3, '7 / 2 = 3', P.ember], [-3.5, -3, '−7 / 2 = −3', P.ember], [0, 0, '5 / 0 = 0', P.blue]].forEach(([from, to, eq, col], i) => {
+    const s = stag(clamp01(a * 1.2 - .15), i, 3, .5), mv = ease(clamp01(s * 2 - .8)), x = X(lerp(from, to, mv));
+    if (from !== to) { hair(g, X(from), Y - 26, X(from), Y, P.faint, 1, s * (1 - mv * .4)); T(g, num(from, 1), X(from) + (from > 0 ? 6 : -6), Y - 14, { size: 10, color: P.muted, align: from > 0 ? 'left' : 'right', alpha: s }); }
+    hair(g, x, Y - 52, x, Y, col, 1, s, 2); hair(g, x - 4, Y - 52, x + 4, Y - 52, col, 1, s, 2);
+    T(g, eq, X(to), Y - 64, { size: 15, color: col, align: 'center', alpha: clamp01(s * 2 - 1) });
+  });
+}
+// 6 · a right shift slides the bits along and fills in copies of the sign; only the low five bits of the amount count
+function shift(g, a) {
+  const s1 = stag(a, 0, 3, .45), mv = ease(clamp01((a - .25) / .35)), s3 = clamp01((a - .68) / .3), b = bits32(-20);
+  T(g, '−20', LX, 176 + 14.5, { size: 14, alpha: s1 }); b.forEach((v, i) => bit(g, bx(i), 176, v, s1));
+  T(g, '≫ 2', CX, 224, { size: 15, color: P.ink2, align: 'center', alpha: ease(s1 * 2 - .8) });
+  T(g, '−5', LX, 236 + 14.5, { size: 14, alpha: clamp01(mv * 3 - 2) });
+  b.forEach((v, i) => { const x = bx(i) + 2 * BP * mv, out = i >= 30 ? 1 - mv : 1; bit(g, x, 236, v, s1 * out * ease(s1 * 2 - .8)); });
+  for (let i = 0; i < 2; i++) bit(g, bx(i), 236, 1, clamp01(mv * 3 - 1.6 - i * .2), true);
+  // the amount: 33 is 100001; the top bit is dropped
+  const am = [1, 0, 0, 0, 0, 1], y = 322;
+  T(g, '33', LX, y + 14.5, { size: 14, alpha: s3 });
+  am.forEach((v, i) => cell(g, bx(i), y, BW, BH, i ? (v ? P.blue1 : P.blue0) : P.pale, { alpha: s3, label: String(v), size: 11, color: i ? (v ? P.ink : '#97a8bd') : P.faint }));
+  bracket(g, bx(1), bx(5) + BW, y + 26, P.blue, s3 * 1.5); T(g, '1', (bx(1) + bx(5) + BW) / 2, y + 52, { size: 15, color: P.blue, align: 'center', alpha: s3 });
+  T(g, '40 ≫ 33 = 40 ≫ 1 = 20', bx(6) + 42, y + 15, { size: 15, alpha: clamp01(s3 * 2 - 1) });
+}
+// 7 · a value moves one combinator per tick: down the page is time, across is the chain
+function ticks(g, a) {
+  const hd = ['5', '+ 1', '× 2', '− 3'], vals = [5, 6, 12, 9], W = 84, X = (i) => 172 + i * (W + 8), Y = (t) => 196 + t * 40;
+  const tt = clamp01(a * 1.1) * 4.2, build = ease(a * 4);
+  hd.forEach((h, i) => T(g, h, X(i) + W / 2, 184, { size: 15, color: P.ink2, align: 'center', alpha: build }));
+  for (let t = 0; t < 4; t++) {
+    const s = ease(clamp01(tt - t));
+    T(g, `tick ${t}`, X(0) - 18, Y(t) + 20, { caps: true, color: P.ink2, align: 'right', alpha: build * (.35 + .65 * s) });
+    for (let i = 0; i < 4; i++) {
+      const on = i <= t;
+      cell(g, X(i), Y(t), W, CH, P.pale, { alpha: build });
+      if (on) cell(g, X(i), Y(t), W, CH, i === t ? P.ember1 : P.ember0, { alpha: s });
+      if (on) T(g, String(vals[i]), X(i) + W / 2 - (i === t ? (1 - s) * 30 : 0), Y(t) + CH / 2 + .5, { size: 15, color: i === t ? P.ink : '#c9a491', align: 'center', base: 'middle', alpha: s });
+    }
+  }
+}
+// 8 · how far a wire reaches: nine free tiles between two entities
+function reach(g, a) {
+  const W = 36, X = (i) => 62 + i * 40, Y = 250, s1 = stag(a, 0, 3, .5), s2 = clamp01((a - .3) / .45), s3 = clamp01((a - .75) / .25);
+  for (let i = 0; i < 12; i++) {
+    const ent = i === 1 || i === 11, between = i > 1 && i < 11, k = i - 1, lit = between ? clamp01(s2 * 10 - k) : 0;
+    cell(g, X(i), Y, W, W, ent ? P.ember1 : P.pale, { alpha: stag(s1, i, 12, .3) });
+    if (between) cell(g, X(i), Y, W, W, P.blue0, { alpha: lit, label: String(k), size: 13, color: P.blue });
+  }
+  // the wire between them
+  const x0 = X(1) + W / 2, x1 = X(11) + W / 2, t = easeOut(s2);
+  g.save(); g.globalAlpha *= s1; g.strokeStyle = P.ember; g.lineWidth = 1.2; g.beginPath(); g.rect(x0, Y - 80, (x1 - x0) * t, 80); g.clip();
+  g.beginPath(); g.moveTo(x0, Y); g.quadraticCurveTo((x0 + x1) / 2, Y - 86, x1, Y); g.stroke(); g.restore();
+  bracket(g, X(2), X(10) + W, Y + W + 8, P.blue, s3 * 1.5); T(g, '9 tiles', (X(2) + X(10) + W) / 2, Y + W + 36, { size: 15, color: P.blue, align: 'center', alpha: s3 });
+}
+// 9 · what it costs to simulate this model: every weight is one multiply, every tick
+function cost(g, a) {
+  const ms = W8 * NS / 1e6, ups = 1000 / ms, COLS = 53, N = Math.round(W8 / 1e4), pt = (GX1 - GX0) / COLS, sq = pt - 2, top = 156;
+  const s1 = clamp01(a / .55), n = Math.round(N * ease(s1)), s2 = clamp01((a - .5) / .2), s3 = clamp01((a - .68) / .3);
+  g.save(); const base = g.globalAlpha;
+  for (let k = 0; k < N; k++) {
+    g.globalAlpha = base * ease(a * 4); g.fillStyle = k < n ? P.ember1 : P.grey;
+    g.beginPath(); g.roundRect ? g.roundRect(GX0 + (k % COLS) * pt, top + ((k / COLS) | 0) * pt, sq, sq, 1.5) : g.rect(GX0 + (k % COLS) * pt, top + ((k / COLS) | 0) * pt, sq, sq); g.fill();
+  }
+  g.restore();
+  const yb = top + Math.ceil(N / COLS) * pt + 4;
+  bracket(g, GX0, GX1, yb, P.ink, s2 * 1.5); T(g, `${num(W8)} × ${NS} ns = ${ms.toFixed(1)} ms`, CX, yb + 26, { size: 15, align: 'center', alpha: s2 });
+  // against the time one tick has at 60 updates per second
+  const yt = yb + 76, budget = 1000 / 60, w = (GX1 - GX0) * ms / budget;
+  cell(g, GX0, yt, GX1 - GX0, 20, P.grey, { alpha: s3 }); cell(g, GX0, yt, w * easeOut(s3), 20, P.ember1, { alpha: s3 });
+  T(g, `${budget.toFixed(1)} ms`, GX1, yt - 8, { size: 10, color: P.muted, align: 'right', alpha: s3 });
+  bracket(g, GX0, GX0 + w, yt + 26, P.ember, clamp01(s3 * 2 - .8)); T(g, `${ms.toFixed(1)} ms ≈ ${Math.round(ups)} UPS`, GX0 + w / 2, yt + 52, { size: 15, color: P.ember, align: 'center', alpha: clamp01(s3 * 2.4 - 1.4) });
 }

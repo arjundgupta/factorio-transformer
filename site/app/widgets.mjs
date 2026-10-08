@@ -52,31 +52,37 @@ const selH=pillGroup('attH',[...[...Array(Hn)].map((_,h)=>[String(h+1),h]),['avg
 // open on the sharpest head: highest mean row-max attention over the reply
 let best=[0,0,-1];for(let l=0;l<L;l++)for(let h=0;h<Hn;h++){const M=A.attn[l][h];let s=0;for(let p=4;p<M.length;p++)s+=Math.max(...M[p]);if(s>best[2])best=[l,h,s]}
 selL.set(best[0]);selH.set(best[1]);
-function hex(c){c=c.trim().replace('#','');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16))}
-function lerpRamp(v){if(v<0.02)return null;const cs=getComputedStyle(document.documentElement);const a=hex(cs.getPropertyValue('--surface2')),b=hex(cs.getPropertyValue('--s6'));
- const t=0.12+0.88*Math.min(1,v/0.6)**0.6;return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')'}
+// attention as colour: white at none, the page's ember at the most (the weights in the figure above are ember too)
+const EMBER=[194,80,29];
+function lerpRamp(v){if(v<0.02)return null;const t=0.14+0.86*Math.min(1,v/0.6)**0.6;return 'rgb('+EMBER.map(c=>Math.round(255+(c-255)*t)).join(',')+')'}
+let hov=null;   // the cell under the pointer: [row, column]
 let cell=18,labL=70,labT=70;
 function mat(){const l=+selL.value;if(selH.value!=='avg')return A.attn[l][+selH.value];const n=A.attn[l][0].length;return A.attn[l][0].map((row,p)=>row.map((_,j)=>A.attn[l].reduce((s,hm)=>s+hm[p][j],0)/Hn))}
 // room for the heatmap: the wrapper's width and, inside the panel, the layer's height minus the widget's other parts
 function room(){const avail=cv.parentElement.clientWidth||600;const layer=cv.closest('.vlayer');if(!layer)return [avail,Infinity];
  const cs=getComputedStyle(layer);let used=0;for(const el of cv.closest('.widget').children){if(el.contains(cv))continue;const c=getComputedStyle(el);used+=el.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom)}
  return [avail,layer.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-used-12]}
-function drawAtt(){const M=mat(),n=M.length,dpr=devicePixelRatio||1,cs=getComputedStyle(document.documentElement),mono=cs.getPropertyValue('--mono');
+function drawAtt(){const M=mat(),n=M.length,dpr=devicePixelRatio||1,cs=getComputedStyle(document.documentElement),serif=cs.getPropertyValue('--serif');
  const [aw,ah]=room(),g0=cv.getContext('2d'),labs=toks.map(t=>t.replace(/ /g,'␣'));
  // the largest cell that fits; labels shrink with it, and column labels go when the cells get too narrow for them
- let f=11,colLab=true;
- for(cell=18;cell>4;cell--){f=Math.max(7,Math.min(11,Math.round(cell*.9)));g0.font=f+'px '+mono;colLab=cell>=f+2;
-  const lw=Math.ceil(Math.max(...labs.map(t=>g0.measureText(t).width)))+8;labL=lw;labT=colLab?lw:6;
+ let f=13,colLab=true;
+ for(cell=20;cell>4;cell--){f=Math.max(7,Math.min(13,Math.round(cell*.68)));g0.font=f+'px '+serif;colLab=cell>=f+2;
+  const lw=Math.ceil(Math.max(...labs.map(t=>g0.measureText(t).width)))+10;labL=lw;labT=colLab?lw:6;
   if(labL+cell*n+8<=aw&&labT+cell*n+8<=ah)break}
  const W=labL+cell*n+8,H=labT+cell*n+8;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
  const g=cv.getContext('2d');g.scale(dpr,dpr);
- g.fillStyle=cs.getPropertyValue('--page');g.fillRect(0,0,W,H);g.font=f+'px '+mono;g.fillStyle=cs.getPropertyValue('--ink2');
- for(let p=0;p<n;p++){g.textAlign='right';g.textBaseline='middle';g.fillText(labs[p],labL-6,labT+cell*p+cell*.55);
-  if(colLab){g.save();g.translate(labL+cell*p+cell*.5,labT-6);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(labs[p],0,0);g.restore();}}
- const faint=cs.getPropertyValue('--surface2'),gap=cell>=8?1:.5;for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.fillStyle=lerpRamp(M[p][j])||faint;g.fillRect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap)}}
+ g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.font=f+'px '+serif;
+ // the tokens down the side and along the top; the pair under the pointer is named in ember
+ for(let p=0;p<n;p++){g.fillStyle=hov&&hov[0]===p?'#c2501d':'#4a4a4a';g.textAlign='right';g.textBaseline='middle';g.fillText(labs[p],labL-8,labT+cell*p+cell*.52);
+  if(colLab){g.fillStyle=hov&&hov[1]===p?'#c2501d':'#4a4a4a';g.save();g.translate(labL+cell*p+cell*.52,labT-8);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(labs[p],0,0);g.restore();}}
+ // one rounded square per pair a token can look back at: pale where there is next to no attention
+ const gap=cell>=8?1:.5,r=Math.min(2,cell*.12),sq=(p,j)=>{g.beginPath();g.roundRect?g.roundRect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap,r):g.rect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap)};
+ for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.fillStyle=lerpRamp(M[p][j])||'#f4f4f4';sq(p,j);g.fill()}
+ if(hov){sq(hov[0],hov[1]);g.strokeStyle='#141414';g.lineWidth=1.5;g.stroke()}}
+const setHov=h=>{if(String(h)!==String(hov)){hov=h;drawAtt()}};
 const attTip=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-labL,y=e.clientY-r.top-labT;const j=Math.floor(x/cell),p=Math.floor(y/cell);const M=mat();
- if(p>=0&&p<M.length&&j>=0&&j<=p){showTip(e,[['b',(M[p][j]*100).toFixed(1)+'%'],['s','"'+toks[p]+'" attends to "'+toks[j]+'"'],['s','layer '+(+selL.value+1)+', head '+(selH.value==='avg'?'average':(+selH.value+1))]])}else hideTip()};
+ if(p>=0&&p<M.length&&j>=0&&j<=p){setHov([p,j]);showTip(e,[['b',(M[p][j]*100).toFixed(1)+'%'],['s','"'+toks[p]+'" attends to "'+toks[j]+'"'],['s','layer '+(+selL.value+1)+', head '+(selH.value==='avg'?'average':(+selH.value+1))]])}else{setHov(null);hideTip()}};
 cv.addEventListener('pointermove',attTip);cv.addEventListener('pointerdown',attTip);
-cv.addEventListener('pointerleave',hideTip);drawAtt();
+cv.addEventListener('pointerleave',()=>{setHov(null);hideTip()});drawAtt();
 let aw=0,ah=0;const ro=()=>{const [w,h]=room();if(w&&(w!==aw||h!==ah)){aw=w;ah=h;drawAtt()}};new ResizeObserver(ro).observe(cv.parentElement);const lay=cv.closest('.vlayer');if(lay)new ResizeObserver(ro).observe(lay);
 }

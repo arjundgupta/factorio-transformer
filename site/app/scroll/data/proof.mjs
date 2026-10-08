@@ -29,7 +29,15 @@ export default function (M, ctx) {
     const b = msg.match(/Bench: (\d+)\/(\d+) prompts/); if (b) bench = [+b[1], +b[2]];
   } catch { /* history not available */ }
   if (!bench) throw new Error('proof: bench result not found in commit 6004586');
-  const bp = fs.statSync(path.join(repo, 'blueprints', 'factoriogpt_v3t.txt')).size;
+  // The blueprint is gitignored (too big); in a clone without it, keep the size from the last published build.
+  const bpFile = path.join(repo, 'blueprints', 'factoriogpt_v3t.txt');
+  let bpMB;
+  if (fs.existsSync(bpFile)) bpMB = Math.round(fs.statSync(bpFile).size / 1e5) / 10;
+  else {
+    const prev = path.join(ROOT, 'assets', 'app', 'scenes.json');
+    bpMB = fs.existsSync(prev) ? JSON.parse(fs.readFileSync(prev, 'utf8')).proof?.bpMB : undefined;
+    if (bpMB == null) throw new Error('proof: blueprints/factoriogpt_v3t.txt missing and no previous scenes.json');
+  }
   const prompt = 'DO YOU LIKE IRON?', text = generate(M, prompt);   // "<PROMPT>REPLY<"
   const game = 'YES! IRON PLATES ARE MY FAVORITE THING.';           // the in-game screen (recording above)
   const reply = text.slice(prompt.length + 2).replace(/<$/, '');
@@ -42,7 +50,7 @@ export default function (M, ctx) {
   });
   return {
     proof: {
-      agree: [+ag[1], +ag[2]], chats: 40, bench, bpMB: Math.round(bp / 1e5) / 10, entities: 100093,
+      agree: [+ag[1], +ag[2]], chats: 40, bench, bpMB, entities: 100093,
       prompt, reply, game, intsimLines: src.length - (src[src.length - 1] === '' ? 1 : 0), pairs,
     },
   };

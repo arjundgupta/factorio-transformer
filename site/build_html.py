@@ -43,7 +43,7 @@ ATTW = """
   <div class="wh"><b>Attention inside the model</b></div>
   <div class="ctrls"><div class="pills" id="attL" role="group" aria-label="Layer"><span class="k">Layer</span></div><div class="pills" id="attH" role="group" aria-label="Head"><span class="k">Head</span></div></div>
   <div class="attwrap"><canvas id="attc" role="img" aria-label="Attention heatmap"></canvas></div>
-  <div id="attinfo" class="winfo">Rows: the token being read. Columns: earlier tokens. Brighter: more attention.</div>
+  <div id="attinfo" class="winfo">Each row is a token being read, each column an earlier token it can look back at. Darker is more attention.</div>
 </div>"""
 
 data = {

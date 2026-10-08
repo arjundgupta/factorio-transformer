@@ -1,152 +1,144 @@
-// "One combinator is one neuron": x on the red wire, w on the green wire, each × each, the sum; then a layer of
-// neurons sharing one input wire; then the real thing in v3.
-import { C, MONO, text, chip, wire, arrow, box, combinator, shot, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
+// "Factorio is a computer made of numbered wires". A wire is a row of named numbers (and has room for 1,210 of them);
+// a combinator set to each × each pairs the matching names of two wires, multiplies, and adds the products into one
+// number; a layer is that neuron repeated down the page, every row reading the same x, and the results land side by
+// side as a new vector. Then the same thing photographed in the game and in the build.
+// The toy numbers (A, B, C) are the ones built in the game; the layer is real (assets/app/scenes.json: dot).
+import { P, LX, GX0, GX1, T, Tsub, cell, band, bracket, hair, photo, tone, stag, ease, easeOut, lerp, clamp01, num, maxAbs } from '../kit.mjs';
 
-const X = [3, -1, 2], Wt = [2, 4, 1], NAMES = ['A', 'B', 'C'], CX = [92, 152, 212];
-const PX = [318, 388, 458], OUT = [530, 248];
-const sub = (i) => '₁₂₃₄₅₆₇₈₉'[i];
+const X = [3, -1, 2], Wt = [2, 4, 1], NAMES = 'ABCDEFG';
+const CW = 62, CH = 34, PITCH = 68, NCOL = 7, GHOST = [.5, .32, .18, .08];   // the named cells, then empty slots fading out
+const cx = (i) => GX0 + i * PITCH, mid = (i) => cx(i) + CW / 2, ROWR = cx(NCOL - 1) + CW;
+const YX = 168, YW = 240, YP = 312, YB = YP + CH + 8, YR = YB + 28;           // x row, w row, products, bracket, result
+const slotA = (i) => (i < 3 ? 1 : GHOST[i - 3]);
 
 export default {
-  box: [96, 590],
+  box: [104, 612], live: true,
   steps: [
-    { t: 'x on the red wire', c: 'red' },
-    { t: 'w on the green wire', c: 'green' },
-    { t: 'each × each → N', c: 'ink' },
-    { t: 'matching signals multiply', c: 'amber' },
-    { t: 'and add up: N = 4', c: 'amber' },
+    { t: 'a wire carries named numbers', c: 'ink' },
+    { t: 'room for 1,210 of them: a vector', c: 'ink' },
+    { t: 'two wires into one combinator', c: 'ink' },
+    { t: 'matching names multiply', c: 'ink' },
+    { t: 'and the products add up', c: 'ink' },
     { t: 'the same circuit, in the game', c: 'ink', dur: .9 },
-    { t: 'a layer: one combinator per row of W', c: 'blue' },
-    { t: 'y = W x, side by side on one wire', c: 'blue' },
+    { t: 'a layer: every row reads the same x', c: 'ink', dur: 1.5 },
+    { t: 'the results land side by side', c: 'ink', dur: 1.1 },
     { t: 'one neuron in the build', c: 'ink', dur: .6 },
     { t: 'a block of them, in layer 1', c: 'ink', dur: .6 },
   ],
+  init(env) { (window.requestIdleCallback || setTimeout)(() => ['toy_dot', 'v3_neuron', 'v3_neurons_block'].forEach((n) => env.img(n))); },   // the photographs, loaded ahead
   draw(g, S) {
-    // the single neuron, until the layer replaces it; step 5 moves it up for the photo (only once the photo exists)
-    const photo = hasPhoto(S), n = 1 - S.e(6), e5 = photo ? 1 : 0, low = photo ? 0 : 56 * (1 - S.e(2));   // with the photo, the diagram sits above it from the start
-    if (n > 0) {
-      g.save(); g.globalAlpha = n; g.translate(GT[1] * e5, GT[2] * e5 + low * (1 - e5)); g.scale(lerp(1, GT[0], e5), lerp(1, GT[0], e5)); neuron(g, S); g.restore();
-      if (photo) { g.save(); g.globalAlpha = n; game(g, S); g.restore(); }
+    const n = 1 - S.e(6), has = hasPhoto(S);
+    if (n > 0) {   // the single neuron; step 5 lifts it up to make room for the photograph
+      const e5 = has ? S.e(5) : 0, s = lerp(1, .74, e5);
+      g.save(); g.globalAlpha = n; g.translate(e5 * (300 - 307 * .74), lerp(64, 112 - 140 * .74, e5)); g.scale(s, s); neuron(g, S); g.restore();
+      if (has && e5 > 0) {
+        const sd = S.data.shots.toy_dot;
+        photo(g, S.img('toy_dot'), sd.rect, sd.ann, 60, 322, 480, 280, { alpha: e5 * n, labels: clamp01(S.a(5) * 2 - 1), legend: false,
+          colors: [P.ember, P.blue, P.ink, P.ink], names: ['x', 'w', 'each × each', 'N = 4'] });
+      }
     }
     const L = S.e(6) * (1 - S.e(8));
     if (L > 0) { g.save(); g.globalAlpha = L; layer(g, S); g.restore(); }
-    const d = S.data.shots;
-    const a8 = S.e(8) * (1 - S.e(9)), a9 = S.e(9);
-    if (a8 > 0) shot(g, S.img('v3_neuron'), d.v3_neuron.rect, d.v3_neuron.ann, 30, 110, 540, 340, { alpha: a8, labels: clamp01(S.a(8) * 2 - 1) });
-    if (a9 > 0) shot(g, S.img('v3_neurons_block'), d.v3_neurons_block.rect, d.v3_neurons_block.ann, 30, 110, 540, 340, { alpha: a9, labels: clamp01(S.a(9) * 2 - 1) });
+    const d = S.data.shots, a8 = S.e(8) * (1 - S.e(9)), a9 = S.e(9);
+    if (a8 > 0) photo(g, S.img('v3_neuron'), d.v3_neuron.rect, d.v3_neuron.ann, 30, 124, 540, 340, { alpha: a8, labels: clamp01(S.a(8) * 2 - 1), colors: [P.blue, P.ink] });
+    if (a9 > 0) photo(g, S.img('v3_neurons_block'), d.v3_neurons_block.rect, d.v3_neurons_block.ann, 30, 124, 540, 340, { alpha: a9, labels: clamp01(S.a(9) * 2 - 1), colors: [P.ember, P.blue] });
   },
 };
+const hasPhoto = (S) => { const sd = S.data.shots?.toy_dot; return !!(sd && sd.have !== false); };
 
-function signals(g, vals, y, color, a, label) {
-  wire(g, [[40, y + 26], [272, y + 26]], color, easeOut(a * 1.4));
-  text(g, label, 40, y - 14, { size: 12, color, alpha: ease(a * 2) });
-  vals.forEach((v, i) => {
-    const s = stag(a, i, 3, .5);
-    text(g, NAMES[i], CX[i], y - 2, { size: 10, color: C.muted, align: 'center', alpha: s });
-    chip(g, CX[i] - 22, y + 2 - (1 - s) * 8, 44, 26, num(v), { stroke: color, color, alpha: s, size: 13 });
-  });
-  text(g, '…', 248, y + 19, { size: 13, color: C.faint, align: 'center', alpha: stag(a, 2, 3) });
+// one wire: a hairline with its signals sitting on it, the named ones filled and the free slots after them fading out
+function wireRow(g, S, y, vals, hue, hue1, hue0, a, label, names) {
+  if (a <= 0) return;
+  const my = y + CH / 2;
+  hair(g, 40, my, GX1, my, hue, easeOut(a * 1.4), .5);
+  if (a >= 1) {   // a number travelling along the wire, seen in the gaps between the cells
+    const p = 40 + ((S.t * 70) % 700); if (p < GX1 - 16) hair(g, p, my, p + 16, my, hue, 1, .9, 1.5);
+  }
+  T(g, label, LX, my + 5, { size: 15, alpha: ease(a * 2) });
+  for (let i = 0; i < NCOL; i++) {
+    const s = stag(a, i, NCOL, .4), al = s * slotA(i);
+    if (names) T(g, NAMES[i], mid(i), y - 10, { size: 12, color: P.ink2, align: 'center', alpha: al });
+    cell(g, cx(i), y + (1 - s) * 6, CW, CH, i < 3 ? hue1 : hue0, { alpha: al, label: i < 3 ? num(vals[i]) : null, size: 15 });
+  }
 }
 
 function neuron(g, S) {
-  signals(g, X, 150, C.red, S.a(0), 'red wire: x');
-  signals(g, Wt, 262, C.green, S.a(1), 'green wire: w');
-  text(g, 'a wire holds up to 1,210 signals', 40, 352, { size: 10.5, color: C.muted, alpha: S.e(0) * (1 - S.e(2)) });
-  // the combinator, and the wires running into it
-  const a2 = S.a(2);
-  wire(g, [[272, 176], [300, 176], [300, 232], [332, 232]], C.red, easeOut(a2 * 1.6));
-  wire(g, [[272, 288], [300, 288], [300, 262], [332, 262]], C.green, easeOut(a2 * 1.6));
-  combinator(g, 332, 216, 136, 64, 'each × each', { sub: '→ N', alpha: stag(a2, 1, 2), size: 13 });
-  // products: each pair travels down into the combinator's working row and multiplies
-  const a3 = S.a(3), e4 = S.e(4);
-  box(g, 296, 350, 214, 74, { fill: null, stroke: C.faint, dash: [3, 4], alpha: ease(a3 * 2) * (1 - e4) });
-  text(g, 'inside, for each signal name', 300, 344, { size: 10, color: C.muted, alpha: ease(a3 * 2) * (1 - e4) });
-  for (let i = 0; i < 3; i++) {
-    const s = stag(a3, i, 3, .55), mv = easeOut(s / .7), merge = clamp01((s - .65) / .35);
+  const a2 = S.a(2), a3 = S.a(3), a4 = S.a(4);
+  wireRow(g, S, YX, X, P.ember, P.ember1, P.ember0, S.a(0), 'x', true);
+  slots(g, S);
+  wireRow(g, S, YW, Wt, P.blue, P.blue1, P.blue0, a2, 'w', false);
+  // the combinator pairs the cells that share a name: 3 × 2, −1 × 4, 2 × 1
+  for (let i = 0; i < 3; i++) T(g, '×', mid(i), (YX + CH + YW) / 2 + 4.5, { size: 14, color: P.ink2, align: 'center', alpha: ease(stag(a2, i, 3, .5) * 1.6 - .6) });
+  // the products: each pair drops into the cell below it
+  for (let i = 0; i < NCOL; i++) {
+    const s = i < 3 ? stag(a3, i, 3, .55) : ease(a3 * 1.5 - .5);
     if (s <= 0) continue;
-    const tx = PX[i], ty = 392;
+    cell(g, cx(i), YP, CW, CH, i < 3 ? P.grey : P.pale, { alpha: ease(clamp01(s * 2.5)) * slotA(i) });
+    if (i >= 3) continue;
+    const mv = easeOut(s / .7), merge = clamp01((s - .65) / .35), py = YP + CH / 2 + .5;
+    T(g, '=', mid(i), (YW + CH + YP) / 2 + 4.5, { size: 14, color: P.ink2, align: 'center', alpha: merge });
     if (merge < 1) {
-      chip(g, lerp(CX[i] - 22, tx - 44, mv), lerp(152, ty - 13, mv), 40, 24, num(X[i]), { stroke: C.red, color: C.red, alpha: 1 - merge, size: 12 });
-      chip(g, lerp(CX[i] - 22, tx + 4, mv), lerp(264, ty - 13, mv), 40, 24, num(Wt[i]), { stroke: C.green, color: C.green, alpha: 1 - merge, size: 12 });
+      T(g, num(X[i]), lerp(mid(i), mid(i) - 13, mv), lerp(YX + CH / 2, py, mv), { size: 15, color: P.ember, align: 'center', base: 'middle', alpha: (1 - merge) * clamp01(s * 6) });
+      T(g, num(Wt[i]), lerp(mid(i), mid(i) + 13, mv), lerp(YW + CH / 2, py, mv), { size: 15, color: P.blue, align: 'center', base: 'middle', alpha: (1 - merge) * clamp01(s * 6) });
     }
-    // the product, which then slides into the sum
-    const px = lerp(tx - 26, OUT[0] - 26, e4), py = lerp(ty - 14, OUT[1] - 14, e4);
-    if (merge > 0) {
-      chip(g, px, py, 52, 28, num(X[i] * Wt[i]), { stroke: C.amber, color: C.amber, alpha: merge * (1 - clamp01(e4 * 1.3 - .3)), size: 13 });
-      text(g, NAMES[i], tx, ty - 22, { size: 10, color: C.muted, align: 'center', alpha: merge * (1 - e4) });
-    }
+    // the product, which then leaves for the sum
+    const go = easeOut(clamp01(a4 * 1.7 - i * .1)), gone = clamp01(a4 * 2.2 - 1.1);
+    T(g, num(X[i] * Wt[i]), lerp(mid(i), 307 + (i - 1) * 30, go), lerp(py, YR - 5, go), { size: 15, align: 'center', base: 'middle', alpha: merge * (1 - gone) });
+    if (a4 > 0) T(g, num(X[i] * Wt[i]), mid(i), py, { size: 15, color: P.muted, align: 'center', base: 'middle', alpha: clamp01(a4 * 3) });
   }
-  // the sum, on the output wire
-  wire(g, [[468, 248], [570, 248]], C.ink, easeOut(S.a(4) * 1.5));
-  const o = clamp01(S.a(4) * 1.6 - .6);
-  chip(g, OUT[0] - 26, OUT[1] - 15, 52, 30, '4', { fill: '#fff6e5', stroke: C.amber, color: C.ink, alpha: o, size: 15, weight: 600 });
-  text(g, 'N', OUT[0], OUT[1] - 22, { size: 11, color: C.muted, align: 'center', alpha: o });
-  const of = o * (1 - S.e(5));
-  text(g, 'N = 3·2 + (−1)·4 + 2·1 = 4', 300, 470, { size: 15, color: C.ink, align: 'center', alpha: of });
-  text(g, 'one tick after the inputs change', 300, 496, { size: 10.5, color: C.muted, align: 'center', alpha: of });
+  // one number comes out
+  bracket(g, GX0, ROWR, YB, P.ink, clamp01(a4 * 1.8));
+  T(g, 'N = 6 − 4 + 2 = 4', 307, YR, { size: 16, align: 'center', alpha: clamp01(a4 * 2.2 - 1.1) });
 }
 
+// step 1: the whole wire. 1,210 signal names, one square each; the model's vector fills 288 of them (real values)
+function slots(g, S) {
+  const al = S.e(1) * (1 - S.e(2)); if (al <= 0) return;
+  const D = S.data.dot, a = S.a(1), COLS = 55, ROWS = D.slots / COLS, pt = (GX1 - GX0) / COLS, sq = pt - 2, top = 236;
+  const m = D._mx || (D._mx = maxAbs(D.x));
+  g.save(); const base = g.globalAlpha * al;
+  for (let k = 0; k < D.slots; k++) {
+    const c = k % COLS, r = (k / COLS) | 0, s = clamp01((a * 1.7 - (c + r * 1.6) / (COLS + ROWS * 1.6)) * 5);
+    if (s <= 0) continue;
+    g.globalAlpha = base * s; g.fillStyle = k < D.d ? tone(D.x[k], m, .14) : P.grey;
+    g.beginPath(); g.roundRect ? g.roundRect(GX0 + c * pt, top + r * pt, sq, sq, 1.5) : g.rect(GX0 + c * pt, top + r * pt, sq, sq); g.fill();
+  }
+  g.restore();
+  const yb = top + ROWS * pt + 4, o = clamp01(a * 2.4 - 1.3) * al;
+  bracket(g, GX0, GX1, yb, P.ink, clamp01(a * 2 - .9), al);
+  T(g, '288 / 1,210', (GX0 + GX1) / 2, yb + 26, { size: 15, align: 'center', alpha: o });
+}
+
+// steps 6 and 7: x on top, one weight row per neuron below it, each row's result at its right end; then the results
+// leave their rows and line up as the new vector
+const SW = 464, YCX = 548, YCW = 28, RH = 16, R0 = 198, RP = 22, YY = 546;
+const ry = (i) => R0 + i * RP, FADE = [.8, .6, .4, .25, .12];
 function layer(g, S) {
-  const a5 = S.a(6), a6 = S.a(7), NX = [52, 186, 320, 454];
-  wire(g, [[30, 168], [572, 168]], C.red, easeOut(a5 * 1.5));
-  text(g, 'x: 288 signals on one wire', 30, 150, { size: 12, color: C.red, alpha: ease(a5 * 2) });
-  NX.forEach((x, i) => {
-    const s = stag(a5, i, 4, .5);
-    wire(g, [[x + 52, 168], [x + 52, 236]], C.red, s, 1.6);
-    for (let j = 0; j < 3; j++) box(g, x - 16, 238 + j * 14, 11, 12, { fill: '#e7defb', stroke: C.purple, lw: .9, r: 2, alpha: s });
-    combinator(g, x, 236, 104, 46, 'each × each', { sub: `→ y${sub(i)}`, alpha: s, size: 11.5 });
-  });
-  text(g, 'row of W', 36, 300, { size: 10, color: C.purple, alpha: stag(a5, 0, 4) });
-  text(g, '… 288 in a layer', 570, 316, { size: 10.5, color: C.muted, align: 'right', alpha: stag(a5, 3, 4) });
-  // outputs drop onto one shared wire
-  wire(g, [[30, 372], [572, 372]], C.ink, easeOut(a6 * 1.8));
-  NX.forEach((x, i) => {
-    const s = stag(a6, i, 4, .5), y = lerp(284, 372, easeOut(s));
-    wire(g, [[x + 52, 282], [x + 52, y]], C.ink, s > 0 ? 1 : 0, 1.4);
-    if (s > 0) chip(g, x + 34, y - 12, 36, 24, `y${sub(i)}`, { fill: '#e6eefa', stroke: C.blue, color: C.blue, alpha: s, size: 12 });
-  });
-  const v = clamp01(a6 * 1.7 - .7);
-  ['y₁', 'y₂', 'y₃', 'y₄', '…'].forEach((t, i) => chip(g, 170 + i * 46, 440, 42, 30, t, { fill: i < 4 ? '#e6eefa' : null, stroke: i < 4 ? C.blue : C.faint, color: i < 4 ? C.blue : C.muted, alpha: v, size: 13 }));
-  arrow(g, 300, 384, 300, 432, C.ink2, v);
-  text(g, 'y = W x', 412, 460, { size: 14, color: C.ink, alpha: v });
-}
-
-// ---- step 5: the same circuit built in the game, below the diagram; matching numbered tags link each part
-const GT = [.76, 300 - 305 * .76, 106 - 128 * .76];        // diagram scale and offset for this step
-const gp = (x, y) => [GT[1] + x * GT[0], GT[2] + y * GT[0]];
-const PARTS = [[18, 132, C.red], [18, 244, C.green], [332, 208, C.ink], [530, 286, C.amber]];   // tag spots on the diagram
-const FR = [30, 258, 540, 322];                             // room for the photo (framed to its own shape)
-const hasPhoto = (S) => { const sd = S.data.shots?.toy_dot; return !!(sd && sd.have !== false); };
-function game(g, S) {
-  // the game version sits under the diagram from the first step; each entity lights up as its part of the math
-  // builds (x, w, the combinator, the result), and step 5 adds numbered tags linking diagram and game
-  const sd = S.data.shots?.toy_dot, a = S.a(5);
-  const tagsOn = ease(a * 1.6 - .6), lit = [S.e(0), S.e(1), S.e(2), S.e(4)], cur = S.step <= 1 ? S.step : S.step <= 3 ? 2 : S.step === 4 ? 3 : -1;
-  PARTS.forEach(([x, y, c], i) => { const [px, py] = gp(x, y); tag(g, px, py, i + 1, c, tagsOn); });
-  const fit = sd ? Math.min(FR[2] / sd.rect[2], FR[3] / sd.rect[3]) : 1, w = sd ? sd.rect[2] * fit : FR[2] * .82, h = sd ? sd.rect[3] * fit : FR[3];
-  const x = 300 - w / 2, y = FR[1], fin = ease(S.a(0) * 1.5);
-  if (!sd) {   // not photographed yet
-    box(g, x, y, w, h, { fill: '#1c1b19', stroke: null, r: 8, alpha: fin });
-    text(g, 'in-game photo', x + w / 2, y + h / 2 + 4, { size: 11, color: '#8b857a', align: 'center', alpha: fin });
-    return;
+  const D = S.data.dot, a6 = S.a(6), a7 = S.a(7), R = D.rows.length;
+  const mx = D._mx || (D._mx = maxAbs(D.x)), mw = D._mw || (D._mw = Math.max(...D.rows.map(maxAbs))), my = D._my || (D._my = maxAbs(D.y));
+  const fade = (i) => (i < R - 5 ? 1 : FADE[i - (R - 5)]);
+  T(g, 'x', LX, 150 + 14, { size: 15, alpha: ease(a6 * 3) });
+  band(g, GX0, 150, SW, 18, D.x, mx, { t: easeOut(a6 * 2.4) });
+  T(g, 'y', YCX + YCW / 2, 150 + 14, { size: 15, align: 'center', alpha: ease(a6 * 2 - .6) });
+  // x passes down the rows; each row lights as x reaches it and writes its own number
+  const sc = clamp01((a6 - .28) / .6), gy = lerp(150, ry(R - 1), ease(sc));
+  for (let i = 0; i < R; i++) {
+    const s = stag(clamp01(a6 / .4), i, R, .45), f = fade(i), lit = sc >= 1 ? 1 : clamp01((gy - ry(i) + 8) / 12);
+    Tsub(g, 'w', i + 1, LX, ry(i) + 12.5, { size: 13, color: P.ink2, alpha: s * f });
+    band(g, GX0, ry(i), SW, RH, D.rows[i], mw, { alpha: s * f * (.28 + .72 * lit) });
+    cell(g, YCX + (1 - easeOut(lit)) * -10, ry(i), YCW, RH, tone(D.y[i], my, .16), { alpha: lit * f * (a7 > 0 ? lerp(1, .45, ease(a7 * 2)) : 1) });
   }
-  shot(g, S.img('toy_dot'), sd.rect, sd.ann, x, y, w, h, { alpha: fin, labels: 0 });
-  const [X, Y] = frame(sd.rect, sd.ann, x, y, w, h), k = (X(1) - X(0));
-  sd.ann.slice(0, 4).forEach((n, i) => {
-    const [bx, by, bw, bh] = n.box, c = PARTS[i][2] === C.ink ? '#f3efe6' : PARTS[i][2];
-    g.save(); g.globalAlpha *= lit[i]; g.strokeStyle = c; g.lineWidth = i === cur ? 3 : 1.6; g.strokeRect(X(bx), Y(by), bw * k, bh * k); g.restore();
-    tag(g, X(bx), Y(by), i + 1, c, tagsOn);   // ink badges turn light on the dark photo
-  });
-}
-function tag(g, x, y, i, c, a) {
-  if (a <= 0) return;
-  g.save(); g.globalAlpha *= a; g.fillStyle = c; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = c === C.ink ? '#fff' : '#141311'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
-}
-// kit.shot's framing (cover, centred on the labels): world tiles -> panel
-function frame(rect, ann, x, y, w, h) {
-  const [rx, ry, rw, rh] = rect, k = Math.max(w / rw, h / rh);
-  let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of ann) { const [bx, by, bw, bh] = n.box; a = Math.min(a, bx); b = Math.min(b, by); c = Math.max(c, bx + bw); d = Math.max(d, by + bh); }
-  let cx = (a + c) / 2, cy = (b + d) / 2;
-  cx = Math.min(rx + rw - w / k / 2, Math.max(rx + w / k / 2, cx)); cy = Math.min(ry + rh - h / k / 2, Math.max(ry + h / k / 2, cy));
-  return [(wx) => x + w / 2 + (wx - cx) * k, (wy) => y + h / 2 + (wy - cy) * k];
+  if (sc > 0 && sc < 1) band(g, GX0, gy, SW, RH, D.x, mx, { alpha: .6 * Math.sin(Math.PI * Math.min(1, sc * 1.15)) });
+  // the new vector
+  if (a7 <= 0) return;
+  T(g, 'y', LX, YY + 14, { size: 15, alpha: ease(a7 * 3) });
+  band(g, GX0, YY, GX1 - GX0, 18, D.y, my, { t: ease(clamp01(a7 * 1.5 - .3)), floor: .16 });
+  const cw = (GX1 - GX0) / D.d;
+  for (let i = 0; i < R; i++) {
+    const s = stag(clamp01(a7 / .6), i, R, .5); if (s <= 0 || s >= 1) continue;
+    const mv = easeOut(s);
+    cell(g, lerp(YCX, GX0 + i * cw, mv), lerp(ry(i), YY, mv), lerp(YCW, Math.max(cw, 2.5), mv), lerp(RH, 18, mv), tone(D.y[i], my, .16), { alpha: fade(i) * (1 - clamp01((s - .85) / .15)), r: lerp(2, .5, mv) });
+  }
+  bracket(g, GX0, GX1, YY + 24, P.ink, clamp01(a7 * 2.2 - 1.1));
+  T(g, 'y = W x', (GX0 + GX1) / 2, YY + 50, { size: 16, align: 'center', alpha: clamp01(a7 * 2.6 - 1.6) });
 }

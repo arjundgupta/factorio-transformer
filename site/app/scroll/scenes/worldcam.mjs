@@ -1,11 +1,39 @@
 // The real world as one visual: the deep-zoom map with the in-game screenshots drawn sharp at their world positions,
-// one camera that flies between steps (zoom-and-pan), numbered tags on the parts and a legend.
+// one camera that flies between steps (zoom-and-pan), numbered tags on the parts and a key to them under the picture.
 // Steps (meta.worldSteps, from the page's scene markers): view:NAME (a named rectangle: the world, v3, the screen,
 // v0, v1), shot:NAME (a screenshot, with its labels), toy:NAME (a small circuit built outside the mapped area).
 // A step that is much wider than the panel (the whole world, all of v3, the toy circuits) is shown as a framed card
 // on the paper instead of full bleed, so the map never runs past its edge.
 import { createWorld } from '../world.mjs';
-import { C, MONO, clamp01, lerp } from '../kit.mjs';
+import { C, P, SERIF, clamp01, lerp } from '../kit.mjs';
+
+// ---- the key to a picture's parts, in the diagram language: a numbered square, the part's name in small caps and what
+// it does on the line below. The items sit side by side on the paper under the picture (wrapping to more rows when the
+// panel is narrow), centred.
+const KEY = { tag: 16, gap: 36, pitch: 46, h: 34, capF: `400 10.5px ${SERIF}`, txtF: `400 13px ${SERIF}`, fade: 46 };
+const track = (g, on) => { if ('letterSpacing' in g) g.letterSpacing = on ? '0.08em' : '0px'; };
+const sub = (t) => t.replace('_i', 'ᵢ');
+let mc = null;
+function keyLayout(ann, W, mobile) {
+  const g = mc || (mc = document.createElement('canvas').getContext('2d')), items = ann.slice(0, 6);
+  const ws = items.map((n) => {
+    g.font = KEY.capF; track(g, true); const a = g.measureText(n.k.toUpperCase()).width;
+    g.font = KEY.txtF; track(g, false); return KEY.tag + 9 + Math.max(a, g.measureText(sub(n.t)).width);
+  });
+  const room = W - (mobile ? 28 : 48);
+  for (let rows = 1; ; rows++) {   // the fewest rows whose columns fit the panel
+    const cols = Math.ceil(items.length / rows), cw = Array.from({ length: cols }, (_, c) => Math.max(...ws.filter((_, j) => j % cols === c)));
+    const w = cw.reduce((a, b) => a + b, 0) + KEY.gap * (cols - 1);
+    if (w <= room || cols === 1) return { cols, cw, w: Math.min(w, room), h: Math.ceil(items.length / cols) * KEY.pitch - (KEY.pitch - KEY.h) };
+  }
+}
+// arriving at a step with parts: how long it plays (s) and how long it takes to undo on leaving, how far each outline
+// drops (px), how white the rest goes and how much it blurs (px)
+const ARRIVE = 1.1, LEAVE = .5, DROP = 14, WASH = .6, BLUR = 1.5, easeOut = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+// part j of n: the outlines start one after another over the first half of the arrival
+const arrive = (j, n, lt) => (lt == null ? 1 : clamp01((lt - (n > 1 ? j * .3 / (n - 1) : 0)) / .3));
+// part colours from the language: ember, blue and ink in turn; a part marked grey (the rest) stays grey
+const hues = (ann) => { let j = 0; return ann.map((n) => ({ ...n, col: n.tc === '#999999' ? P.muted : [P.ember, P.blue, P.ink][j++ % 3] })); };
 
 const ease = (t) => (1 - Math.cos(Math.PI * clamp01(t))) / 2;
 function zoomPath(p0, p1, rho = 1.3) {   // van Wijk & Nuij: [cx, cy, w] -> [cx, cy, w]
@@ -17,7 +45,7 @@ function zoomPath(p0, p1, rho = 1.3) {   // van Wijk & Nuij: [cx, cy, w] -> [cx,
     const q0 = Math.log(Math.sqrt(b0 * b0 + 1) - b0), q1 = Math.log(Math.sqrt(b1 * b1 + 1) - b1); S = (q1 - q0) / rho;
     f = (t) => { const s = t * S, c0 = Math.cosh(q0), u = w0 / (r2 * d1) * (c0 * Math.tanh(rho * s + q0) - Math.sinh(q0)); return [ux0 + u * dx, uy0 + u * dy, w0 * c0 / Math.cosh(rho * s + q0)]; };
   }
-  f.ms = Math.min(1250, Math.max(750, Math.abs(S) * 800)); return f;
+  f.ms = Math.min(1800, Math.max(1050, Math.abs(S) * 950)); return f;
 }
 
 export function makeWorld(meta) {
@@ -28,14 +56,15 @@ export function makeWorld(meta) {
     if (st.kind === 'view') return { ...st, rect: meta.views[st.name], title: meta.viewTitles[st.name] || st.name, ann: [] };
     const s = meta.shots[st.name];
     if (st.kind === 'toy' && s.have === false) return { kind: 'view', name: 'v3', rect: meta.views.v3, title: meta.viewTitles.v3 || 'the GPT', ann: [], fallback: true };
-    return { ...st, rect: s.rect, title: s.place, ann: s.ann || [], shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name) };
+    return { ...st, rect: s.rect, title: s.place, ann: hues(s.ann || []), shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name) };
   });
-  let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true;
+  let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0, feather = 0;
 
   // where step i sits on a W x H panel: the frame (panel px) the map is clipped to, and the camera [cx, cy, k]
   function layout(i, W, H, mobile) {
     const st = steps[i], [rx, ry, rw, rh] = st.rect, top = mobile ? 34 : 54;
-    const legend = st.ann.length ? (mobile ? 16 : 20) * Math.min(st.ann.length, mobile ? 4 : 6) + 18 : 0;
+    // the key's rows under the picture; a full-bleed picture also fades to white above them
+    const legend = st.ann.length && !st.nokey ? keyLayout(st.ann, W, mobile).h + (st.toy ? 18 : KEY.fade) : 0;
     const vid = st.video ? (W - 36) * 300 / 1920 + 34 : 0;
     const ax = mobile ? 8 : 16, aw = W - 2 * ax, ay = top, ah = H - top - Math.max(legend, vid) - (mobile ? 8 : 14);
     if (st.shot && !st.toy) {
@@ -95,9 +124,9 @@ export function makeWorld(meta) {
   function syncInset() { if (xbtn) xbtn.classList.toggle('on', active); if (inset) inset.classList.toggle('on', active && !!steps[Math.max(0, cur)]?.video); const v = inset?.querySelector('video'); if (v) { if (inset.classList.contains('on')) { if (!v.src) { v.src = v.dataset.src; v.poster = v.dataset.poster; } v.play().catch(() => {}); } else v.pause(); } }
 
   const mod = {
-    world: true, dark: true,
+    world: true,
     steps: steps.map((s) => ({ t: s.title, c: 'muted', dur: .9 })),
-    get live() { return !!fl || labelT < 1; },
+    get live() { return !!fl || labelT < 1 || !!outLab || (feather > 0 && feather < 1); },
     init(e) {
       env = e; world = createWorld(e.kick);
       if (e.panel) {   // explore: the current picture full screen, to drag and zoom
@@ -107,124 +136,188 @@ export function makeWorld(meta) {
       if (meta.hero?.video && e.panel) {
         inset = document.createElement('div'); inset.className = 'winset';
         const short = matchMedia('(max-width:899px)').matches;
-        inset.innerHTML = `<span>${short ? 'the screen · “TELL ME A JOKE”' : 'the screen answering “TELL ME A JOKE” · 137 s of game time in 13 s'}</span>` + meta.hero.video.replace(' src=', ' data-src=');
+        inset.innerHTML = `<span>${short ? 'the screen · “TELL ME A JOKE”' : 'the screen answering “TELL ME A JOKE” · 138 s of game time in 15 s'}</span>` + meta.hero.video.replace(' src=', ' data-src=');
         e.panel.append(inset);
         const v = inset.querySelector('video'); if (matchMedia('(max-width:899px)').matches && v.dataset.sm) v.dataset.src = v.dataset.sm;
       }
     },
+    noKey(i) { if (steps[i]) steps[i].nokey = true; },   // this step's parts are listed by the page, not under the picture
     activate(on) { if (on && !active) reentry = true; active = on; syncInset(); },
     onStep(i) {
       // the title sits on the map (light) or on the paper above a card (dark)
-      const r = env.panel.getBoundingClientRect(); if (r.width) mod.steps[i].c = layout(i, r.width, r.height, r.width < 600 && !matchMedia('(min-width:900px)').matches).card ? 'ink' : 'paper';
+      mod.steps[i].c = 'ink';   // the map is on white now: the title reads the same everywhere
       // prefetch the neighbours' screenshots
       for (const j of [i, i - 1, i + 1, i + 2]) if (steps[j]?.shot) bmp(steps[j].shot);
     },
     draw(g, S) {
       const { W, H, dpr } = S, mobile = !!S.mobile, now = S.t;
-      const i = Math.max(0, S.step), L = layout(i, W, H, mobile);
+      // (the time since the last frame; after a pause it counts as one frame, so nothing jumps when motion resumes)
+      const gap = Math.max(0, now - lastNow), dtn = gap > .1 ? 1 / 60 : gap; lastNow = now;
+      // leaving a step with parts: before the camera moves, its arrival plays backwards (the wash lifts, then the
+      // outlines and the key go). Stepping back to it meanwhile just lets them return.
+      const want = Math.max(0, S.step);
+      const leaving = want !== cur && cur >= 0 && !!cam && !fl && !reentry && steps[cur].ann.length > 0 && labelT > 0 && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (leaving) labelT = Math.max(0, labelT - dtn / LEAVE);
+      const hold = leaving && labelT > 0, i = hold ? cur : want, L = layout(i, W, H, mobile);
       if (inset && steps[i].video) {   // its caption reads on whatever it sits on
-        const sp = inset.querySelector('span'), mode = L.card ? 'paper' : 'map';
-        if (sp.dataset.mode !== mode) { sp.dataset.mode = mode; Object.assign(sp.style, mode === 'paper' ? { color: C.ink2, textShadow: 'none' } : { color: '#efe9da', textShadow: '0 1px 3px #000' }); }
+        const sp = inset.querySelector('span');
+        if (!sp.dataset.mode) { sp.dataset.mode = 'paper'; Object.assign(sp.style, { color: C.ink2, textShadow: 'none' }); }
       }
+      // where this step comes to rest: its framing, kept inside the mapped world (the toy circuits sit outside it)
+      const rest = steps[i].toy ? L.cam.slice() : clampCam(L.cam, L.frame, W, H);
       if (i !== cur || !cam) {
-        const prev = cur; cur = i; syncInset(); labelT = 0;
+        const prev = cur; cur = i; syncInset();
+        if (prev >= 0 && cam && labelT > 0) outLab = { i: prev, a: labelT };   // the labels of the step being left fade out
+        labelT = 0;
         const fromToy = prev >= 0 && steps[prev].toy, cut = !cam || reentry || fromToy || steps[i].toy || matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (cut) { const fade = !!cam && !reentry && prev >= 0; cam = L.cam.slice(); frame = L.frame.slice(); fl = fade ? { fade: true, t0: now, ms: 380 } : null; }
+        if (cut) { const fade = !!cam && !reentry && prev >= 0; cam = rest.slice(); frame = L.frame.slice(); fl = fade ? { fade: true, t0: now, ms: 380 } : null; }
         else {
-          const path = zoomPath([cam[0], cam[1], W / cam[2]], [L.cam[0], L.cam[1], W / L.cam[2]]);
-          fl = { path, t0: now, ms: path.ms, f0: frame.slice(), f1: L.frame, fromToy };
+          const path = zoomPath([cam[0], cam[1], W / cam[2]], [rest[0], rest[1], W / rest[2]]);
+          fl = { path, t0: now, ms: path.ms, f0: frame.slice(), f1: L.frame, fromToy, from: prev >= 0 ? steps[prev] : null };
         }
       }
       // advance the flight
       let fade = 0;
       if (fl) {
         const t = clamp01((now - fl.t0) * 1000 / fl.ms);
-        if (fl.fade) { fade = 1 - t; cam = L.cam.slice(); frame = L.frame.slice(); }
+        if (fl.fade) { fade = 1 - t; cam = rest.slice(); frame = L.frame.slice(); }
         else { const v = fl.path(ease(t)); cam = [v[0], v[1], W / v[2]]; frame = fl.f0.map((x, j) => lerp(x, fl.f1[j], ease(t))); }
-        if (t >= 1) { fl = null; cam = L.cam.slice(); frame = L.frame.slice(); }
-      } else { cam = L.cam.slice(); frame = L.frame.slice(); }
+        if (t >= 1) { fl = null; cam = rest.slice(); frame = L.frame.slice(); }
+      } else { cam = rest.slice(); frame = L.frame.slice(); }
       reentry = false;
-      // every frame of a flight stays inside the map (no dark off-map slabs), except around the toy circuits
-      if (!steps[i].toy && !(fl && fl.fromToy)) cam = clampCam(cam, frame, W, H);
-      if (!fl) labelT = Math.min(1, labelT + 1 / 20);
+      // (a flight follows its path untouched: the map is on white, so passing over its edge shows nothing odd)
+      // once the camera has landed, what is written on the picture arrives: names quickly, parts one after another
+      if (!fl && !hold) labelT = Math.min(1, labelT + dtn / (steps[i].ann.length ? ARRIVE : .33));
+      if (outLab) { outLab.a -= dtn / .3; if (outLab.a <= 0) outLab = null; }
+      // a picture that runs past the frame melts into the page at its left and right edges (a card shows all of its picture)
+      feather = L.card ? Math.max(0, feather - dtn / .4) : Math.min(1, feather + dtn / .4);
       // paper, then the frame with the map in it
       g.fillStyle = C.card; g.fillRect(0, 0, W, H);
       const [fx, fy, fw, fh, fr] = frame, [cx, cy, k] = cam;
-      g.save(); g.beginPath(); g.roundRect ? g.roundRect(fx, fy, fw, fh, fr) : g.rect(fx, fy, fw, fh); g.fillStyle = '#1c1b19'; g.fill(); g.clip();
+      g.save(); g.beginPath(); g.roundRect ? g.roundRect(fx, fy, fw, fh, fr) : g.rect(fx, fy, fw, fh); g.fillStyle = '#ffffff'; g.fill(); g.clip();
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
       world.draw(g, cx, cy, k, W, H, dpr);
       // screenshots of this step (and the one we come from, during a flight), sharp at their place
-      for (const st of [steps[i]]) {
+      for (const st of fl?.from && fl.from !== steps[i] ? [fl.from, steps[i]] : [steps[i]]) {
         if (!st.shot) continue;
         const im = S.img(st.shot), [rx, ry, rw, rh] = st.rect;
         if (im) { const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im); g.drawImage(src, rx, ry, rw, rh); }
-        else if (st.toy) { g.strokeStyle = 'rgba(239,233,218,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
+        else if (st.toy) { g.strokeStyle = 'rgba(26,25,23,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
       }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + (y - cy) * k, la = ease(labelT);
-      const st = steps[i];
+      if (feather > 0) {
+        const fe = Math.min(120, fw * .1);
+        for (const [x0, x1] of [[fx, fx + fe], [fx + fw, fx + fw - fe]]) {
+          const gr = g.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, `rgba(255,255,255,${feather})`); gr.addColorStop(.35, `rgba(255,255,255,${.72 * feather})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = gr; g.fillRect(Math.min(x0, x1), fy, fe, fh);
+        }
+      }
+      const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + (y - cy) * k;
+      // what is written over a step's picture, and its legend; drawn for the step being left (fading) and for this one
+      const going = outLab ? [steps[outLab.i], layout(outLab.i, W, H, mobile).card, ease(clamp01(outLab.a)), null] : null, here = [steps[i], L.card, ease(labelT), labelT];
+      // (lt: how far this step's arrival has played, 0..1; null for the step being left, which fades as a whole)
+      const onMap = (st, card, la, lt) => {
       // named views: the builds, or v3's regions
       if (st.kind === 'view' && la > 0) {
-        g.font = `600 ${mobile ? 10 : 11}px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-        g.shadowColor = '#000'; g.shadowBlur = 5;
+        g.font = `400 ${mobile ? 10 : 10.5}px ${SERIF}`; track(g, true); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+        g.shadowColor = '#fff'; g.shadowBlur = 6;   // a white halo keeps a label readable over entities
         // labels stay inside the frame and never overprint each other (short names when space is tight)
         const drawn = [];
-        const label = (t, x0, y0, short) => {
-          const at = (t) => { const w = g.measureText(t).width; return [Math.min(fx + fw - w / 2 - 6, Math.max(fx + w / 2 + 6, x0)), Math.min(fy + fh - 6, Math.max(fy + 15, y0)), w]; };
+        const label = (t, x0, y0, short, above = false) => {   // above: on the paper over the frame, not held inside it
+          const at = (t) => { const w = g.measureText(t).width; return [Math.min(fx + fw - w / 2 - 6, Math.max(fx + w / 2 + 6, x0)), above ? Math.max(12, y0) : Math.min(fy + fh - 6, Math.max(fy + 15, y0)), w]; };
           const hits = ([x, y, w]) => drawn.some((d) => Math.abs(d[0] - x) < (d[1] + w) / 2 + 6 && Math.abs(d[2] - y) < 12);
           let p = at(t);
           if (hits(p) && short) { t = short; p = at(t); }
           if (hits(p)) return;
-          drawn.push([p[0], p[2], p[1]]); g.fillStyle = `rgba(243,239,230,${la})`; g.fillText(t, p[0], p[1]);
+          drawn.push([p[0], p[2], p[1]]); g.fillStyle = `rgba(26,25,23,${la})`; g.fillText(t, p[0], p[1]);
         };
         if (st.name === 'world') for (const [n, x, y] of meta.builds) label(n.toUpperCase(), X(x), Y(y));
         if (st.name === 'v3') {
-          const V3 = meta.V3; g.strokeStyle = `rgba(243,239,230,${.22 * la})`; g.lineWidth = 1;
-          for (const b of meta.bounds) { g.beginPath(); g.moveTo(X(b), Y(V3[1]) + 16); g.lineTo(X(b), Y(V3[1] + V3[3])); g.stroke(); }
+          const V3 = meta.V3; g.strokeStyle = `rgba(26,25,23,${.14 * la})`; g.lineWidth = 1;
+          for (const b of meta.bounds) { g.beginPath(); g.moveTo(X(b), Y(V3[1])); g.lineTo(X(b), Y(V3[1] + V3[3])); g.stroke(); }
+          // the region names sit above the build, clear of its entities: drawn outside the frame's clip
+          g.restore(); g.save(); g.font = `400 ${mobile ? 10 : 10.5}px ${SERIF}`; track(g, true); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
           // the layers first, then the ends, which get short names if they would touch a layer label
           const regs = [...meta.regions.filter(([n]) => /^L\d/.test(n)), ...meta.regions.filter(([n]) => !/^L\d/.test(n))];
-          for (const [n, x] of regs) label(n.toUpperCase(), X(x), Y(V3[1]) + 13, { Embed: 'E', Head: 'H' }[n] || null);
+          for (const [n, x] of regs) label(n.toUpperCase(), X(x), Y(V3[1]) - 3, { Embed: 'E', Head: 'H' }[n] || null, true);
         }
-        g.shadowBlur = 0;
+        g.shadowBlur = 0; track(g, false);
       }
-      // the parts: boxes and numbered tags on the picture
+      // the parts: their outlines drop in one after another with numbered tags, then everything outside them
+      // washes toward white, so the parts are what is left to look at
       if (st.ann.length && la > 0) {
+        const all = lt == null ? la : 1, wash = (lt == null ? la : ease(clamp01((lt - .5) / .5))) * WASH;
+        if (wash > 0) {
+          g.save();
+          for (const n of st.ann) {   // clip to the frame minus each part in turn: what remains is outside all of them
+            const [bx, by, bw, bh] = n.box, x0 = X(bx), y0 = Y(by);
+            g.beginPath(); g.rect(fx, fy, fw, fh); g.roundRect ? g.roundRect(x0, y0, bw * k, bh * k, 3) : g.rect(x0, y0, bw * k, bh * k); g.clip('evenodd');
+          }
+          if ('filter' in g) {   // a touch of blur on what is washed out: the canvas redrawn onto itself through the clip
+            g.setTransform(1, 0, 0, 1, 0, 0); g.filter = `blur(${(BLUR * wash / WASH * dpr).toFixed(2)}px)`; g.drawImage(g.canvas, 0, 0);
+            g.filter = 'none'; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          g.fillStyle = `rgba(255,255,255,${wash})`; g.fillRect(fx, fy, fw, fh); g.restore();
+        }
         const placed = [], ins = (x, y) => [Math.min(fx + fw - 11, Math.max(fx + 11, x)), Math.min(fy + fh - 11, Math.max(fy + 11, y))];
         st.ann.forEach((n, j) => {
-          const [bx, by, bw, bh] = n.box, x0 = X(bx), y0 = Y(by), x1 = X(bx + bw), y1 = Y(by + bh); g.globalAlpha = la;
-          g.strokeStyle = n.c; g.lineWidth = 2; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+          const s = arrive(j, st.ann.length, lt), dy = -(1 - easeOut(s)) * DROP;
+          const [bx, by, bw, bh] = n.box, x0 = X(bx), y0 = Y(by), x1 = X(bx + bw), y1 = Y(by + bh);
           // try the box's corners and edge midpoints; take the first spot at least 24 px from every tag already placed
           const cand = [[x0, y0], [x1, y0], [x0, y1], [x1, y1], [(x0 + x1) / 2, y0], [(x0 + x1) / 2, y1], [x0, (y0 + y1) / 2], [x1, (y0 + y1) / 2]].map(([x, y]) => ins(x, y));
           const free = (p) => placed.every((q) => Math.hypot(p[0] - q[0], p[1] - q[1]) >= 24);
           let at = cand.find(free);
           if (!at) { at = cand[0]; for (let d = 24; d < 200 && !free(at); d += 12) at = ins(cand[0][0] + d, cand[0][1]); }
-          placed.push(at); tag(g, at[0], at[1], j + 1, n.c);
+          placed.push(at);
+          if (s <= 0) return;
+          // a thin outline in the part's colour, on a white one that lifts it off the entities
+          g.globalAlpha = all * clamp01(s * 1.6);
+          g.beginPath(); g.roundRect ? g.roundRect(x0, y0 + dy, x1 - x0, y1 - y0, 3) : g.rect(x0, y0 + dy, x1 - x0, y1 - y0);
+          g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = n.col; g.lineWidth = 1.5; g.stroke();
+          tag(g, at[0], at[1] + dy, j + 1, n.col);
           g.globalAlpha = 1;
         });
       }
-      g.restore();
-      // the legend: under the card, or on a band at the bottom of a full-bleed view
-      if (st.ann.length && la > 0) {
-        const rows = st.ann.slice(0, mobile ? 4 : 6), lh = mobile ? 16 : 20, fs = mobile ? 10.5 : 12;
-        const ly0 = L.card ? fy + fh + 14 : H - rows.length * lh - 14;
-        if (!L.card) { g.fillStyle = `rgba(20,19,17,${.82 * la})`; g.beginPath(); g.roundRect ? g.roundRect(8, ly0 - 10, W - 16, rows.length * lh + 14, 8) : g.rect(8, ly0 - 10, W - 16, rows.length * lh + 14); g.fill(); }
-        rows.forEach((n, j) => {
-          const y = ly0 + j * lh + lh / 2; g.globalAlpha = la;
-          tag(g, 24, y - 1, j + 1, n.c);
-          g.font = `600 ${fs}px ${MONO}`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillStyle = L.card ? (n.tc || C.ink) : n.c;
-          g.fillText(n.k, 40, y); const kw = g.measureText(n.k).width;
-          g.font = `${fs}px ${MONO}`; g.fillStyle = L.card ? C.ink2 : '#efe9da';
-          let t = n.t.replace('_i', 'ᵢ'); const max = W - 56 - kw; while (t.length > 4 && g.measureText(t).width > max) t = t.slice(0, -2) + '…';
-          g.fillText(t, 50 + kw, y); g.globalAlpha = 1;
+      };
+      const legend = (st, card, la, lt) => {
+        if (!st.ann.length || st.nokey || la <= 0) return;   // (nokey: the caption beside the picture is the key)
+        const all = lt == null ? la : 1, base = lt == null ? la : ease(clamp01(lt / .25));
+        const key = keyLayout(st.ann, W, mobile), y0 = card ? fy + fh + 18 : H - (mobile ? 8 : 14) - key.h;
+        if (!card) {   // a full-bleed picture melts into the page above the key, which then sits on clean paper
+          const g0 = y0 - KEY.fade, g1 = y0 - 16, gr = g.createLinearGradient(0, g0, 0, g1);
+          gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.6, `rgba(255,255,255,${.8 * base})`); gr.addColorStop(1, `rgba(255,255,255,${base})`);
+          g.fillStyle = gr; g.fillRect(0, g0, W, g1 - g0); g.fillStyle = `rgba(255,255,255,${base})`; g.fillRect(0, g1, W, H - g1);
+        }
+        let x = (W - key.w) / 2;
+        const xs = key.cw.map((w) => { const v = x; x += w + KEY.gap; return v; });
+        g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+        st.ann.slice(0, 6).forEach((n, j) => {
+          const s = arrive(j, st.ann.length, lt); if (s <= 0) return; g.globalAlpha = all * clamp01(s * 1.6);
+          const ix = xs[j % key.cols], iy = y0 + ((j / key.cols) | 0) * KEY.pitch, tx = ix + KEY.tag + 9;
+          tag(g, ix + KEY.tag / 2, iy + KEY.tag / 2, j + 1, n.col, false);
+          g.font = KEY.capF; track(g, true); g.fillStyle = P.ink; g.fillText(n.k.toUpperCase(), tx, iy + 12);
+          g.font = KEY.txtF; track(g, false); g.fillStyle = P.ink2;
+          let t = sub(n.t); const max = Math.max(40, W - tx - (mobile ? 14 : 24)); while (t.length > 4 && g.measureText(t).width > max) t = t.slice(0, -2) + '…';
+          g.fillText(t, tx, iy + 31);
         });
-      }
-      if (fade > 0) { g.fillStyle = `rgba(244,243,239,${fade})`; g.fillRect(0, 0, W, H); }
+        g.restore();
+      };
+      if (going) onMap(...going);
+      onMap(...here);
+      g.restore();
+      if (going) legend(...going);
+      legend(...here);
+      if (fade > 0) { g.fillStyle = `rgba(255,255,255,${fade})`; g.fillRect(0, 0, W, H); }
       lastS = S;
     },
   };
   return mod;
 }
-function tag(g, x, y, i, c) {
-  g.save(); g.fillStyle = c; g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  g.fillStyle = '#141311'; g.font = `600 10.5px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i), x, y + .5); g.restore();
+// a numbered square in the part's colour; on the picture it gets a white ring, so it stands clear of the entities
+function tag(g, x, y, i, c, ring = true) {
+  const s = KEY.tag;
+  g.save(); g.beginPath(); g.roundRect ? g.roundRect(x - s / 2, y - s / 2, s, s, 2.5) : g.rect(x - s / 2, y - s / 2, s, s);
+  if (ring) { g.strokeStyle = '#ffffff'; g.lineWidth = 3; g.stroke(); }
+  g.fillStyle = c; g.fill(); track(g, false);
+  g.fillStyle = '#ffffff'; g.font = `400 11px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(String(i), x, y + 3.8); g.restore();
 }

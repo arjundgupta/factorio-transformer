@@ -3,13 +3,14 @@
 // follows the wave; a minimap shows all of v3, and a timeline shows the tick, each layer's KV write and the commit.
 import { createWorld } from '../world.mjs';
 import { loadLayout } from '../layout.mjs';
-import { MONO, clamp01, lerp } from '../kit.mjs';
+import { MONO, clamp01 } from '../kit.mjs';
 
 const PERIOD = 287, FLASH = 10, SPX = 2;
 const GROUP = {   // role -> [colour, legend]
-  input: [[235, 228, 210], 'input'], norm: [[255, 122, 200], 'RMSNorm'], qkv: [[255, 84, 84], 'q, k, v'],
-  mem: [[255, 244, 170], 'KV write'], score: [[255, 160, 40], 'scores'], exp: [[90, 160, 255], 'softmax'],
-  wval: [[178, 132, 255], 'weighted v'], mlp: [[80, 222, 222], 'MLP'], head: [[110, 235, 120], 'head'], screen: [[255, 255, 255], 'screen'],
+  // on the white page: deep enough to read over the faded (cut-out) build
+  input: [[150, 140, 120], 'input'], norm: [[214, 51, 132], 'RMSNorm'], qkv: [[224, 49, 49], 'q, k, v'],
+  mem: [[214, 160, 0], 'KV write'], score: [[240, 120, 0], 'scores'], exp: [[28, 110, 220], 'softmax'],
+  wval: [[130, 80, 220], 'weighted v'], mlp: [[12, 150, 150], 'MLP'], head: [[43, 150, 70], 'head'], screen: [[40, 40, 40], 'screen'],
 };
 const ROLE = {
   keyboard: 'input', controller: 'input', detok: 'input', emb: 'input', norm: 'norm',
@@ -55,19 +56,19 @@ async function load() {
 
 function paint(i, I) {
   const c = GROUP[Object.keys(GROUP)[LAY.grp[i]]][0];
-  sctx.fillStyle = `rgb(${c[0] * I | 0},${c[1] * I | 0},${c[2] * I | 0})`;
+  sctx.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${I})`;
   sctx.fillRect((LAY.x[i] - LAY.w[i] / 2 - V3[0]) * SPX + .5, (LAY.y[i] - LAY.h[i] / 2 - V3[1]) * SPX + .5, LAY.w[i] * SPX - 1, LAY.h[i] * SPX - 1);
 }
 function settleTo(T) {   // the held glow of everything that has settled by tick T
   if (T === drawn) return;
-  if (T < drawn || drawn < 0) { sctx.fillStyle = '#000'; sctx.fillRect(0, 0, state.width, state.height); drawn = -1; }
+  if (T < drawn || drawn < 0) { sctx.clearRect(0, 0, state.width, state.height); drawn = -1; }
   for (let t = drawn + 1; t <= T; t++) for (const i of LAY.byTick[t]) paint(i, .62);
   drawn = T;
 }
 
 export default {
-  world: true, dark: true, live: false,
-  steps: [{ t: 'one step: 287 ticks', c: 'paper' }],
+  world: true, live: false,
+  steps: [{ t: 'one step: 287 ticks', c: 'ink' }],
   init(env) {
     kick = env.kick; world = createWorld(env.kick); V3 = env.data.V3;
     state = document.createElement('canvas'); state.width = Math.ceil(V3[2] * SPX); state.height = Math.ceil(V3[3] * SPX);
@@ -76,7 +77,7 @@ export default {
   },
   draw(g, S) {
     const { W, H, dpr } = S;
-    g.fillStyle = '#141311'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
     const T = Math.min(PERIOD - 1, Math.floor(clamp01((S.p - .03) / .92) * PERIOD));
     // the legend wraps onto as many lines as the width needs (phones); the footer grows to fit
     g.font = `10px ${MONO}`; const lines = [[]]; { let lx = 16; for (const [key, [c, nm]] of Object.entries(GROUP)) { if (key === 'input') continue; const w = g.measureText(nm).width + 22; if (lx + w > W - 10 && lines[lines.length - 1].length) { lines.push([]); lx = 16; } lines[lines.length - 1].push([c, nm, lx]); lx += w; } }
@@ -88,7 +89,7 @@ export default {
     g.save(); g.beginPath(); g.rect(0, mainY, W, mainH); g.clip();
     g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (mainY + mainH / 2 - cy * k));
     world.draw(g, cx, cy, k, W, mainH, dpr);
-    g.fillStyle = 'rgba(10,9,8,.5)'; g.fillRect(V3[0] - 400, V3[1] - 300, V3[2] + 800, V3[3] + 600);
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.fillRect(V3[0] - 400, V3[1] - 300, V3[2] + 800, V3[3] + 600);   // fade the build: the activity reads on top
     if (LAY) {
       settleTo(T);
       // close up, every combinator is its own tile: settled ones hold their colour, the ones settling now flash
@@ -97,7 +98,7 @@ export default {
         const t = LAY.t[i]; if (t > T || LAY.grp[i] < 0) continue;
         const x = LAY.x[i], y = LAY.y[i]; if (x < x0 || x > x1 || y < y0 || y > y1) continue;
         const c = GROUP[keys[LAY.grp[i]]][0], f = T - t < FLASH ? 1 - (T - t) / FLASH : 0;
-        g.fillStyle = `rgba(${Math.min(255, c[0] + 60 * f) | 0},${Math.min(255, c[1] + 60 * f) | 0},${Math.min(255, c[2] + 60 * f) | 0},${.5 + .5 * f})`;
+        g.fillStyle = `rgba(${Math.max(0, c[0] - 50 * f) | 0},${Math.max(0, c[1] - 50 * f) | 0},${Math.max(0, c[2] - 50 * f) | 0},${.5 + .5 * f})`;   // settling now: darker
         const w = LAY.w[i], h = LAY.h[i];
         g.fillRect(x - w / 2 + .12, y - h / 2 + .12, w - .24, h - .24);
       }
@@ -109,31 +110,31 @@ export default {
     g.save(); g.beginPath(); g.rect(16, my, W - 32, mh); g.clip();
     g.setTransform(dpr * mk, 0, 0, dpr * mk, dpr * (16 - V3[0] * mk), dpr * (my - V3[1] * mk));
     world.draw(g, V3[0] + V3[2] / 2, V3[1] + V3[3] / 2, mk, W - 32, mh, dpr);
-    g.fillStyle = 'rgba(10,9,8,.5)'; g.fillRect(V3[0], V3[1], V3[2], V3[3]);
-    if (LAY) { g.globalCompositeOperation = 'lighter'; g.drawImage(state, V3[0], V3[1], V3[2], V3[3]); g.globalCompositeOperation = 'source-over'; }
-    g.strokeStyle = 'rgba(242,201,76,.95)'; g.lineWidth = 1.5 / mk; g.strokeRect(cx - vw / 2, cy - vh / 2, vw, vh);
+    g.fillStyle = 'rgba(255,255,255,.62)'; g.fillRect(V3[0], V3[1], V3[2], V3[3]);
+    if (LAY) g.drawImage(state, V3[0], V3[1], V3[2], V3[3]);
+    g.strokeStyle = 'rgba(26,25,23,.85)'; g.lineWidth = 1.5 / mk; g.strokeRect(cx - vw / 2, cy - vh / 2, vw, vh);
     g.restore();
     // timeline
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const tx0 = 16, tx1 = W - 16, ty = H - 52, X = (t) => tx0 + (tx1 - tx0) * t / (PERIOD - 1);
-    g.fillStyle = 'rgba(239,233,218,.14)'; g.fillRect(tx0, ty, tx1 - tx0, 4);
-    g.fillStyle = 'rgba(239,233,218,.75)'; g.fillRect(tx0, ty, X(T) - tx0, 4);
+    g.fillStyle = 'rgba(26,25,23,.1)'; g.fillRect(tx0, ty, tx1 - tx0, 4);
+    g.fillStyle = 'rgba(26,25,23,.7)'; g.fillRect(tx0, ty, X(T) - tx0, 4);
     g.font = `10px ${MONO}`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     if (LAY) Object.entries(LAY.meta.t_kv).forEach(([l, t]) => {
-      const on = T >= t; g.fillStyle = on ? 'rgb(255,222,140)' : 'rgba(239,233,218,.35)'; g.fillRect(X(t) - 1, ty - 7, 2, 18);
+      const on = T >= t; g.fillStyle = on ? 'rgb(192,127,18)' : 'rgba(26,25,23,.3)'; g.fillRect(X(t) - 1, ty - 7, 2, 18);
       g.fillText(`L${+l + 1}`, X(t), ty - 11);
     });
-    g.fillStyle = T >= PERIOD - 1 ? '#fff' : 'rgba(239,233,218,.35)'; g.fillRect(X(PERIOD - 1) - 1, ty - 7, 2, 18);
+    g.fillStyle = T >= PERIOD - 1 ? '#1a1917' : 'rgba(26,25,23,.3)'; g.fillRect(X(PERIOD - 1) - 1, ty - 7, 2, 18);
     g.textAlign = 'right'; g.fillText('commit', X(PERIOD - 1), ty - 11);
     // readout
     const [ph, lay] = LAY ? LAY.phase[T] : ['input', -1];
-    g.font = `600 13px ${MONO}`; g.fillStyle = '#efe9da'; g.textAlign = 'left';
+    g.font = `600 13px ${MONO}`; g.fillStyle = '#1a1917'; g.textAlign = 'left';
     g.fillText(`tick ${String(T).padStart(3, ' ')} / ${PERIOD}`, tx0, H - 18);
-    g.font = `12px ${MONO}`; g.fillStyle = GROUP[ph] ? `rgb(${GROUP[ph][0].join(',')})` : '#efe9da'; g.textAlign = 'right';
+    g.font = `12px ${MONO}`; g.fillStyle = GROUP[ph] ? `rgb(${GROUP[ph][0].join(',')})` : '#1a1917'; g.textAlign = 'right';
     g.fillText(`${lay >= 0 ? `layer ${lay + 1} · ` : ''}${PHASE[ph]}`, tx1, H - 18);
     // legend
     g.font = `10px ${MONO}`; g.textAlign = 'left';
     lines.forEach((line, li) => { const ly = mainY + mainH + 20 + li * 14; for (const [c, nm, lx] of line) {
-      g.fillStyle = `rgb(${c.join(',')})`; g.fillRect(lx, ly - 7, 7, 7); g.fillStyle = 'rgba(239,233,218,.8)'; g.fillText(nm, lx + 11, ly); } });
+      g.fillStyle = `rgb(${c.join(',')})`; g.fillRect(lx, ly - 7, 7, 7); g.fillStyle = 'rgba(26,25,23,.75)'; g.fillText(nm, lx + 11, ly); } });
   },
 };

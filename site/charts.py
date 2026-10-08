@@ -31,16 +31,20 @@ def wrap(text, n):
             cur = f"{cur} {word}" if cur else word
     return lines + [cur] if cur else lines
 
+# The diagrams' language: one serif, ember for the subject, blue for its counterpart, grey for the rest; no boxes and no
+# arrows (a note is a ringed point and a word beside it). The page's own CSS restyles the inline copies the same way and
+# adds the drawing-in when a chart scrolls into view.
+SERIES = {"s1": "#c2501d", "s2": "#2b5b98", "s3": "#c2501d", "s4": "#2b5b98", "s5": "#8a8a8a", "s6": "#8a8a8a"}
 STYLE = """
 <style>
- .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
- .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
- .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
- .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
- .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
- .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
- .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
- text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+ .bg{fill:#ffffff} .t1{fill:#141414} .t2{fill:#4a4a4a} .mu{fill:#8a8a8a}
+ .grid{stroke:#efefef;stroke-width:1} .base{stroke:#c4c4c4;stroke-width:1}
+ .s1{fill:#c2501d;stroke:#c2501d} .s2{fill:#2b5b98;stroke:#2b5b98} .s3{fill:#c2501d;stroke:#c2501d}
+ .s4{fill:#2b5b98;stroke:#2b5b98} .s5{fill:#8a8a8a;stroke:#8a8a8a} .s6{fill:#8a8a8a;stroke:#8a8a8a}
+ .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .lg{stroke-width:2;stroke-linecap:round} .ring{stroke:#ffffff;stroke-width:1.5}
+ .note{stroke:#c4c4c4;stroke-width:1;fill:none} .hl{fill:#ffffff;stroke:#c2501d;stroke-width:2} .nt{fill:#c2501d}
+ text{font-family:"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+ .ax{letter-spacing:.08em}
 </style>"""
 
 
@@ -88,12 +92,12 @@ class Chart:
             self.parts = [f'<rect class="bg" width="{w}" height="{h}"/>']
             self.parts += [f'<text class="t1 ttl" x="0" y="{24 + 22 * i}" font-size="17.5">{esc(t)}</text>' for i, t in enumerate(tl)]
             y0 = 24 + 22 * (len(tl) - 1) + 21
-            self.parts += [f'<text class="t2 ttl" x="0" y="{y0 + 18 * i}" font-size="13" font-style="italic">{esc(t)}</text>' for i, t in enumerate(sl)]
+            self.parts += [f'<text class="t2 ttl" x="0" y="{y0 + 18 * i}" font-size="13">{esc(t)}</text>' for i, t in enumerate(sl)]
         else:
             self.parts = [f'<rect class="bg" width="{w}" height="{h}"/>',
                           f'<text class="t1 ttl" x="0" y="26" font-size="19">{esc(title)}</text>']
             if sub:
-                self.parts.append(f'<text class="t2 ttl" x="0" y="48" font-size="13.5" font-style="italic">{esc(sub)}</text>')
+                self.parts.append(f'<text class="t2 ttl" x="0" y="48" font-size="13.5">{esc(sub)}</text>')
         self.w, self.h, self.ml, self.mr, self.mt, self.mb = w, h, ml, mr, mt, mb
         self.pw, self.ph = w - ml - mr, h - mt - mb
 
@@ -128,53 +132,53 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
     yt = [10 ** k for k in range(math.ceil(Y0), math.floor(Y1) + 1)] if ylog else nice_ticks(y0, y1)
     for t in yt:
         c.add(f'<line class="grid" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{py(t):.1f}" y2="{py(t):.1f}"/>')
-        c.add(f'<text class="mu" x="{c.ml - 8}" y="{py(t) + 4:.1f}" font-size="10.5" text-anchor="end">{esc(yfmt(t))}</text>')
+        c.add(f'<text class="mu" x="{c.ml - 9}" y="{py(t) + 4:.1f}" font-size="12" text-anchor="end">{esc(yfmt(t))}</text>')
     xt = [x for x in sorted(set(xs))] if xlog else nice_ticks(x0, x1, 4 if NARROW else 6)
     if NARROW and xlog and len(xt) > 5:
         xt = xt[::2]
     for t in xt:
-        c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 18}" font-size="10.5" text-anchor="middle">{esc(xfmt(t))}</text>')
+        c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 19}" font-size="12" text-anchor="middle">{esc(xfmt(t))}</text>')
     c.add(f'<line class="base" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{c.mt + c.ph}" y2="{c.mt + c.ph}"/>')
-    c.add(f'<text class="mu" x="{c.ml + c.pw}" y="{c.h - 8}" font-size="10" text-anchor="end">{esc(xlab.upper())}</text>')
-    c.add(f'<text class="mu" x="{c.ml}" y="{c.mt - 10}" font-size="10">{esc(ylab.upper())}</text>')
-    def notebox(x, y, text):
-        tw = 6.9 * len(text) + 14
-        c.add(f'<rect class="notebox" x="{x:.1f}" y="{y - 13:.1f}" width="{tw:.1f}" height="19" rx="2"/>'
-              f'<text class="t2" x="{x + 7:.1f}" y="{y + 0.5:.1f}" font-size="10.5">{esc(text)}</text>')
-        return tw
+    c.add(f'<text class="mu ax" x="{c.ml + c.pw}" y="{c.h - 8}" font-size="10.5" text-anchor="end">{esc(xlab.upper())}</text>')
+    c.add(f'<text class="mu ax" x="{c.ml}" y="{c.mt - 12}" font-size="10.5">{esc(ylab.upper())}</text>')
+    marks = []   # the ringed points and their words, drawn over the lines
     for note in notes:
         xv, text = note[0], note[1]
         mode = note[2] if len(note) > 2 else "line"
-        if mode == "line":
-            c.add(f'<line class="note" stroke-dasharray="2 3" x1="{px(xv):.1f}" x2="{px(xv):.1f}" y1="{c.mt + 22}" y2="{c.mt + c.ph}"/>')
-            notebox(px(xv) - (6.9 * len(text) + 14) / 2, c.mt + 12, text)
+        if mode == "line":   # a moment on the x axis: a dashed hairline with its name at the top
+            c.add(f'<line class="note" stroke-dasharray="2 3" x1="{px(xv):.1f}" x2="{px(xv):.1f}" y1="{c.mt + 20}" y2="{c.mt + c.ph}"/>')
+            c.add(f'<text class="mu ax" x="{px(xv):.1f}" y="{c.mt + 12}" font-size="10.5" text-anchor="middle">{esc(text.upper())}</text>')
             continue
+        # one point of the first series: a ring on it and the word beside it, on the side the line does not go
         pts0 = series[0][2]
-        xp, yp = min(pts0, key=lambda q: abs(q[0] - xv))
-        X, Yp = px(xp), py(yp)
-        tw = 6.9 * len(text) + 14
-        dx = 46 if X + 46 + tw < c.w - c.mr else -46 - tw
-        bx, by = X + dx, (Yp - 46 if Yp - 46 > c.mt + 16 else Yp + 52)
-        ax = bx if dx > 0 else bx + tw
-        ay = by - 3
-        c.add(f'<path class="note" d="M{ax:.1f},{ay:.1f} Q{X + (ax - X) * 0.15:.1f},{ay:.1f} {X:.1f},{Yp:.1f}"/>'
-              f'<circle class="t1" cx="{X:.1f}" cy="{Yp:.1f}" r="2.5"/>')
-        notebox(bx, by, text)
-    for label, cls, pts in series:
+        i0 = min(range(len(pts0)), key=lambda q: abs(pts0[q][0] - xv))
+        X, Yp = px(pts0[i0][0]), py(pts0[i0][1])
+        rising = i0 + 1 < len(pts0) and py(pts0[i0 + 1][1]) < Yp - 4
+        tx, anchor = (X - 11, "end") if rising or X + 12 + 6.2 * len(text) > c.w - c.mr else (X + 12, "start")
+        marks.append(f'<circle class="hl" cx="{X:.1f}" cy="{Yp:.1f}" r="5"/>'
+                     f'<text class="nt" x="{tx:.1f}" y="{Yp - 13:.1f}" font-size="13.5" text-anchor="{anchor}">{esc(text)}</text>')
+    for k, (label, cls, pts) in enumerate(series):
         d = " ".join(f"{'M' if i == 0 else 'L'}{px(x):.1f},{py(y):.1f}" for i, (x, y) in enumerate(pts))
-        c.add(f'<path class="ln {cls}" d="{d}"/>')
+        if len(series) == 1:   # a lone series stands on a soft fill of its own colour
+            gid = f"g-{name}{'-n' if NARROW else ''}"
+            c.add(f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{SERIES[cls]}" stop-opacity=".2"/>'
+                  f'<stop offset="1" stop-color="{SERIES[cls]}" stop-opacity="0"/></linearGradient></defs>'
+                  f'<path class="area" fill="url(#{gid})" d="{d} L{px(pts[-1][0]):.1f},{c.mt + c.ph} L{px(pts[0][0]):.1f},{c.mt + c.ph} Z"/>')
+        c.add(f'<path class="ln {cls}" pathLength="1" d="{d}"/>')
         dense = len(pts) > 40
-        for x, y in pts:
-            vis = f'class="{cls} ring" r="3"' if not dense else 'fill="transparent" r="5"'
+        for i, (x, y) in enumerate(pts):
+            vis = f'class="{cls} ring pt" r="3.5" style="--i:{i}"' if not dense else 'fill="transparent" r="5"'
             c.add(f'<circle {vis} cx="{px(x):.1f}" cy="{py(y):.1f}" '
                   f'data-tip="{esc(label)}|{esc(xlab)} {esc(xfmt(x))}|{esc(yfmt(y))}"/>')
+    for m in marks:
+        c.add(m)
     if legend and len(series) > 1:
         x = c.w - c.mr
         for label, cls, _ in reversed(series):
-            tw = 6.9 * len(label) + 30
+            tw = 6.4 * len(label) + 34
             x -= tw
-            c.add(f'<line class="{cls} ln" x1="{x}" x2="{x + 14}" y1="{c.mt - 30}" y2="{c.mt - 30}"/>'
-                  f'<text class="t2" x="{x + 19}" y="{c.mt - 26.5}" font-size="10.5">{esc(label)}</text>')
+            c.add(f'<line class="{cls} lg" x1="{x}" x2="{x + 16}" y1="{c.mt - 30}" y2="{c.mt - 30}"/>'
+                  f'<text class="t2" x="{x + 22}" y="{c.mt - 26}" font-size="12.5">{esc(label)}</text>')
     return c.svg(name, title)
 
 
@@ -196,17 +200,17 @@ def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=2
         lines = wrap(label, int((ml - 10) / 6.8)) if NARROW else [label]
         for j, t in enumerate(lines):
             ty = y + row_h / 2 + 4 + (j - (len(lines) - 1) / 2) * 12
-            c.add(f'<text class="t2" x="{ml - 10}" y="{ty:.1f}" font-size="11" text-anchor="end">{esc(t)}</text>')
-        c.add(f'<rect class="{k}" x="{ml}" y="{y + 7}" width="{bw:.1f}" height="{row_h - 14}" '
+            c.add(f'<text class="t2" x="{ml - 12}" y="{ty:.1f}" font-size="13" text-anchor="end">{esc(t)}</text>')
+        c.add(f'<rect class="{k}" x="{ml}" y="{y + 6}" width="{bw:.1f}" height="{row_h - 12}" rx="2" style="--i:{i}" '
               f'data-tip="{esc(label)}||{esc(vfmt(v))}"/>')
-        c.add(f'<text class="t1" x="{ml + bw + 8:.1f}" y="{y + row_h / 2 + 4}" font-size="11">{esc(vfmt(v))}</text>')
+        c.add(f'<text class="t1 val" x="{ml + bw + 8:.1f}" y="{y + row_h / 2 + 4.5}" font-size="13" style="--i:{i}">{esc(vfmt(v))}</text>')
     c.add(f'<line class="base" x1="{ml}" x2="{ml}" y1="{c.mt}" y2="{c.mt + row_h * len(rows)}"/>')
     if legend:
         x = c.w - c.mr + 60
         for label, k in reversed(legend):
-            x -= 6.9 * len(label) + 30
-            c.add(f'<rect class="{k}" x="{x}" y="{c.mt - 18}" width="10" height="10"/>'
-                  f'<text class="t2" x="{x + 15}" y="{c.mt - 9}" font-size="10.5">{esc(label)}</text>')
+            x -= 6.4 * len(label) + 34
+            c.add(f'<rect class="{k} lgb" x="{x}" y="{c.mt - 19}" width="10" height="10" rx="2"/>'
+                  f'<text class="t2" x="{x + 16}" y="{c.mt - 9.5}" font-size="12.5">{esc(label)}</text>')
     return c.svg(name, title)
 
 

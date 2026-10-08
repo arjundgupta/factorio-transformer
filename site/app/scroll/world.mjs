@@ -2,13 +2,13 @@
 // [cx, cy, w] in world tiles (w = visible width). Same tiles and rules as app/stage.mjs.
 export function createWorld(kick) {
   const tiles = new Map(), sparse = {}; let PYR = null, use = 0;
-  fetch('assets/map/meta.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
+  fetch('assets/white/map/meta.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(p => { PYR = p; for (const [z, list] of Object.entries(p.sparse)) sparse[z] = new Set(list); kick(); }).catch(() => {});
   function tile(z, x, y, load) {
     const key = z + '/' + x + '_' + y; let t = tiles.get(key);
     if (!t) {
       if (!load || (sparse[z] && !sparse[z].has(x + '_' + y))) return null;
-      t = new Image(); t.src = `assets/map/${key}.webp`; t.decode().then(() => { t._ok = 1; kick(); }).catch(() => { t._bad = 1; }); tiles.set(key, t);
+      t = new Image(); t.src = `assets/white/map/${key}.webp`; t.decode().then(() => { t._ok = 1; kick(); }).catch(() => { t._bad = 1; }); tiles.set(key, t);
     }
     t._u = ++use; return t._ok ? t : null;
   }
@@ -22,7 +22,8 @@ export function createWorld(kick) {
     if (!PYR) return;
     const T = PYR.tile, z = Math.max(0, Math.min(PYR.top, Math.round(PYR.top - Math.log2(PYR.pxPerTileTop / (k * dpr)) + .35))), o = .6 / k;
     const base = tile(0, 0, 0, true), s0 = 2 ** PYR.top / PYR.pxPerTileTop;
-    if (base) ctx.drawImage(base, PYR.x0, PYR.y0, base.naturalWidth * s0, base.naturalHeight * s0);
+    // the whole-world tile underneath only when zoomed out: the tiles are transparent, so a blurry copy would show
+    if (base && (z <= 3 || !PYR.alpha)) ctx.drawImage(base, PYR.x0, PYR.y0, base.naturalWidth * s0, base.naturalHeight * s0);
     const [, zi0, zi1, zj0, zj1] = range(z, cx, cy, k, W, H);
     for (let lv = Math.max(1, z - 3); lv <= z; lv++) {
       const [g, i0, i1, j0, j1] = range(lv, cx, cy, k, W, H); if ((i1 - i0 + 1) * (j1 - j0 + 1) > 400) continue; const s = g / T;
@@ -30,7 +31,7 @@ export function createWorld(kick) {
         const im = tile(lv, i, j, lv === z); if (!im) continue;
         if (lv < z) {   // skip a coarse tile once the finest tiles over it have loaded
           const f = 2 ** (z - lv); let full = true;
-          for (let y = Math.max(j * f, zj0); full && y <= Math.min((j + 1) * f - 1, zj1); y++) for (let x = Math.max(i * f, zi0); x <= Math.min((i + 1) * f - 1, zi1); x++) if (!tiles.get(z + '/' + x + '_' + y)?._ok) { full = false; break; }
+          for (let y = Math.max(j * f, zj0); full && y <= Math.min((j + 1) * f - 1, zj1); y++) for (let x = Math.max(i * f, zi0); x <= Math.min((i + 1) * f - 1, zi1); x++) if (!(sparse[z] && !sparse[z].has(x + '_' + y)) && !tiles.get(z + '/' + x + '_' + y)?._ok) { full = false; break; }   // an empty (absent) tile counts as loaded
           if (full) continue;
         }
         ctx.drawImage(im, PYR.x0 + i * g, PYR.y0 + j * g, im.naturalWidth * s + o, im.naturalHeight * s + o);

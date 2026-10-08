@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 254" role="img" aria-label="Parameters per build" class="fgchart">
 <style>
- .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
- .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
- .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
- .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
- .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
- .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
- .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
- text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+ .bg{fill:#ffffff} .t1{fill:#141414} .t2{fill:#4a4a4a} .mu{fill:#8a8a8a}
+ .grid{stroke:#efefef;stroke-width:1} .base{stroke:#c4c4c4;stroke-width:1}
+ .s1{fill:#c2501d;stroke:#c2501d} .s2{fill:#2b5b98;stroke:#2b5b98} .s3{fill:#c2501d;stroke:#c2501d}
+ .s4{fill:#2b5b98;stroke:#2b5b98} .s5{fill:#8a8a8a;stroke:#8a8a8a} .s6{fill:#8a8a8a;stroke:#8a8a8a}
+ .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .lg{stroke-width:2;stroke-linecap:round} .ring{stroke:#ffffff;stroke-width:1.5}
+ .note{stroke:#c4c4c4;stroke-width:1;fill:none} .hl{fill:#ffffff;stroke:#c2501d;stroke-width:2} .nt{fill:#c2501d}
+ text{font-family:"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
+ .ax{letter-spacing:.08em}
 </style>
 <rect class="bg" width="760" height="254"/>
 <text class="t1 ttl" x="0" y="26" font-size="19">Parameters per build</text>
-<text class="t2 ttl" x="0" y="48" font-size="13.5" font-style="italic">Log scale</text>
-<text class="t2" x="110" y="103.0" font-size="11" text-anchor="end">prototype</text>
-<rect class="s4" x="120" y="91" width="44.7" height="16" data-tip="prototype||17.1K"/>
-<text class="t1" x="172.7" y="103.0" font-size="11">17.1K</text>
-<text class="t2" x="110" y="133.0" font-size="11" text-anchor="end">1M · letters</text>
-<rect class="s4" x="120" y="121" width="365.4" height="16" data-tip="1M · letters||814.7K"/>
-<text class="t1" x="493.4" y="133.0" font-size="11">814.7K</text>
-<text class="t2" x="110" y="163.0" font-size="11" text-anchor="end">8.5M · letters</text>
-<rect class="s4" x="120" y="151" width="555.8" height="16" data-tip="8.5M · letters||8.07M"/>
-<text class="t1" x="683.8" y="163.0" font-size="11">8.07M</text>
-<text class="t2" x="110" y="193.0" font-size="11" text-anchor="end">1M · tokens</text>
-<rect class="s4" x="120" y="181" width="382.5" height="16" data-tip="1M · tokens||1M"/>
-<text class="t1" x="510.5" y="193.0" font-size="11">1M</text>
-<text class="t2" x="110" y="223.0" font-size="11" text-anchor="end">8.5M · tokens</text>
-<rect class="s4" x="120" y="211" width="560.0" height="16" data-tip="8.5M · tokens||8.48M"/>
-<text class="t1" x="688.0" y="223.0" font-size="11">8.48M</text>
+<text class="t2 ttl" x="0" y="48" font-size="13.5">Log scale</text>
+<text class="t2" x="108" y="103.0" font-size="13" text-anchor="end">prototype</text>
+<rect class="s4" x="120" y="90" width="44.7" height="18" rx="2" style="--i:0" data-tip="prototype||17.1K"/>
+<text class="t1 val" x="172.7" y="103.5" font-size="13" style="--i:0">17.1K</text>
+<text class="t2" x="108" y="133.0" font-size="13" text-anchor="end">1M · letters</text>
+<rect class="s4" x="120" y="120" width="365.4" height="18" rx="2" style="--i:1" data-tip="1M · letters||814.7K"/>
+<text class="t1 val" x="493.4" y="133.5" font-size="13" style="--i:1">814.7K</text>
+<text class="t2" x="108" y="163.0" font-size="13" text-anchor="end">8.5M · letters</text>
+<rect class="s4" x="120" y="150" width="555.8" height="18" rx="2" style="--i:2" data-tip="8.5M · letters||8.07M"/>
+<text class="t1 val" x="683.8" y="163.5" font-size="13" style="--i:2">8.07M</text>
+<text class="t2" x="108" y="193.0" font-size="13" text-anchor="end">1M · tokens</text>
+<rect class="s4" x="120" y="180" width="382.5" height="18" rx="2" style="--i:3" data-tip="1M · tokens||1M"/>
+<text class="t1 val" x="510.5" y="193.5" font-size="13" style="--i:3">1M</text>
+<text class="t2" x="108" y="223.0" font-size="13" text-anchor="end">8.5M · tokens</text>
+<rect class="s4" x="120" y="210" width="560.0" height="18" rx="2" style="--i:4" data-tip="8.5M · tokens||8.48M"/>
+<text class="t1 val" x="688.0" y="223.5" font-size="13" style="--i:4">8.48M</text>
 <line class="base" x1="120" x2="120" y1="84" y2="234"/>
 </svg>

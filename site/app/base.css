@@ -1,15 +1,26 @@
 /* Base type, charts and widgets (editorial STYLE.md look). The page layout is app/scroll/page.css. */
-:root{color-scheme:light;--page:#f7f4ec;--surface:#fbf9f3;--surface2:#efeadd;--ink:#1a1917;--ink2:#4a4741;--muted:#7d786d;
---grid:#e6e1d4;--base:#bdb6a6;--ring:rgba(26,25,23,.16);--accent:#1a1917;--link:#1a1917;
---s1:#1a1917;--s2:#9b9485;--s3:#2f8a57;--s4:#7a4fb0;--s5:#b26f12;--s6:#2f6fb5;--chip0:#ebe4d1;--chip1:#e2e4dc;
---serif:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
+/* Palatino. The regular face ships with the site; italic and bold come from the reader's own Palatino (or a metric
+   clone) where one is installed, otherwise the next family in --serif supplies them. */
+@font-face{font-family:"FG Palatino";font-style:normal;font-weight:400;font-display:swap;
+src:url("../assets/fonts/palatino-roman.woff2") format("woff2"),url("../assets/fonts/palatino-roman.ttf") format("truetype")}
+@font-face{font-family:"FG Palatino";font-style:italic;font-weight:400;
+src:local("Palatino Italic"),local("Palatino-Italic"),local("Palatino Linotype Italic"),local("PalatinoLinotype-Italic"),local("Book Antiqua Italic"),local("P052 Italic"),local("P052-Italic")}
+@font-face{font-family:"FG Palatino";font-style:normal;font-weight:700;
+src:local("Palatino Bold"),local("Palatino-Bold"),local("Palatino Linotype Bold"),local("PalatinoLinotype-Bold"),local("Book Antiqua Bold"),local("P052 Bold"),local("P052-Bold")}
+@font-face{font-family:"FG Palatino";font-style:italic;font-weight:700;
+src:local("Palatino Bold Italic"),local("Palatino-BoldItalic"),local("Palatino Linotype Bold Italic"),local("PalatinoLinotype-BoldItalic"),local("Book Antiqua Bold Italic"),local("P052 Bold Italic"),local("P052-BoldItalic")}
+:root{color-scheme:light;--page:#ffffff;--surface:#ffffff;--surface2:#ffffff;--ink:#1a1917;--ink2:#4a4a4a;--muted:#7a7a7a;
+--grid:#e8e8e8;--base:#bdbdbd;--ring:rgba(26,25,23,.16);--accent:#1a1917;--link:#1a1917;
+--s1:#c2501d;--s2:#2b5b98;--s3:#c2501d;--s4:#2b5b98;--s5:#8a8a8a;--s6:#8a8a8a;--chip0:#e6eefa;--chip1:#e3f1e6;
+--serif:"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif;
 --mono:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:19px/1.62 var(--serif);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:var(--base)}
 a:hover{text-decoration-color:var(--ink)}
 .mono,.kicker{font-family:var(--mono)}
-.pill{background:none;color:var(--ink2);border:1px solid var(--ring);border-radius:999px;padding:3px 11px;font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+/* a choice: a small rounded rectangle, pale until picked, ember when it is the one shown */
+.pill{background:#f3f3f3;color:var(--ink2);border:0;border-radius:3px;min-width:30px;padding:4px 9px;font:13px/18px var(--serif);cursor:pointer;transition:background .15s,color .15s}
 .kicker{color:var(--muted);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase}
 h1{font-family:var(--serif);font-weight:500;font-size:clamp(34px,5vw,58px);line-height:1.06;margin:.3em 0 .4em;letter-spacing:-.015em;max-width:980px}
 .lede{font-size:clamp(19px,2.1vw,22px);color:var(--ink2);max-width:760px;line-height:1.55}
@@ -51,36 +62,51 @@ figure.drawing .lbl{display:block;font:500 10.5px var(--mono);letter-spacing:.14
 figure.vid video{width:100%;display:block;border:1px solid var(--ring);background:#000}
 figure.chart{margin:2.6em 0}
 figure.chart svg{width:100%;height:auto;display:block;overflow:visible}
-.tablebtn{background:none;border:0;color:var(--muted);font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:3px}
+.tablebtn{background:none;border:0;color:var(--muted);font:400 10.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;padding:0}
 .tablebtn:hover{color:var(--ink)}
-.ctable{font-size:13px} .ctable td{font-family:var(--mono);font-size:12px}
-.fgchart .bg{fill:var(--page)} .fgchart .t1{fill:var(--ink)} .fgchart .t2{fill:var(--ink2)} .fgchart .mu{fill:var(--muted)}
-.fgchart .grid{stroke:var(--grid);stroke-width:1} .fgchart .base{stroke:var(--base);stroke-width:1}
+/* charts, in the diagrams' language: one serif, ember for the subject and blue for its counterpart, a ringed point and a
+   word for a note (no boxes, no arrows) */
+.fgchart .bg{fill:var(--page)} .fgchart .t1{fill:#141414} .fgchart .t2{fill:var(--ink2)} .fgchart .mu{fill:#8a8a8a}
+.fgchart .grid{stroke:#efefef;stroke-width:1} .fgchart .base{stroke:#c4c4c4;stroke-width:1}
 .fgchart .s1{fill:var(--s1);stroke:var(--s1)} .fgchart .s2{fill:var(--s2);stroke:var(--s2)} .fgchart .s3{fill:var(--s3);stroke:var(--s3)}
 .fgchart .s4{fill:var(--s4);stroke:var(--s4)} .fgchart .s5{fill:var(--s5);stroke:var(--s5)} .fgchart .s6{fill:var(--s6);stroke:var(--s6)}
-.fgchart .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .fgchart .ring{stroke:var(--page);stroke-width:1.5}
-.fgchart .note{stroke:var(--muted);stroke-width:1;fill:none} .fgchart .notebox{fill:var(--page);stroke:var(--muted);stroke-width:1}
-.fgchart text{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.02em} .fgchart text.ttl{font-family:var(--serif);letter-spacing:0}
+.fgchart .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .fgchart .lg{stroke-width:2;stroke-linecap:round} .fgchart .ring{stroke:var(--page);stroke-width:1.5}
+.fgchart rect[data-tip],.fgchart .lgb{stroke:none}
+.fgchart .note{stroke:#c4c4c4;stroke-width:1;fill:none} .fgchart .hl{fill:#fff;stroke:#c2501d;stroke-width:2} .fgchart .nt{fill:#c2501d}
+.fgchart text{font-family:var(--serif);font-variant-numeric:tabular-nums;letter-spacing:0} .fgchart text.ax{letter-spacing:.08em}
+/* a chart draws itself when it scrolls into view (the page adds .anim, then .in): the line runs left to right, its
+   fill and points follow, bars grow from the axis one after another, and a note arrives last */
+figure.chart.anim .ln{stroke-dasharray:1;stroke-dashoffset:1}
+figure.chart.anim.in .ln{stroke-dashoffset:0;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)}
+figure.chart.anim .area,figure.chart.anim .pt,figure.chart.anim .hl,figure.chart.anim .nt,figure.chart.anim .val,figure.chart.anim image{opacity:0}
+figure.chart.anim.in .area{opacity:1;transition:opacity .9s .7s}
+figure.chart.anim.in .pt{opacity:1;transition:opacity .3s calc(.25s + var(--i,0) * .16s)}
+figure.chart.anim.in .hl,figure.chart.anim.in .nt{opacity:1;transition:opacity .45s 1.35s}
+figure.chart.anim.in image{opacity:1;transition:opacity .5s 1.6s}
+figure.chart.anim rect[data-tip]{transform-box:fill-box;transform-origin:0 50%;transform:scaleX(0)}
+figure.chart.anim.in rect[data-tip]{transform:none;transition:transform .8s cubic-bezier(.2,.7,.2,1) calc(var(--i,0) * .07s)}
+figure.chart.anim.in .val{opacity:1;transition:opacity .4s calc(.45s + var(--i,0) * .07s)}
 .fgchart [data-tip]{cursor:default} .fgchart rect[data-tip]:hover{opacity:.8}
 .fgchart circle[fill="transparent"]:hover{fill:var(--ink)}
-#tip{position:fixed;pointer-events:none;z-index:50;background:var(--page);color:var(--ink);border:1px solid var(--ink2);
-padding:6px 10px;font:12px/1.45 var(--mono);display:none;max-width:300px}
-#tip b{font:500 15px var(--serif);display:block} #tip span{color:var(--ink2)}
-.widget{border-top:1px solid var(--ink);border-bottom:1px solid var(--grid);padding:14px 0 16px;margin:2.2em 0}
-.wh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:12px}
-.wh b{font:500 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase}.wh span{color:var(--muted);font-size:15px;font-style:italic}
-#tokin{width:100%;font:15px var(--mono);letter-spacing:.04em;padding:10px 0;border:0;border-bottom:1px solid var(--ink2);background:transparent;color:var(--ink);text-transform:uppercase;outline:none}
-#tokin:focus{border-bottom-color:var(--ink)}
-.chips{display:flex;flex-wrap:wrap;gap:3px;margin:14px 0 8px;font:14px var(--mono)}
-.chip{padding:2px 5px;white-space:pre;cursor:default;border:1px solid transparent;border-radius:2px}
-.chip.c0{background:var(--chip0)} .chip.c1{background:var(--chip1)}
-.chip.ch{background:transparent;color:var(--ink2);border:1px dashed var(--base)} .chip:hover,.chip.sel{border:1px solid var(--ink)}
-.wstat{font:12px/1.5 var(--mono);color:var(--ink2)} .winfo{font-size:15px;color:var(--muted);margin-top:8px;min-height:1.4em}
-.ctrls{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
-.pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
-.pills .k{font:11px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);width:56px}
-.pill{padding:2px 10px;letter-spacing:.04em}
-.pill:hover{color:var(--ink);border-color:var(--ink2)}
-.pill.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+#tip{position:fixed;pointer-events:none;z-index:50;background:#141414;color:#fff;border-radius:3px;
+padding:7px 11px 8px;font:13px/1.45 var(--serif);display:none;max-width:300px}
+#tip b{font:400 17px var(--serif);display:block} #tip span{color:rgba(255,255,255,.72)}
+/* the two things to play with (tokenizer, attention), in the diagrams' language: no frame, small caps for names,
+   the page's serif, tinted rounded cells, ember for what is picked */
+.widget{padding:6px 0 10px;margin:2.2em 0}
+.wh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:14px}
+.wh b{font:400 10.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}.wh span{color:var(--muted);font-size:15px}
+#tokin{width:100%;box-sizing:border-box;font:17px var(--serif);letter-spacing:.03em;padding:9px 12px;border:0;border-radius:3px;background:#f6f6f6;color:var(--ink);text-transform:uppercase;outline:none;transition:background .15s}
+#tokin:focus{background:#f0f0f0}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 10px;font:15px var(--serif)}
+.chip{padding:3px 7px;white-space:pre;cursor:default;border-radius:2px;box-shadow:inset 0 0 0 1.5px transparent;transition:box-shadow .15s}
+.chip.c0{background:#dfe8f3} .chip.c1{background:#eef3f9}
+.chip.ch{background:#f3f3f3;color:var(--ink2)} .chip:hover,.chip.sel{box-shadow:inset 0 0 0 1.5px #c2501d}
+.wstat{font:14px/1.5 var(--serif);color:var(--ink2)} .winfo{font-size:14px;color:var(--muted);margin-top:8px;min-height:1.4em}
+.ctrls{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.pills{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pills .k{font:400 10.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);width:54px}
+.pill:hover{background:#e8e8e8;color:var(--ink)}
+.pill.on{background:#c2501d;color:#fff}
 .attwrap{overflow:auto} #attc{display:block;max-width:100%}
 footer{max-width:1180px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font:11.5px/1.6 var(--mono);letter-spacing:.02em;border-top:1px solid var(--grid)}
