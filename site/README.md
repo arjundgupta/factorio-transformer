@@ -3,6 +3,7 @@
 | File | What |
 |---|---|
 | `index.html` | the web page (built by `build_inline.py`; don't edit by hand): the inline edition, one reading column with a figure under each paragraph and pinned stages for the stretches in the game |
+| `side.html` | the side-by-side edition (built by `build_side.py`; don't edit by hand): the same article and page code as `index.html`, laid out in rows, the words on the left and their picture on the right (`app/side/side.css`) |
 | `scroll.html` | the earlier scroll edition (built by `build_site.py`; don't edit by hand): scroll scenes, see Layout |
 | `factoriogpt.md` | the article: sections (`## N.`) of scenes (`### Heading` + `<!-- scene: … -->` + short text). Also published as a plain Markdown post; its images, tables and videos are for that edition (the page shows the scenes' visuals instead) |
 | `build_site.py` | builds `index.html` from the scenes, `assets/app/meta.json` (screenshots, views, world steps), phone copies of the images, hashed code URLs; runs `scenes_export.mjs` |
@@ -37,6 +38,7 @@ PYTHONPATH=. .venv/bin/python site/drawings/export_data.py   # real numbers for 
 .venv/bin/python site/machine/export_machine.py              # weights + layout for "Ask v3"
 .venv/bin/python site/build_site.py   # scroll.html, meta.json, scenes.json
 .venv/bin/python site/build_inline.py # index.html (after build_site.py)
+.venv/bin/python site/build_side.py   # side.html (after build_site.py)
 ```
 
 Preview: the page uses ES modules and fetches its data, so serve the folder instead of opening the file:
