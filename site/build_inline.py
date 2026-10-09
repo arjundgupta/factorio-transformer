@@ -79,14 +79,14 @@ def stage(steps):
 
 
 WALK_TOY = stage([
-    (' data-shot="toy_dot" data-hues="#c2501d|#2b5b98|#141414|#141414"', "<h3>The same circuit, in the game</h3><p>Here is that neuron built in Factorio: four entities and three wires.</p>"),
+    (' data-shot="toy_dot" data-hues="#c0392b|#2e7d3c|#141414|#141414"', "<h3>The same circuit, in the game</h3><p>Here is that neuron built in Factorio: four entities and three wires.</p>"),
     (' data-mark="0" data-label="x" data-zoom="1.15"', "<p>One constant combinator holds x on the red wire: A is 3, B is −1, C is 2.</p>"),
     (' data-mark="1" data-label="w" data-zoom="1.15"', "<p>Another holds w on the green wire: A is 2, B is 4, C is 1.</p>"),
     (' data-mark="2" data-label="each × each" data-zoom="1.15"', "<p>The arithmetic combinator reads both wires. It is set to <code>each × each</code>, with one output signal, N.</p>"),
     (' data-mark="3" data-label="N = 4" data-zoom="1.15"', "<p>The display panel shows the result, 4, the way the model's screen shows letters: one record per value, \"if N is 4, show 4\".</p>"),
 ])
 WALK_BUILD = stage([
-    (' data-shot="v3_neuron" data-cap="64" data-hues="#2b5b98|#141414" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>In the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 int8 numbers, with the zeros left out.</p>"),
+    (' data-shot="v3_neuron" data-cap="64" data-hues="#2e7d3c|#141414" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>In the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 int8 numbers, with the zeros left out.</p>"),
     (' data-mark="1" data-label="each × each" data-zoom="1.25"', "<p>The arithmetic combinator beside it is set to <code>each × each</code> and writes one signal.</p>"),
     (' data-shot="v3_neurons_block" data-hues="#c2501d|#2b5b98" data-mark="0" data-label="64 neurons" data-zoom="1"', "<p>They are packed in blocks. This one is 64 neurons, all reading one input wire. One layer's query, key and value products take 864 of them.</p>"),
     (' data-mark="1" data-label="shifts" data-zoom="1.2"', "<p>Beside the block, one shift per output wire rescales the results.</p>"),
@@ -399,6 +399,7 @@ page = f"""<!doctype html>
 <div class="byline">November 2026</div>
 <div id="hscreen"><video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline></video></div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
+<div class="hstats"><div><b>8,483,616</b><span>parameters</span></div><div><b>100,093</b><span>vanilla entities</span></div><div><b>768</b><span>BPE tokens</span></div></div>
 </header>
 <nav id="toc" aria-label="Contents">{toc_html}</nav>
 <article class="col">

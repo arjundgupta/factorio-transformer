@@ -10,7 +10,12 @@ header.top h1{font:400 clamp(32px,3.3vw,48px)/1.1 var(--serif);letter-spacing:-.
 header.top .dek{margin:20px 0 0;font:17px/1.5 var(--serif);color:var(--ink2);max-width:560px}
 header.top .byline{margin:10px 0 0;font:14.5px var(--serif);color:var(--muted)}
 #hscreen{width:100%}
-header.top video{width:min(100%,620px);max-height:40vh;height:auto;display:block;margin:5vh auto 0;background:#fff;object-fit:contain}
+/* the opening video, at most 34vh tall (its shape is 1800 × 1064), and the key numbers held to the same width */
+header.top{--hw:min(100%,620px,57.5vh)}
+header.top video{width:var(--hw);height:auto;display:block;margin:5vh auto 0;background:#fff;object-fit:contain}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:var(--hw);margin:4vh auto 0}
+.hstats b{display:block;font:400 21px/1.1 var(--serif);color:var(--ink)}
+.hstats span{display:block;margin-top:5px;font:12.5px/1.35 var(--serif);color:var(--muted)}
 /* the prompt box under the screen: two cells on one row, as on the diagrams' grid. A pale cell to type in and an
    ember cell that runs the real model on it */
 .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;width:min(100%,400px);box-sizing:border-box;margin:30px auto 0}

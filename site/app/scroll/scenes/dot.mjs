@@ -34,13 +34,13 @@ export default {
       if (has && e5 > 0) {
         const sd = S.data.shots.toy_dot;
         photo(g, S.img('toy_dot'), sd.rect, sd.ann, 60, 322, 480, 280, { alpha: e5 * n, labels: clamp01(S.a(5) * 2 - 1), legend: false,
-          colors: [P.ember, P.blue, P.ink, P.ink], names: ['x', 'w', 'each × each', 'N = 4'] });
+          colors: [P.red, P.green, P.ink, P.ink], names: ['x', 'w', 'each × each', 'N = 4'] });
       }
     }
     const L = S.e(6) * (1 - S.e(8));
     if (L > 0) { g.save(); g.globalAlpha = L; layer(g, S); g.restore(); }
     const d = S.data.shots, a8 = S.e(8) * (1 - S.e(9)), a9 = S.e(9);
-    if (a8 > 0) photo(g, S.img('v3_neuron'), d.v3_neuron.rect, d.v3_neuron.ann, 30, 124, 540, 340, { alpha: a8, labels: clamp01(S.a(8) * 2 - 1), colors: [P.blue, P.ink] });
+    if (a8 > 0) photo(g, S.img('v3_neuron'), d.v3_neuron.rect, d.v3_neuron.ann, 30, 124, 540, 340, { alpha: a8, labels: clamp01(S.a(8) * 2 - 1), colors: [P.green, P.ink] });
     if (a9 > 0) photo(g, S.img('v3_neurons_block'), d.v3_neurons_block.rect, d.v3_neurons_block.ann, 30, 124, 540, 340, { alpha: a9, labels: clamp01(S.a(9) * 2 - 1), colors: [P.ember, P.blue] });
   },
 };
@@ -64,9 +64,9 @@ function wireRow(g, S, y, vals, hue, hue1, hue0, a, label, names) {
 
 function neuron(g, S) {
   const a2 = S.a(2), a3 = S.a(3), a4 = S.a(4);
-  wireRow(g, S, YX, X, P.ember, P.ember1, P.ember0, S.a(0), 'x', true);
+  wireRow(g, S, YX, X, P.red, P.red1, P.red0, S.a(0), 'x', true);
   slots(g, S);
-  wireRow(g, S, YW, Wt, P.blue, P.blue1, P.blue0, a2, 'w', false);
+  wireRow(g, S, YW, Wt, P.green, P.green1, P.green0, a2, 'w', false);
   // the combinator pairs the cells that share a name: 3 × 2, −1 × 4, 2 × 1
   for (let i = 0; i < 3; i++) T(g, '×', mid(i), (YX + CH + YW) / 2 + 4.5, { size: 14, color: P.ink2, align: 'center', alpha: ease(stag(a2, i, 3, .5) * 1.6 - .6) });
   // the products: each pair drops into the cell below it
@@ -78,8 +78,8 @@ function neuron(g, S) {
     const mv = easeOut(s / .7), merge = clamp01((s - .65) / .35), py = YP + CH / 2 + .5;
     T(g, '=', mid(i), (YW + CH + YP) / 2 + 4.5, { size: 14, color: P.ink2, align: 'center', alpha: merge });
     if (merge < 1) {
-      T(g, num(X[i]), lerp(mid(i), mid(i) - 13, mv), lerp(YX + CH / 2, py, mv), { size: 15, color: P.ember, align: 'center', base: 'middle', alpha: (1 - merge) * clamp01(s * 6) });
-      T(g, num(Wt[i]), lerp(mid(i), mid(i) + 13, mv), lerp(YW + CH / 2, py, mv), { size: 15, color: P.blue, align: 'center', base: 'middle', alpha: (1 - merge) * clamp01(s * 6) });
+      T(g, num(X[i]), lerp(mid(i), mid(i) - 13, mv), lerp(YX + CH / 2, py, mv), { size: 15, color: P.red, align: 'center', base: 'middle', alpha: (1 - merge) * clamp01(s * 6) });
+      T(g, num(Wt[i]), lerp(mid(i), mid(i) + 13, mv), lerp(YW + CH / 2, py, mv), { size: 15, color: P.green, align: 'center', base: 'middle', alpha: (1 - merge) * clamp01(s * 6) });
     }
     // the product, which then leaves for the sum
     const go = easeOut(clamp01(a4 * 1.7 - i * .1)), gone = clamp01(a4 * 2.2 - 1.1);

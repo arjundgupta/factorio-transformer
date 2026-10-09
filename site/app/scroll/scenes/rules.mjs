@@ -48,8 +48,8 @@ const signs = (g, ch, y, a) => { for (let i = 0; i < 3; i++) T(g, ch, mid3(i), y
 // 0 · a dot product in one entity
 function dot(g, a) {
   const W = [2, 4, 1], s3 = stag(a, 2, 4), s4 = stag(a, 3, 4);
-  row3(g, X3, 176, P.ember1, stag(a, 0, 4), { names: 'ABC', label: 'x' });
-  signs(g, '×', 226, stag(a, 1, 4)); row3(g, W, 236, P.blue1, stag(a, 1, 4), { label: 'w' });
+  row3(g, X3, 176, P.red1, stag(a, 0, 4), { names: 'ABC', label: 'x' });
+  signs(g, '×', 226, stag(a, 1, 4)); row3(g, W, 236, P.green1, stag(a, 1, 4), { label: 'w' });
   signs(g, '=', 286, s3); row3(g, X3.map((v, i) => v * W[i]), 296, P.grey, s3);
   bracket(g, col3(0), col3(2) + CW, 336, P.ink, s4 * 1.6);
   T(g, 'N = 6 − 4 + 2 = 4', CX, 364, { size: 16, align: 'center', alpha: clamp01(s4 * 2 - .8) });
@@ -57,7 +57,7 @@ function dot(g, a) {
 // 1 · one number times every signal: R is one cell, used under each name
 function scalar(g, a) {
   const s2 = stag(a, 1, 3), s3 = stag(a, 2, 3);
-  row3(g, X3, 176, P.ember1, stag(a, 0, 3), { names: 'ABC', label: 'x' });
+  row3(g, X3, 176, P.red1, stag(a, 0, 3), { names: 'ABC', label: 'x' });
   signs(g, '×', 226, s2);
   T(g, 'R', col3(0) - 18, 236 + CH / 2 + 5, { size: 15, align: 'right', alpha: ease(s2 * 2) });
   for (let i = 0; i < 3; i++) {   // the one cell, and where it is used again
@@ -70,7 +70,7 @@ function scalar(g, a) {
 function square(g, a) {
   // the row, then each cell's squares growing out of it, then (after a beat) the squares going down into one row
   const s1 = clamp01(a / .22), s2 = clamp01((a - .16) / .3), s3 = clamp01((a - .56) / .44), q = 12, qp = 14;
-  row3(g, X3, 170, P.ember1, s1, { names: 'ABC', label: 'x' });
+  row3(g, X3, 170, P.red1, s1, { names: 'ABC', label: 'x' });
   const all = [];
   X3.forEach((v, i) => { const k = Math.abs(v); for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) all.push([i, mid3(i) - k * qp / 2 + c * qp + 1, 222 + r * qp]); });
   const x0 = CX - all.length * qp / 2 + 1, yr = 322;

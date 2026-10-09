@@ -38,6 +38,7 @@ export const maxAbs = (a) => { let m = 1; for (const v of a) if (Math.abs(v) > m
 export const P = {
   ink: '#141414', ink2: '#4a4a4a', muted: '#8a8a8a', faint: '#c4c4c4', grey: '#eeeeee', pale: '#f6f6f6', rule: '#e4e4e4', paper: '#ffffff',
   ember: '#c2501d', ember1: '#ebb397', ember0: '#f9ebe2', blue: '#2b5b98', blue1: '#a9c1df', blue0: '#e9eff7',
+  red: '#c0392b', red1: '#efb5ad', red0: '#fbeae7', green: '#2e7d3c', green1: '#a8d5b2', green0: '#e7f3ea',   // the game's red and green wires: x and w
 };
 Object.assign(C, { ember: P.ember, azure: P.blue });   // step-title colours
 export const LX = 24, GX0 = 72, GX1 = 576;             // row labels, data left and right edges (the 600-wide box)
