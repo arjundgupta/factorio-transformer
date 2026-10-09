@@ -23,11 +23,12 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   else fullShot(name);
   return imgs[name]; }
  function fullShot(name){ const im=imgs[name]; if(!wantFull.has(name)||!im._ok||im._full) return; im._full=1;
-  const v=VEC.has(name), f=new Image(); f.src=v?`assets/white/shots/vec/${name}.avif`:`assets/white/shots/${name}.avif`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._vec=v; f._hd=v; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }   // (vec: without its rendered wires, at 128 px per tile)
+  const f=new Image(); f.src=`assets/white/shots/${name}.avif`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }
  // zoomed past the page copy: the full-sharpness master (128 px per tile) for the photos that have one
  const HD=new Set(META._hd||[]), VEC=new Set(META._vec||[]);
- function hdShot(name,im,rw,need){ if(!HD.has(name)||!im._full||im._hd||need<im.naturalWidth/rw*1.1) return; im._hd=1;
-  const h=new Image(); h.src=`assets/white/shots/hd/${name}.avif`; h.decode().then(()=>{ h._ok=1; h._at=im._at; h._full=1; h._hd=1; h._sm=im._sm; imgs[name]=h; kick(); }).catch(()=>{}); }
+ // (a photo with vectors gets its copy without rendered wires instead, also 128 px per tile, from 72 px per tile up)
+ function hdShot(name,im,rw,need){ const v=VEC.has(name); if(!im._full||im._hd||(v?need<72:(!HD.has(name)||need<im.naturalWidth/rw*1.1))) return; im._hd=1;
+  const h=new Image(); h.src=`assets/white/shots/${v?'vec':'hd'}/${name}.avif`; h.decode().then(()=>{ h._ok=1; h._at=im._at; h._full=1; h._hd=1; h._vec=v; h._sm=im._sm; imgs[name]=h; kick(); }).catch(()=>{}); }
  // drawings and video posters load as their passage comes up, not all at once
  const reveal=el=>{ if(!el) return; for(const m of el.querySelectorAll('img[data-src],video[data-poster]')){ if(m.dataset.src){ m.src=m.dataset.src; delete m.dataset.src; } if(m.dataset.poster){ m.poster=m.dataset.poster; delete m.dataset.poster; } } };
 
@@ -36,8 +37,10 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  const sparse={}; let fallback=null, MAPB='';   // MAPB: where the map's tiles come from (app/mapsrc.mjs)
  openMap().then(({base,meta:p})=>{ MAPB=base; PYR=p; for(const [z,list] of Object.entries(p.sparse||{})) sparse[z]=new Set(list); for(const [z,rows] of Object.entries(p.runs||{})){ const S=sparse[z]=new Set(); for(const [j,rs] of Object.entries(rows)) for(const [i0,i1] of rs) for(let i=i0;i<=i1;i++) S.add(i+'_'+j); } kick(); })   /* runs: per level, per row, [first, last] spans of the tiles that exist */
   .catch(()=>{ fallback=[['world_context',META.world_context.rect],['v3_full',V3]].map(([n,r])=>{ const im=new Image(); im.src=`assets/white/shots/sm/${n}.webp`; im.onload=kick; return [im,r]; }); });
+ let topKey='';   // the top level: the original render, or past PYR.vecFrom device px per tile the copy without its rendered wires
+ const zn=z=>(z===PYR.top&&topKey?topKey:z);
  function tileImg(z,x,y,load){
-  const key=z+'/'+x+'_'+y; let t=tiles.get(key);
+  z=zn(z); const key=z+'/'+x+'_'+y; let t=tiles.get(key);
   if(!t){ if(!load) return null; if(sparse[z]&&!sparse[z].has(x+'_'+y)) return null;
    t=new Image(); t.src=`${MAPB}/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); tiles.set(key,t); }
   t._u=++tileUse; return t._ok?t:null;
@@ -49,19 +52,19 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  const levelFor=k=>Math.max(0,Math.min(PYR.top,Math.round(PYR.top-Math.log2(PYR.pxPerTileTop/(k*dpr))+.35)));
  // ask for the tiles a view needs (before a flight starts); returns them
  function want(v){ if(!PYR||!W) return []; const k=W/v[2], z=levelFor(k), [,i0,i1,j0,j1]=tileRange(z,v[0],v[1],k), out=[];
-  if((i1-i0+1)*(j1-j0+1)<=400) for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const t=tileImg(z,i,j,true); out.push(tiles.get(z+'/'+i+'_'+j)); }
+  if((i1-i0+1)*(j1-j0+1)<=400) for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const t=tileImg(z,i,j,true); out.push(tiles.get(zn(z)+'/'+i+'_'+j)); }
   return out.filter(Boolean); }
  const ready=t=>t._ok||t._bad;
  function drawMap(cx,cy,k){
   if(!PYR){ for(const [im,r] of fallback||[]) if(im.naturalWidth) ctx.drawImage(im,r[0],r[1],r[2],r[3]); return; }
-  const T=PYR.tile, z=levelFor(k), o=.6/k;
+  const T=PYR.tile, z=levelFor(k), o=.6/k; topKey=PYR.vecFrom&&k*dpr<PYR.vecFrom&&sparse[PYR.top+'o']?PYR.top+'o':'';
   const base=tileImg(0,0,0,true); if(base&&(z<=3||!PYR.alpha)) ctx.drawImage(base,PYR.x0,PYR.y0,base.naturalWidth*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T,base.naturalHeight*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T);
   const [,zi0,zi1,zj0,zj1]=tileRange(z,cx,cy,k);   // a coarser tile is skipped once the finest tiles over it have loaded
   for(let lv=Math.max(1,z-3); lv<=z; lv++){
    const [g,i0,i1,j0,j1]=tileRange(lv,cx,cy,k); if((i1-i0+1)*(j1-j0+1)>400) continue; const s=g/T;
    for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){
     const im=tileImg(lv,i,j,lv===z||lv===Math.max(1,z-2)); if(!im) continue;
-    if(lv<z){ const f=2**(z-lv); let full=true; for(let y=Math.max(j*f,zj0);full&&y<=Math.min((j+1)*f-1,zj1);y++) for(let x=Math.max(i*f,zi0);x<=Math.min((i+1)*f-1,zi1);x++) if(!(sparse[z]&&!sparse[z].has(x+'_'+y))&&!tiles.get(z+'/'+x+'_'+y)?._ok){ full=false; break; } if(full) continue; }
+    if(lv<z){ const f=2**(z-lv); let full=true; for(let y=Math.max(j*f,zj0);full&&y<=Math.min((j+1)*f-1,zj1);y++) for(let x=Math.max(i*f,zi0);x<=Math.min((i+1)*f-1,zi1);x++) if(!(sparse[zn(z)]&&!sparse[zn(z)].has(x+'_'+y))&&!tiles.get(zn(z)+'/'+x+'_'+y)?._ok){ full=false; break; } if(full) continue; }
     ctx.drawImage(im, PYR.x0+i*g, PYR.y0+j*g, im.naturalWidth*s+o, im.naturalHeight*s+o); }
   }
   if(tiles.size>700){ [...tiles.entries()].sort((a,b)=>a[1]._u-b[1]._u).slice(0,tiles.size-500).forEach(([k2])=>tiles.delete(k2)); }
@@ -188,8 +191,8 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
     ctx.globalAlpha=a; ctx.drawImage(src,x0,y0,rw,rh); ctx.globalAlpha=1; if(im._vec&&src===im) vclip.push(it.meta.rect); }
   }
   // wires, displays and arrows as vectors (app/vecdraw.mjs): over the map's sharpest two levels (no rendered wires there) and the photos in vclip
-  { const z=PYR?levelFor(k):0, onMap=!!PYR?.dewired&&z>=PYR.top-1, ppd=k*dpr;
-   if(onMap||vclip.length) drawVectors(ctx,[cx-W/2/k,cy-H/2/k,cx+W/2/k,cy+H/2/k],ppd,kick,{wires:1,detail:Math.max(0,Math.min(1,(ppd-40)/24)),clip:onMap?null:vclip}); }
+  { const z=PYR?levelFor(k):0, ppd=k*dpr, onMap=!!PYR?.dewired&&z>=(PYR.dewiredFrom??PYR.top-1)&&!(PYR.vecFrom&&ppd<PYR.vecFrom);
+   if(onMap||vclip.length) drawVectors(ctx,[cx-W/2/k,cy-H/2/k,cx+W/2/k,cy+H/2/k],ppd,kick,{wires:1,detail:Math.max(0,Math.min(1,(ppd-72)/24)),clip:onMap?null:vclip}); }
   if(overlay){ ctx.save(); overlay(ctx,{cx,cy,k,W,H,dpr,vw}); ctx.restore(); }
   ctx.setTransform(dpr,0,0,dpr,0,0); const X=x=>(x-cx)*k+W/2, Y=y=>(y-cy)*k+H/2;
   ctx.font='400 10.5px "FG Palatino","Palatino","Palatino Linotype","Book Antiqua",Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';

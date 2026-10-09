@@ -13,8 +13,12 @@ export function createWorld(kick) {
       }
       kick();
     }).catch(() => {});
+  // the top level: the original render, or (zoomed in past PYR.vecFrom device px per tile) the copy without its rendered
+  // wires, which the vectors draw instead (app/vecdraw.mjs)
+  let topKey = '';
+  const zn = (z) => (z === PYR.top && topKey ? topKey : z);
   function tile(z, x, y, load) {
-    const key = z + '/' + x + '_' + y; let t = tiles.get(key);
+    z = zn(z); const key = z + '/' + x + '_' + y; let t = tiles.get(key);
     if (!t) {
       if (!load || (sparse[z] && !sparse[z].has(x + '_' + y))) return null;
       t = new Image(); t.src = `${base}/${key}.webp`; t.decode().then(() => { t._ok = 1; kick(); }).catch(() => { t._bad = 1; }); tiles.set(key, t);
@@ -30,6 +34,7 @@ export function createWorld(kick) {
   function draw(ctx, cx, cy, k, W, H, dpr) {
     if (!PYR) return;
     const T = PYR.tile, z = Math.max(0, Math.min(PYR.top, Math.round(PYR.top - Math.log2(PYR.pxPerTileTop / (k * dpr)) + .35))), o = .6 / k;
+    topKey = PYR.vecFrom && k * dpr < PYR.vecFrom && sparse[PYR.top + 'o'] ? PYR.top + 'o' : '';
     const base = tile(0, 0, 0, true), s0 = 2 ** PYR.top / PYR.pxPerTileTop;
     // the whole-world tile underneath only when zoomed out: the tiles are transparent, so a blurry copy would show
     if (base && (z <= 3 || !PYR.alpha)) ctx.drawImage(base, PYR.x0, PYR.y0, base.naturalWidth * s0, base.naturalHeight * s0);
@@ -40,7 +45,7 @@ export function createWorld(kick) {
         const im = tile(lv, i, j, lv === z); if (!im) continue;
         if (lv < z) {   // skip a coarse tile once the finest tiles over it have loaded
           const f = 2 ** (z - lv); let full = true;
-          for (let y = Math.max(j * f, zj0); full && y <= Math.min((j + 1) * f - 1, zj1); y++) for (let x = Math.max(i * f, zi0); x <= Math.min((i + 1) * f - 1, zi1); x++) if (!(sparse[z] && !sparse[z].has(x + '_' + y)) && !tiles.get(z + '/' + x + '_' + y)?._ok) { full = false; break; }   // an empty (absent) tile counts as loaded
+          for (let y = Math.max(j * f, zj0); full && y <= Math.min((j + 1) * f - 1, zj1); y++) for (let x = Math.max(i * f, zi0); x <= Math.min((i + 1) * f - 1, zi1); x++) if (!(sparse[zn(z)] && !sparse[zn(z)].has(x + '_' + y)) && !tiles.get(zn(z) + '/' + x + '_' + y)?._ok) { full = false; break; }   // an empty (absent) tile counts as loaded
           if (full) continue;
         }
         ctx.drawImage(im, PYR.x0 + i * g, PYR.y0 + j * g, im.naturalWidth * s + o, im.naturalHeight * s + o);
@@ -53,9 +58,9 @@ export function createWorld(kick) {
   function overlay(ctx, cx, cy, k, W, H, dpr, clip) {
     if (!PYR) return;
     const ppd = k * dpr, z = Math.max(0, Math.min(PYR.top, Math.round(PYR.top - Math.log2(PYR.pxPerTileTop / ppd) + .35)));
-    const onMap = !!PYR.dewired && z >= PYR.top - 1;
+    const onMap = !!PYR.dewired && z >= (PYR.dewiredFrom ?? PYR.top - 1) && !(PYR.vecFrom && ppd < PYR.vecFrom);   // the levels without rendered wires (coarser ones keep theirs)
     if (!onMap && !clip?.length) return;
-    drawVectors(ctx, [cx - W / 2 / k, cy - H / 2 / k, cx + W / 2 / k, cy + H / 2 / k], ppd, kick, { wires: 1, detail: Math.max(0, Math.min(1, (ppd - 40) / 24)), clip: onMap ? null : clip });
+    drawVectors(ctx, [cx - W / 2 / k, cy - H / 2 / k, cx + W / 2 / k, cy + H / 2 / k], ppd, kick, { wires: 1, detail: Math.max(0, Math.min(1, (ppd - 72) / 24)), clip: onMap ? null : clip });
   }
   return { draw, overlay, ready: () => !!PYR, ppt: () => PYR?.pxPerTileTop || 0 };   // ppt: the map's sharpest level, px per game tile
 }

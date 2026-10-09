@@ -3,7 +3,7 @@
 // levels, the page draws them as vectors: harness/vectors.py), else site/assets/white/map (harness/matte_capture.py).
 // MAP_URL: the bucket's public address plus the map's version folder, e.g. 'https://map.example.com/v1'
 // ('' = the local copy only). A new capture goes in a new version folder, so cached tiles never go stale.
-export const MAP_URL = 'https://pub-1d6a9c027b28422984033a45ce864194.r2.dev/v4';
+export const MAP_URL = 'https://pub-1d6a9c027b28422984033a45ce864194.r2.dev/v5';
 const BASES = [MAP_URL, 'assets/white/map_vec', 'assets/white/map'].filter(Boolean);   // map_vec: levels 8 and 9 without the rendered wires (harness/vectors.py map)
 
 let found = null;

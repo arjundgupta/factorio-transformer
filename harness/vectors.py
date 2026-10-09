@@ -9,7 +9,7 @@ In order (the world must be the one the map was captured from):
   .venv/bin/python harness/vectors.py panels       # which icon each display panel showed, read off the render
   .venv/bin/python harness/vectors.py build        # -> site/assets/app/vec/: one file per 64 x 64-tile chunk, plus index.json
   .venv/bin/python harness/vectors.py photos       # the close-ups without their rendered wires -> site/assets/white/shots/vec/
-  .venv/bin/python harness/vectors.py map          # map levels 9 and 8 without them -> site/assets/white/map_vec/
+  .venv/bin/python harness/vectors.py map          # map level 9 without them -> site/assets/white/map_vec/
 then upload map_vec (harness/upload_map.py, a new version folder) and point site/app/mapsrc.mjs at it.
 
 Where things come from:
@@ -340,7 +340,7 @@ def build():
 # ---------------------------------------------------------------- dewire: the rendered wires out of the imagery
 # Over empty ground a rendered wire is erased (the vector replaces it); where it crosses an entity the entity's pixels
 # stay and the vector covers the wire. Photos: a copy in assets/white/shots/vec/ (the originals stay, for the diagrams
-# that draw them). Map: levels 9 (64 px per tile) and 8, where the page draws the vectors.
+# that draw them). Map: level 9 (64 px per tile), where the page draws the vectors.
 CLOSEUPS = ["v3_neuron", "v3_neurons_block", "v3_embedding", "v3_norm", "v3_attention_kv", "v3_softmax", "v3_head", "v3_detok",
             "v3_controller", "v3_keyboard", "trainer_display", "toy_dot", "toy_factory", "toy_types", "toy_tokens", "toy_sum", "toy_max"]
 
@@ -435,7 +435,7 @@ def _dewire_tile(job):
 
 
 def dewire_map():
-    """map levels 9 and 8 without the rendered wires -> site/assets/white/map_vec (the other levels are linked)"""
+    """map level 9 without the rendered wires -> site/assets/white/map_vec (the other levels are linked)"""
     import os
     import shutil
     import numpy as np
@@ -445,7 +445,8 @@ def dewire_map():
     if dst.exists():
         shutil.rmtree(dst)
     m = json.load(open(src / "meta.json")); top, T, ppt = m["top"], m["tile"], m["pxPerTileTop"]
-    for z in range(top - 1):                     # the coarser levels as they are (hard links: no copies)
+    for z in range(top):                         # the coarser levels as they are (hard links: no copies): below 64 px per
+                                                 # tile the rendered wires read better than 1 px vectors
         (dst / str(z)).mkdir(parents=True, exist_ok=True)
         for f in (src / str(z)).iterdir():
             os.link(f, dst / str(z) / f.name)
@@ -458,21 +459,8 @@ def dewire_map():
                 kept[(r[0], r[1])] = r[2]; cleared += r[3]
             if k_ % 4000 == 0:
                 print(f"  level {top}: {k_}/{len(jobs)} ({time.time() - t0:.0f}s)", flush=True)
-    # level 8 again, from the new level 9 (each tile is four, halved)
-    l8 = {}
-    for (i, j), ok in kept.items():
-        if ok:
-            l8.setdefault((i // 2, j // 2), []).append((i, j))
-    (dst / str(top - 1)).mkdir(parents=True, exist_ok=True); runs8 = []
-    for (I, J), kids in l8.items():
-        big = Image.new("RGBA", (2 * T, 2 * T), (0, 0, 0, 0))
-        for i, j in kids:
-            big.paste(Image.open(dst / str(top) / f"{i}_{j}.webp").convert("RGBA"), ((i - 2 * I) * T, (j - 2 * J) * T))
-        small = big.convert("RGBa").resize((T, T), Image.LANCZOS).convert("RGBA")
-        if np.asarray(small)[..., 3].max():
-            small.save(dst / str(top - 1) / f"{I}_{J}.webp", quality=88, alpha_quality=95, method=4); runs8.append((I, J))
     # the index: levels 9 and 8 list what exists now
-    have = {z: sorted(tuple(map(int, f.stem.split("_"))) for f in (dst / str(z)).iterdir()) for z in (top - 1, top)}
+    have = {z: sorted(tuple(map(int, f.stem.split("_"))) for f in (dst / str(z)).iterdir()) for z in (top,)}
     runs = m["runs"]
     for z, lst in have.items():
         rows = {}
@@ -486,9 +474,15 @@ def dewire_map():
             out[str(j)] = sp
         runs[str(z)] = out
     m["runs"] = runs
-    m["dewired"] = True                          # the page draws the wires as vectors over levels 8 and 9
+    m["dewired"] = True; m["dewiredFrom"] = top  # the page draws the wires as vectors over the top level
+    # ... but only zoomed in past the render's own sharpness (vecFrom device px per tile); below that it uses the
+    # original top level, kept beside it as "<top>o"
+    (dst / f"{top}o").mkdir(exist_ok=True)
+    for f in (src / str(top)).iterdir():
+        os.link(f, dst / f"{top}o" / f.name)
+    m["runs"][f"{top}o"] = json.load(open(src / "meta.json"))["runs"][str(top)]; m["vecFrom"] = 72
     json.dump(m, open(dst / "meta.json", "w"), separators=(",", ":"))
-    print(f"dewire map: {sum(kept.values())} level-{top} tiles, {len(runs8)} level-{top - 1}, {cleared} px erased ({time.time() - t0:.0f}s)")
+    print(f"dewire map: {sum(kept.values())} level-{top} tiles, {cleared} px erased ({time.time() - t0:.0f}s)")
 
 
 # ---------------------------------------------------------------- panels: which icon each shows, read off the render

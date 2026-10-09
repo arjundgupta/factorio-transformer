@@ -219,7 +219,7 @@ export function makeWorld(meta) {
       const vclip = [];   // the photos drawn without their rendered wires: the vectors draw them
       for (const st of fl?.from && fl.from !== steps[i] ? [fl.from, steps[i]] : [steps[i]]) {
         if (!st.shot) continue;
-        const [rx, ry, rw, rh] = st.rect, im = S.img(st.shot, k * dpr, true);
+        const [rx, ry, rw, rh] = st.rect, im = S.img(st.shot, k * dpr, k * dpr >= 72);   // (the copy without rendered wires once vectors are drawn: past the render's own sharpness)
         if (im) {
           const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im);
           // zoomed past its own pixels, a photo coarser than the map hands over to the map's tiles (64 px per game tile)

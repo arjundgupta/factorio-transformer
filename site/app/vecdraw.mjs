@@ -90,11 +90,13 @@ export function drawVectors(ctx, view, ppd, kick, opts = {}) {
     for (const c of list) for (const k in c.icons) if (k.startsWith('fg')) { ctx.fillStyle = k.slice(2); ctx.fill(c.icons[k]); }
   }
   if (aw > 0) {
-    ctx.lineCap = 'round'; const L = index.look;
+    // at middling zoom a wire is a pixel or two, and over entities the rendered one is still under it: thinner and without
+    // its shadow there, so the view reads as the game does; full weight from 120 px per tile
+    ctx.lineCap = 'round'; const L = index.look, f = Math.max(0, Math.min(1, (ppd - 72) / 48)), ws = .75 + .25 * f;
     for (const c of list) for (const k in c.W) {
       const [t, w] = k.split('|'); const p = c.W[k];
-      ctx.globalAlpha = aw; ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = +w + .006; ctx.stroke(p);
-      ctx.strokeStyle = L[t]; ctx.lineWidth = +w; ctx.stroke(p);
+      if (f > 0) { ctx.globalAlpha = aw * f; ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = +w + .006; ctx.stroke(p); }
+      ctx.globalAlpha = aw; ctx.strokeStyle = L[t]; ctx.lineWidth = +w * ws; ctx.stroke(p);
     }
   }
   ctx.restore();
