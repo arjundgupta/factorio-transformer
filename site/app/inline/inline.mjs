@@ -8,6 +8,7 @@
 // data-to), starting from the earlier steps named in data-on.
 import { VW, VH, K, ease } from '../scroll/kit.mjs';
 import { initStage } from '../stage.mjs';
+import { vectorsSVG } from '../vecdraw.mjs';
 import { makeWorld } from '../scroll/scenes/worldcam.mjs';
 
 const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,14 +20,26 @@ const data = { ...meta, ...scenes }, figs = [], canvases = [], IM = {};
 let camDirty = true, raf = 0, last = performance.now(), ready = false;
 function kick() { if (!raf) raf = requestAnimationFrame(frame); }   // (declared up here: modules and images ask for a redraw while the page is still being set up)
 const redraw = () => { for (const f of figs) f.dirty = true; for (const c of canvases) c.dirty = true; camDirty = true; kick(); };
-function img(name) {   // the 1280 px copy first, then the full picture (cut-outs on white)
-  if (data.shots?.[name]?.have === false) return null;
+function img(name, need = 0, vec = false) {   // the 1280 px copy first, then the full picture (cut-outs on white); need: device px per game tile wanted
+  const sd = data.shots?.[name]; if (sd?.have === false) return null;
+  if (vec && sd?.vec) {   // the copy without its rendered wires (at 128 px per tile), for views that draw the wires as vectors
+    let v = IM[name + ':vec'];
+    if (!v) {
+      v = IM[name + ':vec'] = { sm: new Image(), full: null }; v.sm.src = `assets/white/shots/sm/${name}.webp`;
+      v.sm.decode().then(() => { v.sm._ok = 1; redraw(); const f = new Image(); f.src = `assets/white/shots/vec/${name}.avif`; f.decode().then(() => { f._sm = v.sm; f._vec = 1; v.full = f; redraw(); }).catch(() => {}); }).catch(() => {});
+    }
+    return v.full || (v.sm._ok ? v.sm : null);
+  }
   let e = IM[name];
   if (!e) {
     e = IM[name] = { sm: new Image(), full: null }; e.sm.src = `assets/white/shots/sm/${name}.webp`;
     e.sm.decode().then(() => { e.sm._ok = 1; redraw(); const f = new Image(); f.src = `assets/white/shots/${name}.avif`; f.decode().then(() => { f._sm = e.sm; e.full = f; redraw(); }).catch(() => {}); }).catch(() => {});
   }
-  return e.full || (e.sm._ok ? e.sm : null);
+  // zoomed past the page copy: the full-sharpness master (128 px per tile), once
+  if (need && sd?.hd && e.full && !e.hd && need > e.full.naturalWidth / sd.rect[2] * 1.1) {
+    const h = e.hd = new Image(); h.src = `assets/white/shots/hd/${name}.avif`; h.decode().then(() => { h._ok = 1; h._sm = e.sm; redraw(); }).catch(() => {});
+  }
+  return (e.hd?._ok && e.hd) || e.full || (e.sm._ok ? e.sm : null);
 }
 
 // ---- the scene modules this page uses
@@ -57,9 +70,12 @@ for (const el of document.querySelectorAll('figure.fig')) {
   el.addEventListener('click', () => { for (let s = from; s <= to; s++) f.a[s] = 0; f.a[from] = f.start; f.k = from; f.wait = .1; f.done = false; f.playing = true; kick(); });
   figs.push(f);
 }
+// canvas resolution follows the real zoom, pinch-zoom included (devicePixelRatio leaves pinch out), so every
+// drawing and game view re-renders sharp when you zoom in; capped by canvas size so a huge zoom can't run out of memory
+const zoomDpr = (W, H) => Math.max(1, Math.min((devicePixelRatio || 1) * (visualViewport?.scale || 1), 6, Math.sqrt(32e6 / Math.max(1, W * H))));
 function size(f) {
   const w = f.el.clientWidth; if (!w) return;
-  f.w = w; f.h = (f.box[1] - f.box[0]) * w / VW; f.dpr = Math.min(2, devicePixelRatio || 1);
+  f.w = w; f.h = (f.box[1] - f.box[0]) * w / VW; f.dpr = zoomDpr(w, f.h);
   f.cv.width = Math.round(w * f.dpr); f.cv.height = Math.round(f.h * f.dpr); f.cv.style.height = f.h + 'px'; f.dirty = true;
 }
 
@@ -85,6 +101,8 @@ const cam = makeWorld(meta), camPanel = document.createElement('div'), camCv = d
 camPanel.className = 'layer'; camPanel.append(camCv);
 cam.init({ data, kick: () => { camDirty = true; kick(); }, img, panel: camPanel });
 cam.onExplore = (st) => explore(camPanel, st);
+// the whole build at the end of the page: tap to explore it at full sharpness
+{ const em = document.querySelector('.end-map'); if (em) { em.style.cursor = 'zoom-in'; em.title = 'Explore the whole build'; em.addEventListener('click', () => explore(em, { title: 'the GPT', rect: meta.V3 })); } }
 let camWalk = null, camStep = -1, camSize = '';
 const ONCE = new Set(['flyover_v3']);   // recordings that play through once and stop, instead of looping
 
@@ -116,9 +134,15 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
       im.alt = sd.place || '';
       const inners = [inner], imgs = [im];
       let self = null;   // (this layer, once made: the full picture's sharpness is recorded on it when it arrives)
-      im.src = `assets/white/shots/sm/${name}.webp`; const full = new Image(); full.src = `assets/white/shots/${name}.avif`;
+      im.src = `assets/white/shots/sm/${name}.webp`; const full = new Image(); full.src = sd.vec ? `assets/white/shots/vec/${name}.avif` : `assets/white/shots/${name}.avif`;   // (vec: without its rendered wires)
+      if (sd.hd && !sd.vec) box._hd = () => {   // pinch-zoomed past the page copy: every copy of the picture switches to the master
+        const r = view.getBoundingClientRect(), need = r.width / sd.rect[2] * (devicePixelRatio || 1) * (visualViewport?.scale || 1) * 1.6;   // (1.6: the stops zoom in on their parts)
+        if (box._hdOn || !full.naturalWidth || need < full.naturalWidth / sd.rect[2] * 1.1) return;
+        box._hdOn = 1; const h = new Image(); h.src = `assets/white/shots/hd/${name}.avif`; h.decode().then(() => { for (const x of imgs) x.src = h.src; }).catch(() => {});
+      };
       full.decode().then(() => { for (const x of imgs) x.src = full.src; if (self) { self.ppt = full.naturalWidth / sd.rect[2]; for (const w of walks) if (w.layers['shot:' + name] === self && w.on >= 0 && w.steps[w.on]?.L === self) pose(self, w.steps[w.on], true); } }).catch(() => {});
       inner.append(im); clip.append(inner); view.append(clip, wash);
+      if (sd.vec) vectorsSVG(sd.rect).then((v) => { for (const x of inners) x.append(v.cloneNode(true)); }).catch(() => {});   // wires, displays, arrows as vectors (app/vecdraw.mjs)
       // each labelled part: its outline and numbered square on the picture, and its entry in the key underneath
       const marks = sd.ann.map((n, i) => {
         const k = mk('div', 'mark'), tag = mk('i'), lab = mk('span', 'side-' + (n.side || 'above')), item = mk('div', 'key-item'), no = mk('i'), nm = mk('b'), what = mk('span');
@@ -293,9 +317,9 @@ addEventListener('scroll', () => {
 
 function drawCam(now) {   // true while the camera is still moving
   const s = camWalk?.steps[camWalk.on]; if (!s || s.kind !== 'world') return false;
-  const W = camWalk.stage.clientWidth, H = camWalk.stage.clientHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  const W = camWalk.stage.clientWidth, H = camWalk.stage.clientHeight, dpr = zoomDpr(W, H);
   if (!W || !H) return false;
-  if (camSize !== W + 'x' + H) { camSize = W + 'x' + H; camCv.width = Math.round(W * dpr); camCv.height = Math.round(H * dpr); camDirty = true; }
+  if (camSize !== W + 'x' + H + '@' + dpr) { camSize = W + 'x' + H + '@' + dpr; camCv.width = Math.round(W * dpr); camCv.height = Math.round(H * dpr); camDirty = true; }
   if (s.world !== camStep) { camStep = s.world; cam.onStep?.(s.world); camDirty = true; }
   if (!camDirty && !cam.live) return false;
   camG.setTransform(dpr, 0, 0, dpr, 0, 0); camG.clearRect(0, 0, W, H);
@@ -325,8 +349,8 @@ function frame(now) {
   }
   for (const c of canvases) {   // a module's in-game view in a walk: its steps follow the paragraph (or play through, if scrubbed)
     if (!c.active) continue;
-    const W = c.el.clientWidth, H = c.el.clientHeight, dpr = Math.min(2, devicePixelRatio || 1); if (!W || !H) continue;
-    if (c.size !== W + 'x' + H) { c.size = W + 'x' + H; c.cv.width = Math.round(W * dpr); c.cv.height = Math.round(H * dpr); c.dirty = true; }
+    const W = c.el.clientWidth, H = c.el.clientHeight, dpr = zoomDpr(W, H); if (!W || !H) continue;
+    if (c.size !== W + 'x' + H + '@' + dpr) { c.size = W + 'x' + H + '@' + dpr; c.cv.width = Math.round(W * dpr); c.cv.height = Math.round(H * dpr); c.dirty = true; }
     for (let s = c.lo; s <= c.hi; s++) {
       const tgt = s <= c.k ? 1 : 0; if (c.a[s] === tgt) continue;
       const d = (c.m.steps[s]?.dur || .7) / PACE;
@@ -468,6 +492,8 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
 } catch (err) { console.warn('Run it is unavailable:', err); }
 const resize = () => { figs.forEach(size); place(); layout(); contents(); starts(); kick(); };
 addEventListener('resize', resize);
+// pinch-zoom: once it settles, redraw everything at the new zoom
+{ let zt = 0, zs = visualViewport?.scale || 1; visualViewport?.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(() => { const z = visualViewport.scale; if (Math.abs(z - zs) < .05) return; zs = z; figs.forEach(size); document.querySelectorAll('.shot').forEach((b) => b._hd?.()); camDirty = true; kick(); }, 180); }); }
 ready = true;
 await document.fonts.ready; resize(); passed(); starts();
 

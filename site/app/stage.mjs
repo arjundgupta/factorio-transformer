@@ -2,6 +2,8 @@
 // in-game screenshots placed at their exact world positions and mono labels over them.
 // Wide screens: text on the left drives the stage on the right as you scroll (beats).
 // Phones: figures stay in the text; screenshots get numbered labels and open full screen in the same camera.
+import { openMap } from './mapsrc.mjs';
+import { drawVectors } from './vecdraw.mjs';
 export function initStage(META, { mobile = false, host = false } = {}){   // host: only the full-screen map for Ask v3
  const game=document.getElementById('game'), diag=document.getElementById('diag'), cv=document.getElementById('cam'), ctx=cv.getContext('2d');
  const annEl=document.getElementById('ann'), gopen=document.getElementById('gopen');
@@ -21,19 +23,23 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   else fullShot(name);
   return imgs[name]; }
  function fullShot(name){ const im=imgs[name]; if(!wantFull.has(name)||!im._ok||im._full) return; im._full=1;
-  const f=new Image(); f.src=`assets/white/shots/${name}.avif`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }
+  const v=VEC.has(name), f=new Image(); f.src=v?`assets/white/shots/vec/${name}.avif`:`assets/white/shots/${name}.avif`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._vec=v; f._hd=v; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }   // (vec: without its rendered wires, at 128 px per tile)
+ // zoomed past the page copy: the full-sharpness master (128 px per tile) for the photos that have one
+ const HD=new Set(META._hd||[]), VEC=new Set(META._vec||[]);
+ function hdShot(name,im,rw,need){ if(!HD.has(name)||!im._full||im._hd||need<im.naturalWidth/rw*1.1) return; im._hd=1;
+  const h=new Image(); h.src=`assets/white/shots/hd/${name}.avif`; h.decode().then(()=>{ h._ok=1; h._at=im._at; h._full=1; h._hd=1; h._sm=im._sm; imgs[name]=h; kick(); }).catch(()=>{}); }
  // drawings and video posters load as their passage comes up, not all at once
  const reveal=el=>{ if(!el) return; for(const m of el.querySelectorAll('img[data-src],video[data-poster]')){ if(m.dataset.src){ m.src=m.dataset.src; delete m.dataset.src; } if(m.dataset.poster){ m.poster=m.dataset.poster; delete m.dataset.poster; } } };
 
  // ---- map imagery: deep-zoom tiles when they exist, else the single v3 picture
  const tiles=new Map(); let tileUse=0;
- const sparse={}; let fallback=null;
- fetch('assets/white/map/meta.json').then(r=>{ if(!r.ok) throw r.status; return r.json(); }).then(p=>{ PYR=p; for(const [z,list] of Object.entries(p.sparse)) sparse[z]=new Set(list); kick(); })
+ const sparse={}; let fallback=null, MAPB='';   // MAPB: where the map's tiles come from (app/mapsrc.mjs)
+ openMap().then(({base,meta:p})=>{ MAPB=base; PYR=p; for(const [z,list] of Object.entries(p.sparse||{})) sparse[z]=new Set(list); for(const [z,rows] of Object.entries(p.runs||{})){ const S=sparse[z]=new Set(); for(const [j,rs] of Object.entries(rows)) for(const [i0,i1] of rs) for(let i=i0;i<=i1;i++) S.add(i+'_'+j); } kick(); })   /* runs: per level, per row, [first, last] spans of the tiles that exist */
   .catch(()=>{ fallback=[['world_context',META.world_context.rect],['v3_full',V3]].map(([n,r])=>{ const im=new Image(); im.src=`assets/white/shots/sm/${n}.webp`; im.onload=kick; return [im,r]; }); });
  function tileImg(z,x,y,load){
   const key=z+'/'+x+'_'+y; let t=tiles.get(key);
   if(!t){ if(!load) return null; if(sparse[z]&&!sparse[z].has(x+'_'+y)) return null;
-   t=new Image(); t.src=`assets/white/map/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); tiles.set(key,t); }
+   t=new Image(); t.src=`${MAPB}/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); tiles.set(key,t); }
   t._u=++tileUse; return t._ok?t:null;
  }
  function tileRange(lv,cx,cy,k){
@@ -111,7 +117,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
 
  // ---- camera: view = [cx, cy, w] in tiles (w = visible width). Smooth zoom-and-pan after van Wijk & Nuij.
  let W=0,H=0,dpr=1, view=null, anim=null, target=null, from=null;
- function size(){ const r=game.getBoundingClientRect(); W=r.width; H=r.height; dpr=devicePixelRatio||1; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); }
+ function size(){ const r=game.getBoundingClientRect(); W=r.width; H=r.height; dpr=Math.max(1,Math.min((devicePixelRatio||1)*(visualViewport?.scale||1),6,Math.sqrt(32e6/Math.max(1,W*H)))); cv.width=Math.round(W*dpr);   /* the real zoom, pinch included */ cv.height=Math.round(H*dpr); }
  const fit=(R,pad=1.08)=>[R[0]+R[2]/2, R[1]+R[3]/2, Math.max(R[2]*pad, R[3]*pad*W/H)];
  const overview=()=>fit(V3,1.1);
  function shotView(it){
@@ -170,13 +176,20 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
   if(overlay){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
+  const vclip=[];
   for(const it of new Set([from,target])){
    if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?._ok) continue;
    const [x0,y0,rw,rh]=it.meta.rect, native=W/shotView(it)[2];
+   hdShot(it.name,im,rw,k*dpr);
    let a=Math.max(0,Math.min(1,(Math.log(k/native)+(PYR?1.2:3.0))/1.2)); if(im._at) a*=Math.min(1,(performance.now()-im._at)/250);
+   // past its own pixels, a photo coarser than the map hands over to the map's tiles (64 px per game tile)
+   const ppt=im.naturalWidth/rw; if(PYR&&ppt<PYR.pxPerTileTop) a*=Math.max(0,Math.min(1,(1.5-k*dpr/ppt)/.5));
    if(a>0){ const src=im._sm&&rw*k*dpr<im._sm.naturalWidth*1.25?im._sm:im;   // the small copy while it's drawn small (cheap, same look)
-    ctx.globalAlpha=a; ctx.drawImage(src,x0,y0,rw,rh); ctx.globalAlpha=1; }
+    ctx.globalAlpha=a; ctx.drawImage(src,x0,y0,rw,rh); ctx.globalAlpha=1; if(im._vec&&src===im) vclip.push(it.meta.rect); }
   }
+  // wires, displays and arrows as vectors (app/vecdraw.mjs): over the map's sharpest two levels (no rendered wires there) and the photos in vclip
+  { const z=PYR?levelFor(k):0, onMap=!!PYR?.dewired&&z>=PYR.top-1, ppd=k*dpr;
+   if(onMap||vclip.length) drawVectors(ctx,[cx-W/2/k,cy-H/2/k,cx+W/2/k,cy+H/2/k],ppd,kick,{wires:1,detail:Math.max(0,Math.min(1,(ppd-40)/24)),clip:onMap?null:vclip}); }
   if(overlay){ ctx.save(); overlay(ctx,{cx,cy,k,W,H,dpr,vw}); ctx.restore(); }
   ctx.setTransform(dpr,0,0,dpr,0,0); const X=x=>(x-cx)*k+W/2, Y=y=>(y-cy)*k+H/2;
   ctx.font='400 10.5px "FG Palatino","Palatino","Palatino Linotype","Book Antiqua",Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
@@ -317,6 +330,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    box.insertBefore(svg, go); fig.append(legend);
   });
  }
+ visualViewport?.addEventListener('resize',()=>{ clearTimeout(size._t); size._t=setTimeout(()=>{ size(); kick(); },180); });
  new ResizeObserver(()=>{ size(); if(!W||!H) return; if(target?.onMap&&!anim&&!game.classList.contains('moved')){ view=shotView(target); finish(); } else draw(); }).observe(game);
 
  // 2. scroll drives the stage

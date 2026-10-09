@@ -316,7 +316,9 @@ for key, name in DOMVIS.items():
     layers.append(f'<div class="vlayer {kind}l" data-vis="{key}" data-title="{H.escape(title)}">{inner}</div>')
 
 # ---- meta: everything the visuals need about the world
-shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.avif").exists() or (SHOTS / f"{n}.jpg").exists()} for n in CAPTURE}
+shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.avif").exists() or (SHOTS / f"{n}.jpg").exists(),
+             "hd": (SHOTS / "hd" / f"{n}.avif").exists(),
+             "vec": (SHOTS / "vec" / f"{n}.avif").exists()} for n in CAPTURE}   # hd/: the 128 px-per-tile master, fetched only when zoomed past the page copy; vec/: a copy without its rendered wires, for the views that draw them as vectors (harness/vectors.py)
 # The small circuits' pictures were upscaled outside the game (2026-11) and four came back reframed (toy_dot kept its
 # framing, but its parts are measured too, so each outline hugs the machine and not its one-tile footprint). Each keeps its
 # centre and width in the toy area but takes the new picture's proportions, and its labelled parts are measured on

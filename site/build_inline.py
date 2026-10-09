@@ -375,7 +375,8 @@ for sid, label, subs in tree:
 # machine/machine.mjs). Its markup is build_site.py's, and the old map component wants these facts under its own names
 MACHINE = re.search(r'MACHINE = """(.*?)"""', (ROOT / "build_site.py").read_text(), flags=re.S).group(1)
 HOST = {"_data": "assets/app/data.json", "_v3": META["V3"], "_world": META["WORLD"], "_regions": META["regions"], "_bounds": META["bounds"],
-        "_builds": META["builds"], "world_context": {"rect": META["shots"]["world_context"]["rect"]}}
+        "_builds": META["builds"], "world_context": {"rect": META["shots"]["world_context"]["rect"]},
+        "_hd": [n for n, v in META["shots"].items() if v.get("hd")], "_vec": [n for n, v in META["shots"].items() if v.get("vec")]}
 
 TITLE = "I built an 8.5-million-parameter GPT out of Factorio combinators"
 page = f"""<!doctype html>

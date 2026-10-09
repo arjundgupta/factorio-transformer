@@ -1,14 +1,23 @@
 // The real world map for the scroll scenes: the deep-zoom tile pyramid (harness/hq_capture.py), drawn for a view
 // [cx, cy, w] in world tiles (w = visible width). Same tiles and rules as app/stage.mjs.
+import { openMap } from '../mapsrc.mjs';
+import { drawVectors } from '../vecdraw.mjs';
 export function createWorld(kick) {
   const tiles = new Map(), sparse = {}; let PYR = null, use = 0;
-  fetch('assets/white/map/meta.json').then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(p => { PYR = p; for (const [z, list] of Object.entries(p.sparse)) sparse[z] = new Set(list); kick(); }).catch(() => {});
+  let base = '';   // where the tiles come from (app/mapsrc.mjs)
+  openMap()
+    .then(({ base: b, meta: p }) => {
+      base = b; PYR = p; for (const [z, list] of Object.entries(p.sparse || {})) sparse[z] = new Set(list);
+      for (const [z, rows] of Object.entries(p.runs || {})) {   // runs: per level, per row, [first, last] spans of the tiles that exist
+        const S = sparse[z] = new Set(); for (const [j, rs] of Object.entries(rows)) for (const [i0, i1] of rs) for (let i = i0; i <= i1; i++) S.add(i + '_' + j);
+      }
+      kick();
+    }).catch(() => {});
   function tile(z, x, y, load) {
     const key = z + '/' + x + '_' + y; let t = tiles.get(key);
     if (!t) {
       if (!load || (sparse[z] && !sparse[z].has(x + '_' + y))) return null;
-      t = new Image(); t.src = `assets/white/map/${key}.webp`; t.decode().then(() => { t._ok = 1; kick(); }).catch(() => { t._bad = 1; }); tiles.set(key, t);
+      t = new Image(); t.src = `${base}/${key}.webp`; t.decode().then(() => { t._ok = 1; kick(); }).catch(() => { t._bad = 1; }); tiles.set(key, t);
     }
     t._u = ++use; return t._ok ? t : null;
   }
@@ -39,5 +48,14 @@ export function createWorld(kick) {
     }
     if (tiles.size > 700) [...tiles.entries()].sort((a, b) => a[1]._u - b[1]._u).slice(0, tiles.size - 500).forEach(([key]) => tiles.delete(key));
   }
-  return { draw, ready: () => !!PYR };
+  // wires, displays and arrows as vectors (app/vecdraw.mjs), after the photos: over the map's sharpest two levels (they have
+  // no rendered wires) and over the photos in clip (copies without theirs); displays and arrows only past the render's sharpness
+  function overlay(ctx, cx, cy, k, W, H, dpr, clip) {
+    if (!PYR) return;
+    const ppd = k * dpr, z = Math.max(0, Math.min(PYR.top, Math.round(PYR.top - Math.log2(PYR.pxPerTileTop / ppd) + .35)));
+    const onMap = !!PYR.dewired && z >= PYR.top - 1;
+    if (!onMap && !clip?.length) return;
+    drawVectors(ctx, [cx - W / 2 / k, cy - H / 2 / k, cx + W / 2 / k, cy + H / 2 / k], ppd, kick, { wires: 1, detail: Math.max(0, Math.min(1, (ppd - 40) / 24)), clip: onMap ? null : clip });
+  }
+  return { draw, overlay, ready: () => !!PYR, ppt: () => PYR?.pxPerTileTop || 0 };   // ppt: the map's sharpest level, px per game tile
 }

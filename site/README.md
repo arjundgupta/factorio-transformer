@@ -47,8 +47,19 @@ Preview: the page uses ES modules and fetches its data, so serve the folder inst
 Host the `site/` folder as static files. Everything is local, with no external requests. Two folders are too big
 for git and are optional:
 
-- `assets/map/`: the explorable deep-zoom world, transparent tiles. Without it the camera falls back to two whole-world
-  pictures (`world_context`, `v3_full`) and still works.
+- `assets/white/map/`: the explorable deep-zoom world, transparent tiles at 64 px per game tile (1.1 GB). The published
+  site reads it from Cloudflare R2: upload it with `harness/upload_map.py` and set `MAP_URL` in `app/mapsrc.mjs` to the
+  bucket's public address plus its version folder. The page tries that first, then the local folder; with neither,
+  the camera falls back to two whole-world pictures (`world_context`, `v3_full`) and still works.
+
+### Sharp at any zoom
+
+Zoomed in, the page shows the map at the game's full 64 px per tile (photos coarser than that hand over to it), the
+close-ups load 128 px-per-tile masters (`assets/white/shots/hd/`), and canvases redraw at the real zoom, pinch included.
+Wires, combinator displays, alt-mode arrows and panel letters are vectors on top (`app/vecdraw.mjs`, data in
+`assets/app/vec/`, made by `harness/vectors.py` from the world's entity data and the game's own sprite definitions).
+Under them, the rendered wires are erased over empty ground: in the map's two sharpest levels (`assets/white/map_vec`,
+the copy on R2) and in copies of the close-ups (`assets/white/shots/vec/`); the originals stay for the diagrams.
 
 ### How the game imagery is made
 

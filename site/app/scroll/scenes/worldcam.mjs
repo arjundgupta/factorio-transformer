@@ -202,12 +202,19 @@ export function makeWorld(meta) {
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
       world.draw(g, cx, cy, k, W, H, dpr);
       // screenshots of this step (and the one we come from, during a flight), sharp at their place
+      const vclip = [];   // the photos drawn without their rendered wires: the vectors draw them
       for (const st of fl?.from && fl.from !== steps[i] ? [fl.from, steps[i]] : [steps[i]]) {
         if (!st.shot) continue;
-        const im = S.img(st.shot), [rx, ry, rw, rh] = st.rect;
-        if (im) { const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im); g.drawImage(src, rx, ry, rw, rh); }
+        const [rx, ry, rw, rh] = st.rect, im = S.img(st.shot, k * dpr, true);
+        if (im) {
+          const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im);
+          // zoomed past its own pixels, a photo coarser than the map hands over to the map's tiles (64 px per game tile)
+          const ppt = im.naturalWidth / rw, mp = world.ppt(), a = mp > ppt ? Math.max(0, Math.min(1, (1.5 - k * dpr / ppt) / .5)) : 1;
+          if (a > 0) { g.globalAlpha = a; g.drawImage(src, rx, ry, rw, rh); g.globalAlpha = 1; if (im._vec && !sm) vclip.push(st.rect); }
+        }
         else if (st.toy) { g.strokeStyle = 'rgba(26,25,23,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
       }
+      world.overlay(g, cx, cy, k, W, H, dpr, vclip);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (feather > 0) {
         const fe = Math.min(120, fw * .1);

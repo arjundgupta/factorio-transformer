@@ -22,7 +22,13 @@ export function initScroll({ visuals, data }) {
 
   // shared screenshot cache: the 1280 px copy first, then the full one
   const IM = {};
-  function img(name) {
+  function img(name, need = 0, vec = false) {
+    if (vec && data.shots?.[name]?.vec) {   // the copy without its rendered wires, for views that draw them as vectors
+      let v = IM[name + ':vec'];
+      if (!v) { v = IM[name + ':vec'] = { sm: new Image(), full: null }; v.sm.src = `assets/white/shots/sm/${name}.webp`;
+        v.sm.decode().then(() => { v.sm._ok = 1; kick(); const f = new Image(); f.src = `assets/white/shots/vec/${name}.avif`; f.decode().then(() => { f._sm = v.sm; f._vec = 1; v.full = f; kick(); }).catch(() => {}); }).catch(() => {}); }
+      return v.full || (v.sm._ok ? v.sm : null);
+    }
     let e = IM[name];
     if (!e && data.shots?.[name]?.have === false) return null;   // not captured yet
     if (!e) {
@@ -42,7 +48,7 @@ export function initScroll({ visuals, data }) {
     mod.init?.({ data, kick, img, panel });
   }
   function size() {
-    const r = panel.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
+    const r = panel.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.max(1, Math.min((devicePixelRatio || 1) * (visualViewport?.scale || 1), 6, Math.sqrt(32e6 / Math.max(1, W * H))));   // the real zoom, pinch included
     for (const v of Object.values(V)) if (v.cv) { v.cv.width = Math.round(W * dpr); v.cv.height = Math.round(H * dpr); }
     for (const s of scenes) {   // pin each paragraph in the middle of the screen (below the panel on phones)
       if (!s.pin) continue;
@@ -225,6 +231,7 @@ export function initScroll({ visuals, data }) {
   }
   addEventListener('scroll', update, { passive: true });
   addEventListener('resize', () => { size(); update(); });
+  { let zt = 0; visualViewport?.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(() => { size(); update(); }, 180); }); }   // pinch-zoom: redraw sharp
   new ResizeObserver(() => size()).observe(panel);   // the panel widens for scenes without text
   document.fonts?.ready.then(() => { size(); update(); });
   new MutationObserver(() => { if (!paused()) { size(); update(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

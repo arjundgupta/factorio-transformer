@@ -62,7 +62,7 @@ function mat(){const l=+selL.value;if(selH.value!=='avg')return A.attn[l][+selH.
 function room(){const avail=cv.parentElement.clientWidth||600;const layer=cv.closest('.vlayer');if(!layer)return [avail,Infinity];
  const cs=getComputedStyle(layer);let used=0;for(const el of cv.closest('.widget').children){if(el.contains(cv))continue;const c=getComputedStyle(el);used+=el.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom)}
  return [avail,layer.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-used-12]}
-function drawAtt(){const M=mat(),n=M.length,dpr=devicePixelRatio||1,cs=getComputedStyle(document.documentElement),serif=cs.getPropertyValue('--serif');
+function drawAtt(){const M=mat(),n=M.length,dpr=Math.min((devicePixelRatio||1)*(visualViewport?.scale||1),4),cs=getComputedStyle(document.documentElement),serif=cs.getPropertyValue('--serif');
  const [aw,ah]=room(),g0=cv.getContext('2d'),labs=toks.map(t=>t.replace(/ /g,'␣'));
  // the largest cell that fits; labels shrink with it, and column labels go when the cells get too narrow for them
  let f=13,colLab=true;
@@ -84,5 +84,6 @@ const attTip=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-labL,y=e.
  if(p>=0&&p<M.length&&j>=0&&j<=p){setHov([p,j]);showTip(e,[['b',(M[p][j]*100).toFixed(1)+'%'],['s','"'+toks[p]+'" attends to "'+toks[j]+'"'],['s','layer '+(+selL.value+1)+', head '+(selH.value==='avg'?'average':(+selH.value+1))]])}else{setHov(null);hideTip()}};
 cv.addEventListener('pointermove',attTip);cv.addEventListener('pointerdown',attTip);
 cv.addEventListener('pointerleave',()=>{setHov(null);hideTip()});drawAtt();
+let attZ=0; visualViewport?.addEventListener('resize',()=>{clearTimeout(attZ);attZ=setTimeout(drawAtt,180)});   // pinch-zoom: redraw sharp
 let aw=0,ah=0;const ro=()=>{const [w,h]=room();if(w&&(w!==aw||h!==ah)){aw=w;ah=h;drawAtt()}};new ResizeObserver(ro).observe(cv.parentElement);const lay=cv.closest('.vlayer');if(lay)new ResizeObserver(ro).observe(lay);
 }
