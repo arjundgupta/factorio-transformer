@@ -345,7 +345,6 @@ if g:
 
 # ---- contents: the sections, each opening to its parts (the h3 headings under it, which get ids here) while it is the
 # one being read; a dot marks the place
-article = chr(10).join(out)
 labels, tree = dict(toc), []
 labels["at-a-glance"] = "At a glance"
 
@@ -364,7 +363,9 @@ def heading(m):
     return f'<h3 id="{hid}">{m.group(3)}</h3>'
 
 
-article = re.sub(r'<h2 id="([^"]+)">(.*?)</h2>|<h3>(.*?)</h3>', heading, article)
+# (the blocks in page order, headings given their ids: the side-by-side edition, build_side.py, lays the same ones out in rows)
+blocks = [re.sub(r'<h2 id="([^"]+)">(.*?)</h2>|<h3>(.*?)</h3>', heading, b) for b in out]
+article = chr(10).join(blocks)
 toc_html = '<i class="toc-dot" aria-hidden="true"></i>'
 for sid, label, subs in tree:
     inner = "".join(f'<a href="#{i}">{H.escape(t)}</a>' for i, t in subs)
@@ -417,5 +418,6 @@ page = f"""<!doctype html>
 </body>
 </html>
 """
-(ROOT / "index.html").write_text(page)
-print(f"wrote {ROOT / 'index.html'} ({len(page) / 1e3:.0f} kB) · {n_fig} figures · {n_walk} stops in the game · world steps {world_i}")
+if __name__ == "__main__":
+    (ROOT / "index.html").write_text(page)
+    print(f"wrote {ROOT / 'index.html'} ({len(page) / 1e3:.0f} kB) · {n_fig} figures · {n_walk} stops in the game · world steps {world_i}")

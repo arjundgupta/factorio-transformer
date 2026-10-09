@@ -61,11 +61,21 @@ export function makeWorld(meta) {
   });
   let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0, feather = 0;
 
+  // a snug step (the side-by-side page asks for it, for a small circuit that has a panel to itself): the circuit is
+  // framed on its labelled parts and half a tile around them, not on the picture's empty margins, and is drawn no
+  // larger than SNUG_K px per tile, so a few entities do not sprawl; the page makes the panel only as tall as that (fitH)
+  const SNUG_K = 84;
+  const rectOf = (st) => {
+    if (!st.snug || !st.toy || !st.ann.length) return st.rect;
+    const [rx, ry, rw, rh] = st.rect, B = st.ann.map((n) => n.box), x0 = Math.max(rx, Math.min(...B.map((b) => b[0])) - .5), y0 = Math.max(ry, Math.min(...B.map((b) => b[1])) - .5);
+    return [x0, y0, Math.min(rx + rw, Math.max(...B.map((b) => b[0] + b[2])) + .5) - x0, Math.min(ry + rh, Math.max(...B.map((b) => b[1] + b[3])) + .5) - y0];
+  };
+  const keyH = (st, W, mobile) => (st.ann.length && !st.nokey ? keyLayout(st.ann, W, mobile).h + (st.toy ? 18 : KEY.fade) : 0);
   // where step i sits on a W x H panel: the frame (panel px) the map is clipped to, and the camera [cx, cy, k]
   function layout(i, W, H, mobile) {
-    const st = steps[i], [rx, ry, rw, rh] = st.rect, top = mobile ? 34 : 54;
+    const st = steps[i], [rx, ry, rw, rh] = rectOf(st), top = mobile ? 34 : 54;
     // the key's rows under the picture; a full-bleed picture also fades to white above them
-    const legend = st.ann.length && !st.nokey ? keyLayout(st.ann, W, mobile).h + (st.toy ? 18 : KEY.fade) : 0;
+    const legend = keyH(st, W, mobile);
     const vid = st.video ? (W - 36) * 300 / 1920 + 34 : 0;
     const ax = mobile ? 8 : 16, aw = W - 2 * ax, ay = top, ah = H - top - Math.max(legend, vid) - (mobile ? 8 : 14);
     if (st.shot && !st.toy) {
@@ -97,6 +107,7 @@ export function makeWorld(meta) {
       return clampWorld({ frame: [0, 0, W, H, 12], cam: [cx, cy, k], card: false }, W, H);
     }
     let k = Math.min(aw / rw, ah / rh) * (st.kind === 'view' ? .98 : 1);
+    if (st.snug && st.toy) k = Math.min(k, SNUG_K);
     // full bleed if the view stays inside the mapped world; otherwise a card exactly the size of the rectangle
     const card = st.toy || W / k > WORLD[2] || H / k > WORLD[3];
     if (card) {
@@ -146,6 +157,9 @@ export function makeWorld(meta) {
       }
     },
     noKey(i) { if (steps[i]) steps[i].nokey = true; },   // this step's parts are listed by the page, not under the picture
+    snug(i) { if (steps[i]) steps[i].snug = true; },
+    // the panel height that step i's picture needs at panel width W (a small circuit, when snug; null for the map's views)
+    fitH(i, W) { const st = steps[i]; if (!st?.snug || !st.toy) return null; const [, , rw, rh] = rectOf(st); return 54 + 14 + keyH(st, W, false) + rh * Math.min((W - 32) / rw, SNUG_K); },
     activate(on) { if (on && !active) reentry = true; active = on; syncInset(); },
     onStep(i) {
       // the title sits on the map (light) or on the paper above a card (dark)

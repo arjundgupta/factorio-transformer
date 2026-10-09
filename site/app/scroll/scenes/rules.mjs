@@ -23,12 +23,21 @@ export default {
   ],
   draw(g, S) {
     const D = [dot, scalar, square, width, wrap, divide, shift, ticks, reach, cost];
+    // One drawing going through its states (S.seq, the side-by-side page): what the first three figures share is drawn
+    // once and stays where it is while the rest changes under it. The x row holds through all three (it moves up the
+    // 6 units the squares' figure has it at) and the × and = signs through the first two; each goes when the figure
+    // after its last clears. The figures themselves then leave those out.
+    if (S.seq) {
+      const a0 = S.a(0), to2 = ease(clamp01((S.a(2) - .3) * 5)), off2 = 1 - ease(clamp01(S.a(2) * 3)), off3 = 1 - ease(clamp01(S.a(3) * 3));
+      if (a0 > 0 && off3 > 0) { g.save(); g.globalAlpha = off3; row3(g, X3, lerp(176, 170, to2), P.red1, stag(a0, 0, 4), { names: 'ABC', label: 'x' }); g.restore(); }
+      if (a0 > 0 && off2 > 0) { g.save(); g.globalAlpha = off2; signs(g, '×', 226, stag(a0, 1, 4)); signs(g, '=', 286, stag(a0, 2, 4)); g.restore(); }
+    }
     D.forEach((f, k) => {
       // each figure clears before the next one builds: out over the first third of the step, in over the rest
       const a = k ? clamp01((S.a(k) - .3) / .7) : S.a(0), out = k < D.length - 1 ? ease(clamp01(S.a(k + 1) * 3)) : 0;
       const vis = (k ? ease(clamp01((S.a(k) - .3) * 5)) : 1) * (1 - out);
       if (vis <= 0 || S.a(k) <= 0) return;
-      g.save(); g.globalAlpha = vis; f(g, a); g.restore();
+      g.save(); g.globalAlpha = vis; f(g, a, !!S.seq); g.restore();
     });
   },
 };
@@ -46,31 +55,33 @@ function row3(g, vals, y, fill, a, o = {}) {
 const signs = (g, ch, y, a) => { for (let i = 0; i < 3; i++) T(g, ch, mid3(i), y, { size: 14, color: P.ink2, align: 'center', alpha: stag(a, i, 3, .5) }); };
 
 // 0 · a dot product in one entity
-function dot(g, a) {
+function dot(g, a, shared) {   // (shared: the x row and the signs are drawn once for the first three figures, by draw)
   const W = [2, 4, 1], s3 = stag(a, 2, 4), s4 = stag(a, 3, 4);
-  row3(g, X3, 176, P.red1, stag(a, 0, 4), { names: 'ABC', label: 'x' });
-  signs(g, '×', 226, stag(a, 1, 4)); row3(g, W, 236, P.green1, stag(a, 1, 4), { label: 'w' });
-  signs(g, '=', 286, s3); row3(g, X3.map((v, i) => v * W[i]), 296, P.grey, s3);
+  if (!shared) row3(g, X3, 176, P.red1, stag(a, 0, 4), { names: 'ABC', label: 'x' });
+  if (!shared) signs(g, '×', 226, stag(a, 1, 4));
+  row3(g, W, 236, P.green1, stag(a, 1, 4), { label: 'w' });
+  if (!shared) signs(g, '=', 286, s3);
+  row3(g, X3.map((v, i) => v * W[i]), 296, P.grey, s3);
   bracket(g, col3(0), col3(2) + CW, 336, P.ink, s4 * 1.6);
   T(g, 'N = 6 − 4 + 2 = 4', CX, 364, { size: 16, align: 'center', alpha: clamp01(s4 * 2 - .8) });
 }
 // 1 · one number times every signal: R is one cell, used under each name
-function scalar(g, a) {
+function scalar(g, a, shared) {
   const s2 = stag(a, 1, 3), s3 = stag(a, 2, 3);
-  row3(g, X3, 176, P.red1, stag(a, 0, 3), { names: 'ABC', label: 'x' });
-  signs(g, '×', 226, s2);
+  if (!shared) { row3(g, X3, 176, P.red1, stag(a, 0, 3), { names: 'ABC', label: 'x' }); signs(g, '×', 226, s2); }
   T(g, 'R', col3(0) - 18, 236 + CH / 2 + 5, { size: 15, align: 'right', alpha: ease(s2 * 2) });
   for (let i = 0; i < 3; i++) {   // the one cell, and where it is used again
     const u = i ? stag(s2, i - 1, 2, .6) : ease(s2 * 2);
     cell(g, lerp(col3(0), col3(i), easeOut(u)), 236, CW, CH, i ? P.blue0 : P.blue1, { alpha: i ? u : ease(s2 * 2), label: '2', size: 15, color: i ? P.blue : P.ink });
   }
-  signs(g, '=', 286, s3); row3(g, X3.map((v) => v * 2), 296, P.grey, s3);
+  if (!shared) signs(g, '=', 286, s3);
+  row3(g, X3.map((v) => v * 2), 296, P.grey, s3);
 }
 // 2 · the sum of squares, drawn as squares: 3 makes nine of them, −1 one, 2 four
-function square(g, a) {
+function square(g, a, shared) {
   // the row, then each cell's squares growing out of it, then (after a beat) the squares going down into one row
   const s1 = clamp01(a / .22), s2 = clamp01((a - .16) / .3), s3 = clamp01((a - .56) / .44), q = 12, qp = 14;
-  row3(g, X3, 170, P.red1, s1, { names: 'ABC', label: 'x' });
+  if (!shared) row3(g, X3, 170, P.red1, s1, { names: 'ABC', label: 'x' });
   const all = [];
   X3.forEach((v, i) => { const k = Math.abs(v); for (let r = 0; r < k; r++) for (let c = 0; c < k; c++) all.push([i, mid3(i) - k * qp / 2 + c * qp + 1, 222 + r * qp]); });
   const x0 = CX - all.length * qp / 2 + 1, yr = 322;

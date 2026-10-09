@@ -4,7 +4,7 @@
 
 Watches the sources. CSS changes swap in place (no reload). Page code (.mjs) reloads at the same scene.
 The article, build scripts and data rebuild the pages (build_site.py: the data and scroll.html; build_inline.py:
-index.html), then reload at the same scene.
+index.html; build_side.py: side.html), then reload at the same scene.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PY = sys.executable
 PORT = int(os.environ.get("PORT", "8765"))
-OUTPUTS = {ROOT / "index.html", ROOT / "scroll.html"}
+OUTPUTS = {ROOT / "index.html", ROOT / "scroll.html", ROOT / "side.html"}
 WATCH_EXT = {".md", ".py", ".mjs", ".css", ".json"}
 SKIP_DIRS = {"assets", "node_modules", "drawings", "raw", "frames", "__pycache__"}
 
@@ -63,7 +63,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/__dev/events":
             return self.events()
-        if path in ("/", "/index.html", "/test.html", "/scroll.html"):
+        if path in ("/", "/index.html", "/test.html", "/scroll.html", "/side.html"):
             f = ROOT / ("index.html" if path == "/" else path[1:])
             body = f.read_bytes().replace(b"</body>", CLIENT + b"</body>", 1)
             self.send_response(200)
@@ -112,7 +112,7 @@ def snapshot() -> dict[Path, float]:
 
 def build() -> bool:
     t = time.time()
-    for script in ("build_site.py", "build_inline.py"):   # the page, then the inline edition (which reads the page's data)
+    for script in ("build_site.py", "build_inline.py", "build_side.py"):   # the data and the scroll page, then the two editions that read it
         r = subprocess.run([PY, str(ROOT / script)], cwd=ROOT.parent, capture_output=True, text=True)
         if r.returncode != 0:
             print(f"\033[31m{script} failed\033[0m\n" + (r.stderr or r.stdout)[-3000:], flush=True)
