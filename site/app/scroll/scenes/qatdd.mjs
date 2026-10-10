@@ -8,12 +8,14 @@
 //             head 3).
 // Then the export check: every prediction the integer reference and the QAT model make on the first 40 validation
 // chats, a square each.
-import { P, GX0, GX1, T, cell, bracket, hair, tone, BITP, BITW, bitX, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
+import { K, fsize, P, GX0, GX1, T, cell, bracket, hair, tone, BITP, BITW, bitX, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
+import { trainCheck } from './proof.mjs';
+const SUP = (n) => String(n).split('').map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
 
 const W = GX1 - GX0, RH = 30;
 
 export default {
-  box: [128, 500],
+  box: [128, 650],
   steps: [
     { t: 'matmul: round, clamp, floor', c: 'ink', dur: 1.2 },
     { t: 'RMSNorm: >> 4, Σx²/d, the same 1/√ table', c: 'ink', dur: 1.2 },
@@ -24,7 +26,7 @@ export default {
     const d = S.data, F = [matmul, rms, attn, exp], D = [d.qat, d.mlp, d.attn, d.proof];
     F.forEach((f, k) => {   // each part clears before the next one builds
       const a = k ? clamp01((S.a(k) - .25) / .75) : S.a(0), out = k < 3 ? ease(clamp01(S.a(k + 1) * 4)) : 0, vis = (k ? ease(clamp01((S.a(k) - .25) * 6)) : 1) * (1 - out);
-      if (vis > 0 && S.a(k) > 0) { g.save(); g.globalAlpha = vis; f(g, a, D[k]); g.restore(); }
+      if (vis > 0 && S.a(k) > 0) { g.save(); g.globalAlpha = vis; f(g, a, D[k], d); g.restore(); }
     });
   },
 };
@@ -51,11 +53,13 @@ function matmul(g, a, q) {
   // how much of the range the row uses
   const f = clamp01((a - .6) / .18), lo = Math.min(...q.W), hi = Math.max(...q.W), X = (v) => GX0 + (v + 128) / 4 * pt;
   bracket(g, X(lo), X(hi) + pt, yb + 30, P.ink, f * 1.5);
-  T(g, `${q.W.length} weights, all within ±${q.wmax}`, (X(lo) + X(hi) + pt) / 2, yb + 56, { size: 14, color: P.ink2, align: 'center', alpha: clamp01(f * 2 - .8) });
+  // why the row does not fill ±127: one scale serves the whole matrix, and its largest weight (in another row) sets it
+  T(g, `this row’s ${q.W.length} weights stay within ±${q.wmax}`, 300, yb + 56, { size: 14, color: P.ink2, align: 'center', alpha: clamp01(f * 2 - .8) });
+  T(g, `one power-of-two scale per matrix: 2${SUP(s)} puts its largest at ${q.wmat}`, 300, yb + 56 + fsize(13) * 1.3, { size: 13, color: P.ink2, align: 'center', alpha: clamp01(f * 2 - .8) });
   // the product for this row, then the shift
   const r = clamp01((a - .78) / .22);
-  T(g, `x · w = ${num(q.raw)}`, 300 - 12, yb + 92, { size: 15, align: 'right', alpha: ease(r * 2) });
-  T(g, `≫ ${s} = ${num(q.y)}`, 300 + 6, yb + 92, { size: 15, color: P.ember, alpha: ease(r * 2 - .8) });
+  T(g, `x · w = ${num(q.raw)}`, 300 - 12, yb + 92 + fsize(13) * 1.3, { size: 15, align: 'right', alpha: ease(r * 2) });
+  T(g, `≫ ${s} = ${num(q.y)}`, 300 + 6, yb + 92 + fsize(13) * 1.3, { size: 15, color: P.ember, alpha: ease(r * 2 - .8) });
 }
 
 // ---- 1: 1/sqrt twice over: the staircase the forward pass reads (the circuit's deciders) and the true curve the
@@ -124,17 +128,6 @@ function attn(g, a, d) {
   T(g, `out = ${num(d.out[0])}`, 300, ya + 56, { size: 15, color: P.ember, align: 'center', alpha: clamp01(mv * 3 - 2) });
 }
 
-// ---- 3: export, then the integer reference against the QAT model
-function exp(g, a, p) {
-  const agree = p?.agree ?? [1962, 1962], chats = p?.chats ?? 40, w = (W - 16) / 3, y0 = 150;
-  [['QAT model', P.blue0], ['int8 + shifts', P.grey], ['integer reference', P.ember1]].forEach(([t, fill], i) => cell(g, GX0 + i * (w + 8), y0, w, RH, fill, { alpha: stag(clamp01(a / .5), i, 3, .5), label: t, size: 14 }));
-  // every next-token prediction of the first 40 validation chats: one square each, all matching
-  const f = clamp01((a - .3) / .6), n = agree[1], COLS = 109, pt = (GX1 - GX0) / COLS, sq = pt - 1.6, gy = y0 + 62, shown = Math.floor(n * easeOut(f)), base = g.globalAlpha;
-  g.fillStyle = P.blue1;
-  for (let i = 0; i < shown; i++) { g.beginPath(); g.roundRect ? g.roundRect(GX0 + (i % COLS) * pt, gy + ((i / COLS) | 0) * pt, sq, sq, 1) : g.rect(GX0 + (i % COLS) * pt, gy + ((i / COLS) | 0) * pt, sq, sq); g.fill(); }
-  g.globalAlpha = base;
-  const yb = gy + Math.ceil(n / COLS) * pt + 4, e = clamp01(f * 3 - 2);
-  bracket(g, GX0, GX1, yb, P.blue, e * 1.5);
-  T(g, `${num(Math.min(agree[0], shown))} / ${num(n)} predictions equal`, 300, yb + 26, { size: 15, color: P.blue, align: 'center', alpha: clamp01(f * 3) });
-  T(g, `${chats} validation chats`, GX1, gy - 8, { size: 10, color: P.muted, align: 'right', alpha: clamp01(f * 3) });
-}
+// ---- 3: export, then the integer reference against the QAT model: the same drawing as the first of the four checks
+// (on the front page that check is drawn once, under "Verification"; this step is the scroll edition's)
+function exp(g, a, p, d) { if (p) trainCheck(g, a, p, d.head?.tokens, 150); }

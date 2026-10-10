@@ -32,21 +32,23 @@ canvas.ghost{width:100%;height:100%}
 /* the key numbers at the end: as on the front page, a grid three across in one reading column, centred */
 .spreads .wide>*{max-width:632px;margin-left:auto;margin-right:auto}
 .wide h2{scroll-margin-top:9vh}
-/* a drawing with several states: one picture for a run of texts. The text whose state is showing is at full strength,
-   the others stand back; the picture is cut to the state's own height (--fh, set by the page code as it changes) */
-.seq-step{opacity:.3;transition:opacity .35s}
-.seq-step.on{opacity:1}
-.seqfig{position:relative;width:100%;max-width:min(860px,calc(86vh * 600 / var(--bh,400)));height:var(--fh,300px);margin:0;overflow:hidden}
-.seqfig canvas{position:absolute;left:0;top:0;width:100%;display:block}
+/* a run (inline.css): one picture for a run of passages. The passage driving it is at full strength, the others stand
+   back but stay readable (inline.css: .6); the frame keeps one size, its run's tallest crop */
+body.side .seq{margin:var(--rg) 0}
 
 @media (min-width:900px){
   .row,.sec-head,.wide{box-sizing:border-box;padding:0 var(--padr) 0 var(--padl)}
   .row{display:grid;grid-template-columns:var(--tw) minmax(0,1fr);column-gap:var(--gap);align-items:center;margin:var(--rg) 0}
   .row .txt{min-width:0}
   /* (the picture holds still in the middle of the window while its texts go by) */
-  .seq{box-sizing:border-box;display:grid;grid-template-columns:var(--tw) minmax(0,1fr);column-gap:var(--gap);align-items:start;padding:0 var(--padr) 0 var(--padl);margin:var(--rg) 0}
-  .seq-txt{min-width:0;display:grid;align-content:start;row-gap:clamp(110px,22vh,230px)}
-  .seq-vis{position:sticky;top:calc(50vh - var(--fh,300px) / 2);min-width:0;display:grid;justify-items:center}
+  /* (the frame holds still in the middle of the window, beside the passages: the page code sets its top and pads the
+     passages so the first reaches the reading line as it locks and the last has played before it lets go) */
+  body.side .seq{box-sizing:border-box;display:grid;grid-template-columns:var(--tw) minmax(0,1fr);column-gap:var(--gap);align-items:start;padding:0 var(--padr) 0 var(--padl);--fmax:88vh}
+  body.side .seq-txt{grid-column:1;grid-row:1;min-width:0;display:grid;align-content:start;row-gap:clamp(110px,22vh,230px);padding:0}
+  body.side .seq-vis{grid-column:2;grid-row:1;min-width:0;padding:0;z-index:auto;background:none}
+  body.side .seq-vis::after{display:none}
+  body.side .seq-vis>*{max-width:min(860px,calc((var(--fmax) - var(--furn)) * 600 / var(--bh)))}
+  body.side .seq-vis>.sr-only{max-width:1px}
   /* a section opens: its title, then its first row with the words starting right under the title */
   .sec-head{margin:clamp(96px,17vh,180px) 0 calc(var(--rg) * -.4)}
   .sec-head+.row{align-items:start}
@@ -88,10 +90,9 @@ canvas.ghost{width:100%;height:100%}
   .row .vis{margin-top:22px}
   .row.cont .vis{margin-top:0}
   /* (one column: the picture stays at the top of the window, its texts go by under it) */
-  .seq{display:flex;flex-direction:column-reverse;padding:0 20px;margin:44px 0}
-  .seq-vis{position:sticky;top:0;z-index:2;padding:8px 0;background:#fff;display:grid;justify-items:center}
-  .seqfig{max-width:calc(44vh * 600 / var(--bh,400))}
-  .seq-txt{display:grid;row-gap:40vh;padding:8vh 0 30vh}
+  /* (a run as on the front page's phones: the frame pinned at the top, the passages going by under it) */
+  body.side .seq{margin:44px 0}
+  body.side .seq-txt{padding:4vh 20px 24vh}
   .sec-head{margin:84px 0 -18px}
   .wide{margin:84px 0 44px}
   .sec-head h2{font-size:28px}

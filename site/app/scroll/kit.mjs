@@ -19,26 +19,32 @@ export const stag = (a, i, n, d = .45) => n <= 1 ? ease(a) : ease((a - (i / (n -
 // numbers the way the page writes them: real minus sign, thousands separators
 export const num = (v, dp = 0) => (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: dp, maximumFractionDigits: dp });
 
-// Text size boost: on phones the 600-wide drawings shrink to ~0.6, so the engine raises K.boost to keep labels
-// readable (about 9.5 px on screen); everything drawn with text() follows it
-export const K = { boost: 1 };
+// Text size. On phones (and in small frames) the 600-wide drawings shrink to ~0.6, so the engine sets K.min: the size,
+// in the drawing's own units, that a 10-unit label must reach to render at about 11 px. Smaller sizes are raised to
+// it and larger ones by less, so the order of sizes holds; sizes already big enough stay. K.boost scales every size
+// (the scroll page's older rule). Everything drawn with text(), T() and Tsub() follows both.
+export const K = { boost: 1, min: 0 };
+export const fsize = (s) => { const b = s * K.boost; return K.min ? Math.max(b, K.min + (b - 10) * .45) : b; };
 export function text(g, s, x, y, o = {}) {
   const { size = 12, color = C.ink, align = 'left', base = 'alphabetic', font = 'mono', weight = 400, alpha = 1, italic = false } = o;
   if (alpha <= 0) return;
   g.save(); g.globalAlpha *= alpha; g.fillStyle = color; g.textAlign = align; g.textBaseline = base;
-  g.font = `${italic ? 'italic ' : ''}${weight} ${size * K.boost}px ${font === 'mono' ? MONO : SERIF}`; g.fillText(s, x, y); g.restore();
+  g.font = `${italic ? 'italic ' : ''}${weight} ${fsize(size)}px ${font === 'mono' ? MONO : SERIF}`; g.fillText(s, x, y); g.restore();
 }
 export function rrect(g, x, y, w, h, r = 4) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
 export const maxAbs = (a) => { let m = 1; for (const v of a) if (Math.abs(v) > m) m = Math.abs(v); return m; };
 
 // ---------------------------------------------------------------------------------------------------------------
 // The diagram language. Data is drawn as tinted cells on one grid; the math sits above the cells it describes; a
-// result hangs under a bracket; ember is the subject, blue its counterpart, everything else grey. No boxes, no
-// arrows, no italics, one serif. Scenes built on it use only what is below this line.
+// result hangs under a bracket. No boxes, no italics, one serif. Scenes built on it use only what is below this line.
+// One colour rule: ember is the subject, a positive value, the active state, the winner; blue is its counterpart or a
+// negative value, and every token; red and green are the game's two circuit wires, used only for a wire's line and
+// its label (the cells on a wire are neutral or signed); ink is text, and "wrong"; muted is quiet text; faint, rule,
+// grey and pale are only for cells, rules, ticks and pending states, never for text.
 export const P = {
-  ink: '#141414', ink2: '#4a4a4a', muted: '#8a8a8a', faint: '#c4c4c4', grey: '#eeeeee', pale: '#f6f6f6', rule: '#e4e4e4', paper: '#ffffff',
+  ink: '#141414', ink2: '#4a4a4a', muted: '#6b6b6b', faint: '#c4c4c4', grey: '#eeeeee', pale: '#f6f6f6', rule: '#e4e4e4', paper: '#ffffff',
   ember: '#c2501d', ember1: '#ebb397', ember0: '#f9ebe2', blue: '#2b5b98', blue1: '#a9c1df', blue0: '#e9eff7',
-  red: '#c0392b', red1: '#efb5ad', red0: '#fbeae7', green: '#2e7d3c', green1: '#a8d5b2', green0: '#e7f3ea',   // the game's red and green wires: x and w
+  red: '#c0392b', green: '#2e7d3c',   // the game's red and green wires
 };
 Object.assign(C, { ember: P.ember, azure: P.blue });   // step-title colours
 export const LX = 24, GX0 = 72, GX1 = 576;             // row labels, data left and right edges (the 600-wide box)
@@ -51,30 +57,33 @@ export function tone(v, m = 1, floor = 0) {
   const t = Math.min(1, Math.abs(v) / (m || 1)), a = (floor + (1 - floor) * Math.pow(t, .8)) * .85, c = v < 0 ? BL : EM;
   return `rgb(${c.map((x) => Math.round(255 + (x - 255) * a)).join(',')})`;
 }
-// text: 14 for math and values, 10.5 tracked caps for labels (caps: true), 10 for ticks
+// text: 14 for math and values, 10.5 tracked caps for labels (caps: true), 10 for ticks. fit: the room it has (a cell's
+// width): a raised size gives back what it needs to stay inside, down to its own size. px: the size is already final
 export function T(g, s, x, y, o = {}) {
-  const { size = 14, color = P.ink, align = 'left', base = 'alphabetic', alpha = 1, caps = false, weight = 400 } = o;
+  const { size = 14, color = P.ink, align = 'left', base = 'alphabetic', alpha = 1, caps = false, weight = 400, fit = 0, px = false } = o;
   if (alpha <= 0 || s === '' || s == null) return 0;
   g.save(); g.globalAlpha *= alpha; g.fillStyle = color; g.textAlign = align; g.textBaseline = base;
-  g.font = `${weight} ${(caps ? Math.min(size, 10.5) : size) * K.boost}px ${SERIF}`;
+  const s0 = (caps ? Math.min(size, 10.5) : size) * (px ? 1 : K.boost); let z = px ? size : fsize(caps ? Math.min(size, 10.5) : size);
+  g.font = `${weight} ${z}px ${SERIF}`;
   if (caps && 'letterSpacing' in g) g.letterSpacing = '0.08em';
   const str = caps ? String(s).toUpperCase() : String(s);
+  if (fit && z > s0) { const w0 = g.measureText(str).width; if (w0 > fit) { z = Math.max(s0, z * fit / w0); g.font = `${weight} ${z}px ${SERIF}`; } }
   g.fillText(str, x, y); const w = g.measureText(str).width; g.restore(); return w;
 }
 // a symbol with a small index below the line: w with 3 -> w₃ (drawn, so it stays in the page's serif)
 export function Tsub(g, s, idx, x, y, o = {}) {
-  const { size = 14, align = 'left' } = o;
-  g.save(); g.font = `400 ${size * K.boost}px ${SERIF}`; const w = g.measureText(s).width;
-  g.font = `400 ${size * .66 * K.boost}px ${SERIF}`; const wi = g.measureText(String(idx)).width; g.restore();
+  const { size = 14, align = 'left' } = o, z = fsize(size);
+  g.save(); g.font = `400 ${z}px ${SERIF}`; const w = g.measureText(s).width;
+  g.font = `400 ${z * .66}px ${SERIF}`; const wi = g.measureText(String(idx)).width; g.restore();
   const x0 = align === 'center' ? x - (w + wi + 1) / 2 : align === 'right' ? x - (w + wi + 1) : x;
-  T(g, s, x0, y, { ...o, align: 'left' }); T(g, idx, x0 + w + 1, y + size * .22, { ...o, align: 'left', size: size * .66 });
+  T(g, s, x0, y, { ...o, align: 'left', size: z, px: true }); T(g, idx, x0 + w + 1, y + z * .22, { ...o, align: 'left', size: z * .66, px: true });
 }
 // one tinted cell, optionally with a value in it
 export function cell(g, x, y, w, h, fill, o = {}) {
   const { alpha = 1, r = 2, label = null, color = P.ink, size = 14 } = o;
   if (alpha <= 0) return;
   g.save(); g.globalAlpha *= alpha; rrect(g, x, y, w, h, r); g.fillStyle = fill; g.fill(); g.restore();
-  if (label !== null) T(g, label, x + w / 2, y + h / 2 + .5, { size, color, align: 'center', base: 'middle', alpha });
+  if (label !== null) T(g, label, x + w / 2, y + h / 2 + .5, { size, color, align: 'center', base: 'middle', alpha, fit: w - 3 });
 }
 // a vector as one row of signed colour, revealed left to right up to fraction t
 export function band(g, x, y, w, h, vals, m = maxAbs(vals), o = {}) {

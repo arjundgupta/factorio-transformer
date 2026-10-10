@@ -7,9 +7,9 @@ The article is the front page's (build_inline.py: the same words, the same figur
 out differently. Every piece of text sits beside its own picture, in one row:
 
   a row: the words in the left column, their figure (or chart, or widget) in the right one. The page scrolls freely;
-  a drawing with several states: where consecutive texts are about the same drawing, there is one picture for all of
-    them. It holds still in the right column while the texts scroll by, and moves from one state to the next as each
-    text comes up (nothing is drawn twice);
+  a run (the front page's, build_inline.py): consecutive passages about the same drawing, with one picture for all of
+    them. It holds still in the right column while the passages scroll by, and builds as each comes up (nothing is
+    drawn twice). A stage between two of its passages splits it; the picture comes back after the stage as it was;
   a stage: several stops in the game. The view holds still in the right column, the caption changes in the left one,
     and each scroll moves one stop;
   a single view of the game is a row like any other: the page never stops for a place with nothing to step through.
@@ -35,9 +35,13 @@ def kind(b):
         return "glance"
     if "<section class=\"walk" in s[:400] and (s.startswith("<section") or H2.match(s)):
         return "stage"
+    if s.startswith('<section class="seq"'):           # a run (build_inline.py): it lays itself out in the two columns
+        return "run"
     if s.startswith(('<figure class="fig"', '<figure class="chart', '<div class="widget"')):
         return "vis"
-    return "text"
+    if H2.match(s) or I.TEXT.match(s):
+        return "text"
+    return "raw"                                       # (anything else, such as a wrapper's opening or closing tag)
 
 
 def figure(b):
@@ -82,19 +86,13 @@ for b in I.blocks:
         row["vis"].append(figure(b.strip()))
     elif k == "stage":
         close(); items.append(("raw", stage(b.strip())))
+    elif k in ("run", "raw"):
+        close(); items.append(("raw", b.strip()))
     else:
         close(); m = H2.match(b)
         # (the key numbers are not a text beside a picture: they stay as on the front page, a grid in one reading column)
         items.append(("raw", f'<section class="wide">{m.group(1)}{m.group(2)}</section>'))
 close()
-
-
-def drawing(it):
-    """The scene module of a row whose one picture is a drawing (None for anything else)."""
-    if it[0] != "row" or len(it[1]["vis"]) != 1 or not it[1]["txt"]:
-        return None
-    m = re.match(r'<figure class="fig"[^>]*data-vis="([^"]+)"', it[1]["vis"][0])
-    return m.group(1) if m else None
 
 
 def row_html(r):
@@ -105,34 +103,9 @@ def row_html(r):
             + (f'<div class="vis">{"".join(r["vis"])}</div>' if r["vis"] else "") + "</section>")
 
 
-def seq_html(vis, rows):
-    """Rows that are states of one drawing: one picture for all of them. It holds still beside the texts and moves
-    from each state to the next as its text comes up (the page code reads each state's steps, crop and timing from
-    the text's attributes, which are the figure's own)."""
-    steps, tall = [], 0
-    for r in rows:
-        f = r["vis"][0]
-        at = "".join(re.findall(r' data-(?:from|to|on|start|box|dur)="[^"]*"', f))
-        tall = max(tall, int(re.search(r"--bh:(\d+)", f).group(1)))
-        steps.append(f'<div class="seq-step txt"{at}>{"".join(r["txt"])}</div>')
-    return (f'<section class="seq" data-vis="{vis}"><div class="seq-txt">{"".join(steps)}</div>'
-            f'<div class="seq-vis"><figure class="seqfig" style="--bh:{tall}"></figure></div></section>')
-
-
-out, i, n_rows, n_seq, n_states = [], 0, 0, 0, 0
-while i < len(items):
-    v = drawing(items[i])
-    j = i + 1
-    while v and j < len(items) and drawing(items[j]) == v:
-        j += 1
-    if v and j - i > 1:                                    # the same drawing in consecutive rows: one picture, several states
-        out.append(seq_html(v, [it[1] for it in items[i:j]])); n_seq += 1; n_states += j - i; i = j
-        continue
-    if items[i][0] == "row":
-        out.append(row_html(items[i][1])); n_rows += 1
-    else:
-        out.append(items[i][1])
-    i += 1
+out = [row_html(it[1]) if it[0] == "row" else it[1] for it in items]
+n_rows = sum(it[0] == "row" for it in items)
+n_seq, n_states = len(set(re.findall(r'<section class="seq"[^>]*data-run="([^"]+)"', "".join(out)))), sum(o.count('class="seq-step') for o in out)
 n_solo = sum('class="walk solo"' in o for o in out)
 
 # the opening, the closing note and the live view are the front page's own
@@ -145,6 +118,7 @@ page = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{I.TITLE}</title>
+{I.HEAD_JS}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..500&display=swap">
@@ -167,7 +141,7 @@ page = f"""<!doctype html>
 {I.MACHINE}
 <script type="application/json" id="host">{json.dumps(I.HOST, separators=(",", ":"))}</script>
 <div id="tip" role="tooltip"></div>
-<script type="module" src="app/inline/inline.mjs"></script>
+<script type="module" src="app/inline/inline.mjs" onerror="fgDown()"></script>
 </body>
 </html>
 """

@@ -22,12 +22,19 @@ export function attnScene(M, prompt, l, hh) {
   const mx = Math.max(...s), off = (mx - C.EXP_R) | 0, sh = s.map(v => (v - off) | 0), e = sh.map(v => bank(M.EXP, v));
   const Z = e.reduce((a, b) => (a + b) | 0, 0);
   const out = []; for (let i = 0; i < dh; i++) { let o = 0; for (let p = 0; p <= pos; p++) o = (o + Math.imul(e[p], V[p][i])) | 0; out.push(div(o, Z)); }
-  // all 8 heads' outputs (what lands on the 288-wide wire), from the engine's own weights
-  const att288 = []; for (let g = 0; g < M.h; g++) { const w = T.attn[g]; for (let i = 0; i < dh; i++) { let o = 0, z = 0; for (let p = 0; p <= pos; p++) { o += w[p] * st.V[l][p][g * dh + i]; } att288.push(Math.round(o)); } }
+  // all 8 heads' outputs (what lands on the 288-wide wire): each head's e from its shifted scores, then one truncating division
+  const att288 = []; for (let g = 0; g < M.h; g++) {
+    const eg = Array.from(T.shifted[g], (v) => bank(M.EXP, v)), Zg = eg.reduce((a, b) => (a + b) | 0, 0);
+    for (let i = 0; i < dh; i++) { let o = 0; for (let p = 0; p <= pos; p++) o = (o + Math.imul(eg[p], st.V[l][p][g * dh + i])) | 0; att288.push(div(o, Zg)); }
+  }
+  // then the output projection, added back into x (the engine's own values: wo before its shift, and x after the add)
+  const proj = Array.from(T.wo, (v) => v >> (Ly.so & 31)), x1 = Array.from(T.x1);
+  for (let i = 0; i < M.d; i++) if (((x[i] + proj[i]) | 0) !== x1[i]) throw new Error('attn: residual add mismatch');
+  for (let i = 0; i < dh; i++) if (att288[hh * dh + i] !== out[i]) throw new Error('attn: head output mismatch');
   return {
     prompt, l, h: hh, pos, dh, d: M.d, T: M.T,
     tokens: seq.map(t => M.tokens[t]),
-    x: Array.from(x), q288, k288: Array.from(k288), v288: Array.from(v288), att288,
+    x: Array.from(x), q288, k288: Array.from(k288), v288: Array.from(v288), att288, proj, x1,
     q, K, V, raw, s, mx, sh, e, Z, out, weights: e.map(v => v / Math.max(Z, 1)),
     EXP: { th: M.EXP.th, delta: M.EXP.delta, base: M.EXP.base, R: C.EXP_R },
     attnAll: T.attn.map((r) => r.map((w) => Math.round(w * 1e4) / 1e4)), shAll: T.shifted.map((r) => Array.from(r)),

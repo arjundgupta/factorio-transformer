@@ -39,6 +39,9 @@ export default function (M, ctx) {
   const FREE = all.filter(([t, n]) => !(t === 'virtual' && (vocab.has(n) || control.has(n)))).map((s) => s[1]);
   for (let id = 42; id < T.length; id++) if (FREE[256 + id - 42] !== W.signals[id]) throw new Error('tokdd: token signals moved');
   const belt = reply.findIndex((r) => r[0] === ' BELT'), beltPos = seq.findIndex((s) => s[0] === ' BELT');   // input at position beltPos + 1
+  // the names the game gives the signals (site/data/signal_names.json, from site/signal_icons.py, which also has their icons)
+  const names = JSON.parse(ctx.fs.readFileSync(ctx.path.join(ctx.ROOT, 'data', 'signal_names.json'))), nm = (s) => names[s] || s.replace(/-/g, ' ');
+  for (const s of [FREE[beltPos + 1], W.signals[reply[belt][1]]]) if (!ctx.fs.existsSync(ctx.path.join(ctx.ROOT, 'assets', 'app', 'icons', s + '.png'))) throw new Error(`tokdd: no icon for ${s} (add it to site/signal_icons.py)`);
   return {
     tokdd: {
       sentence, chunks: sentence.match(RE),
@@ -47,7 +50,8 @@ export default function (M, ctx) {
       sig: {
         free: FREE.length, last: 256 + T.length - 42 - 1,
         pos: [[0, FREE[0]], [255, FREE[255]]], tok: [[256, T[42], 42, FREE[256]], [256 + T.length - 43, T[T.length - 1], T.length - 1, FREE[256 + T.length - 43]]],
-        ex: { pos: beltPos + 1, posSig: FREE[beltPos + 1], tok: reply[belt][0], id: reply[belt][1], idx: 256 + reply[belt][1] - 42, tokSig: W.signals[reply[belt][1]] },
+        ex: { pos: beltPos + 1, posSig: FREE[beltPos + 1], posName: nm(FREE[beltPos + 1]), tok: reply[belt][0], id: reply[belt][1], idx: 256 + reply[belt][1] - 42,
+          tokSig: W.signals[reply[belt][1]], tokName: nm(W.signals[reply[belt][1]]) },
       },
     },
   };

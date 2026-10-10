@@ -66,7 +66,8 @@ function chunk(i, j, kick) {
 }
 
 // draw over a view: ctx already maps game tiles to the canvas; view: [x0, y0, x1, y1] in tiles; ppd: device px per tile.
-// opts.wires (0-1): how strongly to draw wires; opts.detail (0-1): displays and arrows; opts.clip: [x, y, w, h][] to keep to
+// opts.wires (0-1): how strongly to draw wires; opts.detail (0-1): displays and arrows; opts.clip: [x, y, w, h][] to keep to;
+// opts.copper (0-1): the power cables' strength (a view that is not about wiring dims them, so they don't cross its subject)
 export function drawVectors(ctx, view, ppd, kick, opts = {}) {
   if (!index) { vecIndex().then(() => kick?.()).catch(() => {}); return; }
   const aw = opts.wires ?? 1, ad = opts.detail ?? 0;
@@ -84,19 +85,21 @@ export function drawVectors(ctx, view, ppd, kick, opts = {}) {
     ctx.fillStyle = '#3a3a36'; for (const c of list) ctx.fill(c.unlit);
     ctx.globalAlpha = ad * .45; for (const c of list) for (const k in c.glow) { ctx.fillStyle = k; ctx.fill(c.glow[k]); }
     ctx.globalAlpha = ad; for (const c of list) for (const k in c.lit) { ctx.fillStyle = k; ctx.fill(c.lit[k]); }
-    ctx.lineJoin = 'round'; ctx.fillStyle = index.arrow.fill; ctx.strokeStyle = index.arrow.rim; ctx.lineWidth = index.arrow.rimw;
+    // (the arrows are translucent, as the game draws them: they sit back from the entities)
+    ctx.globalAlpha = ad * (index.arrow.alpha ?? 1); ctx.lineJoin = 'round'; ctx.fillStyle = index.arrow.fill; ctx.strokeStyle = index.arrow.rim; ctx.lineWidth = index.arrow.rimw;
     for (const c of list) { ctx.stroke(c.arrows); ctx.fill(c.arrows); }
+    ctx.globalAlpha = ad;
     for (const c of list) for (const k in c.icons) if (!k.startsWith('fg')) { ctx.fillStyle = k; ctx.fill(c.icons[k]); }
     for (const c of list) for (const k in c.icons) if (k.startsWith('fg')) { ctx.fillStyle = k.slice(2); ctx.fill(c.icons[k]); }
   }
   if (aw > 0) {
     // at middling zoom a wire is a pixel or two, and over entities the rendered one is still under it: thinner and without
     // its shadow there, so the view reads as the game does; full weight from 120 px per tile
-    ctx.lineCap = 'round'; const L = index.look, f = Math.max(0, Math.min(1, (ppd - 72) / 48)), ws = .75 + .25 * f;
+    ctx.lineCap = 'round'; const L = index.look, f = Math.max(0, Math.min(1, (ppd - 72) / 48)), ws = .75 + .25 * f, cu = opts.copper ?? 1;
     for (const c of list) for (const k in c.W) {
-      const [t, w] = k.split('|'); const p = c.W[k];
-      if (f > 0) { ctx.globalAlpha = aw * f; ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = +w + .006; ctx.stroke(p); }
-      ctx.globalAlpha = aw; ctx.strokeStyle = L[t]; ctx.lineWidth = +w * ws; ctx.stroke(p);
+      const [t, w] = k.split('|'); const p = c.W[k], a = aw * (t === 'copper' ? cu : 1);
+      if (f > 0) { ctx.globalAlpha = a * f; ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = +w + .006; ctx.stroke(p); }
+      ctx.globalAlpha = a; ctx.strokeStyle = L[t]; ctx.lineWidth = +w * ws; ctx.stroke(p);
     }
   }
   ctx.restore();
@@ -104,7 +107,7 @@ export function drawVectors(ctx, view, ppd, kick, opts = {}) {
 }
 
 // the same, as SVG over a photo (the page's photo stops): every wire, display and arrow inside rect [x, y, w, h]
-export async function vectorsSVG(rect) {
+export async function vectorsSVG(rect, { copper = 1 } = {}) {
   await vecIndex();
   const NS = 'http://www.w3.org/2000/svg', el = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
   const [x, y, w, h] = rect, C = index.chunk, m = 34, sets = [];
@@ -130,7 +133,7 @@ export async function vectorsSVG(rect) {
       svg.append(g);
     }
     const fx = [0, 1, 0, -1][dir], fy = [-1, 0, 1, 0][dir];
-    for (const o of [A.back, A.ahead]) svg.append(el('path', { d: A.path, transform: `translate(${cx0 + fx * o} ${cy0 + fy * o}) rotate(${dir * 90})`, fill: A.fill, stroke: A.rim, 'stroke-width': A.rimw, 'stroke-linejoin': 'round' }));
+    for (const o of [A.back, A.ahead]) svg.append(el('path', { d: A.path, transform: `translate(${cx0 + fx * o} ${cy0 + fy * o}) rotate(${dir * 90})`, fill: A.fill, stroke: A.rim, 'stroke-width': A.rimw, 'stroke-linejoin': 'round', opacity: A.alpha ?? 1 }));
   }
   const I = index.icon;
   for (const d of data) for (const [px, py, n] of d.p || []) {
@@ -140,9 +143,9 @@ export async function vectorsSVG(rect) {
   }
   for (const d of data) for (const [t, ax, ay, cx, cy, bx, by, wd] of d.w) {
     if (Math.max(ax, bx, cx) < x - pad || Math.min(ax, bx, cx) > x + w + pad || Math.max(ay, by, cy) < y - pad || Math.min(ay, by, cy) > y + h + pad) continue;   // (the curve stays inside its three points)
-    const path = `M${ax} ${ay}Q${cx} ${cy} ${bx} ${by}`;
-    svg.append(el('path', { d: path, fill: 'none', stroke: 'rgba(0,0,0,.2)', 'stroke-width': wd + .006, 'stroke-linecap': 'round' }));
-    svg.append(el('path', { d: path, fill: 'none', stroke: index.look[TYPES[t]], 'stroke-width': wd, 'stroke-linecap': 'round' }));
+    const path = `M${ax} ${ay}Q${cx} ${cy} ${bx} ${by}`, op = t === 0 ? copper : 1;
+    svg.append(el('path', { d: path, fill: 'none', stroke: 'rgba(0,0,0,.2)', 'stroke-width': wd + .006, 'stroke-linecap': 'round', opacity: op }));
+    svg.append(el('path', { d: path, fill: 'none', stroke: index.look[TYPES[t]], 'stroke-width': wd, 'stroke-linecap': 'round', opacity: op }));
   }
   return svg;
 }

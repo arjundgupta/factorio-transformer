@@ -28,8 +28,13 @@ export function mlpScene(M, prompt, l) {
   for (let i = 0; i < d; i++) if (((x1[i] + fx[i]) | 0) !== x2[i]) throw new Error('mlp: residual mismatch');
   // which deciders of the 1/sqrt bank pass at this ms
   const passed = M.RSQRT.th.map((t) => (M.RSQRT.cmp === '>=' ? ms >= t : ms > t));
+  // the RMSNorm the sum x + f(x) goes into next (before the next block), the same way
+  let S2 = 0; for (const v of x2) { const u = v >> C.NORM_PRE; S2 = (S2 + Math.imul(u, u)) | 0; }
+  const ms2 = div(S2, d), inv2 = bank(M.RSQRT, ms2), n2 = x2.map((v) => Math.imul(v, inv2) >> C.INV_SHIFT);
+  const passed2 = M.RSQRT.th.map((t) => (M.RSQRT.cmp === '>=' ? ms2 >= t : ms2 > t));
   return {
     l, pos, d, ff: M.ff, x1, xs: xs.slice(), S, ms, inv, n, pre, relu, fx, x2,
+    next: { S: S2, ms: ms2, inv: inv2, n: n2, passed: passed2 },
     neg: pre.filter((v) => v <= 0).length,
     RSQRT: { base: M.RSQRT.base, th: M.RSQRT.th, delta: M.RSQRT.delta, cmp: M.RSQRT.cmp, passed },
     C: { NORM_PRE: C.NORM_PRE, INV_SHIFT: C.INV_SHIFT },

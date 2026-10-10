@@ -18,5 +18,11 @@ export default function (M, ctx) {
   let raw = 0; for (let i = 0; i < d; i++) raw = (raw + Math.imul(W[i], n[i])) | 0;
   const y = raw >> s, check = tr.layers[l].q[row] >> s;
   if (y !== check) throw new Error(`qat row disagrees with the engine: ${y} vs ${check}`);
-  return { qat: { layer: l, row, s, W, x: n, raw, y, wmax: Math.max(...W.map(Math.abs)), floatSteps: 12000, qatSteps: 3000, minutes: 6.3, gpu: 'H100' } };
+  // the validation loss through training, from the run's log: every 500 steps in float, then in the integer forward pass
+  const log = ctx.fs.readFileSync(ctx.path.join(ctx.ROOT, '..', 'train', 'out', 'v3t', 'train.log'), 'utf8');
+  const curve = (kind) => [...log.matchAll(new RegExp(`^${kind} step (\\d+) loss [\\d.]+ val ([\\d.]+)`, 'gm'))].map((m) => [+m[1], +m[2]]);
+  const fl = curve('float'), qt = curve('qat'), floatSteps = fl[fl.length - 1][0] + 1, qatSteps = qt[qt.length - 1][0] + 1;
+  if (floatSteps !== 12000 || qatSteps !== 3000) throw new Error(`qat: the log has ${floatSteps} float and ${qatSteps} QAT steps`);
+  const wmat = Math.max(...Array.from(Ly.wq, Math.abs));   // the largest weight in the whole matrix, which sets its scale
+  return { qat: { layer: l, row, s, W, x: n, raw, y, wmax: Math.max(...W.map(Math.abs)), wmat, floatSteps, qatSteps, minutes: 6.3, gpu: 'H100', fl, qt } };
 }

@@ -4,7 +4,8 @@
 // with its cell (CUR + j), drops into it, and CUR moves on. All numbers from the bit-exact engine.
 import { P, LX, GX0, GX1, T, cell, bracket, hair, tint, stag, ease, easeOut, lerp, clamp01 } from '../kit.mjs';
 
-const R0 = 152, RP = 26, RH = 16, TW = 352, AX = 440, CX = 488, CW = 40, LEN_Y = R0 + 8 * RP + 10;   // table rows, address and code columns
+// the length table sits above the eight letter tables, so the (cell, letter) pairs that drop to the screen pass nothing
+const RP = 26, RH = 16, TW = 352, AX = 440, CX = 488, CW = 40, LEN_Y = 158, R0 = LEN_Y + 36;   // table rows, address and code columns
 const SY = 500, NCELL = 36, SP = (GX1 - GX0) / NCELL, cellX = (k) => GX0 + (k - 1) * SP;                // screen: cells 1..36 of row 1
 const show = (ch) => (ch === ' ' ? '␣' : ch);
 let ROM = null;
@@ -38,8 +39,8 @@ export default {
 
     // 0. the committed token: one signal set to 1
     const t0 = ease(a0 * 1.4), tw = 96, tx = lerp(300 - tw / 2, mx - tw / 2, e1), ty = lerp(250, 100, e1);
-    cell(g, tx, ty, tw, 30, P.ember1, { alpha: t0, label: `${show(d.tok[0])}${d.tok.slice(1)}`, size: 15 });
-    T(g, String(d.id), tx + tw + 9, ty + 20, { size: 13, color: P.ember, alpha: t0 });
+    cell(g, tx, ty, tw, 30, P.blue1, { alpha: t0, label: `${show(d.tok[0])}${d.tok.slice(1)}`, size: 15 });   // (a token: blue)
+    T(g, String(d.id), tx + tw + 9, ty + 20, { size: 13, color: P.blue, alpha: t0 });
     T(g, `${d.signal} = 1`, tx + tw / 2, ty + 52, { size: 14, color: P.ink2, align: 'center', alpha: ease(a0 * 2 - .6) * (1 - e1) });
 
     // 1-2. the tables, and the token's column through them
@@ -47,7 +48,7 @@ export default {
       const isLen = j === 8, a = isLen ? a2 : a1, s = isLen ? ease(a * 1.5) : stag(a, j, 8, .4);
       if (s <= 0) continue;
       const y = isLen ? LEN_Y : R0 + j * RP;
-      T(g, isLen ? 'len' : `rom ${j + 1}`, LX, y + 12, { caps: true, color: P.ink2, alpha: s });
+      T(g, isLen ? 'len' : `rom ${j + 1}`, GX0 - 8, y + 12, { caps: true, color: P.ink2, align: 'right', alpha: s });
       if (ROM) { g.save(); g.globalAlpha *= s; g.imageSmoothingEnabled = false; g.beginPath(); g.roundRect ? g.roundRect(GX0, y, TW, RH, 2) : g.rect(GX0, y, TW, RH); g.clip(); g.drawImage(ROM, 0, j, V, 1, GX0, y, TW * easeOut(s), RH); g.restore(); }
       // what the column reads here
       const v = isLen ? d.len : j < d.len ? d.codes[j] : null, r = clamp01(s * 1.6 - .6), paired = !isLen && v !== null ? stag(a4, j, d.len, .45) : 0;
@@ -63,14 +64,14 @@ export default {
       }
     }
     const col = ease(a1 * 1.6);
-    hair(g, mx, ty + 30, mx, lerp(ty + 30, R0 + 7 * RP + RH + 4, col) + (LEN_Y + RH - R0 - 7 * RP - RH) * ease(a2 * 1.5), P.ember, 1, col, 1.5);
-    T(g, 'ROM[t]', CX + CW / 2, R0 - 10, { size: 14, color: P.ink2, align: 'center', alpha: ease(a1 * 2 - .6) * (1 - clamp01(a5 * 3)) });
-    T(g, 'CUR + j', AX + CW / 2 - 8, R0 - 10, { size: 14, color: P.ink2, align: 'center', alpha: ease(a4 * 2) * (1 - clamp01(a5 * 3)) });
+    hair(g, mx, ty + 30, mx, lerp(ty + 30, R0 + 7 * RP + RH + 4, col), P.blue, 1, col, 1.5);
+    T(g, 'ROM[t]', CX + CW / 2, LEN_Y - 12, { size: 14, color: P.ink2, align: 'center', alpha: ease(a1 * 2 - .6) * (1 - clamp01(a5 * 3)) });
+    T(g, 'CUR + j', AX + CW / 2 - 8, LEN_Y - 12, { size: 14, color: P.ink2, align: 'center', alpha: ease(a4 * 2) * (1 - clamp01(a5 * 3)) });
 
     // 3. the screen and CUR
     const t3 = ease(a3 * 1.4);
     if (t3 > 0) {
-      T(g, 'screen', LX, SY + 16, { caps: true, color: P.ink2, alpha: t3 });
+      T(g, 'screen', GX0, SY - 8, { caps: true, color: P.ink2, alpha: t3 });   // (above its row: the cells start at the margin)
       for (let k = 1; k <= NCELL; k++) {
         const old = k <= d.cur, ch = old ? d.text[k - 1] : '';
         cell(g, cellX(k), SY, SP - 2, 24, old && ch !== ' ' ? P.grey : P.pale, { alpha: t3 * clamp01(a3 * 4 - k / NCELL * 2), label: old && ch !== ' ' ? ch : null, size: 12, color: P.ink2 });

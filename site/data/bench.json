@@ -1,0 +1,15 @@
+{
+  "source": "harness/test_gpt.py on the bench server, run for commit 6004586 (2026-11-11): the in-game screen against fgpt/intsim.py. Six prompts on v1t (the 1M-parameter copy), then four on v3t (8.5M). Every 'game' line equalled its 'sim' line; the sims were rechecked against train/out/*/int_params.pkl.",
+  "runs": [
+    {"model": "v1t", "prompt": "HI", "screen": "<HI>HI THERE! WANT TO TALK ABOUT BELTS?<", "ticks": 2295},
+    {"model": "v1t", "prompt": "HELLO HOW ARE YOU?", "screen": "<HELLO HOW ARE YOU?>I AM GREAT! ALL MY SIGNALS ARE GREEN.<", "ticks": 5000},
+    {"model": "v1t", "prompt": "WHAT IS YOUR NAME?", "screen": "<WHAT IS YOUR NAME?>I AM FACTO! A ROBOT MADE OF WIRES.<", "ticks": 4875},
+    {"model": "v1t", "prompt": "TELL ME A JOKE", "screen": "<TELL ME A JOKE>WHY DID THE BELT STOP? IT WAS TIRED!<", "ticks": 4326},
+    {"model": "v1t", "prompt": "WHAT DO YOU THINK OF TRAINS?", "screen": "<WHAT DO YOU THINK OF TRAINS?>LONG BELTS AND TRAINS!<", "ticks": 5940},
+    {"model": "v1t", "prompt": "CAN YOU COUNT TO FIVE?", "screen": "<CAN YOU COUNT TO FIVE?>ONE TWO THREE FOUR FIVE! DONE!<", "ticks": 5345},
+    {"model": "v3t", "prompt": "HI", "screen": "<HI>HI THERE! WANT TO TALK ABOUT BELTS?<", "ticks": 4060},
+    {"model": "v3t", "prompt": "DO YOU LIKE IRON?", "screen": "<DO YOU LIKE IRON?>YES! IRON PLATES ARE MY FAVORITE THING.<", "ticks": 8356},
+    {"model": "v3t", "prompt": "WHAT DO YOU THINK OF TRAINS?", "screen": "<WHAT DO YOU THINK OF TRAINS?>TRAINS AND TRAINS. CHOO CHOO!<", "ticks": 11225},
+    {"model": "v3t", "prompt": "I AM SAD", "screen": "<I AM SAD>OH NO. I AM HERE WITH YOU.<", "ticks": 5475}
+  ]
+}

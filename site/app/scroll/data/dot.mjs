@@ -3,7 +3,7 @@
 // y is what the 288 neurons write (raw >> shift). Checked against the engine's own trace.
 import { newState, step, encodePrompt } from '../../../machine/engine.mjs';
 
-const ROWS = 14;
+const ROWS = 8;   // the rows the figure opens out (of 288)
 export default function (M, ctx) {
   const ids = encodePrompt(M, ctx.prompt), seq = [M.USER, ...ids, M.BOT], pos = seq.length - 1, d = M.d, Ly = M.layers[0];
   const st = newState(M); let tr = null;

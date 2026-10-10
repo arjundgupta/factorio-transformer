@@ -26,9 +26,15 @@ import re
 import struct
 import subprocess
 
+import sys
+
+import numpy as np
 from PIL import Image
 
 import build_html as B
+
+sys.path.insert(0, str(B.ROOT.parent / "harness"))
+from bleed import bleed  # noqa: E402  (harness/bleed.py)
 
 ROOT = B.ROOT
 SHOTS = ROOT / "assets" / "white" / "shots"     # the cut-out photos (harness/matte_capture.py)
@@ -99,6 +105,19 @@ def ann(name):
 unknown = set(ANNF) - set(CAPTURE) - {"_about", "_colours"}
 assert not unknown, f"annotations for unknown shots: {unknown}"
 
+# Real-game moments (harness/capture_moments.py; it needs a player in the game): the page uses each once its picture
+# exists (build_inline.py), and keeps the stops it has until then. name -> [width, height]
+MOMENTS_DIR = ROOT / "assets" / "white" / "moments"
+MOMENTS = {p.stem: list(Image.open(p).size) for p in sorted(MOMENTS_DIR.glob("*.webp")) if not p.stem.endswith(".sm")} if MOMENTS_DIR.exists() else {}
+# The attention photos re-shot at layer 3 (capture_moments.py attn3, soft3), where the drawings' numbers come from:
+# they stand in for layer 1's once they exist. Layer 3 is layer 1 moved 342 tiles right (KV_X0 below: -515 and -857).
+ALIAS = {}
+for _n in ("v3_attention_kv", "v3_softmax"):
+    if (SHOTS / f"{_n}_l3.avif").exists():
+        _x, _y, _z, _w, _h = CAPTURE[_n]; CAPTURE[_n + "_l3"] = (_x + 342, _y, _z, _w, _h); PLACE[_n + "_l3"] = PLACE[_n].replace("layer 1", "layer 3")
+        ANNF[_n + "_l3"] = [dict(a, box=[a["box"][0] + 342, *a["box"][1:]]) for a in ANNF[_n]]
+        ALIAS[_n] = _n + "_l3"
+
 # Regions of v3 along x (labels on the zoomed-out map). Layer k's KV-cache write deciders start at these x positions;
 # a layer is 171 tiles wide.
 KV_X0 = [-857, -686, -515, -342, -171, 0, 171, 344]
@@ -129,11 +148,56 @@ def screen_rect():
 
 # Camera views (world tiles [x0, y0, w, h]); v0, v1 and the trainer from their entities' extents (read over RCON)
 _wc = world_rect("world_context")
+# v3path: the whole GPT again, with a token passing through it (app/scroll/scenes/worldcam.mjs); parts: one of each
+# combinator and a substation, at the controller's corner (the GPT's display panels are all in its screen, far below);
+# screentop: the screen's top row of panels, close enough to read, the camera then reading along it (VIEW_PAN)
 VIEWS = {"world": [_wc[0], _wc[1] + 22, _wc[2], _wc[3] - 30],   # the captured world, without its empty top rows
-         "v3": V3, "screen": screen_rect(),
+         "v3": V3, "v3path": V3, "screen": screen_rect(), "screentop": [-891.2, 1065.4, 20, 12], "parts": [-893.6, 775.2, 16, 9],
          "v0": [26, -8, 160, 132], "v1": [-295, 112, 512, 258], "trainer": [-292, 372, 256, 272]}
-VIEW_TITLE = {"world": "the world", "v3": "the GPT · 1,418 × 394 tiles", "screen": "the screen: 768 display panels",
+VIEW_TITLE = {"world": "the world", "v3": "the GPT · 1,418 × 394 tiles", "v3path": "the GPT · 1,418 × 394 tiles", "screen": "the screen: 768 display panels",
+              "screentop": "the screen's top row", "parts": "the parts, in the build",
               "v0": "the prototype · 17K parameters", "v1": "the 1M-parameter version", "trainer": "the trainer"}
+# a view's labelled parts, as a screenshot's (boxes in world tiles, from the entities' positions and sizes in the world:
+# captures/vec/entities.json; what each is set to, from its settings there)
+VIEW_ANN = {"parts": [
+    {"box": [-887, 778, 1, 1], "k": "Constant combinator", "t": "holds numbers"},
+    {"box": [-886, 778, 2, 1], "k": "Arithmetic combinator", "t": "set to ×"},
+    {"box": [-889, 780, 2, 1], "k": "Decider combinator", "t": "set to >"},
+    {"box": [-889, 778, 2, 1], "k": "Selector combinator", "t": "reads the game tick"},
+    {"box": [-892, 776, 2, 2], "k": "Substation", "t": "power"},
+]}
+# a view the camera reads along once it has landed: how far right it goes (tiles). The screen's top row holds the
+# prompt and then the answer, "DO YOU LIKE IRON? YES! IRON PLATES ARE MY FAVORITE THING.", 70 tiles long (read off
+# the render, captures/vec/panels.json)
+VIEW_PAN = {"screentop": 52}
+# a screenshot whose stop is about one part of it: the camera frames that (one row of the KV grid, [x, y, w, h] in tiles)
+FOCUS = {"v3_attention_kv": [-859.6, 785.6, 19, 6]}
+# a stop that is not about wiring (a screenshot, or a view): its power cables are drawn at this strength, so they don't
+# cross the subject (where the page draws the wires as vectors: the photos' copies without them, the map zoomed in)
+COPPER = {"v3_head": .35, "trainer_display": .35, "parts": .35, "screentop": .35}
+
+
+# ---- page copies: at most 2,400 px wide (assets/white/shots/md/, and vec/md/ for the copies without rendered wires). The
+# page loads the 1,280 px copy first and one of these only when it is drawn larger than that; the full pictures (4,096 px
+# and up) and the 128 px-per-tile masters only when zoomed in past these (the explorer, a pinch)
+MD = 2400
+
+
+def md_shots():
+    for src_dir in (SHOTS, SHOTS / "vec"):
+        dst_dir = src_dir / "md"; dst_dir.mkdir(exist_ok=True)
+        for f in sorted(src_dir.glob("*.avif")):
+            dst = dst_dir / f.name
+            if f.stem not in CAPTURE:
+                continue
+            if dst.exists() and dst.stat().st_mtime >= f.stat().st_mtime:
+                continue
+            im = Image.open(f)
+            if im.width <= MD * 1.15:
+                dst.unlink(missing_ok=True); continue        # (small enough as it is)
+            sm = np.asarray(im.convert("RGBA").resize((MD, round(im.height * MD / im.width)), Image.LANCZOS))
+            Image.fromarray(bleed(sm), "RGBA").save(dst, "AVIF", quality=74, speed=6)   # (bleed: colour under the transparent pixels)
+            print(f"  md copy: {f.relative_to(SHOTS)} {im.width} -> {MD} px")
 
 
 # ---- small copies of the screenshots (phones, and the first frame while the full one loads). The cut-out captures
@@ -181,7 +245,7 @@ def parse_items(marker):
             for st in parts[1:]:
                 kind, name = st.split(":", 1)
                 assert kind in ("shot", "view", "toy"), st
-                key = f"toy_{name}" if kind == "toy" else name
+                key = ALIAS.get(f"toy_{name}" if kind == "toy" else name, f"toy_{name}" if kind == "toy" else name)
                 if kind == "view":
                     assert key in VIEWS, f"unknown view {key}"
                 else:
@@ -316,9 +380,14 @@ for key, name in DOMVIS.items():
     layers.append(f'<div class="vlayer {kind}l" data-vis="{key}" data-title="{H.escape(title)}">{inner}</div>')
 
 # ---- meta: everything the visuals need about the world
+md_shots()
 shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "have": (SHOTS / f"{n}.avif").exists() or (SHOTS / f"{n}.jpg").exists(),
              "hd": (SHOTS / "hd" / f"{n}.avif").exists(),
-             "vec": (SHOTS / "vec" / f"{n}.avif").exists()} for n in CAPTURE}   # hd/: the 128 px-per-tile master, fetched only when zoomed past the page copy; vec/: a copy without its rendered wires, for the views that draw them as vectors (harness/vectors.py)
+             "vec": (SHOTS / "vec" / f"{n}.avif").exists(),
+             "md": (SHOTS / "md" / f"{n}.avif").exists(), "vmd": (SHOTS / "vec" / "md" / f"{n}.avif").exists(),
+             # px: how wide the sharpest copy is (the master, else the full picture), so a view knows how far in it can go
+             "px": Image.open(SHOTS / "hd" / f"{n}.avif").width if (SHOTS / "hd" / f"{n}.avif").exists() else Image.open(SHOTS / f"{n}.avif").width if (SHOTS / f"{n}.avif").exists() else 0,
+             **({"focus": FOCUS[n]} if n in FOCUS else {}), **({"copper": COPPER[n]} if n in COPPER else {})} for n in CAPTURE}   # hd/: the 128 px-per-tile master, fetched only when zoomed past the page copy; vec/: a copy without its rendered wires, for the views that draw them as vectors (harness/vectors.py)
 # The small circuits' pictures were upscaled outside the game (2026-11) and four came back reframed (toy_dot kept its
 # framing, but its parts are measured too, so each outline hugs the machine and not its one-tile footprint). Each keeps its
 # centre and width in the toy area but takes the new picture's proportions, and its labelled parts are measured on
@@ -340,7 +409,7 @@ for n, ((pw, ph), boxes) in REDRAWN.items():
         m_ = pw * .006                            # a little air around each part
         a_["box"] = [round(v, 3) for v in (rx + (x0 - m_) * t, ry + (y0 - m_) * t, (x1 - x0 + 2 * m_) * t, (y1 - y0 + 2 * m_) * t)]
 meta = {"shots": shots, "V3": V3, "WORLD": WORLD, "regions": REGIONS, "bounds": BOUNDS, "builds": BUILDS,
-        "views": VIEWS, "viewTitles": VIEW_TITLE, "worldSteps": WORLD_STEPS, "custom": sorted(CUSTOM),
+        "views": VIEWS, "viewTitles": VIEW_TITLE, "viewAnn": VIEW_ANN, "viewPan": VIEW_PAN, "copper": COPPER, "moments": MOMENTS, "alias": ALIAS, "worldSteps": WORLD_STEPS, "custom": sorted(CUSTOM),
         "hero": {"video": video_tag("chat_v3_joke")}}
 (ROOT / "assets" / "app").mkdir(parents=True, exist_ok=True)
 meta_json = json.dumps(meta, separators=(",", ":"), ensure_ascii=False)
@@ -410,12 +479,15 @@ page = f"""<!doctype html>
 <meta property="og:description" content="No mods. 100,093 entities. A 768-token BPE vocabulary. Tested replies match a bit-exact reference.">
 <meta property="og:image" content="assets/white/shots/v3_og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1b19'/%3E%3Crect x='7' y='12' width='18' height='8' rx='1.5' fill='%23f2c94c'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="index.html">
+<meta name="robots" content="noindex">
 {css_links}
 <script type="importmap">{json.dumps(importmap)}</script>
 </head>
 <body>
 <a class="skip" href="#askin">Skip to the article</a>
+<p class="classic-note" style="position:relative;z-index:31;margin:0;padding:8px 16px;background:#fff;border-bottom:1px solid #e4e4e4;font:14px/1.4 var(--serif);color:#4a4a4a;text-align:center">The classic edition of this article. <a href="index.html">Read the current one</a>.</p>
 {hero}
 <div class="pv">
 <nav id="toc" aria-label="Contents">{"".join(toc)}</nav>

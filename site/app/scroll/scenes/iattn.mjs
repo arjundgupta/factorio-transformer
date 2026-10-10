@@ -2,11 +2,13 @@
 // where the model reads ">"): q·k, the offset and shift, the max, the 64-level exp table, the one division, the mask.
 // Columns slide left as each step's output becomes the next step's input; the header over a column is the
 // operation that made it, and shrinks to its name once it is an input.
-import { P as L, LX, GX0, GX1, T, cell, band, bracket, hair, maxAbs, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
+import { K, fsize, P as L, LX, GX0, GX1, T, cell, band, bracket, hair, tone, maxAbs, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
 
 const Y0 = 164, RH = 19, rowY = (p) => Y0 + p * RH + RH / 2, YB = 494;
 const SLOT = { A: 186, B: 404, R: GX1 };          // right edges of the number columns
 const OFF = 2 ** 28, BIG = 2 ** 20;             // the offset, and what it is after the shift
+// a score as 2^20 and what it falls short of it by: 7-digit numbers that differ only in their last digits, made readable
+const s20 = (v) => (v === BIG ? '2²⁰' : `2²⁰ ${v < BIG ? '−' : '+'} ${num(Math.abs(v - BIG))}`);
 const SL = .3;                                    // the part of a step's time its columns take to slide into place
 // which slot each column sits in, per step
 const COLS = {
@@ -27,7 +29,7 @@ function prep(a) {
 }
 
 export default {
-  box: [96, 600],
+  box: [96, 668],
   steps: [
     { t: 'raw = q · k', c: 'ink', dur: 1.1 },
     { t: 's = (raw + 2^28) >> 8', c: 'ink' },
@@ -47,7 +49,7 @@ export default {
     // the positions
     for (let p = 0; p < N; p++) {
       const s = stag(S.a(0), p, N, .5); if (s <= 0) continue;
-      T(g, P.lab[p], 44, rowY(p) + 4.5, { size: 13, color: p === a.pos ? L.ember : L.ink2, align: 'center', alpha: s });
+      T(g, P.lab[p], 44, rowY(p) + 4.5, { size: 13, color: L.blue, align: 'center', alpha: s });
     }
     for (let i = 0; i < 6; i++) { const w = W(i); if (w > 0) STEP[i](g, S, a, w, (p, n = N) => stag(S.a(i), p, n, .5)); }
     for (const [id, map] of Object.entries(COLS)) column(g, S, a, id, map, W);
@@ -79,7 +81,7 @@ function column(g, S, a, id, map, W) {
       T(g, num(a.e[p]), x, y + 4.5, { size: 12, color: L.blue, align: 'right', alpha: r });
     } else {
       const v = id === 'raw' ? a.raw[p] : id === 'k' ? P.k[p] : a.s[p];
-      T(g, num(v), x, y + 4.5, { size: 12, color: id === 'k' ? L.blue : cur ? L.ink : L.ink2, align: 'right', alpha: r });
+      T(g, id === 's' || id === 'pass' ? s20(v) : num(v), x, y + 4.5, { size: 12, color: id === 'k' ? L.blue : cur ? L.ink : L.ink2, align: 'right', alpha: r });
     }
   }
 }
@@ -94,11 +96,12 @@ const STEP = [
     const b = al * ease(a0 * 1.6 - .5), y = YB;
     if (b <= 0) return;
     cell(g, SLOT.B - 62, rowY(a.pos) - 8.5, 68, 17, L.ember0, { alpha: b });
+    const rp = Math.max(18, fsize(13) * 1.05);   // (rows as far apart as their labels are tall)
     [['q', a.q, L.ember], ['k', a.K[a.pos], L.blue], ['q × k', P.prod, L.ink]].forEach(([l, v, c], i) => {
-      T(g, l, GX0 - 12, y + 11 + i * 18, { size: 13, color: c, align: 'right', alpha: b });
-      band(g, GX0, y + i * 18, GX1 - GX0, 13, v, maxAbs(v), { t: easeOut(a0 * 1.6 - .5), alpha: b });
+      T(g, l, GX0 - 12, y + 11 + i * rp, { size: 13, color: c, align: 'right', alpha: b });
+      band(g, GX0, y + i * rp, GX1 - GX0, 13, v, maxAbs(v), { t: easeOut(a0 * 1.6 - .5), alpha: b });
     });
-    bracket(g, GX0, GX1, y + 54, L.ink, clamp01(a0 * 2 - 1), al); T(g, `Σ = ${num(a.raw[a.pos])}`, 300, y + 80, { size: 15, align: 'center', alpha: b });
+    bracket(g, GX0, GX1, y + 2 * rp + 18, L.ink, clamp01(a0 * 2 - 1), al); T(g, `Σ = ${num(a.raw[a.pos])}`, 300, y + 2 * rp + 44, { size: 15, align: 'center', alpha: b });
   },
   // 1: the offset and the shift, drawn. Every row gets the same lift (2^28, which the shift makes 2^20) and falls short
   // of it by its own raw >> 8, so every score ends far above zero and in the same order. The lift is a thousand times
@@ -108,7 +111,7 @@ const STEP = [
     const end = (p) => Math.min(XM + 60, Math.max(XZ + 2, XM + (a.s[p] - BIG) * pxu)), on = al * clamp01(a1 * 5);
     const lift = easeOut(clamp01(a1 / .35)), reach = lerp(X0, XM, lift), mn = Math.min(...a.s), pm = a.s.indexOf(mn);
     T(g, '0', X0, 152, { size: 14, color: L.ink2, align: 'center', alpha: on });
-    T(g, '2²⁰', XM, 152, { size: 14, color: L.ink2, align: 'center', alpha: on });
+    T(g, '2²⁰', XM, bot + 18, { size: 14, color: L.ink2, align: 'center', alpha: on });   // (under the bars: the column's own header is above)
     hair(g, XM, top - 3, XM, bot + 3, L.faint, 1, on, 1);
     for (let p = 0; p < P.N; p++) {
       const y = rowY(p) - 5.5, f = easeOut(stag(clamp01((a1 - .3) / .5), p, P.N, .5));
@@ -121,8 +124,8 @@ const STEP = [
     // the smallest score is still far from zero
     const e3 = clamp01((a1 - .75) / .25);
     bracket(g, X0, end(pm), bot + 8, L.ember, e3 * 1.5, al);
-    T(g, `min s = ${num(mn)} > 0`, (X0 + end(pm)) / 2, bot + 34, { size: 15, color: L.ember, align: 'center', alpha: al * clamp01(e3 * 2 - .6) });
-    T(g, `(${num(a.raw[a.pos])} + ${num(OFF)}) ≫ 8 = ${num(a.s[a.pos])}`, 300, bot + 72, { size: 15, align: 'center', alpha: al * ease(a1 * 2 - .9) });
+    T(g, `min s = ${s20(mn)} > 0`, (X0 + end(pm)) / 2, bot + 34, { size: 15, color: L.ember, align: 'center', alpha: al * clamp01(e3 * 2 - .6) });
+    T(g, `(${num(a.raw[a.pos])} + 2²⁸) ≫ 8 = ${num(a.s[a.pos])} = ${s20(a.s[a.pos])}`, 300, bot + 72, { size: 15, align: 'center', alpha: al * ease(a1 * 2 - .9) });
   },
   // 2: one selector over all rows: the largest so far is carried down the column
   (g, S, a, al) => {
@@ -132,7 +135,9 @@ const STEP = [
     if (a2 > 0) cell(g, SLOT.A - 62, rowY(best) - 8.5, 68, 17, L.ember1, { alpha: al });
     const e = al * clamp01(a2 * 3 - 2);
     hair(g, SLOT.A + 10, rowY(P.mx), SLOT.A + 60, rowY(P.mx), L.ember, e, 1, 1.5);
-    T(g, `m = ${num(a.mx)}`, SLOT.A + 68, rowY(P.mx) + 5, { size: 15, color: L.ember, alpha: e });
+    T(g, `m = ${s20(a.mx)}`, SLOT.A + 68, rowY(P.mx) + 5, { size: 15, color: L.ember, alpha: e });
+    // the same scores on one line: the selector's pick is the one furthest right
+    line(g, a, al * ease(a2 * 3), upto, best, e, 0, 536);
   },
   // 3: the index and the exp table
   (g, S, a, al) => {
@@ -149,7 +154,7 @@ const STEP = [
     }
     [0, 8, 16, 32, 63].forEach((i) => T(g, String(i), X0 + i * BW + (BW - 1.5) / 2, Yb + 13, { size: 10, color: L.muted, align: 'center', alpha: b }));
   },
-  // 4: weighted values, one sum, one division
+  // 4: weighted values, one sum, one division; a lens on the first 8 of the 36 it gives
   (g, S, a, al) => {
     const a4 = S.a(4), b = al * ease(a4 * 1.6 - .5), y = YB + 4, X = 332, Wd = GX1 - 332;
     if (b <= 0) return;
@@ -164,24 +169,51 @@ const STEP = [
     hair(g, X + cw / 2, y - 6, X + cw / 2, y + 62, L.ember, 1, b, 1.5);
     T(g, `${num(P.sum[0])} ÷ ${num(a.Z)} = ${(P.sum[0] / a.Z).toFixed(2)}`, GX0, y + 34, { size: 13, color: L.ink2, alpha: b });
     T(g, `→ ${num(a.out[0])}`, GX0, y + 55, { size: 14, color: L.ember, alpha: b });
+    const ln = al * ease(clamp01((a4 - .55) / .3)), lw = (GX1 - GX0) / 8, ly = y + 78, mo = maxAbs(a.out.slice(0, 8)) * 1.6;
+    if (ln <= 0) return;
+    hair(g, X, y + 59, GX0, ly - 3, L.faint, 1, ln); hair(g, X + 8 * cw, y + 59, GX1 - 4, ly - 3, L.faint, 1, ln);
+    for (let j = 0; j < 8; j++) cell(g, GX0 + j * lw, ly, lw - 4, 22, j ? tone(a.out[j], mo, .12) : L.ember1, { alpha: ln, label: num(a.out[j]), size: 12 });
   },
-  // 5: every position gets the offset; one decider passes only the ones on the mask wire
+  // 5: every position gets the offset, written or not. An unwritten row's score is 2^20 exactly, more than m: it would
+  // win the max. So one decider passes only the positions on the mask wire
   (g, S, a, al, st) => {
-    const a5 = S.a(5), n = P.N + 3, big = BIG, mx = 262;
+    const a5 = S.a(5), n = P.N + 3, mx = 262, hot = al * ease(clamp01((a5 - .45) / .3));
     for (let j = 0; j < 3; j++) {
       const p = P.N + j, s = al * stag(a5, j, 3, .6), y = rowY(p);
       if (s <= 0) continue;
       T(g, String(p), 44, y + 4, { size: 10, color: L.muted, align: 'center', alpha: s });
-      T(g, num(big), SLOT.A, y + 4.5, { size: 12, color: L.muted, align: 'right', alpha: s });
-      T(g, '—', SLOT.B, y + 4.5, { size: 12, color: L.faint, align: 'right', alpha: s });
+      T(g, '2²⁰', SLOT.A, y + 4.5, { size: 12, color: L.ink2, align: 'right', alpha: s * (1 - hot) });
+      T(g, '2²⁰', SLOT.A, y + 4.5, { size: 12, color: L.ember, align: 'right', alpha: s * hot });
+      T(g, '—', SLOT.B, y + 4.5, { size: 12, color: L.muted, align: 'right', alpha: s });
     }
-    T(g, `… ${a.T - 1}`, 44, rowY(n) + 4, { size: 10, color: L.faint, align: 'center', alpha: al * ease(a5 * 2 - .5) });
+    T(g, `… ${a.T - 1}`, 44, rowY(n) + 4, { size: 10, color: L.muted, align: 'center', alpha: al * ease(a5 * 2 - .5) });
     // the mask wire: one signal per written position
     T(g, 'mask', mx, 152, { size: 14, color: L.ink2, align: 'center', alpha: al });
     for (let p = 0; p < n; p++) {
       const s = al * st(p, n), y = rowY(p); if (s <= 0) continue;
       cell(g, mx - 5, y - 5, 10, 10, p < P.N ? L.blue1 : L.pale, { alpha: s, r: 2 });
     }
-    T(g, `> m`, SLOT.A + 8, rowY(P.N + 1) + 4.5, { size: 12, color: L.ember, alpha: al * ease(a5 * 1.6 - .6) });
+    T(g, '> m', SLOT.A + 8, rowY(P.N + 1) + 4.5, { size: 13, color: L.ember, alpha: hot });
+    // the scores on one line: the unwritten rows' 2^20 lands right of m
+    line(g, a, al, P.N - 1, P.mx, 1, hot, 574);
+    const k = al * ease(clamp01((a5 - .6) / .3)), yk = 574 + 46;
+    [`Unwritten rows score 2²⁰ = ${num(BIG)}, more than m:`, 'they would win the max; the mask decider stops them.']
+      .forEach((t, i) => T(g, t, 300, yk + i * fsize(15) * 1.3, { size: 15, align: 'center', alpha: k }));
   },
 ];
+
+// ---- the scores of the written rows on one line, close to 2^20 (each a tick); the selector's running best and its pick
+// m in ember; with the unwritten rows (u > 0), their 2^20 to the right of m
+function line(g, a, al, upto, best, done, u, y) {
+  if (al <= 0) return;
+  const lo = BIG - 1250, hi = BIG + 60, X = (v) => GX0 + (v - lo) / (hi - lo) * (GX1 - GX0);
+  hair(g, GX0, y, GX1, y, L.faint, 1, al);
+  [[BIG - 1000, '2²⁰ − 1,000'], [BIG - 500, '2²⁰ − 500'], [BIG, '2²⁰']].forEach(([v, t]) => { hair(g, X(v), y, X(v), y + 4, L.muted, 1, al); T(g, t, X(v), y + 17, { size: 10, color: L.muted, align: 'center', alpha: al }); });
+  for (let p = 0; p <= upto; p++) cell(g, X(a.s[p]) - 1.5, y - 14, 3, 14, p === best ? L.ember : L.blue1, { alpha: al, r: 1 });
+  const mx = X(a.mx);
+  T(g, 'm', mx - 5, y - 3, { size: 13, color: L.ember, align: 'right', alpha: al * done });
+  if (u > 0) {
+    cell(g, X(BIG) - 2.5, y - 26, 5, 26, L.ember, { alpha: al * u, r: 1.5 });
+    T(g, 'unwritten', X(BIG) + 3, y - 32, { size: 13, color: L.ember, align: 'right', alpha: al * u });
+  }
+}

@@ -118,6 +118,9 @@ out["v3_params_by_part"] = {"token embedding": V * d, "position embedding": Tn *
 # ---- UPS benchmark (notes/game_facts.md)
 out["ups_bench"] = {"D=128": [[2500, 1439], [5000, 763], [12500, 437], [25000, 214]],
                     "D=512": [[2500, 606], [5000, 290], [12500, 103]]}
+# ---- UPS of the main save (134,242 entities: v3, the trainer and the older builds), Apple M5, 2026-11-16: harness
+# fio.benchmark (game.speed 1000) for 1,500 ticks at a time while v3 answered "DO YOU LIKE IRON?", and for 1,200 ticks idle
+out["ups_v3"] = {"answering": [167.8, 144.0, 164.8], "idle": [285.4, 275.5], "entities": 134242}
 
 # ---- speed: same prompt, character v3 vs tokenizer v3, at normal game speed (60 UPS)
 # Tokens: measured in game, 8,356 ticks from the prompt being in to the reply finished (29 steps of 287 ticks + 33).

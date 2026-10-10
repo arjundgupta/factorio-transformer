@@ -1,6 +1,14 @@
 // The build's layout (site/machine/export_machine.py): every entity's position, size, role, layer, index (a, b) and
-// the tick it settles on. Loaded once, shared by the scenes.
+// the tick it settles on. Loaded once, shared by the scenes, and only when a view that needs it is near (1.7 MB).
 let P = null;
+// fn, once, when the first element matching sel (or the stage, run or scene it is in) comes within a screen and a half
+// of the window; with no such element, when the browser is idle
+export function whenNear(sel, fn) {
+  const els = [...document.querySelectorAll(sel)].map((e) => e.closest('.walk, .seq, .scene') || e);
+  if (!els.length || !('IntersectionObserver' in window)) { (window.requestIdleCallback || setTimeout)(fn); return; }
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn(); } }, { rootMargin: '150% 0px' });
+  els.forEach((e) => io.observe(e));
+}
 export function loadLayout() {
   return P || (P = (async () => {
     const [meta, buf] = await Promise.all([fetch('assets/machine/layout.json').then((r) => r.json()), fetch('assets/machine/layout.bin').then((r) => r.arrayBuffer())]);
