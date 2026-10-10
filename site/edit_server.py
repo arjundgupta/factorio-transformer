@@ -28,7 +28,8 @@ FILES = {"factoriogpt.md", "build_site.py", "build_html.py", "build_inline.py", 
     f"app/scroll/scenes/{p.name}" for p in (SITE / "app" / "scroll" / "scenes").glob("*.mjs")}
 
 CHANGED = set()
-LOCK = threading.Lock()
+LOCK = threading.Lock()    # one edit at a time
+BUILD = threading.Lock()   # one rebuild at a time (an edit doesn't wait for it)
 
 
 def run(script, edit=False):
@@ -38,14 +39,20 @@ def run(script, edit=False):
 
 
 def rebuild():
-    with LOCK:
-        steps = (["charts.py"] if "charts.py" in CHANGED else []) + ["build_site.py", "build_inline.py", "build_side.py"]
-        CHANGED.clear()
-        for s in steps:
-            err = run(s)
+    """Every page again. The edit page first, unless the change feeds the data it reads (labels, place names, charts),
+    which build_site.py writes."""
+    with BUILD:
+        changed = set(CHANGED); CHANGED.clear()
+        steps = [("build_inline.py", True), ("build_site.py", False), ("build_inline.py", False), ("build_side.py", False)]
+        if changed & {"build_site.py", "data/annotations.json", "charts.py"}:
+            steps = steps[1:] + steps[:1]
+        if "charts.py" in changed:
+            steps.insert(0, ("charts.py", False))
+        for script, edit in steps:
+            err = run(script, edit)
             if err:
                 return err
-        return run("build_inline.py", edit=True)
+        return None
 
 
 def compiles(src, name):
@@ -159,6 +166,7 @@ def annotation(shot, i, field, value):
     except (KeyError, IndexError) as e:
         return f"no such label: {e}"
     p.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n")
+    CHANGED.add("data/annotations.json")
     return None
 
 
