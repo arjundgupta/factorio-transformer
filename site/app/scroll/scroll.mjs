@@ -16,8 +16,8 @@ export function initScroll({ visuals, data }) {
     const items = el.dataset.items ? JSON.parse(el.dataset.items)
       : [{ vis: el.dataset.vis, from: +el.dataset.from || 0, n: +el.dataset.n || 1, scrub: el.hasAttribute('data-scrub') }];
     const total = items.reduce((t, it) => t + (it.scrub ? 1 : it.n), 0);
-    return { el, items, total, scrub: !!items[0].scrub, pin: el.querySelector('.pin') };
-  }).filter((s) => s.items.every((it) => visuals[it.vis]));
+    return { el, items, total, scrub: !!items[0]?.scrub, pin: el.querySelector('.pin') };
+  }).filter((s) => s.items.length && s.items.every((it) => visuals[it.vis]));   // (a scene of words only keeps the visual before it)
   const toc = [...document.querySelectorAll('#toc a[data-scene]')], secs = [...document.querySelectorAll('#toc [data-sec]')];
 
   // shared screenshot cache: the 1280 px copy first, then the full one

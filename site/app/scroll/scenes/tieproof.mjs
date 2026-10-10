@@ -19,7 +19,7 @@ export default {
   steps: [
     { t: 'u = (logit << 10) + 2^29 + (767 − t)', c: 'ink', dur: 1 },
     { t: 'two equal logits: the lower id wins', c: 'ink', dur: 1 },
-    { t: 'the same token numpy.argmax picks', c: 'ink', dur: 1 },
+    { t: 'the lowest id among the tied', c: 'ink', dur: 1 },
   ],
   draw(g, S) {
     const a = S.data.head; prep(a);

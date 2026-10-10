@@ -176,7 +176,7 @@
     16
    ],
    "c": "resid",
-   "k": "Q · K · V neurons",
+   "k": "Neurons",
    "t": "64 neurons, one input wire",
    "side": "below",
    "terms": [
@@ -191,7 +191,7 @@
     10
    ],
    "c": "resid",
-   "k": "Shifts >> s",
+   "k": "Rescale",
    "t": "one per output wire",
    "side": "right",
    "terms": []
@@ -459,7 +459,7 @@
    ],
    "c": "weight",
    "k": "Letter tables 1–8",
-   "t": "768, 726, 596 … 12 entries",
+   "t": "768 entries in table 1, down to 12 in table 8",
    "side": "left",
    "terms": [
     "Eight letter tables"

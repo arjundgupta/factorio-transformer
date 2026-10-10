@@ -159,8 +159,8 @@ _, rest = md.split("## Contents", 1)
 rest = rest.split("\n---\n", 1)[1]                                   # drop the markdown contents list
 
 SHORT = {1: "Factorio", 2: "Walkthrough", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
-         8: "Next token", 9: "Back to letters", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
-         14: "Learning in-game"}
+         8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
+         14: "Learning in-game", 15: "What's next"}
 CUSTOM = set()            # visuals drawn in code that the page imports
 DOMVIS = {}               # chart:/widget:/video: layers, in order of first use
 WORLD_STEPS = []
@@ -281,7 +281,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
         notext = "; notext" in marker.group(1)
         items = parse_items(marker.group(1).replace("; notext", ""))
         total = sum(1 if it.get("scrub") else it["n"] for it in items)
-        height = items[0]["n"] if items[0].get("scrub") else total
+        height = (items[0]["n"] if items and items[0].get("scrub") else total) or 1   # (a scene of words only takes one step)
         dives = re.findall(r"<details>.*?</details>", sbody, flags=re.S)   # <details data-md>: the markdown edition's copy of a deep-dive scene
         prose = re.sub(r"<details( data-md)?>.*?</details>", "", sbody, flags=re.S)
         scid = f"{sid}--{slug(heading)}"
@@ -393,7 +393,7 @@ MACHINE = """<div class="game" id="game">
 <div class="machine" id="machine" role="dialog" aria-label="The model, running your prompt">
   <div class="m-top"><div class="m-title"><span id="m-status" aria-live="polite"></span><small id="m-sub"></small><button id="m-skip" type="button" hidden>Fast-forward to the reply</button></div>
   <div class="m-ctl"><div class="m-seg" role="group" aria-label="Speed"><button type="button" data-s="1">1×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button></div><button type="button" id="m-pause" aria-label="Pause">❚❚</button><button type="button" id="m-follow">Follow</button><button type="button" id="m-details">Details</button><button type="button" id="m-close" aria-label="Close">✕</button></div></div>
-  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#c2501d"></i>positive</span><span><i style="background:#2b5b98"></i>negative</span><span><i style="background:#141414"></i>written</span><span class="m-lnote">Each square is one combinator, coloured on the tick it settles; a stronger colour is a bigger value. Ink marks what is written: a memory cell, the chosen token. <span class="hv">Hover</span><span class="tp">Tap</span> a square when zoomed in.</span></div></div></div>
+  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#c2501d"></i>positive</span><span><i style="background:#2b5b98"></i>negative</span><span><i style="background:#141414"></i>stored</span><span class="m-lnote">Each square is one combinator, coloured on the tick it settles; a stronger colour is a bigger value. Black marks what gets stored: a memory cell, the chosen token. <span class="hv">Hover</span><span class="tp">Tap</span> a square when zoomed in.</span></div></div></div>
   <div class="m-tip" id="m-tip" hidden></div>
 </div>"""
 

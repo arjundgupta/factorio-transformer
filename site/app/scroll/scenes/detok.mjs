@@ -27,7 +27,7 @@ export default {
     { t: 'and its length: 5', c: 'ink' },
     { t: 'CUR: letters on screen so far', c: 'ink' },
     { t: 'up to 8 (cell, letter) pairs on one bus', c: 'ink', dur: .9 },
-    { t: 'each screen cell grabs its own address', c: 'ink', dur: 1.2 },
+    { t: 'each screen cell takes the pair with its address', c: 'ink', dur: 1.2 },
     { t: 'CUR += 5', c: 'ink' },
   ],
   draw(g, S) {

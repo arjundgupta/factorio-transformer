@@ -194,7 +194,7 @@ camPanel.className = 'layer'; camPanel.append(camCv);
 cam.init({ data, kick: () => { camDirty = true; kick(); }, img, panel: camPanel });
 cam.onExplore = (st) => explore(camPanel, st);
 // the whole build at the end of the page: tap to explore it at full sharpness
-{ const em = document.querySelector('.end-map'); if (em) { em.style.cursor = 'zoom-in'; em.title = 'Explore the whole build'; em.addEventListener('click', () => explore(em, { title: 'the GPT', rect: meta.V3 })); } }
+{ const em = document.querySelector('.end-map'); if (em) { em.style.cursor = 'zoom-in'; em.title = 'Explore the build'; em.addEventListener('click', () => explore(em, { title: 'the GPT', rect: meta.V3 })); } }
 let camWalk = null, camStep = -1, camSize = '';
 const ONCE = new Set(['flyover_v3']);   // recordings that play through once and stop, instead of looping
 
