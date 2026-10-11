@@ -90,7 +90,7 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') setToc(false); });
 
 // ---- Ask v3: the machine (11 MB of weights and layout) loads only when someone runs a prompt. The attention
 // scene then shows the reader's prompt instead of "TELL ME A JOKE" (same bit-exact numbers, recomputed here).
-const stage = initStage(HOST, { mobile: !wide.matches, host: true });
+const stage = initStage(HOST, { host: true });
 // Run it: the opening's screen lands on the real screen in the live map, then the camera pulls back to the build
 function band() {   // the free band between the live view's top bar and bottom readout
   const H = innerHeight; let y0 = 0, y1 = H;

@@ -9,6 +9,9 @@
 // The side-by-side front page (index.html, built by build_side.py, laid out by app/side/side.css) runs on this same code:
 // SIDE marks what it does differently (one push is one stop, stages only as tall as their pictures, single views that
 // are not pinned, and runs whose drawing holds still beside their passages instead of over them).
+// narrower than 900 px the page isn't laid out (inline.css shows a note instead): wait until the window is wide enough, then
+// load the page afresh
+{ const wide = matchMedia('(min-width:900px)'); if (!wide.matches) await new Promise(() => wide.addEventListener('change', (e) => { if (e.matches) location.reload(); })); }
 import { VW, VH, K, ease } from '../scroll/kit.mjs';
 import { initStage } from '../stage.mjs';
 import { vectorsSVG } from '../vecdraw.mjs';
@@ -20,7 +23,7 @@ import { loadLayout } from '../scroll/layout.mjs';
 const TOKENS = { chat_v3_realtime: { w: 960, h: 568, cw: 50, ch: 44, xs: [35, 87, 140, 192, 245, 297, 350, 402, 557, 610, 662, 715, 767, 820, 872, 925], ys: [20, 162, 304, 446],
   ev: [[4.7,[[1,2],[1,3],[1,4]]],[9.5,[[1,5]]],[14.3,[[1,6],[1,7],[1,8],[1,9],[1,10]]],[19.0,[[1,11],[1,12],[1,13],[1,14],[1,15],[2,0],[2,1]]],[23.8,[[2,2],[2,3],[2,4],[2,5]]],[28.5,[[2,6],[2,7],[2,8]]],[33.3,[[2,9],[2,10],[2,11],[2,12],[2,13],[2,14]]],[38.1,[[2,15],[3,0],[3,1]]],[42.8,[[3,2],[3,3],[3,4],[3,5],[3,6],[3,7]]],[47.6,[[3,8]]],[52.4,[[3,9]]]] } };
 const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');   // (calm: the edit page with ?calm, no motion)
-const SIDE = document.body.classList.contains('side'), wideWin = matchMedia('(min-width:900px)');   // (SIDE: this is the side-by-side front page, index.html)
+const SIDE = document.body.classList.contains('side');   // (SIDE: this is the side-by-side front page, index.html)
 // Errors are for the console, never for the reader ("ResizeObserver loop…", which a phone turning sets off, is
 // harmless and ignored). One while the page is still setting up may have stopped it: if it is not ready a few seconds
 // later, the reader gets the plain text (window.fgDown, in the page's head: the stages' captions as paragraphs, and a
@@ -101,7 +104,7 @@ for (const [name, m] of await Promise.all(modNames.map((n) => import(`../scroll/
 }
 const list = (s) => (s || '').split(',').filter(Boolean).map(Number);
 const drawMod = (g, m, c, now, W, H, dpr) => {   // one module on one canvas: its own box fitted into W x H (or the whole canvas, for the map views)
-  const a = (s) => c.a[s] || 0, S = { step: c.k, a, e: (s) => ease(a(s)), p: c.p || 0, t: now / 1000, W, H, dpr, data, img, kick: redraw, vk: 1, mobile: false };
+  const a = (s) => c.a[s] || 0, S = { step: c.k, a, e: (s) => ease(a(s)), p: c.p || 0, t: now / 1000, W, H, dpr, data, img, kick: redraw, vk: 1 };
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); K.boost = 1; K.min = 0;
   if (!m.world) {
     const [b0, b1] = c.box, k = Math.min(W / VW, H / (b1 - b0)); S.vk = k;
@@ -125,13 +128,13 @@ const drawMod = (g, m, c, now, W, H, dpr) => {   // one module on one canvas: it
 // canvas resolution follows the real zoom, pinch-zoom included (devicePixelRatio leaves pinch out), so every
 // drawing and game view re-renders sharp when you zoom in; capped by canvas size so a huge zoom can't run out of memory
 const zoomDpr = (W, H) => Math.max(1, Math.min((devicePixelRatio || 1) * (visualViewport?.scale || 1), 6, Math.sqrt(32e6 / Math.max(1, W * H))));
-const MINPX = () => (wideWin.matches ? 12 : 11);   // the smallest a drawing's label renders, in CSS px (kit.mjs: K.min)
+const MINPX = () => 12;   // the smallest a drawing's label renders, in CSS px (kit.mjs: K.min)
 const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), lerp = (a, b, t) => a + (b - a) * t;
 // ---- beats (the rhythm of nathanyan.ca/pi0.7): a passage of a run, or a stop in the game, sits in a box taller than
 // its words, and its words hold still at a line (CSS: position sticky) while the scroll goes through the box. How far
 // the scroll has gone through it is the passage's progress, 0 to 1, and that alone sets the picture: nothing plays on
-// a timer, nothing snaps, scrolling back undoes it. The picture beside the words (above them, on a phone) holds still
+// a timer, nothing snaps, scrolling back undoes it. The picture beside the words holds still
 // as well. The box's extra height: a passage gets room for each of its steps; a stop, for the camera's move and a rest
 const RUN_LEN = (n) => 120 + 190 * n, STOP_LEN = () => Math.round(Math.max(300, svh() * .42));
 const beatOf = (el) => { const b = mk('div', 'beat'); el.before(b); b.append(el); return b; };
@@ -275,7 +278,7 @@ function aimRun(q) {
   q.near = nearAny;
   let J = 0, p = 0;
   S.forEach((x, j) => {
-    const T = x.T || 0, r = x.beat.getBoundingClientRect(), len = Math.max(1, r.height - x.el.offsetHeight), lead = !j || S[j - 1].seg !== x.seg ? Math.max(0, H - T, H * .85 + r.top - x.seg.r.top - T) : 0;   // (on a phone the drawing sits above its passages: it starts as the drawing comes up)
+    const T = x.T || 0, r = x.beat.getBoundingClientRect(), len = Math.max(1, r.height - x.el.offsetHeight), lead = !j || S[j - 1].seg !== x.seg ? Math.max(0, H - T) : 0;
     if (r.top <= T + lead) { J = j; p = clamp01((T + lead - r.top) / (len + lead)); }
   });
   if (reduced) p = 1;
@@ -304,12 +307,11 @@ function alloc(s) {
   for (const c of [s.cv, s.gh]) { c.width = Math.round(w * s.dpr); c.height = Math.round(s.h * s.dpr); }
   s.gkey = ''; q.dirty = true;
 }
-const PILL = 72;   // (a phone: the room the Contents and ↑ Top buttons take at the foot of the window)
 // a frame's layout, on every resize (near or not: it decides where the passages are). Beside its passages (the
 // side-by-side page, wide), the frame is held in the middle of the window, and the passages are padded so that the
 // first reaches the reading line as the frame locks and the last has played before it lets go
 function place1(s) {
-  s.side = SIDE && wideWin.matches && s.q.run; s.vh = s.host.offsetHeight;
+  s.side = SIDE && s.q.run; s.vh = s.host.offsetHeight;
   if (s.ctx) { s.ctx.W = s.ctx.cv.clientWidth; s.ctx.H = s.ctx.cv.clientHeight; }
   if (!s.q.run) return;
   s.el.style.setProperty('--vish', s.vh + 'px');
@@ -319,7 +321,7 @@ function place1(s) {
   const mine = s.q.states.filter((x) => x.seg === s), last = mine[mine.length - 1];
   for (const x of mine) {
     const th = x.el.offsetHeight;
-    x.T = Math.round(s.side ? Math.max(72, Math.min(top + (s.vh - th) / 2, H * .42)) : s.vh + Math.max(14, (H - s.vh - th - PILL) / 2));   // (a phone: in the middle of the room under the drawing)
+    x.T = Math.round(s.side ? Math.max(72, Math.min(top + (s.vh - th) / 2, H * .42)) : s.vh + 14);
     x.el.style.top = x.T + 'px';
     x.beat.style.height = th + (reduced ? 0 : RUN_LEN(x.own.length)) + 'px';
   }
@@ -336,7 +338,7 @@ function paint(s, g, a, step, now) {
   g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); g.clearRect(0, 0, s.w, s.h + 1);
   K.boost = 1; K.min = MINPX() / k;
   g.setTransform(s.dpr * k, 0, 0, s.dpr * k, 0, -s.dpr * k * (q.c - q.tall / 2));
-  try { q.m.draw(g, { step, a: A, e: (i) => ease(A(i)), p: 0, t: reduced ? 0 : now / 1000, W: s.w, H: s.h, dpr: s.dpr, data, img, kick: redraw, vk: k, mobile: false, seq: q.run }); } catch (err) { fail(err); }
+  try { q.m.draw(g, { step, a: A, e: (i) => ease(A(i)), p: 0, t: reduced ? 0 : now / 1000, W: s.w, H: s.h, dpr: s.dpr, data, img, kick: redraw, vk: k, seq: q.run }); } catch (err) { fail(err); }
   K.min = 0;
 }
 // where the passage is going, faint and grey under the drawing while it builds (so the frame is never an empty box)
@@ -369,7 +371,7 @@ function furniture(q) {
   }
 }
 // how much of the window a run's pinned frame covers above a place in its passages (a link to it lands below the frame)
-function pinnedOver(el) { const r = el?.closest?.('.seq'); return !r || (SIDE && wideWin.matches) ? 0 : r.querySelector('.seq-vis')?.offsetHeight || 0; }
+function pinnedOver(el) { const r = el?.closest?.('.seq'); return !r || SIDE ? 0 : r.querySelector('.seq-vis')?.offsetHeight || 0; }
 
 let LAYP = null, LAYQ = null;   // the layout, loading, then indexed by layer and role
 function strip(s, k) {
@@ -415,7 +417,7 @@ function drawing(q, dt, now) {   // one frame of a drawing: its steps, its crop,
   if (q.dirty) { furniture(q); for (const s of q.segs) if (s.near && s.w) paint(s, s.g, q.a, Math.max(q.k, q.lo), now); q.dirty = false; }
   return busy;
 }
-// on every scroll: where each run is (and, on a phone, whether one is pinned over the top of the window)
+// on every scroll: where each run is
 function seqAim() {
   let pinned = false;
   for (const q of seqs) { aimRun(q); for (const s of q.segs) if (!s.side && s.r.top <= 1 && s.r.bottom > s.vh + 1) pinned = true; }
@@ -433,7 +435,7 @@ function seqAim() {
 //   (data-cap: the most px per game tile it may be shown at, for pictures that would look soft any larger).
 // the full-screen map (app/stage.mjs): Run it's live view and the explorer share it
 let stageHost = null;
-try { const h = document.getElementById('host'); if (h) stageHost = initStage(JSON.parse(h.textContent), { mobile: !matchMedia('(min-width:900px)').matches, host: true }); } catch (err) { console.warn('the full-screen map is unavailable:', err); }
+try { const h = document.getElementById('host'); if (h) stageHost = initStage(JSON.parse(h.textContent), { host: true }); } catch (err) { console.warn('the full-screen map is unavailable:', err); }
 // explore: the stop's picture opens full screen, growing out of the stage it was in
 function explore(fromEl, st) {
   if (!stageHost) return;
@@ -466,7 +468,7 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
     }
     if (d.still) {   // a real-game moment (harness/capture_moments.py): one picture, whole
       const L = layer('still:' + d.still, () => { const box = mk('div', 'still'), im = new Image(); im.alt = ''; im.decoding = 'async'; box.append(im);
-        return { el: box, load: () => { if (!im.src) im.src = `assets/white/moments/${d.still}${wideWin.matches ? '' : '.sm'}.webp`; } };
+        return { el: box, load: () => { if (!im.src) im.src = `assets/white/moments/${d.still}.webp`; } };
       });
       steps.push({ el: st, kind: 'still', L }); continue;
     }
@@ -529,13 +531,13 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
 { const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const w = walks.find((x) => x.el === e.target); if (w && !w.near) { w.near = true; for (const L of Object.values(w.layers)) L.load?.(); } } }, { rootMargin: '200% 0px' });
   walks.forEach((w) => io.observe(w.el)); }
 
-// a recording: phones get the smaller encode where there is one; the real-time screen its 4 x 16 panel copy. A
+// a recording: the real-time screen its 4 x 16 panel copy. A
 // recording with a legend (the trainer's) gets the legend over it, and its step counter
 function videoLayer(d) {
   const box = document.createElement('div'), v = document.createElement('video'), base = `assets/white/video/${d.video}${d.panel ? '.panel' : ''}`;
   box.className = 'vbox'; box.append(v);
   v.muted = true; v.loop = !ONCE.has(d.video); v.playsInline = true; v.preload = 'none';
-  v.dataset.src = `${base}${d.sm && !wideWin.matches && !d.panel ? '.sm' : ''}.mp4`;
+  v.dataset.src = `${base}.mp4`;
   const L = { el: box, video: v, once: !v.loop, load: () => { if (!v.poster) v.poster = `${base}.jpg`; } };
   const marks = TOKENS[d.video];
   if (d.legend || d.steps || marks) {
@@ -621,7 +623,7 @@ function photoLayer(name, sd, d) {
   box.append(view, key);
   // (ppt: the picture's own sharpness, from its sharpest copy, so a stop never zooms past it)
   self = { el: box, view, inners, wash, key, marks, sd, name, cap: +d.cap || 0, ppt: sd.px ? sd.px / sd.rect[2] : 0, frame, want,
-    load: () => { if (box._loading) return; box._loading = true; im.src = url(wideWin.matches && sd.md ? 'md' : 'sm'); if (im.src.includes('/md/')) have = 'md'; for (const x of imgs) if (x !== im) x.src = im.src; have = 'sm'; self.want(self.need || 0); } };
+    load: () => { if (box._loading) return; box._loading = true; im.src = url(sd.md ? 'md' : 'sm'); if (im.src.includes('/md/')) have = 'md'; for (const x of imgs) if (x !== im) x.src = im.src; have = 'sm'; self.want(self.need || 0); } };
   return self;
 }
 // a photograph: the whole picture fitted above its key (never larger than its own sharpness allows, where a stage
@@ -659,16 +661,8 @@ function pose(L, s, instant, from = null, u = 1) {
 // the column's width with its key, or its tallest caption), instead of a full window with the picture adrift in it.
 // It is then held in the middle of the window (w.off: how far below the window's top it sits while pinned). The
 // camera's stages and recordings keep the full window.
-// A phone: the picture takes what its longest caption leaves of the window (between 36% and 58% of it), so no caption
-// runs off the bottom (and one that still would, scrolls in its box).
 function fit(w) {
   w.off = 0;
-  if (!wideWin.matches) {
-    if (w.short) return;
-    const H = svh(), caps = Math.max(0, ...w.steps.map((s) => s.el.scrollHeight)), dots = w.steps.length > 1 ? 30 : 0;
-    w.pin.style.setProperty('--picrow', Math.round(Math.max(H * .36, Math.min(H * .58, H - caps - dots - 56))) + 'px');
-    return;
-  }
   if (!SIDE) return;
   if (w.short) {   // a single view that is a small circuit: its row is as tall as the circuit, not most of a window
     const s = w.steps.length === 1 && w.steps[0].kind === 'world' ? w.steps[0] : null, cw = w.stage.clientWidth, h = s && cw ? cam.fitH(s.world, cw) : null;
@@ -692,13 +686,12 @@ function fit(w) {
 function beatFit(w) {
   if (!w.beats) return;
   const H = innerHeight, SV = svh(); let sh, st, T;
-  if (!wideWin.matches) { sh = parseFloat(w.pin.style.getPropertyValue('--picrow')) || SV * .5; st = 0; T = sh + 12; }
-  else if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(Math.max(...w.steps.map((s) => (s.kind === 'world' && cam.fitH(s.world, w.stage.clientWidth)) || w.stage.clientWidth * (s.kind === 'world' ? .82 : .6))))); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
+  if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(Math.max(...w.steps.map((s) => (s.kind === 'world' && cam.fitH(s.world, w.stage.clientWidth)) || w.stage.clientWidth * (s.kind === 'world' ? .82 : .6))))); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
   else { sh = SV - 48; st = 24; T = Math.round(H * .3); }
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
     const th = s.el.offsetHeight;
-    s.T = Math.round(wideWin.matches ? Math.max(72, Math.min(st + (sh - th) / 2, H * .42)) : T + Math.max(0, (H - T - th - PILL) / 2));
+    s.T = Math.round(Math.max(72, Math.min(st + (sh - th) / 2, H * .42)));
     s.el.style.top = s.T + 'px';
     s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
   }
@@ -717,8 +710,8 @@ function place() {
 }
 function show(w) {
   const s = w.steps[w.on], up = s.kind === 'world' ? camPanel : s.L.el;
-  // (the dots sit just under the caption's words, on a wide screen; on a phone, on their own row at the bottom)
-  if (wideWin.matches && s.dot) { const last = s.el.lastElementChild; w.dots.style.top = Math.round((last ? last.offsetTop + last.offsetHeight : 0) + 10) + 'px'; } else w.dots.style.top = '';
+  // (the dots sit just under the caption's words)
+  if (s.dot) { const last = s.el.lastElementChild; w.dots.style.top = Math.round((last ? last.offsetTop + last.offsetHeight : 0) + 10) + 'px'; } else w.dots.style.top = '';
   w.steps.forEach((x, i) => { x.el.classList.toggle('on', i === w.on); if (x.dot) { x.dot.classList.toggle('on', i === w.on); x.dot.tabIndex = i === w.on ? 0 : -1; if (i === w.on) x.dot.setAttribute('aria-current', 'step'); else x.dot.removeAttribute('aria-current'); } });
   const canX = !!stageHost && (s.kind === 'photo' || s.kind === 'world');
   w.xb.classList.toggle('on', s.kind === 'photo' && !!stageHost);
@@ -843,7 +836,7 @@ function drawCam(now) {   // true while the camera is still moving
   if (!camDirty && !cam.live) return false;
   // (no clearing first: the camera paints the whole canvas, and the picture it is leaving is still there to crossfade from)
   const pv = camWalk.steps[camWalk.on - 1], by = camWalk.beats ? { u: camWalk.u, prev: pv?.kind === 'world' ? pv.world : -1, h: camWalk.h } : {};
-  try { cam.draw(camG, { step: s.world, a: () => 1, e: () => 1, p: 0, t: now / 1000, W, H, dpr, data, img, kick: () => { camDirty = true; kick(); }, vk: 1, mobile: W < 600, ...by }); } catch (err) { fail(err); }
+  try { cam.draw(camG, { step: s.world, a: () => 1, e: () => 1, p: 0, t: now / 1000, W, H, dpr, data, img, kick: () => { camDirty = true; kick(); }, vk: 1, ...by }); } catch (err) { fail(err); }
   camDirty = false;
   return cam.live;
 }
@@ -985,7 +978,7 @@ for (const v of document.querySelectorAll('.flyover video')) {
   const fade = () => { const r = sec.getBoundingClientRect(), H = innerHeight; if (r.bottom < -H || r.top > 2 * H) return;
     const o = reduced ? 1 : Math.min(clamp01(1 - r.top / (H * .8)), clamp01(r.bottom / (H * .8))); pin.style.opacity = o.toFixed(3); };
   addEventListener('scroll', () => requestAnimationFrame(fade), { passive: true }); addEventListener('resize', fade); fade();
-  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !v.src) { v.src = !wideWin.matches && v.dataset.sm ? v.dataset.sm : v.dataset.src; near.disconnect(); } }, { rootMargin: '150% 0px' });
+  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !v.src) { v.src = v.dataset.src; near.disconnect(); } }, { rootMargin: '150% 0px' });
   near.observe(v);
   let was = false;
   new IntersectionObserver((es) => { for (const e of es) { const on = e.intersectionRatio >= .6; document.body.classList.toggle('inflyover', on); if (on && !was) { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().catch(() => {}); } else if (!on && was) v.pause(); was = on; } }, { threshold: [0, .6] }).observe(v);

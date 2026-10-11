@@ -15,14 +15,9 @@ const KEY = { tag: 16, gap: 36, pitch: 46, h: 34, capF: `400 10.5px ${SERIF}`, t
 const track = (g, on) => { if ('letterSpacing' in g) g.letterSpacing = on ? '0.08em' : '0px'; };
 const sub = (t) => t.replace('_i', 'ᵢ');
 let mc = null;
-function keyLayout(ann, W, mobile) {
+function keyLayout(ann, W) {
   const g = mc || (mc = document.createElement('canvas').getContext('2d')), items = ann.slice(0, 6);
-  const room = W - (mobile ? 28 : 48);
-  if (mobile) {
-    const need = Math.max(...items.map((n) => { g.font = KEY.txtF; track(g, false); const t = g.measureText(sub(n.t)).width; g.font = KEY.capF; track(g, true); return KEY.tag + 9 + Math.max(t, g.measureText(n.k.toUpperCase()).width); }));
-    const cols = Math.min(need * 2 + 14 <= room ? 2 : 1, items.length), gap = 14, cw = Array(cols).fill((room - gap * (cols - 1)) / cols);
-    return { cols, cw, gap, w: room, h: Math.ceil(items.length / cols) * KEY.pitch - (KEY.pitch - KEY.h) };
-  }
+  const room = W - 48;
   const ws = items.map((n) => {
     g.font = KEY.capF; track(g, true); const a = g.measureText(n.k.toUpperCase()).width;
     g.font = KEY.txtF; track(g, false); return KEY.tag + 9 + Math.max(a, g.measureText(sub(n.t)).width);
@@ -88,14 +83,14 @@ export function makeWorld(meta) {
     const [rx, ry, rw, rh] = st.rect, B = st.ann.map((n) => n.box), x0 = Math.max(rx, Math.min(...B.map((b) => b[0])) - .5), y0 = Math.max(ry, Math.min(...B.map((b) => b[1])) - .5);
     return [x0, y0, Math.min(rx + rw, Math.max(...B.map((b) => b[0] + b[2])) + .5) - x0, Math.min(ry + rh, Math.max(...B.map((b) => b[1] + b[3])) + .5) - y0];
   };
-  const keyH = (st, W, mobile) => (st.ann.length && !st.nokey ? keyLayout(st.ann, W, mobile).h + (st.toy ? 18 : KEY.fade) : 0);
+  const keyH = (st, W) => (st.ann.length && !st.nokey ? keyLayout(st.ann, W).h + (st.toy ? 18 : KEY.fade) : 0);
   // where step i sits on a W x H panel: the frame (panel px) the map is clipped to, and the camera [cx, cy, k]
-  function layout(i, W, H, mobile) {
-    const st = steps[i], [rx, ry, rw, rh] = rectOf(st), top = mobile ? 34 : 54;
+  function layout(i, W, H) {
+    const st = steps[i], [rx, ry, rw, rh] = rectOf(st), top = 54;
     // the key's rows under the picture; a full-bleed picture also fades to white above them
-    const legend = keyH(st, W, mobile);
+    const legend = keyH(st, W);
     const vid = st.video ? (W - 36) * 300 / 1920 + 34 : 0;
-    const ax = mobile ? 8 : 16, aw = W - 2 * ax, ay = top, ah = H - top - Math.max(legend, vid) - (mobile ? 8 : 14);
+    const ax = 16, aw = W - 2 * ax, ay = top, ah = H - top - Math.max(legend, vid) - 14;
     if (st.shot && !st.toy) {
       // a screenshot: zoom so its labelled parts (with a margin) fill the area above the legend, between showing the
       // whole shot and covering the area with it; then keep the area inside the shot, or else inside its build.
@@ -149,7 +144,7 @@ export function makeWorld(meta) {
     cy = Math.max(WORLD[1] - y0, Math.min(WORLD[1] + WORLD[3] - y1, cy));
     return [cx, cy, k];
   }
-  const restOf = (i, W, H, mobile) => { const L = layout(i, W, H, mobile); return [L, steps[i].toy || L.free ? L.cam.slice() : clampCam(L.cam, L.frame, W, H)]; };
+  const restOf = (i, W, H) => { const L = layout(i, W, H); return [L, steps[i].toy || L.free ? L.cam.slice() : clampCam(L.cam, L.frame, W, H)]; };
   // the screenshots, asked for ahead (the page hands them out decoded, off the main thread: a big picture's first draw
   // never stalls a flight)
   const bmp = (name) => env.img(name);
@@ -157,7 +152,7 @@ export function makeWorld(meta) {
   function prefetch(i) {
     const st = steps[i]; if (!st || !lastWH) return;
     if (st.shot) bmp(st.shot);
-    const [W, H, dpr, mobile] = lastWH, [, r] = restOf(i, W, H, mobile), dx = st.kind === 'view' && meta.viewPan?.[st.name] || 0;
+    const [W, H, dpr] = lastWH, [, r] = restOf(i, W, H), dx = st.kind === 'view' && meta.viewPan?.[st.name] || 0;
     for (let x = 0; x <= dx + .1; x += Math.max(4, W / r[2] * .6)) world.want(r[0] + x, r[1], r[2], W, H, dpr);   // (and along a reading pan)
   }
 
@@ -201,13 +196,13 @@ export function makeWorld(meta) {
       for (const j of [i, i + 1]) prefetch(j);
     },
     draw(g, S) {
-      const { W, H, dpr } = S, mobile = !!S.mobile, now = S.t, reduced = reducedQ.matches;
-      lastWH = [W, H, dpr, mobile];
+      const { W, H, dpr } = S, now = S.t, reduced = reducedQ.matches;
+      lastWH = [W, H, dpr];
       // (the time since the last frame; after a pause it counts as one frame, so nothing jumps when motion resumes)
       const gap = Math.max(0, now - lastNow), dtn = gap > .1 ? 1 / 60 : gap; lastNow = now;
       // Moving to another step starts at once: the camera flies while what was written over the step being left fades
       // in its first quarter second, and the new step's labels arrive once it has landed
-      const i = Math.max(0, S.step), [L, rest] = restOf(i, W, H, mobile);
+      const i = Math.max(0, S.step), [L, rest] = restOf(i, W, H);
       let fade = 0;
       smode = S.u != null;
       if (smode) {
@@ -223,7 +218,7 @@ export function makeWorld(meta) {
         }
         fl = null; landAt = 0;
         if (moving && !scut && u < 1) {
-          const [Lp, rp] = restOf(prev, W, H, mobile), t = ease(u), v = zoomPath([rp[0], rp[1], W / rp[2]], [rest[0], rest[1], W / rest[2]])(t);
+          const [Lp, rp] = restOf(prev, W, H), t = ease(u), v = zoomPath([rp[0], rp[1], W / rp[2]], [rest[0], rest[1], W / rest[2]])(t);
           cam = [v[0], v[1], W / v[2]]; frame = Lp.frame.map((x, j) => lerp(x, L.frame[j], ease(clamp01(u / .3)))); sfrom = steps[prev];
         } else { cam = rest.slice(); frame = L.frame.slice(); sfrom = null; }
         const dx = steps[i].kind === 'view' && meta.viewPan?.[steps[i].name];
@@ -318,10 +313,10 @@ export function makeWorld(meta) {
       // names written over the frame, however tall the button is; it is taller on touch screens)
       if (xbtn) { const bh = xbtn.offsetHeight || 32, above = L.card && fy >= bh + 26, p = `${Math.round(Math.max(0, W - fx - fw) + (above ? 0 : 10))},${Math.round(above ? fy - bh - 22 : Math.max(0, fy) + 10)}`; if (p !== xpos) { xpos = p; const [r, t] = p.split(','); xbtn.style.right = r + 'px'; xbtn.style.top = t + 'px'; } }
       // what is written over a step's picture, and its legend; drawn for the step being left (fading) and for this one
-      const going = outLab ? [steps[outLab.i], layout(outLab.i, W, H, mobile).card, ease(clamp01(outLab.a)), null] : null, here = [steps[i], L.card, ease(labelT), labelT];
+      const going = outLab ? [steps[outLab.i], layout(outLab.i, W, H).card, ease(clamp01(outLab.a)), null] : null, here = [steps[i], L.card, ease(labelT), labelT];
       // (lt: how far this step's arrival has played, 0..1; null for the step being left, which fades as a whole)
       // the labels: serif small caps with a white halo, kept inside the frame, never overprinting each other
-      const labelSet = () => { g.font = `400 ${mobile ? 10 : 10.5}px ${SERIF}`; track(g, true); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = '#fff'; g.shadowBlur = 6; };
+      const labelSet = () => { g.font = `400 10.5px ${SERIF}`; track(g, true); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.shadowColor = '#fff'; g.shadowBlur = 6; };
       const drawn = [];
       const label = (t, x0, y0, short, above, col, la) => {   // above: on the paper over the frame, not held inside it
         const at = (t) => { const w = g.measureText(t).width; return [Math.min(fx + fw - w / 2 - 6, Math.max(fx + w / 2 + 6, x0)), above ? Math.max(12, y0) : Math.min(fy + fh - 6, Math.max(fy + 15, y0)), w]; };
@@ -418,7 +413,7 @@ export function makeWorld(meta) {
       const legend = (st, card, la, lt) => {
         if (!st.ann.length || st.nokey || la <= 0) return;   // (nokey: the caption beside the picture is the key)
         const all = lt == null ? la : 1, base = lt == null ? la : ease(clamp01(lt / .25));
-        const key = keyLayout(st.ann, W, mobile), y0 = card ? fy + fh + 18 : H - (mobile ? 8 : 14) - key.h;
+        const key = keyLayout(st.ann, W), y0 = card ? fy + fh + 18 : H - 14 - key.h;
         if (!card) {   // a full-bleed picture melts into the page above the key, which then sits on clean paper
           const g0 = y0 - KEY.fade, g1 = y0 - 16, gr = g.createLinearGradient(0, g0, 0, g1);
           gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.6, `rgba(255,255,255,${.8 * base})`); gr.addColorStop(1, `rgba(255,255,255,${base})`);
@@ -432,7 +427,7 @@ export function makeWorld(meta) {
           const c = j % key.cols, ix = xs[c], iy = y0 + ((j / key.cols) | 0) * KEY.pitch, tx = ix + KEY.tag + 9, max = Math.max(40, key.cw[c] - KEY.tag - 9);
           tag(g, ix + KEY.tag / 2, iy + KEY.tag / 2, j + 1, n.col, false);
           const fit = (t) => { while (t.length > 4 && g.measureText(t).width > max) t = t.slice(0, -2) + '…'; return t; };
-          g.font = KEY.capF; if ('letterSpacing' in g) g.letterSpacing = mobile ? '0.03em' : '0.08em'; g.fillStyle = n.col; g.fillText(fit(n.k.toUpperCase()), tx, iy + 12);   // (tighter on a phone, so a name fits its column)
+          g.font = KEY.capF; if ('letterSpacing' in g) g.letterSpacing = '0.08em'; g.fillStyle = n.col; g.fillText(fit(n.k.toUpperCase()), tx, iy + 12);
           g.font = KEY.txtF; track(g, false); g.fillStyle = P.ink2; g.fillText(fit(sub(n.t)), tx, iy + 31);
         });
         g.restore();

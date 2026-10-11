@@ -133,6 +133,7 @@ page = f"""<!doctype html>
 <link rel="stylesheet" href="app/side/side.css">
 </head>
 <body class="side">
+<div id="narrow" role="note"><p>FactorioGPT is made for a wider screen. Open it on a computer, or widen this window.</p></div>
 <div id="err" hidden></div>
 <div id="readbar" aria-hidden="true"></div>
 {TOPBAR}

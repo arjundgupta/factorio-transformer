@@ -23,7 +23,6 @@ header.top{--hw:min(100%,620px,57.5vh)}
 /* the opening picture: the build from above, edge to edge (phones: full width at its own shape) */
 #hscreen{width:100vw;max-width:none;margin-left:calc(50% - 50vw)}
 header.top #hscreen img{width:100%;height:62vh;height:62svh;display:block;margin:5vh 0 0;background:#26241f;object-fit:cover}
-@media (max-width:899px){header.top #hscreen img{height:auto;aspect-ratio:16/9}}
 .hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:var(--hw);margin:4vh auto 0}
 .hstats b{display:block;font:400 21px/1.1 var(--serif);color:var(--ink)}
 .hstats span{display:block;margin-top:5px;font:12.5px/1.35 var(--serif);color:var(--muted)}
@@ -141,18 +140,6 @@ canvas.fghost{opacity:0;filter:grayscale(1);transition:opacity .5s}
 html:not(.js) .seq-vis{display:none}
 html:not(.js) .seq-step{opacity:1}
 @supports (height:1svh){.seq{--fmax:60svh}}
-@media (max-width:899px){
-  .seq{margin:28px -24px 0;--fmax:46vh;--furn:66px}
-  .seq.has-ctx{--furn:98px}
-  @supports (height:1svh){.seq{--fmax:46svh}}
-  .seq-vis{padding:8px 10px 0}
-  .seq-txt{row-gap:9vh;padding:4vh 24px 24vh}
-  .fcap{gap:10px;font-size:13.5px}
-  .fcap-re{height:36px}
-  .seq-ctx{height:26px;margin-bottom:4px;font-size:12.5px}
-  .seq-ctx canvas{width:90px;height:25px}
-  /* (the contents pill steps aside while a drawing is pinned over the top of the window) */
-}
 figure.chart{margin:30px -40px}
 figure.chart .cn{display:none}
 .col .widget{margin:30px 0}
@@ -224,7 +211,6 @@ figure.chart .cn{display:none}
 .layer:not(.on) .wexplore{opacity:0!important;visibility:hidden!important;pointer-events:none!important}.walk-stage .wexplore:hover{background:none;color:#141414}
 @media (pointer:coarse){.walk-stage .wexplore{width:44px;height:44px;font-size:22px}}
 /* (on a phone the recording is too small for its legend: the caption says what its rows are; the step counter stays) */
-@media (max-width:599px){.vlab{display:none}}
 /* a photograph of the build, gone through part by part: the whole picture above its key. Each part has a thin
    outline and a numbered square, in ink, and the part a stop is about in blue; at a stop about one part the picture
    moves in on it and everything else is washed toward white, the part itself showing through as a clear copy.
@@ -265,17 +251,6 @@ figure.chart .cn{display:none}
 /* phones: the picture on top, the caption under it. The picture's row is what the stage's longest caption leaves
    (--picrow, set by the page: 36% to 58% of the window), and a caption that still runs long scrolls in its box. The
    key under a photograph is two columns, its squares lined up */
-@media (max-width:899px){
-  .walk .walk-step>*{max-width:none}
-  figure.fig,figure.chart{margin-left:0;margin-right:0}
-  .walk-pin{grid-template-columns:1fr;grid-template-rows:var(--picrow,58%) minmax(0,1fr);padding:8px 16px;row-gap:8px}
-  .walk-stage{grid-row:1}.walk-cap{grid-row:2;min-height:0}
-  .walk .walk-step{bottom:30px;overflow-y:auto}.walk .walk-step::before{display:none}.walk .walk-step>*{max-width:none}
-  .walk-dots{left:0;right:auto;bottom:0;justify-content:flex-start}
-  .walk.short .walk-pin{grid-template-rows:auto auto;padding:8px 16px}
-  .shot-key{display:grid;grid-template-columns:1fr 1fr;justify-items:start;gap:10px 16px;padding:10px 4px}
-  .vstep{font-size:11.5px;padding:2px 6px}
-}
 
 /* the explorer (app/stage.mjs): the stop's picture full screen. Its parts as on the stop: a numbered square in ink (the
    part under the pointer in blue), the name in 13 px serif on a white halo; the controls pale pills; a hint at the
@@ -292,18 +267,11 @@ figure.chart .cn{display:none}
 .xhint{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;padding:7px 14px;border-radius:3px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px #e4e4e4;font:13.5px/1.2 var(--serif);color:var(--ink2);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .4s}
 #game.explore .xhint.on{opacity:1}
 @media (pointer:coarse){#game.explore .ctl a,#game.explore .ctl button,#game.explore .gclose{min-height:44px;min-width:44px}#game.explore .gclose{width:44px;height:44px}}
-@media (max-width:599px){.xhint{left:12px;transform:none;bottom:auto;top:calc(16px + env(safe-area-inset-top))}}
 
 /* ==== design, navigation and access (kept at the end: the lane rule must come after the stage rules it adjusts) ==== */
 /* where the contents are showing (1401 px and wider) the stages keep clear of them, so the contents stay in view */
 @media (min-width:1200px){.walk-pin{padding-left:236px}.walk.short .walk-pin{padding-left:236px}}
 /* phones: a shorter line and a little less leading; the 400-wide drawing of each chart instead of the shrunk wide one */
-@media (max-width:600px){
-  body{font-size:18px}
-  .col p{line-height:1.6}
-  figure.chart .cw{display:none}
-  figure.chart .cn{display:block}
-}
 /* a skip link for the keyboard, and a thin line of reading progress along the top */
 .skip{position:fixed;left:12px;top:-80px;z-index:100;padding:12px 16px;background:#141414;color:#fff;font:15px var(--serif);text-decoration:none;border-radius:3px}
 .skip:focus{top:12px}
@@ -351,12 +319,6 @@ html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #t
 .walk.beats .walk-dots{display:none}
 .walk.beats .layer{transition:none}
 .walk.beats .shot{--mv:0s}
-@media (max-width:899px){
-  .walk.beats .walk-pin{display:flex;flex-direction:column;padding:0 16px}
-  .walk.beats .walk-stage{order:-1;flex:none;width:auto;align-self:stretch}
-  .walk.beats .walk-stage{top:0;margin:0 -16px;padding:0 16px;box-sizing:border-box;background:#fff;z-index:2}
-  .walk.beats .walk-step{overflow:visible}
-}
 /* (in a stage in boxes, a photograph's parts, its wash and its highlighted part come with the picture: no timed drop-in;
    a run's progress line is the scroll position, so it does not ease after it) */
 .walk.beats .mark,.walk.beats .mark.in,.walk.beats .key-item,.walk.beats .shot-lit,.walk.beats .shot-wash,.walk.beats .mark span{transition:none!important;translate:0 0}
@@ -369,7 +331,6 @@ html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #t
 .flyover video{width:100%;height:100%;object-fit:cover;display:block}
 body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop,body.overhero #tocpill,body.overhero #totop{opacity:0!important;visibility:hidden!important}
 /* phones: a portrait screen can't hold the wide recording, so it runs full width at its own shape, edge to edge */
-@media (max-width:899px){.flyover{height:auto;margin:40px 0 40px calc(50% - 50vw)}.fly-pin{position:static;height:auto}.flyover video{height:auto;aspect-ratio:16/9;object-fit:cover}}
 
 /* ---- reader's audit: one look and feel on every width */
 /* a chart's highlighted point is only a ring: the point under it answers the pointer */
@@ -379,13 +340,11 @@ body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop,body.overhero 
 /* the bar at the top: links a finger can hit */
 .site-top nav a{display:inline-block;padding:12px 0}
 @media (pointer:coarse){#m-close{min-width:44px;min-height:44px}.pills button,.pills .pill{min-height:40px;min-width:36px}}
+/* narrower than 900 px: the page isn't laid out for it; a note asks for a wider window instead (inline.mjs waits, and
+   loads the page once the window is wide enough) */
+#narrow{display:none}
 @media (max-width:899px){
-  /* the Contents button sits at the foot of the window (the picture is pinned at the top) */
-  #tocpill{top:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
-  body.tocopen #toc{top:auto;bottom:calc(60px + env(safe-area-inset-bottom))}
-  /* less white at the end of a drawing's run and at a section's start */
-  .seq-txt{padding-bottom:8vh}
-  /* the attention widget: the heatmap first, its layer and head buttons under it (a tap shows its change) */
-  #attw{display:flex;flex-direction:column}
-  #attw .wh{order:1}#attw .attwrap{order:2}#attw .ctrls{order:3;margin-top:12px}#attw .winfo{order:4}
+  body>*:not(#narrow){display:none!important}
+  #narrow{display:flex;min-height:100vh;min-height:100svh;align-items:center;justify-content:center;padding:32px;box-sizing:border-box;text-align:center}
+  #narrow p{max-width:300px;margin:0;font:17px/1.55 var(--serif);color:var(--ink2)}
 }

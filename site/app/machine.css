@@ -61,7 +61,7 @@ html.machine-open{overflow:hidden}
 .machine.done .m-seg,.machine.done #m-pause{display:none}
 .machine.done .m-title small{display:none}
 /* the live machine on small or short screens */
-@media (max-width:899px),(max-height:560px){
+@media (max-height:560px){
  .m-top{left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));flex-direction:column;gap:6px;padding-right:46px}
  #m-close{position:absolute;right:0;top:0;width:40px;height:40px;padding:0;font-size:14px}
  .m-title{max-width:none;padding:8px 11px;gap:2px}
@@ -86,12 +86,11 @@ html.machine-open{overflow:hidden}
 #m-pause{min-width:32px}
 .machine.done .m-seg,.machine.done #m-pause{display:none}
 .machine.done .m-title small{display:none}
-@media (max-width:899px),(max-height:560px){.m-top{padding-right:0}#m-close{position:static;width:auto;height:auto;padding:6px 9px}.machine .m-ctl button{padding:7px 8px}.m-ctl{align-self:flex-start}}
-/* "hover" on mouse screens, "tap" on touch screens (legend note) */
+@media (max-height:560px){.m-top{padding-right:0}#m-close{position:static;width:auto;height:auto;padding:6px 9px}.machine .m-ctl button{padding:7px 8px}.m-ctl{align-self:flex-start}}/* "hover" on mouse screens, "tap" on touch screens (legend note) */
 .machine .tp{display:none}
 @media (hover:none){.machine .hv{display:none}.machine .tp{display:inline}}
 /* wide screens: v3 sits near the bottom edge of the map, so the readout goes up into the empty terrain above it */
-@media (min-width:900px) and (min-height:560px){.m-bottom{bottom:auto;top:136px}}
+@media (min-height:560px){.m-bottom{bottom:auto;top:136px}}
 /* the status: what the machine is doing, when the reply starts, and a button that skips to it */
 .m-title{background:rgba(255,255,255,.95);border:1px solid #e4e4e4;box-shadow:0 2px 12px rgba(0,0,0,.06);pointer-events:auto}
 .m-title span{color:#141414}.m-title small{color:#4a4a4a}
@@ -142,9 +141,8 @@ html.machine-open{overflow:hidden}
 .m-top5::before{content:"Top 5 next tokens";font:400 10.5px var(--serif);letter-spacing:.08em;color:#6b6b6b;text-align:center;margin-bottom:8px}
 .gclose{background:#f3f3f3;color:#4a4a4a;border-radius:3px;font:16px/1 var(--serif)}
 .game :focus-visible,.machine :focus-visible{outline:1.5px solid #2456a4;outline-offset:2px}
-@media (min-width:900px) and (min-height:560px){.m-bottom{top:92px}}
-@media (max-width:899px),(max-height:560px){.m-screen{font-size:19px;padding:0;min-height:30px}.m-tick{padding:0;font-size:10px}.machine button{padding:7px 10px}}
-
+@media (min-height:560px){.m-bottom{top:92px}}
+@media (max-height:560px){.m-screen{font-size:19px;padding:0;min-height:30px}.m-tick{padding:0;font-size:10px}.machine button{padding:7px 10px}}
 /* the readout, pared down: the prompt, a short line of progress under it, and one quiet line saying what the machine
    is doing. The key sits at the foot of the window; its explanation (and the counts) only with Details on */
 .m-bottom{gap:14px}
@@ -155,7 +153,7 @@ html.machine-open{overflow:hidden}
 .m-legend{margin-top:16px;gap:4px 18px}
 .m-legend .m-lnote{display:none}
 .machine.details .m-legend .m-lnote{display:block;flex-basis:100%;max-width:520px;margin:6px auto 0;line-height:1.5}
-@media (min-width:900px) and (min-height:560px){
+@media (min-height:560px){
  .m-legend{position:absolute;left:0;right:0;top:calc(100vh - 92px - 44px);margin:0}
  .machine.details .m-legend{top:calc(100vh - 92px - 96px)}
 }
@@ -163,7 +161,7 @@ html.machine-open{overflow:hidden}
 /* over a busy map (Follow, zoomed in) the words keep a soft white ground, and the key is anchored to the foot so its
    explanation (Details) grows upward instead of into the readout */
 .m-top5{padding:6px 10px}
-@media (min-width:900px) and (min-height:560px){
+@media (min-height:560px){
  .m-legend,.machine.details .m-legend{top:calc(100vh - 92px - 22px);transform:translateY(-100%)}   /* (its foot 22 px off the window's foot: the readout box starts 92 px down) */
 }
 /* the live view: the build as the game draws it, over the page itself, lightly blurred (so it stays part of the page);

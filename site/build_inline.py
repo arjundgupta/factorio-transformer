@@ -101,7 +101,6 @@ FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across 
 VIDEO_LEGEND = {}   # (labels over a recording: none on this page)
 VIDEO_STEPS = {}
 # phones get a recording's smaller encode where there is one (VIDEO.sm.mp4)
-SM_VIDEO = {p.name.removesuffix(".sm.mp4") for p in (ROOT / "assets" / "white" / "video").glob("*.sm.mp4")}
 # Real-game moments (harness/capture_moments.py; they need a player in the game). Each is used once its picture
 # exists (meta.json "moments", build_site.py), and until then the page keeps the stops it has: the settings windows and
 # the wire's readout sit over the circuit's stops (INSET: stop -> picture); the screen at night and the pasted ghosts
@@ -441,10 +440,10 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 # (a full-window recording: it ends the stretch in the game before it; inline.mjs plays it while in view)
                 flush(); lead = ""
                 out.append(f'<section class="flyover" aria-label="{H.escape(FULL_VIDEO[parts[1]])}"><div class="fly-pin"><video muted playsinline preload="none" '
-                           f'data-src="assets/video/{parts[1]}.mp4" data-sm="assets/video/{parts[1]}.sm.mp4" poster="assets/video/{parts[1]}.jpg"></video></div></section>')
+                           f'data-src="assets/video/{parts[1]}.mp4" poster="assets/video/{parts[1]}.jpg"></video></div></section>')
             elif vis == "video":
                 v = parts[1]
-                step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, sm=1 if v in SM_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
+                step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
                            steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None), HERO_TXT if v == "chat_hero" else edh(VIDEO_TEXT.get(parts[1], "")))
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
@@ -547,6 +546,7 @@ page = f"""<!doctype html>
 <link rel="stylesheet" href="app/inline/inline.css">
 </head>
 <body>
+<div id="narrow" role="note"><p>FactorioGPT is made for a wider screen. Open it on a computer, or widen this window.</p></div>
 <div id="err" hidden></div>
 <div id="readbar" aria-hidden="true"></div>
 <header class="top" id="top">

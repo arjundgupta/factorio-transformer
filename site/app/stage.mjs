@@ -5,7 +5,7 @@
 // Phones: figures stay in the text; screenshots get numbered labels and open full screen in the same camera.
 import { openMap } from './mapsrc.mjs';
 import { drawVectors } from './vecdraw.mjs';
-export function initStage(META, { mobile = false, host = false } = {}){   // host: only the full-screen map for Ask v3
+export function initStage(META, { host = false } = {}){   // host: only the full-screen map for Ask v3
  const game=document.getElementById('game'), diag=document.getElementById('diag'), cv=document.getElementById('cam'), ctx=cv.getContext('2d');
  const annEl=document.getElementById('ann'), gopen=document.getElementById('gopen');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -73,7 +73,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
 
 
  // 1. wide screens: cut each section into beats, a run of text plus the figures that follow it
- if(!mobile){
+ {
  sections.forEach((sec,si)=>{
   let beat=null; const mine=[];
   const nb=el=>{ beat={sec:si,game:[],diag:[],hasMedia:false,el:document.createElement('div')}; beat.el.className='beat'; el.before(beat.el); mine.push(beat); };
@@ -276,7 +276,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  game.addEventListener('pointerenter',()=>{ if(focus===null&&!game.classList.contains('moved')) focusPart('all') });
  game.addEventListener('pointerleave',()=>focusPart(null));
  function layoutAnn(){
-  annEl.replaceChildren(); focus=null; const it=target; if(!it?.onMap||!view) return; const narrow=W<600;
+  annEl.replaceChildren(); focus=null; const it=target; if(!it?.onMap||!view) return; 
   const [cx,cy,vw]=view, k=W/vw, NS='http://www.w3.org/2000/svg', X=x=>(x-cx)*k+W/2, Y=y=>(y-cy)*k+H/2;
   const svg=document.createElementNS(NS,'svg'); const defs=document.createElementNS(NS,'defs'); const mask=document.createElementNS(NS,'mask'); mask.id='spot';
   const set=(el,o)=>{ for(const [a,v] of Object.entries(o)) el.setAttribute(a,v); return el; };
@@ -295,7 +295,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    // its numbered square and its name (on a phone the square alone, by the part, and the names in a key along the bottom)
    const lab=document.createElement('div'); lab.className='sl'; lab.dataset.i=i; lab.style.setProperty('--c',col); lab.title=a.t.replace('_i','ᵢ');
    const no=document.createElement('i'); no.textContent=i+1; lab.append(no);
-   if(!narrow){ const kk=document.createElement('span'); kk.textContent=a.k; lab.append(kk); }
+   { const kk=document.createElement('span'); kk.textContent=a.k; lab.append(kk); }
    lab.addEventListener('pointerenter',()=>focusPart(i)); lab.addEventListener('pointerleave',()=>focusPart('all'));
    annEl.append(lab);
    const lw=lab.offsetWidth, lh=lab.offsetHeight, G=26; const vy0=Math.max(4,by), vy1=Math.min(H-4,by+bh), my=(vy0+vy1)/2, mx=bx+bw/2;
@@ -304,8 +304,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    else if(a.side==='right'){ ax=bx+bw; ay=my; ex=ax+G; ey=my; lx=ex+6; ly=my-lh/2; }
    else if(a.side==='above'){ ax=mx; ay=by; ex=mx; ey=by-G; lx=mx-lw/2; ly=ey-4-lh; }
    else { ax=mx; ay=by+bh; ex=mx; ey=ay+G; lx=mx-lw/2; ly=ey+4; }
-   if(narrow){ ax=ex=bx; ay=ey=by; lx=bx-lw/2; ly=by-lh/2; }   // (a phone: the square on the part's corner, as on the stops)
-   lx=Math.max(10,Math.min(W-lw-10,lx)); ly=Math.max(narrow?60:40,Math.min(H-lh-(narrow?64:10),ly));
+   lx=Math.max(10,Math.min(W-lw-10,lx)); ly=Math.max(40,Math.min(H-lh-10,ly));
    // never on top of an earlier label: slide down past it (or up, if that runs off the card)
    for(let tries=0; tries<6; tries++){ const hit2=placed.find(p=>lx<p.x+p.w+6&&lx+lw+6>p.x&&ly<p.y+p.h+4&&ly+lh+4>p.y); if(!hit2) break;
     const down=hit2.y+hit2.h+6; ly=down+lh<=H-10?down:Math.max(40,hit2.y-lh-6); }
@@ -314,17 +313,10 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    lab.style.left=lx+'px'; lab.style.top=ly+'px';
    g.append(box, set(document.createElementNS(NS,'path'),{d:`M${ax} ${ay}L${ex} ${ey}`,stroke:col,'stroke-width':1,fill:'none','stroke-opacity':.55}), hit); svg.append(g);
   });
-  if(narrow&&(it.meta.ann||[]).length){   // the key: numbered names, tap one to light its part
-   const key=document.createElement('div'); key.className='xkey';
-   it.meta.ann.forEach((a,i)=>{ const b=document.createElement('button'); b.type='button'; b.className='sl'; b.dataset.i=i; const no=document.createElement('i'); no.textContent=i+1; const t=document.createElement('span'); t.textContent=a.k; b.append(no,t); b.onclick=()=>focusPart(focus===i?'all':i); key.append(b); });
-   annEl.append(key);
-  }
   renderFocus();
  }
 
- // ---- phones: figures stay in the text. Screenshots get numbered labels and a legend; tapping one (or the world
- // map in the opening) opens it full screen in this camera, where you can pan and pinch down to single combinators.
- // It is a modal dialog: the page behind it is inert, Tab stays inside it, Esc or ✕ (top right, as on the live view)
+ // ---- the full-screen camera, where you can pan and pinch down to single combinators. It is a modal dialog: the page behind it is inert, Tab stays inside it, Esc or ✕ (top right, as on the live view)
  // closes it and the focus goes back to what opened it. A hint says how to move about, until the first move.
  let fullItem=null, lastFocus=null, inerted=[], keepY=0;   // keepY: the page's place, put back on close (the page behind gets shorter while the view is full screen)
  const hintEl=document.createElement('div'); hintEl.className='xhint'; hintEl.textContent='';hintEl.hidden=true; game.append(hintEl);
@@ -351,53 +343,6 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  addEventListener('popstate',()=>closeFull(true));
  game.querySelector('.gclose').onclick=()=>closeFull();
  addEventListener('keydown',e=>{ if(e.key==='Escape'&&fullItem) closeFull(); });
- function inlineCards(){
-  document.querySelectorAll('#text video[data-sm]').forEach(v=>{ v.src=v.dataset.sm; });
-  // videos play only while on screen
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ const v=e.target; if(e.isIntersecting){ v.muted=true; v.play().catch(()=>{}); } else v.pause(); }),{threshold:.35});
-  document.querySelectorAll('#text figure.vid video').forEach(v=>io.observe(v));
-  const NS='http://www.w3.org/2000/svg', el=(t,o={})=>{ const e=document.createElementNS(NS,t); for(const [a,v] of Object.entries(o)) e.setAttribute(a,v); return e; };
-  const pct=(v,a,w)=>Math.max(2,Math.min(98,(v-a)/w*100));
-  // the world map in the opening: a picture of the whole world, the four builds named, tap to explore
-  const mv=document.querySelector('#text figure.mapview');
-  if(mv){ const r=META.world_context.rect, card=document.createElement('button'); card.type='button'; card.className='gimg mapcard'; card.setAttribute('aria-label','Explore the world map');
-   const im=new Image(); im.alt='The whole world: the prototype, the 1M-parameter version, the trainer and the GPT'; im.src='assets/white/shots/sm/world_context.webp'; card.append(im);
-   for(const [n,x,y] of META._builds){ const t=document.createElement('span'); t.className='bname'; t.textContent=n.toUpperCase(); t.style.left=pct(x,r[0],r[2])+'%'; t.style.top=pct(y+30,r[1],r[3])+'%'; card.append(t); }
-   const go=document.createElement('span'); go.className='gx'; go.textContent='Explore ⤢'; card.append(go);
-   card.onclick=()=>openFull({name:'world', src:'', onMap:true, free:true, meta:{place:'the world', rect:WORLD, ann:[]}});
-   mv.append(card); }
-  document.querySelectorAll('#text figure.shot').forEach((fig,fi)=>{
-   const img=fig.querySelector('img'), link=fig.querySelector('a'), src=img.getAttribute('src'), name=src.split('/').pop().replace(/\.\w+$/,''), m=META[name]; if(!m) return;
-   const it={name, src, meta:m, onMap:true}, box=link||img; box.classList.add('gimg');
-   box.addEventListener('click',e=>{ e.preventDefault(); openFull(it); });
-   const go=document.createElement('span'); go.className='gx'; go.textContent='Explore ⤢'; box.append(go);
-   const A=m.ann||[]; if(!A.length) return;
-   const [x0,y0,rw,rh]=m.rect, svg=el('svg',{viewBox:`${x0} ${y0} ${rw} ${rh}`,preserveAspectRatio:'none',class:'gsvg','aria-hidden':'true'});
-   const mask=el('mask',{id:`gm${fi}`,maskUnits:'userSpaceOnUse',x:x0,y:y0,width:rw,height:rh}); mask.append(el('rect',{x:x0,y:y0,width:rw,height:rh,fill:'#fff'}));
-   const defs=el('defs'); defs.append(mask); svg.append(defs, el('rect',{x:x0,y:y0,width:rw,height:rh,fill:'#0b0b0b',mask:`url(#gm${fi})`,class:'gdim'}));
-   const legend=document.createElement('ol'); legend.className='glegend'; const parts=[];
-   A.forEach((a,i)=>{ const [x,y,w,h]=a.box, pad=Math.max(.3,rw/300);
-    mask.append(el('rect',{x:x-pad,y:y-pad,width:w+2*pad,height:h+2*pad,fill:'#000'}));
-    const r=el('rect',{x,y,width:w,height:h,fill:'none',stroke:a.tc||a.c,'stroke-width':1.5,'vector-effect':'non-scaling-stroke','stroke-dasharray':a.faint?'4 3':'none',class:'gpart'});
-    svg.append(r);
-    const tag=document.createElement('span'); tag.className='gtag'; tag.textContent=i+1; tag.style.setProperty('--c',a.tc||a.c);
-    // the tag sits on the side the wide-screen label uses, so neighbouring parts don't share a spot
-    const tx=a.side==='left'?x:a.side==='right'?x+w:x+w/2, ty=a.side==='above'?y:a.side==='below'?y+h:y+h/2;
-    tag.style.left=`clamp(11px, ${pct(tx,x0,rw)}%, calc(100% - 11px))`; tag.style.top=`clamp(11px, ${pct(ty,y0,rh)}%, calc(100% - 11px))`; box.append(tag);
-    const li=document.createElement('li'); li.style.setProperty('--c',a.tc||a.c);
-    const b=document.createElement('button'); b.type='button'; const n=document.createElement('i'); n.textContent=i+1; const k=document.createElement('b'); k.textContent=a.k;
-    const t=document.createElement('span'); t.textContent=a.t.replace('_i','ᵢ'); b.append(n,k,t); li.append(b); legend.append(li); parts.push([r,tag,li]);
-    b.onclick=()=>{ const on=!li.classList.contains('on'); parts.forEach(([pr,pt,pl],j)=>{ const me=on&&j===i; pl.classList.toggle('on',me); pt.classList.toggle('off',on&&!me); pr.classList.toggle('off',on&&!me); });
-     svg.classList.toggle('focus',on); mask.querySelectorAll('rect').forEach((h,j)=>{ if(j) h.setAttribute('fill',!on||j-1===i?'#000':'#fff'); }); };
-   });
-   box.insertBefore(svg, go); fig.append(legend);
-  });
- }
- visualViewport?.addEventListener('resize',()=>{ clearTimeout(size._t); size._t=setTimeout(()=>{ size(); kick(); },180); });
- new ResizeObserver(()=>{ size(); if(!W||!H) return; if(target?.onMap&&!anim&&!game.classList.contains('moved')){ view=shotView(target); finish(); } else draw(); }).observe(game);
-
- // 2. scroll drives the stage
- let cur={game:null,diag:null,beat:null,sec:-1};
  function pick(list,beat,line){ if(list.length<2) return list[0]||null; const r=beat.el.getBoundingClientRect(); const f=Math.max(0,Math.min(.999,(line-r.top)/Math.max(1,r.height))); return list[Math.floor(f*list.length)]; }
  function showGame(it, newSection){
   if(cur.game===it) return; const prev=cur.game; cur.game=it; game.parentElement.classList.toggle('solo',!it);
@@ -412,7 +357,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  function fitFlat(){ const it=cur.game; const m=it&&!it.onMap&&it.media; game.classList.toggle('fit',!!m);
   if(m){ const set=()=>{ const vw=m.videoWidth||m.naturalWidth||+m.dataset.w, vh=m.videoHeight||m.naturalHeight||+m.dataset.h; if(vw) game.style.height=Math.min(cur.diag?innerHeight*.55:innerHeight-56, game.clientWidth*vh/vw)+'px'; }; set(); m.addEventListener('loadedmetadata',set,{once:true}); } else game.style.height=''; }
  function sync(){
-  if(paused||mobile) return;
+  if(paused) return;
   const line=innerHeight*.45; let b=beats[0];
   for(const x of beats){ if(x.el.getBoundingClientRect().top<=line) b=x; else break; }
   if(!b) return; const newSec=b.sec!==cur.sec;
@@ -423,19 +368,19 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  }
  size();
   if(host){ /* the scroll page drives its own panel; this camera only opens full screen */ }
- else if(!mobile){
+ else {
   tocLinks.forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const sec=document.getElementById(a.dataset.id).closest('.sec'); scrollTo({top:sec.getBoundingClientRect().top+scrollY-innerHeight*.3, behavior:reduced?'auto':'smooth'}); }));
   let raf=0; addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)},{passive:true});
   sync();
- } else inlineCards();
+ }
  // figures still in the text column (all of them on phones; deep-dive drawings everywhere) load as they come near
  const near=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ reveal(e.target); near.unobserve(e.target); } }),{rootMargin:'800px 0px'});
  document.querySelectorAll('#text figure.vid,#text figure.drawing').forEach(f=>near.observe(f));
- const api={ mobile, game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, setGround:on=>{ground=!!on; if(on){ groundPat(); gameMap(); } draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
+ const api={ game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, setGround:on=>{ground=!!on; if(on){ groundPat(); gameMap(); } draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
   // (ctx: what the view may pan over, the picture's build or, off the map, the picture itself)
   explore:(st)=>openFull(st.shot?{name:st.shot, src:`assets/white/shots/${st.shot}.avif`, onMap:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[], ctx:st.ctx}}:{name:'rect', src:'', onMap:true, free:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[], ctx:st.ctx}}),
   flyToRect:(R)=>{ from=null; flyTo({name:'rect', src:'', onMap:true, free:true, meta:{place:'v3', rect:R, ann:[]}}, false); },
-  pause:b=>{ paused=b; if(!b){ if(mobile){ target=null; annEl.classList.remove('on'); game.classList.remove('free','moved'); return; } cur.game=null; cur.sec=-1; sync(); } }, isMoved:()=>game.classList.contains('moved') };
+  pause:b=>{ paused=b; if(!b){ cur.game=null; cur.sec=-1; sync(); } }, isMoved:()=>game.classList.contains('moved') };
 
  window.__fg={state:()=>({view, target:target?.name, anim:!!anim, W, H, tiles:tiles.size}), focusPart, zoomAt:(f)=>zoomAt(f,W/2,H/2), pan:(dx,dy)=>{ const k=W/view[2]; setView([view[0]+dx/k,view[1]+dy/k,view[2]]); }, flyOverview:()=>{ anim={legs:[zoomPath(view,overview())],leg:0,t0:performance.now(),hold:0,stay:true}; game.classList.add('flying'); annEl.classList.remove('on'); kick(); }};
  const qb=new URLSearchParams(location.search).get('beat'); if(qb!==null){ const b=beats[+qb]; if(b){ scrollTo(0, b.el.getBoundingClientRect().top+scrollY-innerHeight*.45+10); sync(); } }

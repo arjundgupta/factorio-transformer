@@ -134,7 +134,7 @@ export function createMachine(stage, ui) {
   const L = () => LAY;
   let gen = null, st = null, stepI = -1, tick = 0, speed = 1, playing = false, raf = 0, lastT = 0, done = false;
   let held = null, heldC = null, light = null, curStep = null, prevSteps = [], text = '', shownChars = 0, prompt = '';
-  let follow = !!stage.mobile, followView = null, skipping = false, dimT0 = 0;   // phones: the camera follows the activity
+  let follow = false, followView = null, skipping = false, dimT0 = 0;
   const stateCanvas = document.createElement('canvas'); const SPX = 2;   // state texture: 2 px per tile over v3
   const bloom1 = document.createElement('canvas'), bloom2 = document.createElement('canvas');   // cheap glow: downsampled copies
   let sctx = null;
