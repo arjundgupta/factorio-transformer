@@ -11,7 +11,7 @@ const FLASH = 14;                       // ticks a combinator glows bright after
 // game's grey floor.
 const STAGE = {   // stage -> colour, legend (build_site.py writes the same key)
   input: [242, 228, 196], norm: [255, 92, 170], qkv: [255, 82, 82], mem: [255, 204, 40], score: [255, 150, 40],
-  exp: [72, 150, 255], wval: [176, 124, 255], mlp: [40, 214, 204], head: [96, 226, 118], screen: [246, 242, 232],
+  exp: [72, 150, 255], wval: [176, 124, 255], mlp: [40, 214, 204], head: [96, 226, 118], screen: [196, 190, 178],
 };
 const ROLE = {   // the build's roles -> stage (as the clock groups them)
   keyboard: 'input', controller: 'input', detok: 'input', emb: 'input', embedding: 'input', norm: 'norm', norm1: 'norm', norm2: 'norm', final_norm: 'norm',
@@ -369,7 +369,7 @@ export function createMachine(stage, ui) {
       ctx.font = `400 10.5px ${SERIF}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.08em'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [name, x] of stage.regions) {
         const on = (name === 'Embed' && emb) || (name === 'Head' && head) || name === `L${act + 1}`;
-        ctx.fillStyle = on ? '#f2c94c' : 'rgba(236,231,218,.62)'; ctx.fillText(name.toUpperCase(), X(x), Yt);
+        ctx.fillStyle = on ? '#ffffff' : 'rgba(236,231,218,.5)'; ctx.fillText(name.toUpperCase(), X(x), Yt);
       }
       ctx.restore();
     }

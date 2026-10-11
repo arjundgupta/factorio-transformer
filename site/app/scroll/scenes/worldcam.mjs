@@ -173,7 +173,7 @@ export function makeWorld(meta) {
       // (if the map can't be reached, the two pictures of the whole world stand in for it)
       world = createWorld(e.kick, [[`assets/white/shots/sm/world_context.webp`, meta.shots.world_context.rect], [`assets/white/shots/sm/v3_full.webp`, meta.V3]]);
       if (e.panel) {   // explore: the current picture full screen, to drag and zoom (the button sits on the picture's corner)
-        xbtn = document.createElement('button'); xbtn.type = 'button'; xbtn.className = 'wexplore'; xbtn.title = 'Open this picture full screen: drag to move, scroll or pinch to zoom'; xbtn.textContent = 'Explore ⤢';
+        xbtn = document.createElement('button'); xbtn.type = 'button'; xbtn.className = 'wexplore'; xbtn.title = 'Open this picture full screen: drag to move, scroll or pinch to zoom'; xbtn.textContent = '⤢'; xbtn.setAttribute('aria-label', 'Explore this picture');
         xbtn.onclick = () => mod.onExplore?.(mod.current()); e.panel.append(xbtn);
       }
       if (meta.hero?.video && e.panel) {

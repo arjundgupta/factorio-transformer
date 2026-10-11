@@ -208,11 +208,11 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   if(!W||!view) return; const [cx,cy,vw]=view, k=W/vw;
   // the map is cut out (transparent): white for exploring, dark under the live machine's lights (it fades across)
   const night=overlay?Math.max(0,Math.min(1,overlay.night?overlay.night():1)):0, bgv=Math.round(255+(28-255)*night);
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=ground?'#5f5e5a':`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
-  if(ground&&groundPat()){ ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.fillStyle=gpat; ctx.fillRect(cx-W/2/k-1,cy-H/2/k-1,W/k+2,H/k+2); }
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=ground?'#151513':`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
+  if(ground&&!GPYR&&groundPat()){ ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-4,V3[1]-4,V3[2]+8,V3[3]+8); ctx.clip(); ctx.fillStyle=gpat; ctx.fillRect(cx-W/2/k-1,cy-H/2/k-1,W/k+2,H/k+2); ctx.restore(); }
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
   // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
-  if(ground&&gameMap()) drawGame(cx,cy,k);
+  if(ground&&gameMap()){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0],V3[1],V3[2],V3[3]); ctx.clip(); drawGame(cx,cy,k); ctx.restore(); }   // (the build and its own floor, cut out on the dark)
   else if(overlay||ground){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   const vclip=[];

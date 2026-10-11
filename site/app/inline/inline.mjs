@@ -508,7 +508,7 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
   // explore: the stop's picture opens full screen, to drag and zoom. The picture itself is the button (click, tap, or
   // Enter when it has the focus), and a labelled one sits on its top right corner (the camera's stops have the
   // camera's own, on its frame)
-  const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'wexplore'; xb.textContent = 'Explore ⤢';
+  const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'wexplore'; xb.textContent = '⤢'; xb.setAttribute('aria-label', 'Explore this picture');
   xb.title = 'Open this picture full screen: drag to move, scroll or pinch to zoom';
   stage.append(xb);
   const w = { el, stage, layers, steps, dots, xb, pin: el.querySelector('.walk-pin'), off: 0, on: -1, seen: false, short, beats, u: 1, h: 0, T: 0, world: steps.some((x) => x.kind === 'world'), near: false };

@@ -219,10 +219,10 @@ figure.chart .cn{display:none}
 .walk-stage .inset{position:absolute;left:12px;top:12px;z-index:5;max-width:min(46%,420px);max-height:46%;border-radius:3px;box-shadow:0 2px 14px rgba(0,0,0,.18);opacity:0;transition:opacity .4s;pointer-events:none}
 .walk-stage .inset.on{opacity:1}
 /* explore: a labelled button on the picture's top right corner (the page places it), 44 px tall on a touch screen */
-.walk-stage .wexplore{position:absolute;right:10px;top:10px;z-index:6;height:32px;padding:0 12px;border:0;border-radius:3px;background:#f3f3f3;color:#4a4a4a;font:13.5px/1 var(--serif);white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s,background .15s}
+.walk-stage .wexplore{position:absolute;right:10px;top:10px;z-index:6;width:32px;height:32px;padding:0;border:0;border-radius:3px;background:none;color:#4a4a4a;font:20px/1 var(--serif);text-shadow:0 0 3px #fff,0 0 6px #fff;white-space:nowrap;cursor:pointer;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s,background .15s}
 .walk-stage .wexplore.on{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .25s,visibility 0s,background .15s}
-.layer:not(.on) .wexplore{opacity:0!important;visibility:hidden!important;pointer-events:none!important}.walk-stage .wexplore:hover{background:#e8e8e8;color:#141414}
-@media (pointer:coarse){.walk-stage .wexplore{height:44px;padding:0 16px;font-size:14.5px}}
+.layer:not(.on) .wexplore{opacity:0!important;visibility:hidden!important;pointer-events:none!important}.walk-stage .wexplore:hover{background:none;color:#141414}
+@media (pointer:coarse){.walk-stage .wexplore{width:44px;height:44px;font-size:22px}}
 /* (on a phone the recording is too small for its legend: the caption says what its rows are; the step counter stays) */
 @media (max-width:599px){.vlab{display:none}}
 /* a photograph of the build, gone through part by part: the whole picture above its key. Each part has a thin
@@ -317,9 +317,9 @@ main:focus{outline:none}
   body.reading #tocpill,body.reading #totop,body.tocopen #tocpill{opacity:1;visibility:visible;transition:opacity .3s}
   #tocpill{left:8px;top:8px;max-width:calc(100vw - 80px)}
   #totop{right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}
-  #tocpill>span,#totop>span{display:block;padding:7px 13px;border:1px solid #c4c4c4;border-radius:17px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08);font:13.5px/18px var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums}
+  #tocpill>span,#totop>span{display:block;padding:7px 13px;border:0;border-radius:17px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08);font:13.5px/18px var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums}
   #tocpill b{font-weight:400;color:var(--ink)}
-  #tocpill:hover>span,#totop:hover>span{color:var(--ink);border-color:var(--muted)}
+  #tocpill:hover>span,#totop:hover>span{color:var(--ink)}
   body.tocopen #toc{display:block;position:fixed;top:56px;left:8px;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 72px);padding:12px 16px 12px 6px;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);opacity:1;visibility:visible;pointer-events:auto;z-index:31;transition:none}
   body.tocopen #toc a{padding-top:8px;padding-bottom:8px}
 }
