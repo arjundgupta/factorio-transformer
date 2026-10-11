@@ -522,14 +522,13 @@ page = f"""<!doctype html>
 <div id="err" hidden></div>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
-<p class="dek">A GPT-style chatbot made of 100,093 pieces of the base game. Type a question and it writes the answer on a screen of display panels, about three letters every 4.8 seconds, and every reply tested matches an exact Python simulation, letter for letter.</p>
-<div class="byline">November 2026</div>
+<div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
 <div id="hscreen"><video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline></video></div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
-<div class="hstats"><div><b>8,483,616</b><span>parameters</span></div><div><b>100,093</b><span>vanilla entities</span></div><div><b>768</b><span>token vocabulary</span></div></div>
 </header>
 <nav id="toc" aria-label="Contents">{toc_html}</nav>
 <article class="col">
+<p class="dek">A GPT-style chatbot made of 100,093 pieces of the base game. Type a question and it writes the answer on a screen of display panels, about three letters every 4.8 seconds, and every reply tested matches an exact Python simulation, letter for letter.</p>
 {article}
 </article>
 <footer class="end">

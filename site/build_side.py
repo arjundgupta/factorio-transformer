@@ -111,8 +111,10 @@ n_solo = sum('class="walk solo"' in o for o in out)
 
 # the opening, the closing note and the live view are the front page's own
 part = lambda pat: re.search(pat, I.page, flags=re.S).group(0)
-hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<p class="dek"[^>]*>.*?</p>', r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>',
-                                 r'<div class="hstats">.*?</div></div>'))
+hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<div id="hscreen">.*?</div>', r'<form class="ask".*?</form>'))
+lede = f'<section class="row bare lede"><div class="txt">{part(r"<p class=.dek.[^>]*>.*?</p>")}</div></section>'
+TOPBAR = ('<div class="site-top"><a href="#top">FactorioGPT</a><nav aria-label="Editions"><a href="single.html">Single column</a>'
+          '<a href="scroll.html">Classic</a><a href="factoriogpt.md">Markdown</a></nav></div>')
 page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -130,12 +132,13 @@ page = f"""<!doctype html>
 </head>
 <body class="side">
 <div id="err" hidden></div>
+{TOPBAR}
 <header class="top" id="top">
-<div class="hero-txt">{hero}</div>
-{part(r'<div id="hscreen">.*?</div>')}
+{hero}
 </header>
 <nav id="toc" aria-label="Contents">{I.toc_html}</nav>
 <article class="spreads">
+{lede}
 {chr(10).join(out)}
 </article>
 {part(r'<footer class="end">.*?</footer>')}
