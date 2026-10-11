@@ -59,7 +59,7 @@ Those four combinators, the wires, display panels for a screen and poles for pow
 ## 2. Walkthrough
 
 ### Walkthrough
-<!-- scene: world view:v3 shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok view:screen; video flyover_v3; notext -->
+<!-- scene: world view:v3 shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok view:screen; video chat_hero; notext -->
 
 ![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
 

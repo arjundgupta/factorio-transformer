@@ -92,7 +92,7 @@ R = lambda a, b: tuple(range(a, b + 1))
 # the neuron built in the game, and the neurons in the build: photographs, gone through part by part
 # (the real-time screen is shown as its panel copy: the screen's two 32-cell rows cut in halves and stacked, 4 x 16 cells,
 # so its letters are four times the size of the full-width strip's)
-VIDEO_SIZE = {"flyover_v3": (1600, 900), "chat_v3_realtime": (960, 568), "trainer_learning": (1600, 476)}   # px, measured
+VIDEO_SIZE = {"flyover_v3": (1600, 900), "chat_hero": (1800, 1064), "chat_v3_realtime": (960, 568), "trainer_learning": (1600, 476)}   # px, measured
 PANEL_VIDEO = {"chat_v3_realtime"}   # (the real-time screen as 4 rows of 16, so its letters can be read)
 # recordings shown across the whole window, with the game's ground (assets/video): name -> what it shows (for screen readers)
 FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across all 8 layers to the output head, then out over the whole build"}
@@ -306,7 +306,8 @@ _paras = [p.strip() for p in re.split(r"\n\s*\n", opening) if p.strip()]
 INTRO_MD = next((p for p in _paras if p.startswith("**No mods")), "")
 HERO_CAP_MD = next((p for p in _paras if p.startswith("*“")), "")
 INTRO = ed(md(INTRO_MD).replace("<p>", '<p class="lede">', 1), "factoriogpt.md", INTRO_MD) if INTRO_MD else ""
-HERO_CAP = ed(f'<p class="hcap" id="hcap">{md(HERO_CAP_MD.strip("*")).removeprefix("<p>").removesuffix("</p>")}</p>', "factoriogpt.md", HERO_CAP_MD, HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
+# (the chat clip's line, under it where it plays: the Walkthrough's last stop; the opening is the fly-over)
+HERO_TXT = ed(md(HERO_CAP_MD.strip("*")), "factoriogpt.md", HERO_CAP_MD, HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
 rest = rest.split("\n---\n", 1)[1]
 
 out, toc, world_i = [], [], 0
@@ -444,7 +445,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             elif vis == "video":
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, sm=1 if v in SM_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
-                           steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None), edh(VIDEO_TEXT.get(parts[1], "")))
+                           steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None), HERO_TXT if v == "chat_hero" else edh(VIDEO_TEXT.get(parts[1], "")))
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "widget":
@@ -551,7 +552,7 @@ page = f"""<!doctype html>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<div id="hscreen"><video src="assets/video/chat_hero.mp4" poster="assets/video/chat_hero.jpg" autoplay muted loop playsinline aria-describedby="hcap"></video>{HERO_CAP}</div>
+<div id="hscreen"><video poster="assets/video/hero_fly.jpg" autoplay muted loop playsinline aria-label="A flight over the build: from the keyboard, across all 8 layers to the output head"><source src="assets/video/hero_fly.sm.mp4" media="(max-width: 899px)"><source src="assets/video/hero_fly.mp4"></video></div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
