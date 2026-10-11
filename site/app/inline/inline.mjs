@@ -198,11 +198,11 @@ function frameOf(q, el, host, box, states) {
   s.cv.setAttribute('role', 'img');
   s.cv.setAttribute('aria-label', `Drawing, ${steps.length === 1 ? 'one step' : steps.length + ' steps'}: ${steps.map((i) => q.m.steps[i].t).join('; ')}.`);
   const bar = mk('div', 'fbar'), cap = mk('div', 'fcap');
-  s.fill = mk('i'); s.n = mk('span', 'fcap-n'); s.t = mk('span', 'fcap-t'); s.re = mk('button', 'fcap-re'); s.say = mk('p', 'sr-only');
+  s.fill = mk('i'); s.n = mk('span', 'fcap-n'); s.re = mk('button', 'fcap-re'); s.say = mk('p', 'sr-only');
   s.re.type = 'button'; s.re.innerHTML = '<span aria-hidden="true">↻</span> Replay'; s.re.setAttribute('aria-label', 'Replay this passage’s steps');
   s.re.hidden = true;   // (scrolling back is the replay)
   s.say.setAttribute('aria-live', 'polite');
-  bar.append(s.fill); cap.append(s.n, s.t, s.re); host.append(bar, cap, s.say);
+  bar.append(s.fill); cap.append(s.n, s.re);   // (the count only: a step's name is read out to screen readers, not shown) host.append(bar, cap, s.say);
   if (CTX[q.vis]) {   // the strip over a run about one part of the build
     const c = mk('div', 'seq-ctx'), cv = mk('canvas'), lab = mk('span'); cv.setAttribute('aria-hidden', 'true'); cv.width = cv.height = 0;
     c.append(cv, lab); host.prepend(c); s.ctx = { c, cv, lab, key: null }; el.classList.add('has-ctx');
@@ -363,7 +363,7 @@ function furniture(q) {
   for (const s of q.segs) {
     if (s.ns !== ns) s.n.textContent = s.ns = ns;
     if (s.ts !== ts) {
-      s.t.textContent = s.ts = ts; s.t.classList.toggle('pending', k < 0); clearTimeout(s.sayT);
+      s.ts = ts; clearTimeout(s.sayT);
       if (k >= 0 && s.near) s.sayT = setTimeout(() => { s.say.textContent = ts; }, 900);
     }
     if (s.fr !== fr) { s.fill.style.transform = `scaleX(${fr})`; s.fr = fr; }
