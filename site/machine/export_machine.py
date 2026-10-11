@@ -209,6 +209,10 @@ def export_layout(c, info, origin):
         elif tag == "head":
             role = "head" if osig in sv_idx else "head.post"
             a = sv_idx.get(osig, 0)
+        elif tag == "detok":
+            # the timing pins control-driven nets at tick 5, true only for a typed character; a reply token reaches
+            # the detokenizer off NXT (PRED + 1), so SCRD, the table lookups and the bus settle 2..4 ticks after PRED
+            t += memo[named["PRED"]] - 3
         elif tag == "screen":
             role, t = "screen", info["period"] - 1
         elif tag.startswith("SCREEN"):

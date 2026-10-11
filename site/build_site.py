@@ -99,9 +99,9 @@ KIND_HUE = {"const": "#c2501d", "arith": "#2456a4", "decider": "#a5770f", "selec
             "power": "#6b6b6b", "region": "#141414"}
 KIND = [   # (first match wins) words in a label's name -> its kind
     ("const", ("constant", "letter tables", "31 keys", "“")),
-    ("decider", ("decider", "memory cell", "write pulse", "staircase", "key gate", "rescale", "done flag", "letter code")),
+    ("decider", ("decider", "memory cell", "write pulse", "staircase", "key gate", "done flag", "letter code")),
     ("selector", ("selector", "clock")),
-    ("arith", ("arithmetic", "neurons", "sum of squares", "mean square", "scores", "output head", "phase", "position register")),
+    ("arith", ("arithmetic", "rescale", "neurons", "sum of squares", "mean square", "scores", "output head", "phase", "position register")),
     ("display", ("display", "screen", "target", "prediction", "letter bus")),
     ("power", ("substation", "pole", "lane")),
 ]

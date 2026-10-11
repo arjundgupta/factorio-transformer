@@ -132,7 +132,7 @@ The model's input wire also carries 256 position signals, one per place in the c
 ### Every token is a signal
 <!-- scene: tokens 4; world toy:tokens; widget tokenizer -->
 
-The characters travel on the game's letter, digit and symbol signals, so they can be typed straight into the keyboard. The 726 merged tokens borrow signals the game leaves unused: `␣THE` is the rail chain signal, `␣BELT` the coal liquefaction recipe, `␣LAMP` steel plate.
+The characters travel on the game's letter, digit and symbol signals, so they can be typed straight into the keyboard.
 
 | Token | travels on the wire as |
 |---|---|
@@ -524,7 +524,7 @@ What the model relies on, measured in a test world (Factorio 2.1.24) before any 
 | `each × each` multiplies two wires signal by signal and adds the products | (3, −1, 2) · (2, 4, 1) = 4 | one combinator per neuron |
 | `each × R` multiplies every signal on a wire by one number | 2 × (3, −1, 2) = (6, −2, 4) | scaling a vector |
 | `each ^ 2` squares every signal and adds them | 3² + 1² + 2² = 14 | RMSNorm |
-| A wire holds at most 1,210 signals | a vector of 288 fits | the widest vector |
+| A wire holds at most 1,210 signals | the 1,152 MLP neurons fit on one wire | the widest vector |
 | Numbers are 32-bit whole numbers that wrap past the largest | 2,147,483,647 + 1 = −2,147,483,648 | fixed point everywhere |
 | `>>` shifts right and keeps the sign | −20 >> 2 = −5 | rescaling after a matrix product |
 | Division rounds toward zero, and dividing by zero gives zero | −7 / 2 = −3 | softmax |
