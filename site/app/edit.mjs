@@ -11,7 +11,7 @@ html.editing [data-ef]:hover{background:#fff3c4}
 html.editing [data-ef]:focus{background:#fff;box-shadow:0 0 0 2px #f2c94c}
 .ed-badge{position:fixed;right:16px;bottom:16px;z-index:100;font:12px/1.4 ui-monospace,Menlo,monospace;background:#1a1917;color:#efe9da;border-radius:6px;padding:6px 10px;box-shadow:0 4px 16px #0003;max-width:min(520px,calc(100vw - 32px));white-space:pre-wrap}
 .ed-badge.err{background:#c9372c;color:#fff}
-.ed-figbtn{position:absolute;top:6px;right:6px;z-index:8;font:11px ui-monospace,Menlo,monospace;border:0;border-radius:4px;padding:4px 8px;cursor:pointer;background:#1a1917;color:#efe9da;opacity:0}
+.ed-figbtn{position:absolute!important;top:6px!important;right:6px!important;left:auto!important;bottom:auto!important;width:auto!important;height:auto!important;min-height:0!important;max-width:none!important;display:inline-block!important;margin:0!important;z-index:8;font:10px/1.2 ui-monospace,Menlo,monospace;border:0;border-radius:3px;padding:3px 6px!important;cursor:pointer;background:#1a1917;color:#efe9da;opacity:0}   /* (small, in the corner: page rules for buttons in a figure don't stretch it) */
 figure:hover>.ed-figbtn,.seq-vis:hover>.ed-figbtn{opacity:.6}.ed-figbtn:hover{opacity:1!important}
 .ed-badge:empty{display:none}
 @media (min-width:1200px){

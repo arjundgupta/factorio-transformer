@@ -26,8 +26,10 @@ def chart_svg(name):
     svg = read(f"{name}.svg")
     if (ROOT / "assets" / "charts" / f"{name}.n.svg").exists():
         svg = f'<div class="cw">{svg}</div><div class="cn">{read(f"{name}.n.svg")}</div>'
-    return (f'<figure class="chart" data-chart="{name}">{svg}'
-            f'<figcaption><button class="tablebtn" type="button">Show data</button></figcaption></figure>')
+    return f'<figure class="chart" data-chart="{name}"{" data-table" if name in OPEN_TABLES else ""}>{svg}</figure>'
+
+
+OPEN_TABLES = {"dataset_turns"}   # charts shown with their numbers in a table under them (app/widgets.mjs builds it)
 
 TOKW = """
 <div class="widget" id="tokw">

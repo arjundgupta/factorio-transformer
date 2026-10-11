@@ -14,16 +14,14 @@ document.querySelectorAll('.fgchart [data-tip]').forEach(el=>{
  el.addEventListener('focus',()=>{const r=el.getBoundingClientRect();showTip({clientX:r.right,clientY:r.top},rows)}); el.addEventListener('blur',hideTip);
 });
 document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.fgchart [data-tip]'))hideTip()},true);   // (a tap elsewhere puts a tapped point's tip away)
-// ---------- table view per chart
-document.querySelectorAll('figure.chart').forEach(fig=>{
- const btn=fig.querySelector('.tablebtn'); let tbl=null;
- btn.onclick=()=>{ if(tbl){tbl.remove();tbl=null;btn.textContent='Show data';return;}
-  tbl=document.createElement('table');tbl.className='ctable';const h=tbl.insertRow();['Series','At','Value'].forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th)});
-  const rows=[...(fig.querySelector('.cw')||fig).querySelectorAll('[data-tip]')].map(el=>{const p=el.getAttribute('data-tip').split('|'),v=p.pop(),at=p.pop();return [p.join('|'),at,v]});
-  const one=new Set(rows.map(r=>r[0])).size<2;   // (one series: its name is the chart's, not a column)
-  if(one) h.deleteCell(0);
-  rows.forEach(x=>{const r=tbl.insertRow();(one?x.slice(1):x).forEach(t=>r.insertCell().textContent=t)});
-  const wrap=document.createElement('div');wrap.className='ctable-wrap';wrap.appendChild(tbl);fig.appendChild(wrap);tbl=wrap;btn.textContent='Hide data';};
+// ---------- the numbers of a chart marked data-table, in a table under it
+document.querySelectorAll('figure.chart[data-table]').forEach(fig=>{
+ const tbl=document.createElement('table');tbl.className='ctable';const h=tbl.insertRow();['Series','At','Value'].forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th)});
+ const rows=[...(fig.querySelector('.cw')||fig).querySelectorAll('[data-tip]')].map(el=>{const p=el.getAttribute('data-tip').split('|'),v=p.pop(),at=p.pop();return [p.join('|'),at,v]});
+ const one=new Set(rows.map(r=>r[0])).size<2;   // (one series: its name is the chart's, not a column)
+ if(one) h.deleteCell(0);
+ rows.forEach(x=>{const r=tbl.insertRow();(one?x.slice(1):x).forEach(t=>r.insertCell().textContent=t)});
+ const wrap=document.createElement('div');wrap.className='ctable-wrap';wrap.appendChild(tbl);fig.appendChild(wrap);
 });
 
 export async function initWidgets(dataUrl){

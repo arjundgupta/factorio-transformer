@@ -137,7 +137,7 @@ WALK_BUILD = stage([
 
 BEATS = {
     "dot": [
-        beat(0, 1, box=(140, 480), dur=(1.6, 2.6)),
+        beat(0, 1, box=(140, 506), dur=(1.6, 2.6)),
         beat(2, 4, box=(140, 510), dur=(2, 2.6, 2.4), on=(0, 1)),
         beat(5, html=WALK_TOY),
         beat(6, 7, box=(140, 576), dur=(3.4, 2.8), on=(0, 1, 2, 3, 4)),   # (step 5 is the photo: the stop above)
@@ -217,7 +217,7 @@ BEATS = {
         beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="`floor((x @ round(W·2^s).clamp(−127, 127)ᵀ) / 2^s)`, and the backward pass treats round and floor as if they weren't there. The shifts are frozen per matrix after the float phase."),
         beat(1, box=(150, 426), dur=(3.2,), start=.25, h="RMSNorm", text="`x >> 4`, then Σ x² / d. The 1/√ value comes from the same decider-bank table the circuit uses, with the gradient of the true 1/√."),
         beat(2, box=(134, 376), dur=(3.2,), start=.25, h="Attention", text="The scores use the same `>> 8`, softmax uses the exp staircase, and the division truncates."),
-        beat(3, box=(130, 336), dur=(3,), start=.25, fig=False, h="Export", text="int8 matrices plus shift amounts, and Q.8 embeddings: the numbers the Python generator writes into the constant combinators."),
+        beat(3, box=(130, 336), dur=(3,), start=.25, h="Export", text="int8 matrices plus shift amounts, and Q.8 embeddings: the numbers the Python generator writes into the constant combinators."),
     ],
     "proof": [
         beat(0, box=(104, 560), dur=(3.2,), h="Training", text="The QAT model against the integer reference, on every position of 40 validation chats: 1,962 of 1,962 tokens."),
@@ -263,7 +263,7 @@ cap = lambda t: t[:1].upper() + t[1:]
 
 # Things drawn onto a chart, in its own 760 x 380 coordinates (the chart files themselves are generated, and are not
 # edited). trainer_accuracy: a small photo beside the cliff where the weights blow up, standing on the 40% line.
-CHART_EXTRA = {"trainer_accuracy": '<image href="assets/togi.webp" x="176" y="157" width="75" height="57" preserveAspectRatio="xMidYMax meet"/>'}
+CHART_EXTRA = {}
 
 
 def chart(name):
@@ -562,7 +562,6 @@ page = f"""<!doctype html>
 </article>
 <footer class="end">
 <nav class="end-links" aria-label="More">{END_LINKS}</nav>
-<p>FactorioGPT · Factorio 2.1, base game · All numbers on this page come from the build's logs, measurements and verification runs, or are computed by the bit-exact reference of the model. Screenshots and videos are captured in-game.</p>
 <p class="by">By Arjun Gupta · November 2026</p>
 <div class="end-map"><img src="assets/white/shots/md/v3_full.avif" alt="The machine, layer after layer" loading="lazy" decoding="async"></div>
 </footer>

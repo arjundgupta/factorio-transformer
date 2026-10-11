@@ -15,6 +15,10 @@ import { vectorsSVG } from '../vecdraw.mjs';
 import { makeWorld } from '../scroll/scenes/worldcam.mjs';
 import { loadLayout } from '../scroll/layout.mjs';
 
+// the real-time screen's tokens: when each lands (s) and the panels it writes [row, column], read off the recording
+// (4 rows of 16 panels, 960 x 568), for the ring on the newest one
+const TOKENS = { chat_v3_realtime: { w: 960, h: 568, cw: 50, ch: 44, xs: [35, 87, 140, 192, 245, 297, 350, 402, 557, 610, 662, 715, 767, 820, 872, 925], ys: [20, 162, 304, 446],
+  ev: [[4.7,[[1,2],[1,3],[1,4]]],[9.5,[[1,5]]],[14.3,[[1,6],[1,7],[1,8],[1,9],[1,10]]],[19.0,[[1,11],[1,12],[1,13],[1,14],[1,15],[2,0],[2,1]]],[23.8,[[2,2],[2,3],[2,4],[2,5]]],[28.5,[[2,6],[2,7],[2,8]]],[33.3,[[2,9],[2,10],[2,11],[2,12],[2,13],[2,14]]],[38.1,[[2,15],[3,0],[3,1]]],[42.8,[[3,2],[3,3],[3,4],[3,5],[3,6],[3,7]]],[47.6,[[3,8]]],[52.4,[[3,9]]]] } };
 const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');   // (calm: the edit page with ?calm, no motion)
 const SIDE = document.body.classList.contains('side'), wideWin = matchMedia('(min-width:900px)');   // (SIDE: this is the side-by-side front page, index.html)
 // Errors are for the console, never for the reader ("ResizeObserver loop…", which a phone turning sets off, is
@@ -533,8 +537,27 @@ function videoLayer(d) {
   v.muted = true; v.loop = !ONCE.has(d.video); v.playsInline = true; v.preload = 'none';
   v.dataset.src = `${base}${d.sm && !wideWin.matches && !d.panel ? '.sm' : ''}.mp4`;
   const L = { el: box, video: v, once: !v.loop, load: () => { if (!v.poster) v.poster = `${base}.jpg`; } };
-  if (d.legend || d.steps) {
+  const marks = TOKENS[d.video];
+  if (d.legend || d.steps || marks) {
     const fr = document.createElement('div'); fr.className = 'vframe'; box.append(fr);
+    if (marks) {
+      // the newest token: a ring round the panels it has just written (one per run of panels), moved on as the next
+      // lands, by the video's own clock
+      let on = -2;
+      const upd = () => {
+        const t = v.currentTime; let i = -1; for (let j = 0; j < marks.ev.length; j++) if (marks.ev[j][0] <= t + .05) i = j;
+        if (i === on) return; on = i; fr.querySelectorAll('.vtok').forEach((e) => e.remove()); if (i < 0) return;
+        const runs = []; for (const [r, c] of marks.ev[i][1]) { const R = runs[runs.length - 1]; if (R && R.r === r && R.c1 === c - 1 && c !== 8) R.c1 = c; else runs.push({ r, c0: c, c1: c }); }
+        for (const R of runs) {
+          const e = document.createElement('span'), x0 = marks.xs[R.c0] - marks.cw / 2, x1 = marks.xs[R.c1] + marks.cw / 2, y = marks.ys[R.r]; e.className = 'vtok';
+          Object.assign(e.style, { left: x0 / marks.w * 100 + '%', width: (x1 - x0) / marks.w * 100 + '%', top: (y - marks.ch / 2) / marks.h * 100 + '%', height: marks.ch / marks.h * 100 + '%' });
+          fr.append(e);
+        }
+      };
+      const loop = () => { upd(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); };
+      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); else v.addEventListener('timeupdate', upd);
+      v.addEventListener('seeked', upd);
+    }
     for (const [t, x, y] of d.legend ? JSON.parse(d.legend) : []) { const s = document.createElement('span'); s.className = 'vlab'; s.textContent = t; s.style.left = x + '%'; s.style.top = y + '%'; fr.append(s); }
     if (d.steps) {
       // the step on screen: one frame every `per` SGD steps at `fps` frames a second, up to `of` (harness/record_trainer.py)
@@ -954,6 +977,12 @@ addEventListener('scroll', () => { layout(); contents(); passed(); starts(); seq
 // ---- a full-window recording (the fly-over): loaded as it comes near, played while most of it is on screen, from the
 // start each time it comes back into view
 for (const v of document.querySelectorAll('.flyover video')) {
+  // it comes up out of the page and goes back into it: faded in as it rises to fill the window, out as it leaves (by
+  // the scroll position alone)
+  const sec = v.closest('.flyover'), pin = v.closest('.fly-pin') || v;
+  const fade = () => { const r = sec.getBoundingClientRect(), H = innerHeight; if (r.bottom < -H || r.top > 2 * H) return;
+    const o = reduced ? 1 : Math.min(clamp01(1 - r.top / (H * .8)), clamp01(r.bottom / (H * .8))); pin.style.opacity = o.toFixed(3); };
+  addEventListener('scroll', () => requestAnimationFrame(fade), { passive: true }); addEventListener('resize', fade); fade();
   const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !v.src) { v.src = !wideWin.matches && v.dataset.sm ? v.dataset.sm : v.dataset.src; near.disconnect(); } }, { rootMargin: '150% 0px' });
   near.observe(v);
   let was = false;

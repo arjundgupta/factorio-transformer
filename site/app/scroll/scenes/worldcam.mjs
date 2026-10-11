@@ -66,7 +66,7 @@ export function makeWorld(meta) {
     if (st.kind === 'view') return { ...st, rect: meta.views[st.name], title: meta.viewTitles[st.name] || st.name, ann: hues(meta.viewAnn?.[st.name] || []), copper: meta.copper?.[st.name] ?? 1 };
     const s = meta.shots[st.name];
     if (st.kind === 'toy' && s.have === false) return { kind: 'view', name: 'v3', rect: meta.views.v3, title: meta.viewTitles.v3 || 'the GPT', ann: [], fallback: true };
-    return { ...st, rect: s.rect, title: s.place, ann: hues(s.ann || []), shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name), focus: s.focus || null, copper: s.copper ?? 1 };
+    return { ...st, rect: s.rect, title: s.place, ann: hues(s.ann || []), shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name), focus: s.focus || null, copper: s.copper ?? 1, tight: !!s.tight };
   });
   const REG = new Set(['v3', 'v3path']);   // the views of the whole build: its regions are named over it
   let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0;
@@ -134,6 +134,8 @@ export function makeWorld(meta) {
       // the camera puts the rectangle's centre on the card's centre (not the panel's)
       return { frame: [fx, fy, fw, fh, 8], cam: [rx + rw / 2, ry + rh / 2 - ((fy + fh / 2) - H / 2) / k, k], card: true };
     }
+    // a view of one build (the map is cut at its edges): the rectangle in the middle of the area, white around it
+    if (st.kind === 'view' && st.name !== 'world') return { frame: [0, 0, W, H, 12], cam: [rx + rw / 2, ry + rh / 2 - ((ay + ah / 2) - H / 2) / k, k], card: false, free: true };
     // full bleed: the rectangle in the middle of the area, the camera kept inside the world
     return clampWorld({ frame: [0, 0, W, H, 12], cam: [rx + rw / 2, ry + rh / 2 - ((ay + ah / 2) - H / 2) / k, k], card: false }, W, H);
   }
@@ -147,7 +149,7 @@ export function makeWorld(meta) {
     cy = Math.max(WORLD[1] - y0, Math.min(WORLD[1] + WORLD[3] - y1, cy));
     return [cx, cy, k];
   }
-  const restOf = (i, W, H, mobile) => { const L = layout(i, W, H, mobile); return [L, steps[i].toy ? L.cam.slice() : clampCam(L.cam, L.frame, W, H)]; };
+  const restOf = (i, W, H, mobile) => { const L = layout(i, W, H, mobile); return [L, steps[i].toy || L.free ? L.cam.slice() : clampCam(L.cam, L.frame, W, H)]; };
   // the screenshots, asked for ahead (the page hands them out decoded, off the main thread: a big picture's first draw
   // never stalls a flight)
   const bmp = (name) => env.img(name);
@@ -269,6 +271,16 @@ export function makeWorld(meta) {
       const [fx, fy, fw, fh, fr] = frame, [cx, cy, k] = cam;
       g.save(); g.beginPath(); g.roundRect ? g.roundRect(fx, fy, fw, fh, fr) : g.rect(fx, fy, fw, fh); g.fillStyle = '#ffffff'; g.fill(); g.clip();
       g.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
+      // only the build being shown: the map is cut at its edges (a few tiles out), so the other builds of the world
+      // never show around it; the whole world's view, and a flight between two builds, show what they cover
+      const from0 = smode ? sfrom : fl?.from, own = (st) => { if (!st || st.toy || (st.kind === 'view' && st.name === 'world')) return null; const r = st.rect, V = meta.V3; return V && r[0] >= V[0] - 2 && r[1] >= V[1] - 2 && r[0] + r[2] <= V[0] + V[2] + 2 && r[1] + r[3] <= V[1] + V[3] + 2 ? V : r; };
+      let cut = own(steps[i]);
+      if (cut && from0 && from0 !== steps[i]) { const o = own(from0); cut = o && [Math.min(o[0], cut[0]), Math.min(o[1], cut[1]), Math.max(o[0] + o[2], cut[0] + cut[2]) - Math.min(o[0], cut[0]), Math.max(o[1] + o[3], cut[1] + cut[3]) - Math.min(o[1], cut[1])]; }
+      g.save();
+      // (a picture marked tight, at rest: only its labelled parts, each a few tiles out)
+      const parts = steps[i].tight && !(from0 && from0 !== steps[i]) ? steps[i].ann.map((n) => n.box) : null;
+      if (parts) { const m = 3; g.beginPath(); for (const [x, y, w, h] of parts) g.rect(x - m, y - m, w + 2 * m, h + 2 * m); g.clip('nonzero'); }
+      else if (cut) { const m = 6; g.beginPath(); g.rect(cut[0] - m, cut[1] - m, cut[2] + 2 * m, cut[3] + 2 * m); g.clip(); }
       world.draw(g, cx, cy, k, W, H, dpr);
       // screenshots of this step (and the one we come from, during a flight), sharp at their place
       const vclip = [];   // the photos drawn without their rendered wires: the vectors draw them
@@ -287,6 +299,7 @@ export function makeWorld(meta) {
         else if (st.toy) { g.strokeStyle = 'rgba(26,25,23,.25)'; g.lineWidth = 1 / k; g.setLineDash([4 / k, 4 / k]); g.strokeRect(rx, ry, rw, rh); g.setLineDash([]); }
       }
       world.overlay(g, cx, cy, k, W, H, dpr, vclip, steps[i].copper ?? 1);
+      g.restore();
       // the opening stop on real ground with the game's interface (harness/capture_moments.py ground), once it has been
       // captured: it shows for a moment the first time, then dissolves into the cut-out, so the convention is learnt
       if (steps[i].shot === 'toy_factory' && meta.moments?.ground && groundT !== -1) {
@@ -398,7 +411,7 @@ export function makeWorld(meta) {
       // a scale bar on the views of a whole build: so many tiles, at this zoom (under a card, or in the frame's corner)
       const sv = steps[i].kind === 'view' && (REG.has(steps[i].name) || steps[i].name === 'world') ? ease(labelT) : 0;
       if (sv > 0) {
-        const n = niceTiles(k), len = n * k, x0 = fx + (L.card ? 0 : 18), y0 = L.card ? Math.min(H - 10, fy + fh + 22) : fy + fh - 20;
+        const n = niceTiles(k), len = n * k, r = steps[i].rect, x0 = L.free ? X(r[0]) : fx + (L.card ? 0 : 18), y0 = L.free ? Math.min(H - 10, Y(r[1] + r[3]) + 22) : L.card ? Math.min(H - 10, fy + fh + 22) : fy + fh - 20;   // (a view of one build: just under it)
         g.save(); g.globalAlpha = sv; g.strokeStyle = P.ink2; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0 - 4); g.lineTo(x0, y0); g.lineTo(x0 + len, y0); g.lineTo(x0 + len, y0 - 4); g.stroke();
         g.fillStyle = P.ink2; g.font = `400 12px ${SERIF}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.shadowColor = '#fff'; g.shadowBlur = 4; g.fillText(`${n.toLocaleString('en-US')} tiles`, x0 + len + 8, y0 + 1); g.restore();
       }

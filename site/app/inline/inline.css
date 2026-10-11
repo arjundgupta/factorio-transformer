@@ -201,6 +201,10 @@ figure.chart .cn{display:none}
 .layer.on{opacity:1}
 .layer canvas{width:100%;height:100%;display:block}
 .vbox{background:#fff}
+/* the newest token on the real-time screen: a ring that lands with it */
+.vframe .vtok{position:absolute;box-sizing:border-box;border:3px solid #2456a4;border-radius:7px;box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 0 6px rgba(36,86,164,.35),0 0 22px rgba(36,86,164,.45);animation:vtok .5s ease-out}
+@keyframes vtok{from{opacity:0;transform:scale(1.18)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.vframe .vtok{animation:none}}
 .vbox video{width:100%;height:100%;object-fit:contain;display:block;background:#fff}
 /* a recording's legend and step counter, on its own frame */
 .vframe{position:absolute;pointer-events:none}
@@ -356,7 +360,8 @@ html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #t
 .fbar i{transition:none}
 
 /* the fly-over: the whole window, the game's ground and all, with no words beside it (played while it is on screen) */
-.flyover{position:relative;width:100vw;height:220vh;height:220svh;margin:64px 0 64px calc(50% - 50vw);background:#26241f}
+.flyover{position:relative;width:100vw;height:220vh;height:220svh;margin:64px 0 64px calc(50% - 50vw);background:transparent}
+.fly-pin{background:#26241f}
 .fly-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .flyover video{width:100%;height:100%;object-fit:cover;display:block}
 body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop{opacity:0!important;visibility:hidden!important}

@@ -7,8 +7,6 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 
 *Arjun Gupta · November 2026*
 
-**No mods. No expansion. No scripts doing the math.** You type a question into a row of keys in the game. A little over a minute later, the answer starts to appear on a screen, a few letters at a time. A Python program generated the circuit and a Lua script only placed it; every number in the answer is computed by the game’s circuits.
-
 <video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline width="100%"></video>
 
 *“TELL ME A JOKE” → “WHY DID THE BELT STOP? IT WAS TIRED!” Sped up 9×. The model reads the question a letter at a time and writes the answer about three letters at a time.*

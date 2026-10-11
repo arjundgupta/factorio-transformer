@@ -182,6 +182,41 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
     return c.svg(name, title)
 
 
+def vocab_chart(name, title, sub, pts, chosen, room, wire):
+    """Letters per token against vocabulary size, on the whole wire: the sizes past what is left after the position
+    signals (room) are shaded, each point carries its value, and the chosen size is ringed."""
+    c = Chart(title, sub, 760, 360, mt=88, mb=44)
+    y0, y1 = 2.0, 3.4
+    px = lambda v: c.ml + v / wire * c.pw
+    py = lambda v: c.mt + c.ph - (v - y0) / (y1 - y0) * c.ph
+    # no room on the wire past `room` (the position signals take the rest)
+    c.add(f'<rect x="{px(room):.1f}" y="{c.mt}" width="{px(wire) - px(room):.1f}" height="{c.ph}" fill="#f3f3f3"/>')
+    c.add(f'<line class="note" x1="{px(room):.1f}" x2="{px(room):.1f}" y1="{c.mt}" y2="{c.mt + c.ph}"/>')
+    lab = ["no room", "on the", "wire"] if NARROW else ["no room on", "the wire"]
+    for i, t in enumerate(lab):
+        c.add(f'<text class="mu ax" x="{(px(room) + px(wire)) / 2:.1f}" y="{c.mt + c.ph - 15 * len(lab) + 15 * i}" font-size="{9.5 if NARROW else 10.5}" text-anchor="middle">{esc(t.upper())}</text>')
+    for t in (2.0, 2.5, 3.0):
+        c.add(f'<line class="grid" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{py(t):.1f}" y2="{py(t):.1f}"/>')
+        c.add(f'<text class="mu" x="{c.ml - 9}" y="{py(t) + 4:.1f}" font-size="12" text-anchor="end">{t:g}</text>')
+    for t in (0, 256, 512, 768, room, wire):
+        if NARROW and t in (0, 256):
+            continue
+        c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 19}" font-size="12" text-anchor="middle">{fmt(t)}</text>')
+    c.add(f'<line class="base" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{c.mt + c.ph}" y2="{c.mt + c.ph}"/>')
+    c.add(f'<text class="mu ax" x="{c.ml + c.pw}" y="{c.h - 6}" font-size="12" text-anchor="end">VOCABULARY SIZE (TOKENS)</text>')
+    c.add(f'<text class="mu ax" x="{c.ml}" y="{c.mt - 14}" font-size="12">LETTERS PER TOKEN</text>')
+    d = " ".join(f"{'M' if i == 0 else 'L'}{px(x):.1f},{py(y):.1f}" for i, (x, y) in enumerate(pts))
+    c.add(f'<path class="ln s1" pathLength="1" d="{d}"/>')
+    for i, (x, y) in enumerate(pts):
+        on, out = x == chosen, x > room   # (out: a size that does not fit, in grey)
+        c.add(f'<circle class="{"hl" if on else "s1 ring pt"}" r="{5.5 if on else 3.5}" style="--i:{i}{';fill:#9a9a9a' if out else ''}" cx="{px(x):.1f}" cy="{py(y):.1f}" '
+              f'data-tip="letters per token|{fmt(x)} tokens|{y:.2f}"/>')
+        lx, ly, anc = (px(x) - 10, py(y) + 4, "end") if i == 0 else (px(x), py(y) - 13, "middle")   # (the first sits left of its point, clear of the line)
+        c.add(f'<text class="{"nt" if on else "mu" if out else "t2"}" x="{lx:.1f}" y="{ly:.1f}" font-size="{14 if on else 12.5}" '
+              f'text-anchor="{anc}"{" font-weight=\"600\"" if on else ""}>{y:.2f}</text>')
+    return c.svg(name, title)
+
+
 def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=230, log=False, legend=None):
     """rows: [(label, value, cls_or_None)]."""
     h = 84 + row_h * len(rows) + 20
@@ -225,11 +260,9 @@ def charts():
     made = []
     # 1. tokenizer compression
     tc = F["tokenizer_compression"]
-    made.append(line_chart("tokenizer_compression", "Bigger vocabulary, fewer steps per reply",
-                           "Average letters per token in FACTO's replies (20,000 replies). I picked 768.",
-                           [("letters per token", "s1", [(r["vocab"], r["chars_per_token"]) for r in tc])],
-                           "vocabulary size (tokens)", "letters per token", notes=[(768, "chosen: 3.02", "point")],
-                           ylim=(2.0, 3.4)))
+    made.append(vocab_chart("tokenizer_compression", "Bigger vocabulary, fewer steps per reply",
+                            "Average letters per token in FACTO's replies (20,000 replies). I picked 768.",
+                            [(r["vocab"], r["chars_per_token"]) for r in tc], 768, 1210 - 256, 1210))
     # 2. training curves, loss per character (comparable between characters and tokens)
     for m, mt, title in (("v1", "v1t", "the 1M-parameter version (4 layers)"), ("v3", "v3t", "the GPT (8 layers)")):
         ser = []

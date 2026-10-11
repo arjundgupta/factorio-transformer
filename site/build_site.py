@@ -174,6 +174,7 @@ VIEW_PAN = {"screentop": 52}
 FOCUS = {"v3_attention_kv": [-859.6, 785.6, 19, 6]}
 # a stop that is not about wiring (a screenshot, or a view): its power cables are drawn at this strength, so they don't
 # cross the subject (where the page draws the wires as vectors: the photos' copies without them, the map zoomed in)
+TIGHT = {"trainer_full"}   # pictures shown cut to their labelled parts (the trainer's empty power grid left out)
 COPPER = {"v3_head": .35, "trainer_display": .35, "parts": .35, "screentop": .35}
 
 
@@ -387,7 +388,7 @@ shots = {n: {"rect": world_rect(n), "ann": ann(n), "place": PLACE.get(n, ""), "h
              "md": (SHOTS / "md" / f"{n}.avif").exists(), "vmd": (SHOTS / "vec" / "md" / f"{n}.avif").exists(),
              # px: how wide the sharpest copy is (the master, else the full picture), so a view knows how far in it can go
              "px": Image.open(SHOTS / "hd" / f"{n}.avif").width if (SHOTS / "hd" / f"{n}.avif").exists() else Image.open(SHOTS / f"{n}.avif").width if (SHOTS / f"{n}.avif").exists() else 0,
-             **({"focus": FOCUS[n]} if n in FOCUS else {}), **({"copper": COPPER[n]} if n in COPPER else {})} for n in CAPTURE}   # hd/: the 128 px-per-tile master, fetched only when zoomed past the page copy; vec/: a copy without its rendered wires, for the views that draw them as vectors (harness/vectors.py)
+             **({"focus": FOCUS[n]} if n in FOCUS else {}), **({"copper": COPPER[n]} if n in COPPER else {}), **({"tight": True} if n in TIGHT else {})} for n in CAPTURE}   # hd/: the 128 px-per-tile master, fetched only when zoomed past the page copy; vec/: a copy without its rendered wires, for the views that draw them as vectors (harness/vectors.py)
 # The small circuits' pictures were upscaled outside the game (2026-11) and four came back reframed (toy_dot kept its
 # framing, but its parts are measured too, so each outline hugs the machine and not its one-tile footprint). Each keeps its
 # centre and width in the toy area but takes the new picture's proportions, and its labelled parts are measured on

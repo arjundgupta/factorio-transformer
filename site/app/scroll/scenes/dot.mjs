@@ -140,7 +140,18 @@ function slots(g, S, D) {
   // what it is: under the grid, then beside it once folded
   const yb = GT + ROWS * GP + 4, o = clamp01(a * 2.4 - 1.3) * (1 - clamp01(m * 3));
   bracket(g, GX0, GX1, yb, P.ink, clamp01(a * 2 - .9), 1 - clamp01(m * 3));
-  T(g, '288 / 1,210', (GX0 + GX1) / 2, yb + 26, { size: 15, align: 'center', alpha: o });
+  T(g, 'one wire: room for 1,210 signals', (GX0 + GX1) / 2, yb + 26, { size: 15, align: 'center', alpha: o });
+  // the key: which of them hold the model's x, and which are free
+  if (o > 0) {
+    const t1 = 'the model’s x: 288 numbers', t2 = 'free', w1 = T(g, t1, -1e4, -1e4, { size: 13 }), w2 = T(g, t2, -1e4, -1e4, { size: 13 });
+    let x = (GX0 + GX1) / 2 - (25 + w1 + 28 + 14 + w2) / 2; const y = yb + 50;
+    g.save(); g.globalAlpha *= o;
+    g.fillStyle = tone(mx * .7, mx, .14); g.fillRect(x, y - 9, 9, 9); g.fillStyle = tone(-mx * .7, mx, .14); g.fillRect(x + 11, y - 9, 9, 9); x += 25;
+    T(g, t1, x, y, { size: 13, color: P.ink2 }); x += w1 + 28;
+    g.fillStyle = P.grey; g.fillRect(x, y - 9, 9, 9); x += 14;
+    T(g, t2, x, y, { size: 13, color: P.ink2 });
+    g.restore();
+  }
   const f = clamp01(m * 3 - 2) * rest, tx = GX0 + COLS * CP + 18;
   T(g, 'the model’s x', tx, CT + 30, { caps: true, color: P.ink2, alpha: f });
   T(g, '288 of the wire’s 1,210 signals', tx, CT + 52, { size: 14, color: P.ink2, alpha: f });
