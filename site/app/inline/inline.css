@@ -28,7 +28,7 @@ header.top video{width:var(--hw);height:auto;display:block;margin:5vh auto 0;bac
    blue cell that runs the real model on it */
 .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;width:min(100%,400px);box-sizing:border-box;margin:30px auto 0}
 .ask input{min-width:0;height:42px;box-sizing:border-box;padding:0 15px;border:0;border-radius:2px;background:#f6f6f6;font:16px var(--serif);letter-spacing:.06em;color:var(--ink);caret-color:#2456a4;text-transform:uppercase;outline:none;transition:background .15s}
-.ask input::placeholder{color:#a8a8a8;text-transform:none;letter-spacing:0}
+.ask input::placeholder{color:#757575;text-transform:none;letter-spacing:0}
 .ask button{height:44px;padding:0 19px;border:0;border-radius:2px;background:#2456a4;color:#fff;font:15px var(--serif);cursor:pointer;white-space:nowrap;transition:background .15s}
 .ask button:hover{background:#1f4a8d}
 /* under the box: what it does, what it takes, and three prompts to try */
@@ -45,7 +45,7 @@ header.top video{width:var(--hw);height:auto;display:block;margin:5vh auto 0;bac
 /* (hidden, it is out of the tab order too: visibility follows the fade) */
 #toc{position:fixed;top:24px;left:22px;width:178px;max-height:calc(100vh - 48px);overflow:auto;scrollbar-width:none;font:300 12px/1.35 "Manrope","Google Sans",system-ui,-apple-system,"Helvetica Neue",sans-serif;z-index:5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .4s,visibility 0s .4s}
 body.reading #toc{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .4s}
-#toc a{position:relative;display:block;color:#8a8a8a;text-decoration:none;font-weight:300;padding:3.5px 0 3.5px 15px;transition:color .2s}
+#toc a{position:relative;display:block;color:#6b6b6b;text-decoration:none;font-weight:300;padding:3.5px 0 3.5px 15px;transition:color .2s}
 #toc a:hover{color:var(--ink)}
 #toc a.on{color:var(--ink);font-weight:400}
 #toc .toc-alt{margin-top:12px;padding-top:10px;border-top:1px solid #e4e4e4;font-size:11.5px}
@@ -177,7 +177,7 @@ figure.chart .cn{display:none}
 .walk .walk-step.on{opacity:1;pointer-events:auto;transition:opacity .45s .12s}
 .walk .walk-step>*{max-width:500px;margin-left:auto;width:100%;box-sizing:border-box}
 /* a section that opens inside a stage: its title is a kicker over the caption's own heading, not a second, larger heading */
-.walk .walk-step h2{margin:0 0 10px;font:400 11.5px/1.4 var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.walk .walk-step h2{margin:0 0 .4em;font:400 30px/1.2 var(--serif);letter-spacing:-.005em;text-transform:none;color:var(--ink)}
 /* a caption's type: the heading a clear step above its text (22 over 18), and a list of the picture's parts set like
    the key under a picture: a numbered square in the part's colour, its name in small caps, what it does beneath */
 .walk .walk-step h3,.walk .walk-step h4{font:600 22px/1.25 var(--serif);margin-top:0;margin-bottom:.6em}

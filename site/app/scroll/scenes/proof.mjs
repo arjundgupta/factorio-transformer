@@ -62,8 +62,8 @@ function checks(g, S, D) {
   });
   DY = 166 + 28 * [1, 2, 3].reduce((t, i) => t + ease(clamp01(S.a(i) * 4)), 0);
   // what each level looks like, below the list: each clears before the next
-  const d = (i) => ease(clamp01((S.a(i) - (i ? .25 : 0)) * 5)) * (i < 3 ? 1 - ease(clamp01(S.a(i + 1) * 4)) : 1);
-  [(g, S, D, a) => trainCheck(g, a, D, S.data.head?.tokens, DY, 560), screens, paste, world].forEach((f, i) => { if (d(i) > 0 && S.a(i) > 0) { g.save(); g.globalAlpha *= d(i); f(g, S, D, i ? clamp01((S.a(i) - .25) / .75) : S.a(0)); g.restore(); } });
+  const d = (i) => ease(clamp01(S.a(i) * 4)) * (i < 3 ? 1 - ease(clamp01((S.a(i + 1) - .12) * 4)) : 1);
+  [(g, S, D, a) => trainCheck(g, a, D, S.data.head?.tokens, DY, 560), screens, paste, world].forEach((f, i) => { if (d(i) > 0 && S.a(i) > 0) { g.save(); g.globalAlpha *= d(i); f(g, S, D, i ? clamp01((S.a(i) - .1) / .9) : S.a(0)); g.restore(); } });
 }
 
 // ---- training: one validation chat position by position (the token read; the next token the QAT model picks; the one

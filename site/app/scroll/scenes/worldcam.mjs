@@ -77,6 +77,8 @@ export function makeWorld(meta) {
   // framed on its labelled parts and half a tile around them, not on the picture's empty margins, and is drawn no
   // larger than SNUG_K px per tile, so a few entities do not sprawl; the page makes the panel only as tall as that (fitH)
   const SNUG_K = 84;
+  // (how large: up to the photo's own sharpness, a little past it, and never past 160 px per tile)
+  const snugK = (st) => { const s = meta.shots[st.shot]; return s?.px ? Math.min(160, s.px / s.rect[2] * 1.15) : SNUG_K; };
   const rectOf = (st) => {
     if (!st.snug || !st.toy || !st.ann.length) return st.rect;
     const [rx, ry, rw, rh] = st.rect, B = st.ann.map((n) => n.box), x0 = Math.max(rx, Math.min(...B.map((b) => b[0])) - .5), y0 = Math.max(ry, Math.min(...B.map((b) => b[1])) - .5);
@@ -120,7 +122,7 @@ export function makeWorld(meta) {
       return clampWorld({ frame: [0, 0, W, H, 12], cam: [cx, cy, k], card: false }, W, H);
     }
     let k = Math.min(aw / rw, ah / rh) * (st.kind === 'view' ? .98 : 1);
-    if (st.snug && st.toy) k = Math.min(k, SNUG_K);
+    if (st.snug && st.toy) k = Math.min(k, snugK(st));
     // full bleed if the view stays inside the mapped world; otherwise a card exactly the size of the rectangle
     const card = st.toy || W / k > WORLD[2] || H / k > WORLD[3];
     if (card) {
@@ -184,7 +186,7 @@ export function makeWorld(meta) {
     noKey(i) { if (steps[i]) steps[i].nokey = true; },   // this step's parts are listed by the page, not under the picture
     snug(i) { if (steps[i]) steps[i].snug = true; },
     // the panel height that step i's picture needs at panel width W (a small circuit, when snug; null for the map's views)
-    fitH(i, W) { const st = steps[i]; if (!st?.snug || !st.toy) return null; const [, , rw, rh] = rectOf(st); return 54 + 14 + keyH(st, W, false) + rh * Math.min((W - 32) / rw, SNUG_K); },
+    fitH(i, W) { const st = steps[i]; if (!st?.snug || !st.toy) return null; const [, , rw, rh] = rectOf(st); return 54 + 14 + keyH(st, W, false) + rh * Math.min((W - 32) / rw, snugK(st)); },
     activate(on) { if (on && !active) reentry = true; active = on; syncInset(); },
     onStep(i) {
       // the title sits on the map (light) or on the paper above a card (dark)
@@ -271,7 +273,7 @@ export function makeWorld(meta) {
         if (!st.shot) continue;
         // (the copy without rendered wires once vectors are drawn: past the render's own sharpness, or wherever its
         // power cables are to be dimmed)
-        const [rx, ry, rw, rh] = st.rect, im = S.img(st.shot, k * dpr, k * dpr >= 72 || st.copper < 1);
+        const [rx, ry, rw, rh] = st.rect, im = S.img(st.shot, k * Math.min(dpr, 2), k * dpr >= 72 || st.copper < 1);
         if (im) {
           const sm = im._sm && rw * k * dpr < im._sm.naturalWidth * 1.2; const src = sm ? im._sm : (bmp(st.shot) || im);
           // zoomed past its own pixels, a photo coarser than the map hands over to the map's tiles (64 px per game tile)

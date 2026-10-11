@@ -112,7 +112,7 @@ n_solo = sum('class="walk solo"' in o for o in out)
 # the opening, the closing note and the live view are the front page's own
 part = lambda pat: re.search(pat, I.page, flags=re.S).group(0)
 hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<div id="hscreen">.*?</div>', r'<form class="ask".*?</form>'))
-lede = f'<section class="row bare lede"><div class="txt">{part(r"<p class=.dek.[^>]*>.*?</p>")}</div></section>'
+lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
 TOPBAR = ('<div class="site-top"><a href="#top">FactorioGPT</a><nav aria-label="Editions"><a href="single.html">Single column</a>'
           '<a href="scroll.html">Classic</a><a href="factoriogpt.md">Markdown</a></nav></div>')
 page = f"""<!doctype html>
@@ -122,6 +122,7 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{I.TITLE}</title>
 {I.HEAD_JS}
+<link rel="modulepreload" href="app/inline/inline.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..500&display=swap">
@@ -132,16 +133,19 @@ page = f"""<!doctype html>
 </head>
 <body class="side">
 <div id="err" hidden></div>
+<div id="readbar" aria-hidden="true"></div>
 {TOPBAR}
 <header class="top" id="top">
 {hero}
 </header>
+<button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
 <nav id="toc" aria-label="Contents">{I.toc_html}</nav>
 <article class="spreads">
 {lede}
 {chr(10).join(out)}
 </article>
-{part(r'<footer class="end">.*?</footer>')}
+{part(r'<footer class="end">.*?</footer>').replace('href="side.html">Side by side', 'href="single.html">Single column')}
+<button id="totop" type="button" aria-label="Back to the top"><span>↑ Top</span></button>
 {I.MACHINE}
 <script type="application/json" id="host">{json.dumps(I.HOST, separators=(",", ":"))}</script>
 <div id="tip" role="tooltip"></div>

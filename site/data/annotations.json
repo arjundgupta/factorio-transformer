@@ -222,7 +222,7 @@
    ],
    "c": "resid",
    "k": "Arithmetic",
-   "t": "each × each → x_i",
+   "t": "one of the token's 288 numbers",
    "side": "below",
    "terms": [
     "288 neurons"
@@ -236,8 +236,8 @@
     13
    ],
    "c": "grey",
-   "k": "1/√x deciders",
-   "t": "RMSNorm, §7",
+   "k": "Deciders",
+   "t": "rescale the numbers (Step 4)",
    "side": "right",
    "faint": true
   }
@@ -440,8 +440,8 @@
     2
    ],
    "c": "good",
-   "k": "Argmax",
-   "t": "select max → one-hot",
+   "k": "Selector",
+   "t": "picks the top-scoring token",
    "side": "right",
    "terms": [
     "selector combinator set to \"select max\"",
@@ -474,7 +474,7 @@
    ],
    "c": "resid",
    "k": "Letter code",
-   "t": "token · table → K",
+   "t": "the token's letters, one per table",
    "side": "right",
    "terms": [
     "Dotting the committed token's one-hot"
@@ -489,7 +489,7 @@
    ],
    "c": "good",
    "k": "Letter bus",
-   "t": "K → screen cell at CUR + 3",
+   "t": "carries each letter to its screen cell",
    "side": "right",
    "terms": [
     "A letter bus"
@@ -521,7 +521,7 @@
    ],
    "c": "opt",
    "k": "Phase",
-   "t": "(tick − start) mod 287",
+   "t": "counts the 287 ticks of a step",
    "side": "right",
    "terms": [
     "counts through each step"
@@ -594,7 +594,7 @@
    ],
    "c": "good",
    "k": "Key gate",
-   "t": "P = 15 → passes key 16",
+   "t": "lets each key through on its step",
    "side": "right",
    "terms": []
   }
@@ -672,7 +672,7 @@
    ],
    "c": "key",
    "k": "Attention",
-   "t": "Q, K, V + 256-row KV grid",
+   "t": "memory of up to 256 earlier tokens",
    "side": "above",
    "terms": []
   },

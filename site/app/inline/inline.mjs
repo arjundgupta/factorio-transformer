@@ -43,9 +43,11 @@ const redraw = () => { for (const q of [...figs, ...seqs]) { q.dirty = true; q.g
 // its memory back once it has not been drawn for half a minute. need: device px per game tile wanted (0: the page copy)
 const SHOT = { sm: 'sm/', md: 'md/', full: '', hd: 'hd/', vmd: 'vec/md/', vec: 'vec/' };
 function pic(name, k) {
+  const url = `assets/white/shots/${SHOT[k]}${name}.${k === 'sm' ? 'webp' : 'avif'}`, off = k !== 'sm' && !!window.createImageBitmap;
   const im = new Image(), p = { im, ok: false, bm: null, used: performance.now(), k };
-  im.src = `assets/white/shots/${SHOT[k]}${name}.${k === 'sm' ? 'webp' : 'avif'}`;
-  p.load = () => im.decode().then(() => k === 'sm' || !window.createImageBitmap ? im : createImageBitmap(im)).then((b) => {
+  if (!off) im.src = url;
+  // (a big copy: fetched and decoded off the main thread, createImageBitmap from the file; an <img> would decode on it)
+  p.load = () => (off ? fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.blob(); }).then((b) => createImageBitmap(b)) : im.decode().then(() => im)).then((b) => {
     if (b !== im) { p.bm = b; b.naturalWidth = b.width; b.naturalHeight = b.height; }
     p.ok = true; redraw();
   }).catch(() => { p.bad = true; });
@@ -88,8 +90,10 @@ function deferImg(vis) {
 
 // ---- the scene modules this page uses
 const mods = {};
-for (const name of new Set([...document.querySelectorAll('[data-vis]')].map((e) => e.dataset.vis))) {
-  try { mods[name] = (await import(`../scroll/scenes/${name}.mjs`)).default; mods[name].init?.({ data, kick: redraw, img: name === 'worldcam' ? img : deferImg(name), panel: document.body }); } catch (err) { fail(err); }
+const modNames = [...new Set([...document.querySelectorAll('[data-vis]')].map((e) => e.dataset.vis))];
+for (const [name, m] of await Promise.all(modNames.map((n) => import(`../scroll/scenes/${n}.mjs`).then((x) => [n, x.default], (err) => { fail(err); return [n, null]; })))) {
+  if (!m) continue;
+  try { mods[name] = m; m.init?.({ data, kick: redraw, img: name === 'worldcam' ? img : deferImg(name), panel: document.body }); } catch (err) { fail(err); }
 }
 const list = (s) => (s || '').split(',').filter(Boolean).map(Number);
 const drawMod = (g, m, c, now, W, H, dpr) => {   // one module on one canvas: its own box fitted into W x H (or the whole canvas, for the map views)
@@ -117,7 +121,7 @@ const drawMod = (g, m, c, now, W, H, dpr) => {   // one module on one canvas: it
 // canvas resolution follows the real zoom, pinch-zoom included (devicePixelRatio leaves pinch out), so every
 // drawing and game view re-renders sharp when you zoom in; capped by canvas size so a huge zoom can't run out of memory
 const zoomDpr = (W, H) => Math.max(1, Math.min((devicePixelRatio || 1) * (visualViewport?.scale || 1), 6, Math.sqrt(32e6 / Math.max(1, W * H))));
-const MINPX = () => (wideWin.matches ? 10 : 11);   // the smallest a drawing's label renders, in CSS px (kit.mjs: K.min)
+const MINPX = () => (wideWin.matches ? 12 : 11);   // the smallest a drawing's label renders, in CSS px (kit.mjs: K.min)
 const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
 const clamp01 = (v) => Math.max(0, Math.min(1, v)), lerp = (a, b, t) => a + (b - a) * t;
 // ---- beats (the rhythm of nathanyan.ca/pi0.7): a passage of a run, or a stop in the game, sits in a box taller than
@@ -277,7 +281,7 @@ function aimRun(q) {
   if (prev && p < .06) for (const i of prev.set) if (!x.set.has(i)) a[i] = 1 - p / .06;
   set(q, a);
   // the crop eases from the passage before's to this one's as it starts
-  const mid = (y) => (y.box[0] + y.box[1]) / 2, c = prev ? lerp(mid(prev), mid(x), ease(clamp01(p / .12))) : mid(x);
+  const mid = (y) => (y.box[0] + y.box[1]) / 2, c = prev ? lerp(mid(prev), mid(x), ease(clamp01(p / .3))) : mid(x);
   if (Math.abs(c - q.c) > .01) { q.c = q.ct = c; q.dirty = true; }
   q.J = q.Jl = J;
   if (J !== q.Jon) { S.forEach((y, j) => y.el.classList.toggle('on', j === J)); q.Jon = J; }
@@ -504,7 +508,7 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
   xb.title = 'Open this picture full screen: drag to move, scroll or pinch to zoom';
   stage.append(xb);
   const w = { el, stage, layers, steps, dots, xb, pin: el.querySelector('.walk-pin'), off: 0, on: -1, seen: false, short, beats, u: 1, h: 0, T: 0, world: steps.some((x) => x.kind === 'world'), near: false };
-  if (SIDE && el.classList.contains('solo') && steps[0]?.kind === 'world') cam.snug(steps[0].world);   // (a small circuit with a row to itself is framed on its parts and kept compact)
+  if (SIDE) for (const s of steps) if (s.kind === 'world' && meta.worldSteps[s.world]?.kind === 'toy') cam.snug(s.world);   // (a small circuit is framed on its parts, not its empty margins)
   const go = () => {
     const s = w.steps[w.on]; if (!s) return;
     if (s.kind === 'photo') explore(stage, { shot: s.L.name, title: s.L.sd.place, rect: s.L.sd.rect, ann: s.L.sd.ann, ctx: s.L.name.startsWith('toy_') ? s.L.sd.rect : V3CTX });
@@ -624,7 +628,7 @@ function pose(L, s, instant, from = null, u = 1) {
   }
   // where the picture's top right corner is (the explore button sits on it), and the copy it needs at this size
   L.corner = [Math.max(0, W - tx - w0 * z), Math.max(0, ty)];
-  L.need = k * (devicePixelRatio || 1) * (visualViewport?.scale || 1); L.want(L.need);
+  L.need = k * Math.min(2, devicePixelRatio || 1) * (visualViewport?.scale || 1); L.want(L.need);
   if (instant) { void L.el.offsetWidth; L.el.classList.remove('still'); }
 }
 // The side-by-side page: a stage of photographs or drawings is only as tall as what it shows (its tallest picture at
@@ -664,7 +668,7 @@ function beatFit(w) {
   if (!w.beats) return;
   const H = innerHeight, SV = svh(); let sh, st, T;
   if (!wideWin.matches) { sh = parseFloat(w.pin.style.getPropertyValue('--picrow')) || SV * .5; st = 0; T = sh + 12; }
-  else if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = (ph || SV) - 48; st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
+  else if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(w.stage.clientWidth * .82)); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
   else { sh = SV - 48; st = 24; T = Math.round(H * .3); }
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {

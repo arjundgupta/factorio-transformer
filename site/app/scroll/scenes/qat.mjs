@@ -38,9 +38,11 @@ export default {
   ],
   draw(g, S) {
     const q = S.data.qat; if (!q) return;
-    const e3 = S.e(3), pipe = 1 - e3;
+    const ST = S.seq ? 460 : 0, e3 = S.e(3), pipe = ST ? 1 : 1 - e3;
+    // (in a run on the front page, S.seq, the parts stand one under another, ST apart, and the frame moves down to each
+    // as it builds: nothing clears, so each part grows below the one before; build_inline.py's STACK moves the crops)
     if (pipe > 0) { g.save(); g.globalAlpha *= pipe; forward(g, S, q); g.restore(); }
-    if (e3 > 0) { g.save(); g.globalAlpha *= e3; schedule(g, S, q); g.restore(); }
+    if (e3 > 0) { g.save(); if (ST) g.translate(0, ST); g.globalAlpha *= e3; schedule(g, S, q); g.restore(); }
   },
 };
 

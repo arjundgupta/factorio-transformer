@@ -122,6 +122,7 @@ export function tag(g, x, y, i, c, o = {}) {
 export function photo(g, im, rect, ann, x, y, w, h, o = {}) {
   const { alpha = 1, labels = 1, colors = [P.blue, P.ember, P.ink, P.ink], lit = null, names = null, legend = true, nameSide = null, tags = false } = o;
   if (alpha <= 0) return;
+  const base = g.globalAlpha;   // (a fade from outside: the outlines and tags take it too)
   const [rx, ry, rw, rh] = rect, k = Math.max(w / rw, h / rh);
   let cx = rx + rw / 2, cy = ry + rh / 2;
   if (ann?.length) { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of ann) { const [bx, by, bw, bh] = n.box; a = Math.min(a, bx); b = Math.min(b, by); c = Math.max(c, bx + bw); d = Math.max(d, by + bh); } cx = (a + c) / 2; cy = (b + d) / 2; }
@@ -135,7 +136,7 @@ export function photo(g, im, rect, ann, x, y, w, h, o = {}) {
       const a = labels * (lit ? lit[i] ?? 0 : 1); if (a <= 0) return;
       const [bx, by, bw, bh] = n.box, c = colors[i % colors.length];
       // a thin outline in the part's colour on a white one, which lifts it off the entities; tags: a numbered square on its corner
-      g.save(); g.globalAlpha = alpha * a; rrect(g, X(bx), Y(by), bw * k, bh * k, 3);
+      g.save(); g.globalAlpha = base * alpha * a; rrect(g, X(bx), Y(by), bw * k, bh * k, 3);
       g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = c; g.lineWidth = 1.5; g.stroke();
       if (tags) tag(g, X(bx), Y(by), i + 1, c);
       if (names?.[i]) {

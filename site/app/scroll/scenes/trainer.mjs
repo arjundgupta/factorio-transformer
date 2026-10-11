@@ -28,12 +28,14 @@ export default {
     { t: 'every 63 ticks: W += −grad / 2ᵏ', c: 'ink', dur: 1.3 },
   ],
   draw(g, S) {
-    const t = S.data.trainer, parts = [weights, forward, error, outer, update];
+    const t = S.data.trainer, parts = [weights, forward, error, outer, update], ST = S.seq ? 480 : 0;
+    // (in a run on the front page, S.seq, the parts stand one under another, ST apart, and the frame moves down to each
+    // as it builds: nothing clears, so each part grows below the one before; build_inline.py's STACK moves the crops)
     parts.forEach((f, i) => {   // each part clears before the next builds (but for what it hands on: carry())
-      const a = i ? clamp01((S.a(i) - .25) / .75) : S.a(0), vis = (i ? ease(clamp01((S.a(i) - .25) * 6)) : 1) * (i < 4 ? 1 - ease(clamp01(S.a(i + 1) * 4)) : 1);
-      if (vis > 0 && S.a(i) > 0) { g.save(); g.globalAlpha = vis; f(g, S, t, a); g.restore(); }
+      const a = ST ? S.a(i) : i ? clamp01((S.a(i) - .25) / .75) : S.a(0), vis = ST ? 1 : (i ? ease(clamp01((S.a(i) - .25) * 6)) : 1) * (i < 4 ? 1 - ease(clamp01(S.a(i + 1) * 4)) : 1);
+      if (vis > 0 && S.a(i) > 0) { g.save(); if (ST) g.translate(0, i * ST); g.globalAlpha = vis; f(g, S, t, a); g.restore(); }
     });
-    carry(g, S, t);
+    if (!ST) carry(g, S, t);
   },
 };
 

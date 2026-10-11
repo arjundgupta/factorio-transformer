@@ -9,7 +9,7 @@ src:local("Palatino Italic"),local("Palatino-Italic"),local("Palatino Linotype I
 src:local("Palatino Bold"),local("Palatino-Bold"),local("Palatino Linotype Bold"),local("PalatinoLinotype-Bold"),local("Book Antiqua Bold"),local("P052 Bold"),local("P052-Bold")}
 @font-face{font-family:"FG Palatino";font-style:italic;font-weight:700;
 src:local("Palatino Bold Italic"),local("Palatino-BoldItalic"),local("Palatino Linotype Bold Italic"),local("PalatinoLinotype-BoldItalic"),local("Book Antiqua Bold Italic"),local("P052 Bold Italic"),local("P052-BoldItalic")}
-:root{color-scheme:light;--page:#ffffff;--surface:#ffffff;--surface2:#ffffff;--ink:#1a1917;--ink2:#4a4a4a;--muted:#7a7a7a;
+:root{color-scheme:light;--page:#ffffff;--surface:#ffffff;--surface2:#ffffff;--ink:#1a1917;--ink2:#4a4a4a;--muted:#6b6b6b;
 --grid:#e8e8e8;--base:#bdbdbd;--ring:rgba(26,25,23,.16);--accent:#1a1917;--link:#1a1917;
 --s1:#2456a4;--s2:#c2501d;--s3:#2456a4;--s4:#c2501d;--s5:#8a8a8a;--s6:#8a8a8a;--chip0:#f8eae4;--chip1:#e3f1e6;
 --serif:"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif;

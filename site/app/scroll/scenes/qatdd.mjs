@@ -23,10 +23,12 @@ export default {
     { t: 'export: int8 + shifts, 1,962 / 1,962', c: 'ink', dur: 1.2 },
   ],
   draw(g, S) {
-    const d = S.data, F = [matmul, rms, attn, exp], D = [d.qat, d.mlp, d.attn, d.proof];
+    const d = S.data, F = [matmul, rms, attn, exp], D = [d.qat, d.mlp, d.attn, d.proof], ST = S.seq ? 330 : 0;
+    // (in a run on the front page, S.seq, the parts stand one under another, ST apart, and the frame moves down to each
+    // as it builds: nothing clears, so each part grows below the one before; build_inline.py's STACK moves the crops)
     F.forEach((f, k) => {   // each part clears before the next one builds
-      const a = k ? clamp01((S.a(k) - .25) / .75) : S.a(0), out = k < 3 ? ease(clamp01(S.a(k + 1) * 4)) : 0, vis = (k ? ease(clamp01((S.a(k) - .25) * 6)) : 1) * (1 - out);
-      if (vis > 0 && S.a(k) > 0) { g.save(); g.globalAlpha = vis; f(g, a, D[k], d); g.restore(); }
+      const a = ST ? S.a(k) : k ? clamp01((S.a(k) - .25) / .75) : S.a(0), out = ST ? 0 : k < 3 ? ease(clamp01(S.a(k + 1) * 4)) : 0, vis = (ST || !k ? 1 : ease(clamp01((S.a(k) - .25) * 6))) * (1 - out);
+      if (vis > 0 && S.a(k) > 0) { g.save(); if (ST) g.translate(0, k * ST); g.globalAlpha = vis; f(g, a, D[k], d); g.restore(); }
     });
   },
 };

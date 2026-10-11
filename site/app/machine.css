@@ -92,8 +92,11 @@ html.machine-open{overflow:hidden}
 @media (hover:none){.machine .hv{display:none}.machine .tp{display:inline}}
 /* wide screens: v3 sits near the bottom edge of the map, so the readout goes up into the empty terrain above it */
 @media (min-width:900px) and (min-height:560px){.m-bottom{bottom:auto;top:136px}}
-/* no status card: the build itself shows what is happening */
-.m-title{display:none!important}
+/* the status: what the machine is doing, when the reply starts, and a button that skips to it */
+.m-title{background:rgba(255,255,255,.95);border:1px solid #e4e4e4;box-shadow:0 2px 12px rgba(0,0,0,.06);pointer-events:auto}
+.m-title span{color:#141414}.m-title small{color:#4a4a4a}
+.machine .m-title button{background:#2456a4;border-color:#2456a4;color:#fff;font:14px var(--serif);letter-spacing:0;padding:7px 12px}
+.machine .m-title button:hover{background:#1f4a8d;color:#fff}
 /* opening: the map grows out of the picture it came from; the controls fade in after; closing fades out */
 .game.full{clip-path:inset(0 0 0 0 round 0);transition:clip-path .75s cubic-bezier(.65,0,.35,1),opacity .5s ease .25s}
 .game.full.closing{transition:opacity .3s ease}
@@ -124,7 +127,7 @@ html.machine-open{overflow:hidden}
 #m-pause{min-width:34px}
 .m-bottom{gap:16px;width:min(720px,calc(100% - 44px))}
 .m-screen{background:none;border:0;border-radius:0;padding:0;text-align:center;font:400 26px/1.4 var(--serif);letter-spacing:.06em;min-height:38px;color:#141414}
-.m-screen .pa{color:#8a8a8a}
+.m-screen .pa{color:#6b6b6b}
 .m-screen .caret{width:2px;height:1em;vertical-align:-3px;background:#2456a4;margin-left:3px}
 .m-screen .pr-done{color:#4a4a4a}.m-screen .pr-now{color:#fff;background:#2456a4;border-radius:2px;padding:0 4px}.m-screen .pr-todo{color:#c4c4c4}
 .m-tick{background:none;border:0;border-radius:0;padding:0;font:400 10.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;text-align:center}
@@ -134,9 +137,9 @@ html.machine-open{overflow:hidden}
 .m-legend .m-lnote{letter-spacing:0;text-transform:none;font-size:12.5px;color:#b0b0b0;text-align:center}
 .m-tip{background:#141414;border:0;border-radius:3px;padding:7px 11px 8px;font:13px/1.45 var(--serif);color:rgba(255,255,255,.75)}.m-tip b{font-weight:400;font-size:15px;color:#fff}
 .m-top5{background:none;border:0;border-radius:0;padding:0;font:13px var(--serif);width:min(100%,420px);margin:0 auto}
-.m-top5 .tk{color:#8a8a8a}.m-top5 .tk i{height:6px;border-radius:2px;background:#ebb397}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#2456a4}
+.m-top5 .tk{color:#6b6b6b}.m-top5 .tk i{height:6px;border-radius:2px;background:#a3b8d9}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#2456a4}
 .m-top5 code{font:13px var(--serif)}
-.m-top5::before{content:"Top 5 next tokens";font:400 10.5px var(--serif);letter-spacing:.08em;color:#8a8a8a;text-align:center;margin-bottom:8px}
+.m-top5::before{content:"Top 5 next tokens";font:400 10.5px var(--serif);letter-spacing:.08em;color:#6b6b6b;text-align:center;margin-bottom:8px}
 .gclose{background:#f3f3f3;color:#4a4a4a;border-radius:3px;font:16px/1 var(--serif)}
 .game :focus-visible,.machine :focus-visible{outline:1.5px solid #2456a4;outline-offset:2px}
 @media (min-width:900px) and (min-height:560px){.m-bottom{top:92px}}

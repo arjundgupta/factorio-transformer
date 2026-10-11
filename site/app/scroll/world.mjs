@@ -37,7 +37,7 @@ export function createWorld(kick, fallback = []) {
     return [g, Math.max(0, Math.floor((cx - W / 2 / k - PYR.x0) / g)), Math.min(Math.ceil(PYR.w / g) - 1, Math.floor((cx + W / 2 / k - PYR.x0) / g)),
       Math.max(0, Math.floor((cy - H / 2 / k - PYR.y0) / g)), Math.min(Math.ceil(PYR.h / g) - 1, Math.floor((cy + H / 2 / k - PYR.y0) / g))];
   };
-  const level = (k, dpr) => Math.max(0, Math.min(PYR.top, Math.round(PYR.top - Math.log2(PYR.pxPerTileTop / (k * dpr)) + .35)));
+  const level = (k, dpr) => Math.max(0, Math.min(PYR.top, Math.round(PYR.top - Math.log2(PYR.pxPerTileTop / (k * Math.min(dpr, 2))) + .35)));   // (tiles for at most 2 device px per CSS px)
   // ask for the tiles a view will need (before the camera gets there: a stop's destination, its neighbours)
   function want(cx, cy, k, W, H, dpr) {
     if (!PYR) return;

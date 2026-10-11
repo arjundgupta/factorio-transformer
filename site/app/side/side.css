@@ -12,8 +12,8 @@
 body.side{--serif:Palatino,"FG Palatino","Palatino Linotype","Book Antiqua",P052,Georgia,serif;--ink:#2c2724;--link:#656565;
   font:17px/1.6 var(--serif);color:var(--ink);
   --lane:0px;--p:clamp(20px,2.6vw,40px);--padl:calc(var(--lane) + var(--p));--padr:32px;--gap:clamp(36px,4vw,64px);
-  --tw:clamp(360px,30vw,520px);--rg:64px}
-@media (min-width:1200px){body.side{--lane:224px}}
+  --tw:clamp(340px,28vw,480px);--rg:64px}
+@media (min-width:1200px){body.side{--lane:196px}}
 body.side a{color:var(--link);text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px}
 body.side a:hover{color:var(--ink)}
 /* the bar along the top (as on nathan.rs): the post's name on the left, the other editions on the right */
@@ -22,7 +22,7 @@ body.side a:hover{color:var(--ink)}
 .site-top nav{display:flex;gap:24px;font-size:14.875px}
 /* the contents: the sections, nothing else, from the reading's start, fixed 85 px from the top */
 @media (min-width:1200px){
-  body.side #toc{top:85px;left:34px;width:170px;max-height:calc(100vh - 110px);font:12.75px/20.4px var(--serif);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+  body.side #toc{top:85px;left:30px;width:146px;max-height:calc(100vh - 110px);font:12.75px/20.4px var(--serif);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
   body.side.reading #toc{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s}
 }
 body.side #toc a{padding:4.25px 0;color:var(--link);font:400 12.75px/20.4px var(--serif);text-decoration:none}
@@ -123,8 +123,9 @@ body.side header.top .byline{display:flex;justify-content:center;gap:17px;margin
 body.side #hscreen{margin:51px auto 0}
 body.side header.top video{margin:0 auto}
 body.side header.top .ask{width:min(100%,400px);margin:22px auto 0}
-body.side .lede .txt p{font-size:17px;line-height:27.2px}
-body.side .lede{margin-top:72px}
+body.side section.lede .txt p{font-size:17px;line-height:27.2px}
+body.side section.lede{margin-top:72px}
+body.side .hcap{margin:12px auto 0;text-align:center;font:14px/1.5 var(--serif);color:var(--muted)}
 @media (max-width:899px){
   body.side{font-size:15px;line-height:24px}
   .site-top{height:46px;padding:0 15px;font-size:15px}
@@ -135,5 +136,5 @@ body.side .lede{margin-top:72px}
   .txt p,.txt li,body.side .walk .walk-step p,body.side .walk .walk-step li,body.side .seq-step p,body.side .seq-step li{font-size:15px;line-height:24px;margin-bottom:15px}
   .spreads h2,body.side .walk .walk-step h2{font-size:24px}
   .txt h3,body.side .walk .walk-step h3{font-size:18.75px}
-  body.side .lede{margin-top:44px}
+  body.side section.lede{margin-top:44px}
 }

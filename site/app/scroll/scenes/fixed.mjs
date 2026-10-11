@@ -17,14 +17,16 @@ export default {
     { t: '(each × each) >> s', c: 'ink', dur: 3 },
   ],
   draw(g, S) {
-    const D = S.data.fixed, parts = [q8, shifts, neuron];
+    const D = S.data.fixed, parts = [q8, shifts, neuron], ST = S.seq ? 420 : 0;
+    // (in a run on the front page, S.seq, the parts stand one under another, ST apart, and the frame moves down to each
+    // as it builds: nothing clears, so each part grows below the one before; build_inline.py's STACK moves the crops)
     parts.forEach((f, k) => {
-      const a = (k ? ease((S.a(k) - .2) / .25) : 1) * (k < parts.length - 1 ? 1 - ease(S.a(k + 1) / .25) : 1);
-      if (a > 0) { g.save(); g.globalAlpha = a; f(g, k ? clamp01((S.a(k) - .2) / .8) : S.a(0), D, S); g.restore(); }
+      const a = ST ? (S.a(k) > 0 ? 1 : 0) : (k ? ease((S.a(k) - .2) / .25) : 1) * (k < parts.length - 1 ? 1 - ease(S.a(k + 1) / .25) : 1);
+      if (a > 0) { g.save(); if (ST) g.translate(0, k * ST); g.globalAlpha = a; f(g, ST ? S.a(k) : k ? clamp01((S.a(k) - .2) / .8) : S.a(0), D, S); g.restore(); }
     });
     // the weight row: in the shifts' figure, then (when that is already up) carried into the neuron's
     const r1 = S.a(1), r2 = S.a(2);
-    if (r1 > 0) wrow(g, D, clamp01((r1 - .2) / .8), r2, r1 >= .999);
+    if (r1 > 0) { g.save(); if (ST) g.translate(0, ST * (1 + ease(r2))); wrow(g, D, ST ? r1 : clamp01((r1 - .2) / .8), r2, r1 >= .999); g.restore(); }
   },
 };
 

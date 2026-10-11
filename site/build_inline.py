@@ -233,6 +233,13 @@ BEATS = {
         beat(4, box=(150, 484), dur=(3.2,), text="Every 63 ticks, an update pulse adds −gradient / 2<sup>k</sup> to every weight. After 100 steps, all 3,040 weights equal the integer reference exactly."),
     ],
 }
+# runs whose parts stand one under another (the scene draws part k ST * k further down when S.seq): each passage's crop
+# moves down with its part, so the frame travels from one part to the next as it builds
+STACK = {"trainer": 480, "fixed": 420, "qatdd": 330, "qat": 460}
+for _v, _st in STACK.items():
+    for _b in BEATS[_v]:
+        _k = (1 if _b["a"] >= 3 else 0) if _v == "qat" else _b["a"]
+        if _b["box"]: _b["box"] = (_b["box"][0] + _k * _st, _b["box"][1] + _k * _st)
 # scenes whose own paragraph is replaced by the words of their figures (it said the same things in one go)
 REPLACE = {"One step of gradient descent", "The reference"}
 
@@ -291,6 +298,13 @@ def auto_walk_text(kind, name):
 src = (ROOT / "factoriogpt.md").read_text()
 src = re.sub(r"^---.*?---\s*", "", src, flags=re.S)
 opening, rest = src.split("## Contents", 1)
+# the opening's own paragraph ("No mods. ...": the article's first) and the line under the hero, as the Markdown edition
+# has them (one source for both editions)
+_paras = [p.strip() for p in re.split(r"\n\s*\n", opening) if p.strip()]
+INTRO_MD = next((p for p in _paras if p.startswith("**No mods")), "")
+HERO_CAP_MD = next((p for p in _paras if p.startswith("*“")), "")
+INTRO = ed(md(INTRO_MD).replace("<p>", '<p class="lede">', 1), "factoriogpt.md", INTRO_MD) if INTRO_MD else ""
+HERO_CAP = ed(f'<p class="hcap" id="hcap">{md(HERO_CAP_MD.strip("*")).removeprefix("<p>").removesuffix("</p>")}</p>', "factoriogpt.md", HERO_CAP_MD, HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
 rest = rest.split("\n---\n", 1)[1]
 
 out, toc, world_i = [], [], 0
@@ -500,6 +514,10 @@ HOST = {"_data": "assets/app/data.json", "_v3": META["V3"], "_world": META["WORL
 TITLE = "I built an 8.5-million-parameter GPT out of Factorio combinators"
 # html.js: the page code runs, so the stages may hide their captions until each one's stop. If it never starts (off,
 # blocked, or failed) the class goes and the captions read as paragraphs (app/inline/inline.css), with a short note
+# the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
+END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
+             '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>'
+             '<a href="side.html">Side by side</a><a href="factoriogpt.md">Markdown edition</a><a href="scroll.html">Classic edition</a>')
 HEAD_JS = ("<script>document.documentElement.classList.add('js');window.fgDown=function(){var h=document.documentElement,e;"
            "if(!h.classList.contains('js'))return;h.classList.remove('js');e=document.getElementById('err');if(!e)return;"
            "e.innerHTML='<span>The drawings and the views of the build couldn’t load. All of the text is here; reload the page to try again.</span>"
@@ -511,6 +529,7 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE}</title>
 {HEAD_JS}
+<link rel="modulepreload" href="app/inline/inline.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..500&display=swap">
@@ -520,21 +539,26 @@ page = f"""<!doctype html>
 </head>
 <body>
 <div id="err" hidden></div>
+<div id="readbar" aria-hidden="true"></div>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<div id="hscreen"><video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline></video></div>
+<div id="hscreen"><video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline aria-describedby="hcap"></video>{HERO_CAP}</div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
 </header>
+<button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
 <nav id="toc" aria-label="Contents">{toc_html}</nav>
 <article class="col">
-<p class="dek">A GPT-style chatbot made of 100,093 pieces of the base game. Type a question and it writes the answer on a screen of display panels, about three letters every 4.8 seconds, and every reply tested matches an exact Python simulation, letter for letter.</p>
+{INTRO}
 {article}
 </article>
 <footer class="end">
+<nav class="end-links" aria-label="More">{END_LINKS}</nav>
 <p>FactorioGPT · Factorio 2.1, base game · All numbers on this page come from the build's logs, measurements and verification runs, or are computed by the bit-exact reference of the model. Screenshots and videos are captured in-game.</p>
-<div class="end-map"><img src="assets/white/shots/v3_full.avif" alt="The machine, layer after layer" loading="lazy" decoding="async"></div>
+<p class="by">By Arjun Gupta · November 2026</p>
+<div class="end-map"><img src="assets/white/shots/md/v3_full.avif" alt="The machine, layer after layer" loading="lazy" decoding="async"></div>
 </footer>
+<button id="totop" type="button" aria-label="Back to the top"><span>↑ Top</span></button>
 {MACHINE}
 <script type="application/json" id="host">{json.dumps(HOST, separators=(",", ":"))}</script>
 <div id="tip" role="tooltip"></div>
@@ -549,7 +573,7 @@ if EDIT:   # the opening and the footer, which are written into the page above
     page = re.sub(r'<div class="byline">(.*?)</div>', one, page, count=1)
     stat = lambda m: ed(m.group(0), "build_inline.py", m.group(0), m.group(1) or m.group(2), "html")
     page = re.sub(r'<div class="hstats">.*?</div></div>', lambda h: re.sub(r'<b>([^<]*)</b>|<span>([^<]*)</span>', stat, h.group(0)), page, count=1)
-    page = re.sub(r'(?<=<footer class="end">\n)<p>(.*?)</p>', one, page, count=1)
+    page = re.sub(r'(?<=</nav>\n)<p>(FactorioGPT.*?)</p>', one, page, count=1)
     page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
 OUT = None if EDIT else "single.html"
 

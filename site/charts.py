@@ -37,7 +37,7 @@ def wrap(text, n):
 SERIES = {"s1": "#2456a4", "s2": "#c2501d", "s3": "#2456a4", "s4": "#c2501d", "s5": "#8a8a8a", "s6": "#8a8a8a"}
 STYLE = """
 <style>
- .bg{fill:#ffffff} .t1{fill:#141414} .t2{fill:#4a4a4a} .mu{fill:#8a8a8a}
+ .bg{fill:#ffffff} .t1{fill:#141414} .t2{fill:#4a4a4a} .mu{fill:#6b6b6b}
  .grid{stroke:#efefef;stroke-width:1} .base{stroke:#c4c4c4;stroke-width:1}
  .s1{fill:#2456a4;stroke:#2456a4} .s2{fill:#c2501d;stroke:#c2501d} .s3{fill:#2456a4;stroke:#2456a4}
  .s4{fill:#c2501d;stroke:#c2501d} .s5{fill:#8a8a8a;stroke:#8a8a8a} .s6{fill:#8a8a8a;stroke:#8a8a8a}
