@@ -246,14 +246,13 @@ REPLACE = {"One step of gradient descent", "The reference"}
 
 # the walkthrough of the build had no text on the old page: a paragraph for each stop (world step index -> words)
 WALK_TEXT = {
-    3: "<h3>The machine</h3><p>1,418 tiles wide and 394 tall. Your question goes in on the left, a character at a time, and passes through eight identical layers. The next piece of the answer comes out on the right.</p>",
-    4: "<h3>The keyboard</h3><p>31 keys, one character each. You type the question here, and the machine reads it one key per step.</p>",
-    5: "<h3>The controller</h3><p>The clock. The game updates 60 times a second, and every 287 updates (4.8 seconds) the controller moves the machine on by one step. It stops when the model writes its end-of-answer mark.</p>",
-    6: "<h3>The embedding</h3><p>Turns the current character or word piece into a list of 288 numbers, the form the rest of the machine works on.</p>",
-    7: "<h3>One of the 8 layers</h3><p>On the left, attention, which lets each new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the MLP, which works on one token at a time.</p>",
-    8: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for coming next. One selector combinator picks the highest, and that token is the next piece of the answer.</p>",
-    9: "<h3>The detokenizer</h3><p>Spells the chosen token out. Eight tables hold the characters of every token, up to 8 each, and a shared wire carries each one to its place on the screen.</p>",
-    10: "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>",
+    3: "<h3>The keyboard</h3><p>31 keys, one character each. You type the question here, and the machine reads it one key per step.</p>",
+    4: "<h3>The controller</h3><p>The clock. The game updates 60 times a second, and every 287 updates (4.8 seconds) the controller moves the machine on by one step. It stops when the model writes its end-of-answer mark.</p>",
+    5: "<h3>The embedding</h3><p>Turns the current character or word piece into a list of 288 numbers, the form the rest of the machine works on.</p>",
+    6: "<h3>One of the 8 layers</h3><p>On the left, attention, which lets each new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the MLP, which works on one token at a time.</p>",
+    7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for coming next. One selector combinator picks the highest, and that token is the next piece of the answer.</p>",
+    8: "<h3>The detokenizer</h3><p>Spells the chosen token out. Eight tables hold the characters of every token, up to 8 each, and a shared wire carries each one to its place on the screen.</p>",
+    9: "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>",
 }
 VIDEO_TEXT = {"flyover_v3": "<h3>The fly-over</h3><p>From the keyboard, across all 8 layers to the output head, then out over the build.</p>"}
 

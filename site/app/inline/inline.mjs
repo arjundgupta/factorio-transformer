@@ -527,17 +527,34 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
   stage.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === stage && stage.classList.contains('can-x')) { e.preventDefault(); go(); } });
   return w;
 });
-// the parts named in the words: where the picture beside them shows that kind of part (and the red and green wires
-// wherever the game is pictured), the name is marked in its kind's colour (build_site.py KIND_HUE); hovering it brings
-// those parts forward in the picture and fades the rest
-const TERMS = [
-  ['const', /\bconstant combinators?\b|\bconstant\b/gi], ['arith', /\barithmetic combinators?\b|\barithmetic\b/gi],
-  ['decider', /\bdecider combinators?\b|\bdeciders?\b/gi], ['selector', /\bselector combinators?\b|\bselectors?\b/gi],
-  ['display', /\bdisplay panels?\b|\bpanels?\b|\bscreen\b/gi], ['power', /\bsubstations?\b|\b(?:big |electric )?poles?\b/gi],
-  ['red', /\bred wires?\b|\bred\b/gi], ['green', /\bgreen wires?\b|\bgreen\b/gi],
-];
-function markTerms(root, kinds) {
-  const list = TERMS.filter(([k]) => kinds.has(k)); if (!list.length) return;
+// the parts named in the words: beside a picture with labelled parts, each part's own name, and the name of its kind
+// (an arithmetic combinator, a decider…), is marked in its colour (build_site.py: KIND_HUE, REGION_HUES); and the red
+// and green wires wherever the game is pictured. Hovering a mark brings that part (or that kind) forward in the picture
+const KINDW = { const: /\bconstant combinators?\b|\bconstant\b/gi, arith: /\barithmetic combinators?\b|\barithmetic\b/gi,
+  decider: /\bdecider combinators?\b|\bdeciders?\b/gi, selector: /\bselector combinators?\b|\bselectors?\b/gi,
+  display: /\bdisplay panels?\b|\bpanels?\b|\bscreen\b/gi, power: /\bsubstations?\b|\b(?:big |electric )?poles?\b/gi };
+const KHUE = { const: '#c2501d', arith: '#2456a4', decider: '#a5770f', selector: '#2e7d3c', display: '#6a4c93', power: '#6b6b6b' };
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// the words the text uses for a part when they are not its label (each read off the passage beside its picture)
+const ALIAS = { 'mining drills': ['mine'], furnaces: ['smelt'], 'letter tables 1–8': ['eight tables', 'tables'], 'letter bus': ['a shared wire'],
+  'length decider': ["question's length"], 'key gate': ['lets its character through'],
+  'layer 2 attention': ['KV cache and score grid'], 'weight rows': ['every weight'], 'output head': ['output head'], 'final rmsnorm': ['rmsnorm'] };
+function termsOf(ann, wires) {
+  const T = [];
+  ann.forEach((n, j) => {
+    for (let name of n.k.split(/[,·]/)) {   // ("Keyboard, controller": two names; "Selector · max": the first)
+      name = name.trim().toLowerCase(); if (!name || /[“”"]/.test(name) || name.length < 3) continue;
+      const words = name.split(/\s+/), last = words.pop().replace(/s$/, '');
+      T.push({ re: new RegExp(`\\b${[...words.map(esc), esc(last) + 's?'].join('\\s+')}\\b`, 'gi'), hue: n.hue, f: 'i:' + j });
+    }
+    for (const al of ALIAS[n.k.toLowerCase()] || []) T.push({ re: new RegExp(`\\b${al.split(/\s+/).map(esc).join('\\s+')}\\b`, 'gi'), hue: n.hue, f: 'i:' + j });
+  });
+  for (const k of new Set(ann.map((n) => n.kind))) if (KINDW[k]) T.push({ re: KINDW[k], hue: KHUE[k], f: 'k:' + k });
+  if (wires) T.push({ re: /\bred wires?\b|\bred\b/gi, hue: '#c0392b', wire: 1 }, { re: /\bgreen wires?\b|\bgreen\b/gi, hue: '#2e7d3c', wire: 1 });
+  return T;
+}
+function markTerms(root, T) {
+  if (!T.length) return;
   for (const p of root.querySelectorAll('p')) {
     if (p.closest('.parts')) continue;
     const wire = /\bwires?\b/i.test(p.textContent);
@@ -545,24 +562,27 @@ function markTerms(root, kinds) {
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
     for (const node of nodes) {
       const t = node.textContent, hits = [];
-      for (const [k, re] of list) { if ((k === 'red' || k === 'green') && !wire) continue; re.lastIndex = 0; let m; while ((m = re.exec(t))) hits.push([m.index, m.index + m[0].length, k]); }
+      for (const x of T) { if (x.wire && !wire) continue; x.re.lastIndex = 0; let m; while ((m = x.re.exec(t))) hits.push([m.index, m.index + m[0].length, x]); }
       if (!hits.length) continue;
-      hits.sort((x, y) => x[0] - y[0] || y[1] - x[1]);
+      hits.sort((a, b) => a[0] - b[0] || b[1] - a[1]);   // (the longest at a place: a part's own name before its kind's)
       const frag = document.createDocumentFragment(); let at = 0;
-      for (const [i0, i1, k] of hits) { if (i0 < at) continue; frag.append(t.slice(at, i0)); const sp = mk('span', 'pk'); sp.dataset.k = k; sp.textContent = t.slice(i0, i1); frag.append(sp); at = i1; }
+      for (const [i0, i1, x] of hits) { if (i0 < at) continue; frag.append(t.slice(at, i0)); const sp = mk('span', 'pk'); sp.style.setProperty('--h', x.hue); if (x.f) sp.dataset.f = x.f; sp.textContent = t.slice(i0, i1); frag.append(sp); at = i1; }
       frag.append(t.slice(at)); node.replaceWith(frag);
     }
   }
 }
+const focusPhoto = (L, f) => (L.marks || []).forEach((m, j) => { const hit = f && (f[0] === 'k' ? m.n.kind === f.slice(2) : j === +f.slice(2));
+  for (const e of [m.d, m.item]) { e.classList.toggle('fx', !!f && hit); e.classList.toggle('fo', !!f && !hit); } });
 for (const w of walks) for (const s of w.steps) {
-  const kinds = s.kind === 'world' ? cam.kinds(s.world) : s.kind === 'photo' ? new Set((s.L.sd.ann || []).map((n) => n.kind).filter(Boolean)) : new Set();
-  if (s.kind === 'world' || s.kind === 'photo' || s.kind === 'still') { kinds.add('red'); kinds.add('green'); }
-  markTerms(s.el, kinds);
-  s.el.addEventListener('pointerover', (e) => { const t = e.target.closest?.('.pk'); if (!t || t.dataset.k === 'red' || t.dataset.k === 'green') return;
-    w.stage.dataset.focus = t.dataset.k; if (s.kind === 'world') cam.focus(t.dataset.k); });
-  s.el.addEventListener('pointerout', (e) => { if (!e.target.closest?.('.pk')) return; delete w.stage.dataset.focus; cam.focus(null); });
+  const ann = s.kind === 'world' ? cam.anns(s.world) : s.kind === 'photo' ? s.L.sd.ann || [] : [];
+  markTerms(s.el, termsOf(ann, s.kind === 'world' || s.kind === 'photo' || s.kind === 'still'));
+  s.el.addEventListener('pointerover', (e) => { const f = e.target.closest?.('.pk')?.dataset.f; if (!f) return;
+    if (s.kind === 'world') cam.focus(f); else if (s.kind === 'photo') focusPhoto(s.L, f); });
+  s.el.addEventListener('pointerout', (e) => { if (!e.target.closest?.('.pk,.parts li')) return; cam.focus(null); if (s.kind === 'photo') focusPhoto(s.L, null); });
+  // (a stop whose words are the picture's numbered list: each row points at its part)
+  s.el.querySelectorAll('.parts li').forEach((li, j) => li.addEventListener('pointerenter', () => { if (s.kind === 'world') cam.focus('i:' + j); else if (s.kind === 'photo') focusPhoto(s.L, 'i:' + j); }));
 }
-for (const el of document.querySelectorAll('.seq[data-vis="dot"] .seq-step')) markTerms(el, new Set(['red', 'green']));   // (the drawing's x and w sit on those wires)
+for (const el of document.querySelectorAll('.seq[data-vis="dot"] .seq-step')) markTerms(el, termsOf([], true));   // (the drawing's x and w sit on those wires)
 // the pictures of a stage load once it comes within two screens of the window (its posters too)
 { const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const w = walks.find((x) => x.el === e.target); if (w && !w.near) { w.near = true; for (const L of Object.values(w.layers)) L.load?.(); } } }, { rootMargin: '200% 0px' });
   walks.forEach((w) => io.observe(w.el)); }
@@ -639,7 +659,6 @@ function photoLayer(name, sd, d) {
   // squares in the colour of the part's kind; the part a stop is about drawn heavier: CSS, .mark.on)
   const marks = sd.ann.map((n, i) => {
     const k = mk('div', 'mark'), tag = mk('i'), lab = mk('span', 'side-' + (n.side || 'above')), item = mk('div', 'key-item'), no = mk('i'), nm = mk('b'), what = mk('span');
-    k.dataset.k = item.dataset.k = n.kind || '';
     for (const e of [k, item]) { e.style.setProperty('--hue', n.hue || '#141414');   // (its kind's colour: build_site.py KIND_HUE)
       e.style.setProperty('--d', (i * .12).toFixed(2) + 's'); }
     tag.textContent = no.textContent = i + 1; nm.textContent = n.k; what.textContent = n.t.replace('_i', 'ᵢ');

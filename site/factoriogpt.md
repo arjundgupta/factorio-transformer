@@ -52,6 +52,8 @@ To control a factory, the game has a **circuit network**: red and green wires th
 
 Those four combinators, the wires, display panels for a screen and poles for power are the only parts this build uses. 100,093 of them make a **GPT**: a model that writes text one small piece, a **token**, at a time. It scores every possible token for what should come next, takes the best and repeats. Its 8,483,616 **parameters** are the learned numbers behind those scores. It answers as FACTO, a cheerful robot made of wires.
 
+1,418 tiles wide and 394 tall. Your question goes in on the left, a character at a time, and passes through eight identical layers. The next piece of the answer comes out on the right.
+
 ![The world: the GPT and the in-game trainer](assets/shots/world_context.jpg)
 
 ---
@@ -59,7 +61,7 @@ Those four combinators, the wires, display panels for a screen and poles for pow
 ## 2. Walkthrough
 
 ### Walkthrough
-<!-- scene: world view:v3 shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok view:screen; video chat_hero; notext -->
+<!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok view:screen; video chat_hero; notext -->
 
 ![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
 

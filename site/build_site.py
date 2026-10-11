@@ -112,13 +112,22 @@ def kind_of(label):
     return next((k for k, words in KIND if any(w in low for w in words)), "region")
 
 
+# the rest (a factory's machines, a layer's parts, the builds) each get one of these, in order, so no two in a picture
+# share a colour; muted, and apart from the part colours above
+REGION_HUES = ["#1f7a7a", "#8e3b6e", "#4f6d8a", "#6b7a2a", "#8a5a3c", "#3f3f9a", "#7a6a52"]
+
+
 def ann(name):
-    out = []
+    out, r = [], 0
     for a in ANNF.get(name, []):
         a = dict(a)
         cname = a["c"]
         a["c"], a["tc"] = FILL.get(cname, cname), TEXT.get(cname, "#999999")
-        a["kind"] = kind_of(a["k"]); a["hue"] = KIND_HUE[a["kind"]]
+        a["kind"] = kind_of(a["k"])
+        if a["kind"] == "region":
+            a["hue"] = REGION_HUES[r % len(REGION_HUES)]; r += 1
+        else:
+            a["hue"] = KIND_HUE[a["kind"]]
         out.append(a)
     return out
 
