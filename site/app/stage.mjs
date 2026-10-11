@@ -182,15 +182,24 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   draw(); if(anim||fading()) kick();
  }
  const fading=()=>Object.values(imgs).some(im=>im._at&&performance.now()-im._at<250);
+ const GROUND='rgb(98,96,91)'; let real=null;   // the game's ground, and the photograph of the GPT on it (the live machine's view)
  let overlay=null, paused=false;
  function draw(){
   if(!W||!view) return; const [cx,cy,vw]=view, k=W/vw;
   // the map is cut out (transparent): white for exploring, dark under the live machine's lights (it fades across)
   const night=overlay?Math.max(0,Math.min(1,overlay.night?overlay.night():1)):0, bgv=Math.round(255+(28-255)*night);
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=overlay?GROUND:`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
-  // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
-  if(overlay){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
+  // the live machine: the GPT as the game shows it, its photograph on the game's own ground; zoomed in past the
+  // photograph's detail, the sharp (cut-out) map comes in over it
+  if(overlay){
+   if(!real){ real=new Image(); real.decoding='async'; real.src='assets/shots/v3_full.jpg'; real.decode().then(()=>{ real._ok=1; kick(); }).catch(()=>{}); }
+   ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip();
+   const ppt=real._ok?real.naturalWidth/V3[2]:0, m=real._ok?Math.max(0,Math.min(1,(k*dpr/ppt-1)/.6)):1;
+   if(real._ok) ctx.drawImage(real,V3[0],V3[1],V3[2],V3[3]);
+   if(m>0){ ctx.globalAlpha=m; drawMap(cx,cy,k); ctx.globalAlpha=1; }
+   ctx.restore();
+  } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   const vclip=[];
   for(const it of new Set([from,target])){
@@ -212,15 +221,15 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   ctx.font='400 10.5px "FG Palatino","Palatino","Palatino Linotype","Book Antiqua",Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
   // zoomed right out over the world: name the four builds
   const wOut=Math.max(0,Math.min(1,(vw*H/W/V3[3]-2.6)/.6));
-  const ink=night>.5?'242,236,222':'26,25,23';
+  const dark=night>.5||!!overlay, ink=dark?'242,236,222':'26,25,23';   // (light names over the live view's ground)
   if(wOut>0) for(const [n,x,y] of META._builds){ ctx.fillStyle=`rgba(${ink},${.9*wOut})`; ctx.fillText(n.toUpperCase(),X(x),Y(y)); }
   // over v3 (between sections): its regions, layer boundaries, and where we're heading
   const tgt=target&&!target.free?target:null;
   if(tgt){ const [x0,y0,rw,rh]=tgt.meta.rect, native=W/shotView(tgt)[2]; const out=Math.max(0,Math.min(1,(Math.log(native/k)-1.2)/1.2))*(1-wOut);
    if(out>0){
     ctx.strokeStyle=`rgba(${ink},${.18*out})`; ctx.lineWidth=1; for(const b of META._bounds){ ctx.beginPath(); ctx.moveTo(X(b),Y(V3[1])); ctx.lineTo(X(b),Y(V3[1]+V3[3])); ctx.stroke(); }
-    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${night>.5?'242,201,76':'36,86,164'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
-    ctx.strokeStyle=`rgba(${night>.5?'242,201,76':'36,86,164'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
+    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${dark?'242,201,76':'36,86,164'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
+    ctx.strokeStyle=`rgba(${dark?'242,201,76':'36,86,164'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
  }
 
  // ---- free movement: drag to pan, pinch or ctrl/⌘-scroll to zoom (anywhere; the next scroll step flies back)

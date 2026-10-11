@@ -300,11 +300,11 @@ export function createMachine(stage, ui) {
   }
 
   // drawn by the stage camera after the map: dim the world, then the machine's light
-  drawOverlay.night = () => 0;   // the stage's background stays white
+  drawOverlay.night = () => 0;   // (the stage draws the game's ground under the photograph)
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
-    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build fades back to a faint ground as the squares come on
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(255,255,255,${(0.84 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build darkens a little as the squares come on, so they read over it
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(22,21,19,${(0.28 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
     const [x0, y0, w, h] = stage.V3, Lr = LAY;
     const vx0 = cx - W / 2 / k, vy0 = cy - H / 2 / k, vx1 = cx + W / 2 / k, vy1 = cy + H / 2 / k;
@@ -360,7 +360,7 @@ export function createMachine(stage, ui) {
       ctx.font = `400 10.5px ${SERIF}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.08em'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [name, x] of stage.regions) {
         const on = (name === 'Embed' && emb) || (name === 'Head' && head) || name === `L${act + 1}`;
-        ctx.fillStyle = on ? '#2456a4' : '#8a8a8a'; ctx.fillText(name.toUpperCase(), X(x), Yt);
+        ctx.fillStyle = on ? '#f2c94c' : 'rgba(236,231,218,.78)'; ctx.fillText(name.toUpperCase(), X(x), Yt);   // (light, over the game's ground)
       }
       ctx.restore();
     }
