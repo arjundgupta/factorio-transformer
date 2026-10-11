@@ -63,8 +63,8 @@ export function makeWorld(meta) {
     if (st.kind === 'toy' && s.have === false) return { kind: 'view', name: 'v3', rect: meta.views.v3, title: meta.viewTitles.v3 || 'the GPT', ann: [], fallback: true };
     return { ...st, rect: s.rect, title: s.place, ann: hues(s.ann || []), shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name), focus: s.focus || null, copper: s.copper ?? 1, tight: !!s.tight };
   });
-  const inFocus = (n, j) => !focusKey || (focusKey[0] === 'k' ? n.kind === focusKey.slice(2) : j === +focusKey.slice(2));
-  const hasFocus = (ann) => !!focusKey && ann.some((n, j) => focusKey[0] === 'k' ? n.kind === focusKey.slice(2) : j === +focusKey.slice(2));
+  const inFocus = (n, j) => !focusKey || (focusKey[0] === 'k' ? n.kind === focusKey.slice(2) : j === +focusKey.slice(2) || n.same === +focusKey.slice(2));   // (n.same: a copy of part n.same, e.g. layer 5's attention)
+  const hasFocus = (ann) => !!focusKey && ann.some((n, j) => inFocus(n, j));
   const REG = new Set(['v3', 'v3path']);   // the views of the whole build: its regions are named over it
   let focusKey = null, world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0;
   let lastWH = null, snap = null, xpos = '', t0path = 0, landAt = null, groundIm = null, groundT = 0;
@@ -386,8 +386,9 @@ export function makeWorld(meta) {
           const fo = !hasFocus(st.ann) || inFocus(n, j) ? 1 : .25, big = hasFocus(st.ann) && inFocus(n, j);
           g.globalAlpha = all * clamp01(s * 1.6) * fo;
           g.beginPath(); g.roundRect ? g.roundRect(x0, y0 + dy, x1 - x0, y1 - y0, 3) : g.rect(x0, y0 + dy, x1 - x0, y1 - y0);
+          if (n.fill) { g.save(); g.globalAlpha *= .3; g.fillStyle = n.col; g.fill(); g.restore(); }   // (a region of the whole build: tinted, so its pattern reads at this size)
           g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = big ? 5.5 : 3.5; g.stroke(); g.strokeStyle = n.col; g.lineWidth = big ? 3 : 1.5; g.stroke();
-          tag(g, at[0], at[1] + dy, j + 1, n.col);
+          if (!n.extra) tag(g, at[0], at[1] + dy, j + 1, n.col);
           g.globalAlpha = 1;
         });
       }

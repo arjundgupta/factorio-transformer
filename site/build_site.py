@@ -196,6 +196,19 @@ VIEW_ANN = {"parts": [
     {"box": [-889, 778, 2, 1], "k": "Selector combinator", "t": "reads the game tick"},
     {"box": [-892, 776, 2, 2], "k": "Substation", "t": "power"},
 ]}
+# the whole GPT, labelled: each layer's attention and MLP (layer 1's numbered, the other seven tinted the same: they are
+# identical), the embedding and output head at its ends, the keyboard and the screen. Boxes from the layer close-up
+# (v3_layer0: attention 93 tiles from x -876, MLP 31 from x -741) repeated at the layer pitch, 171 tiles
+_LP, _att, _mlp = 171, "#1f7a7a", "#8e3b6e"
+VIEW_ANN["v3"] = [
+    {"box": [-876, 778, 93, 286], "k": "Attention", "t": "in each layer: looks back at earlier tokens", "kind": "region", "hue": _att, "fill": 1},
+    {"box": [-741, 778, 31, 286], "k": "MLP", "t": "in each layer: works on one token", "kind": "region", "hue": _mlp, "fill": 1},
+    {"box": [-895, 778, 15, 286], "k": "Embedding", "t": "a token in, 288 numbers out", "kind": "region", "hue": "#4f6d8a", "fill": 1},
+    {"box": [494, 778, 33, 286], "k": "Output head", "t": "a score for every token", "kind": "region", "hue": "#6b7a2a", "fill": 1},
+    {"box": [-890, 768, 38, 10], "k": "Keyboard", "t": "your question goes in", "kind": "region", "hue": "#8a5a3c", "fill": 1},
+    {"box": [-891, 1067, 80, 95], "k": "Screen", "t": "the answer comes out", "kind": "display", "hue": "#6a4c93", "fill": 1},
+] + [dict(box=[x0 + _LP * L, 778, w, 286], k=k, t="", kind="region", hue=h, fill=1, same=j, extra=1)
+     for L in range(1, 8) for j, (k, x0, w, h) in enumerate((("Attention", -876, 93, _att), ("MLP", -741, 31, _mlp)))]
 for _a in VIEW_ANN["parts"]:
     _a["kind"] = kind_of(_a["k"]); _a["hue"] = KIND_HUE[_a["kind"]]
 # a view the camera reads along once it has landed: how far right it goes (tiles). The screen's top row holds the

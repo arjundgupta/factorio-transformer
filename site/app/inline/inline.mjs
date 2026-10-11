@@ -538,7 +538,7 @@ const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 // the words the text uses for a part when they are not its label (each read off the passage beside its picture)
 const ALIAS = { 'mining drills': ['mine'], furnaces: ['smelt'], 'letter tables 1–8': ['eight tables', 'tables'], 'letter bus': ['a shared wire'],
   'length decider': ["question's length"], 'key gate': ['lets its character through'],
-  'layer 2 attention': ['KV cache and score grid'], 'weight rows': ['every weight'], 'output head': ['output head'], 'final rmsnorm': ['rmsnorm'] };
+  'layer 2 attention': ['KV cache and score grid'], 'weight rows': ['every weight'], 'output head': ['output head', 'comes out on the right'], keyboard: ['goes in on the left'], 'final rmsnorm': ['rmsnorm'] };
 function termsOf(ann, wires) {
   const T = [];
   ann.forEach((n, j) => {
