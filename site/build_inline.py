@@ -123,10 +123,10 @@ def stage(steps):
 
 WALK_TOY = stage([
     (' data-shot="toy_dot"', "<h3>The same circuit, in the game</h3><p>That neuron in Factorio is four entities and three wires.</p>"),
-    (' data-mark="0" data-label="x" data-zoom="1.15"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire: A is 3, B is −1, C is 2.</p>"),
-    (' data-mark="1" data-label="w" data-zoom="1.15"' + inset("hover"), "<p>Another holds the weights w on the green wire: A is 2, B is 4, C is 1.</p>"),
-    (' data-mark="2" data-label="each × each" data-zoom="1.15"' + inset("arith"), "<p>The arithmetic combinator reads both wires. It is set to <code>each × each</code>, with one output signal, N.</p>"),
-    (' data-mark="3" data-label="N = 4" data-zoom="1.15"', "<p>The display panel shows the result, 4. It is set up like the model's screen: one rule per value, \"if N is 4, show 4\".</p>"),
+    (' data-mark="0" data-label="x"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire: A is 3, B is −1, C is 2.</p>"),
+    (' data-mark="1" data-label="w"' + inset("hover"), "<p>Another holds the weights w on the green wire: A is 2, B is 4, C is 1.</p>"),
+    (' data-mark="2" data-label="each × each"' + inset("arith"), "<p>The arithmetic combinator reads both wires. It is set to <code>each × each</code>, with one output signal, N.</p>"),
+    (' data-mark="3" data-label="N = 4"', "<p>The display panel shows the result, 4. It is set up like the model's screen: one rule per value, \"if N is 4, show 4\".</p>"),
 ])
 WALK_BUILD = stage([
     (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 whole numbers from −127 to 127, with the zeros left out.</p>"),
@@ -251,7 +251,7 @@ WALK_TEXT = {
     4: "<h3>The keyboard</h3><p>31 keys, one character each. You type the question here, and the machine reads it one key per step.</p>",
     5: "<h3>The controller</h3><p>The clock. The game updates 60 times a second, and every 287 updates (4.8 seconds) the controller moves the machine on by one step. It stops when the model writes its end-of-answer mark.</p>",
     6: "<h3>The embedding</h3><p>Turns the current character or word piece into a list of 288 numbers, the form the rest of the machine works on.</p>",
-    7: "<h3>One full layer, of 8</h3><p>On the left, attention, which lets each new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the MLP, which works on one token at a time.</p>",
+    7: "<h3>One of the 8 layers</h3><p>On the left, attention, which lets each new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the MLP, which works on one token at a time.</p>",
     8: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for coming next. One selector combinator picks the highest, and that token is the next piece of the answer.</p>",
     9: "<h3>The detokenizer</h3><p>Spells the chosen token out. Eight tables hold the characters of every token, up to 8 each, and a shared wire carries each one to its place on the screen.</p>",
     10: "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>",
@@ -439,8 +439,8 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             elif vis == "video" and parts[1] in FULL_VIDEO:
                 # (a full-window recording: it ends the stretch in the game before it; inline.mjs plays it while in view)
                 flush(); lead = ""
-                out.append(f'<section class="flyover" aria-label="{H.escape(FULL_VIDEO[parts[1]])}"><video muted playsinline preload="none" '
-                           f'data-src="assets/video/{parts[1]}.mp4" data-sm="assets/video/{parts[1]}.sm.mp4" poster="assets/video/{parts[1]}.jpg"></video></section>')
+                out.append(f'<section class="flyover" aria-label="{H.escape(FULL_VIDEO[parts[1]])}"><div class="fly-pin"><video muted playsinline preload="none" '
+                           f'data-src="assets/video/{parts[1]}.mp4" data-sm="assets/video/{parts[1]}.sm.mp4" poster="assets/video/{parts[1]}.jpg"></video></div></section>')
             elif vis == "video":
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, sm=1 if v in SM_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
@@ -536,6 +536,7 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{TITLE}</title>
 {HEAD_JS}
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="modulepreload" href="app/inline/inline.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -32,7 +32,7 @@ export default {
   box: [96, 668],
   steps: [
     { t: 'raw = q · k', c: 'ink', dur: 1.1 },
-    { t: 's = (raw + 2^28) >> 8', c: 'ink' },
+    { t: 's = (raw + 2²⁸) >> 8', c: 'ink' },
     { t: 'm = max s', c: 'ink', dur: 1.2 },
     { t: 'e = EXP[(m − s) >> 5]', c: 'ink', dur: 1 },
     { t: 'out = Σ e·v / Z, truncating', c: 'ink', dur: 1 },
@@ -44,12 +44,12 @@ export default {
     const raw = S, act = (i) => (i === 0 ? raw.a(0) : clamp01((raw.a(i) - SL) / (1 - SL)));
     let t = 0; for (let i = 1; i < 6; i++) t += ease(raw.a(i) / SL);
     S = Object.create(raw); S.a = act;
-    const W = (i) => Math.max(0, 1 - Math.abs(t - i));
+    const W = (i) => (i ? clamp01((t - i + 1) / .5) : 1) * (1 - clamp01((t - i - .5) / .5));
     const N = P.N;
     // the positions
     for (let p = 0; p < N; p++) {
       const s = stag(S.a(0), p, N, .5); if (s <= 0) continue;
-      T(g, P.lab[p], 44, rowY(p) + 4.5, { size: 13, color: L.ember, align: 'center', alpha: s });
+      T(g, P.lab[p], 44, rowY(p) + (P.lab[p] === '␣' ? 1 : 4.5), { size: 13, color: P.lab[p] === '␣' ? L.muted : L.ember, align: 'center', alpha: s });   // (a space's mark sits mid-row, grey, so it can't read as an accent on the next letter)
     }
     for (let i = 0; i < 6; i++) { const w = W(i); if (w > 0) STEP[i](g, S, a, w, (p, n = N) => stag(S.a(i), p, n, .5)); }
     for (const [id, map] of Object.entries(COLS)) column(g, S, a, id, map, W);

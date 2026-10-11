@@ -129,7 +129,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v)), lerp = (a, b, t) => a + (b -
 // the scroll has gone through it is the passage's progress, 0 to 1, and that alone sets the picture: nothing plays on
 // a timer, nothing snaps, scrolling back undoes it. The picture beside the words (above them, on a phone) holds still
 // as well. The box's extra height: a passage gets room for each of its steps; a stop, for the camera's move and a rest
-const RUN_LEN = (n) => 120 + 190 * n, STOP_LEN = () => Math.round(Math.max(380, svh() * .62));
+const RUN_LEN = (n) => 120 + 190 * n, STOP_LEN = () => Math.round(Math.max(300, svh() * .42));
 const beatOf = (el) => { const b = mk('div', 'beat'); el.before(b); b.append(el); return b; };
 const span = (x) => { const o = []; for (let i = x.from; i <= x.to; i++) o.push(i); return o; };
 function stateOf(el, m) {   // a passage's (or a figure's) steps, crop and timing, from its attributes
@@ -235,7 +235,7 @@ for (const q of runIx.values()) {
 }
 function shares(q, x) {
   const d = x.own.map((i, n) => durOf(q, x, i) + (n === 0 && x.start ? .3 : 0)), tot = d.reduce((u, v) => u + v, 0) || 1; let c = 0;
-  return d.map((v) => { const b0 = .06 + .74 * c / tot; c += v; return [b0, .06 + .74 * c / tot]; });
+  return d.map((v) => { const b0 = .02 + .68 * c / tot; c += v; return [b0, .02 + .68 * c / tot]; });
 }
 // figures: one drawing each, in a box of its crop's shape
 for (const el of document.querySelectorAll('figure.fig')) {
@@ -271,7 +271,7 @@ function aimRun(q) {
   q.near = nearAny;
   let J = 0, p = 0;
   S.forEach((x, j) => {
-    const T = x.T || 0, r = x.beat.getBoundingClientRect(), len = Math.max(1, r.height - x.el.offsetHeight), lead = !j || S[j - 1].seg !== x.seg ? H * .3 : 0;
+    const T = x.T || 0, r = x.beat.getBoundingClientRect(), len = Math.max(1, r.height - x.el.offsetHeight), lead = !j || S[j - 1].seg !== x.seg ? Math.max(0, H - T, H * .85 + r.top - x.seg.r.top - T) : 0;   // (on a phone the drawing sits above its passages: it starts as the drawing comes up)
     if (r.top <= T + lead) { J = j; p = clamp01((T + lead - r.top) / (len + lead)); }
   });
   if (reduced) p = 1;
@@ -281,7 +281,7 @@ function aimRun(q) {
   if (prev && p < .06) for (const i of prev.set) if (!x.set.has(i)) a[i] = 1 - p / .06;
   set(q, a);
   // the crop eases from the passage before's to this one's as it starts
-  const mid = (y) => (y.box[0] + y.box[1]) / 2, c = prev ? lerp(mid(prev), mid(x), ease(clamp01(p / .3))) : mid(x);
+  const mid = (y) => (y.box[0] + y.box[1]) / 2, c = prev ? lerp(mid(prev), mid(x), ease(clamp01((p - .04) / .34))) : mid(x);
   if (Math.abs(c - q.c) > .01) { q.c = q.ct = c; q.dirty = true; }
   q.J = q.Jl = J;
   if (J !== q.Jon) { S.forEach((y, j) => y.el.classList.toggle('on', j === J)); q.Jon = J; }
@@ -300,6 +300,7 @@ function alloc(s) {
   for (const c of [s.cv, s.gh]) { c.width = Math.round(w * s.dpr); c.height = Math.round(s.h * s.dpr); }
   s.gkey = ''; q.dirty = true;
 }
+const PILL = 72;   // (a phone: the room the Contents and ↑ Top buttons take at the foot of the window)
 // a frame's layout, on every resize (near or not: it decides where the passages are). Beside its passages (the
 // side-by-side page, wide), the frame is held in the middle of the window, and the passages are padded so that the
 // first reaches the reading line as the frame locks and the last has played before it lets go
@@ -314,7 +315,7 @@ function place1(s) {
   const mine = s.q.states.filter((x) => x.seg === s), last = mine[mine.length - 1];
   for (const x of mine) {
     const th = x.el.offsetHeight;
-    x.T = Math.round(s.side ? Math.max(72, Math.min(top + (s.vh - th) / 2, H * .42)) : s.vh + 14);
+    x.T = Math.round(s.side ? Math.max(72, Math.min(top + (s.vh - th) / 2, H * .42)) : s.vh + Math.max(14, (H - s.vh - th - PILL) / 2));   // (a phone: in the middle of the room under the drawing)
     x.el.style.top = x.T + 'px';
     x.beat.style.height = th + (reduced ? 0 : RUN_LEN(x.own.length)) + 'px';
   }
@@ -351,7 +352,7 @@ function furniture(q) {
   const x = q.states[Math.max(0, q.J)]; if (q.J >= 0 && q.tgt[x.from] > 0 && k < x.from) k = x.from;
   if (k < 0) for (let i = q.hi; i >= q.lo; i--) if (q.owner[i] && q.a[i] > .02) { k = i; break; }
   q.k = k;
-  const N = q.cov.length, idx = k < 0 ? -1 : q.cov.indexOf(k), fr = (k < 0 ? 0 : (idx + Math.min(1, q.a[k])) / N).toFixed(3);
+  const N = q.cov.length, idx = k < 0 ? 0 : q.cov.indexOf(k), fr = (k < 0 ? 0 : (idx + Math.min(1, q.a[k])) / N).toFixed(3);
   const ns = `${idx + 1} / ${N}`, ts = q.m.steps[k < 0 ? q.cov[0] : k]?.t || '';
   for (const s of q.segs) {
     if (s.ns !== ns) s.n.textContent = s.ns = ns;
@@ -596,7 +597,7 @@ function photoLayer(name, sd, d) {
   box.append(view, key);
   // (ppt: the picture's own sharpness, from its sharpest copy, so a stop never zooms past it)
   self = { el: box, view, inners, wash, key, marks, sd, name, cap: +d.cap || 0, ppt: sd.px ? sd.px / sd.rect[2] : 0, frame, want,
-    load: () => { if (box._loading) return; box._loading = true; im.src = url('sm'); for (const x of imgs) if (x !== im) x.src = im.src; have = 'sm'; self.want(self.need || 0); } };
+    load: () => { if (box._loading) return; box._loading = true; im.src = url(wideWin.matches && sd.md ? 'md' : 'sm'); if (im.src.includes('/md/')) have = 'md'; for (const x of imgs) if (x !== im) x.src = im.src; have = 'sm'; self.want(self.need || 0); } };
   return self;
 }
 // a photograph: the whole picture fitted above its key (never larger than its own sharpness allows, where a stage
@@ -673,7 +674,7 @@ function beatFit(w) {
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
     const th = s.el.offsetHeight;
-    s.T = Math.round(wideWin.matches ? Math.max(72, Math.min(st + (sh - th) / 2, H * .42)) : T);
+    s.T = Math.round(wideWin.matches ? Math.max(72, Math.min(st + (sh - th) / 2, H * .42)) : T + Math.max(0, (H - T - th - PILL) / 2));
     s.el.style.top = s.T + 'px';
     s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
   }
@@ -776,8 +777,9 @@ function layout() {
     if (w.world && vis > most) { most = vis; active = w; }
     let best = 0, u = 1, h = 0;   // the stop the scroll position is on, how far the move to it has come, how far through it the reader is
     if (w.beats) w.steps.forEach((s, j) => {
-      const b = s.beat.getBoundingClientRect(); if (b.top > s.T + 1) return;
-      best = j; h = clamp01((s.T - b.top) / Math.max(1, b.height - s.el.offsetHeight)); u = j ? clamp01(h / .45) : 1;
+      const b = s.beat.getBoundingClientRect(), Ls = s.T + (innerHeight - s.T) * .45, len = Math.max(1, b.height - s.el.offsetHeight);
+      if (b.top > Ls) return;
+      best = j; h = clamp01((s.T - b.top) / len); u = j ? clamp01((Ls - b.top) / (Ls - s.T + len * .25)) : 1;
     });
     if (reduced) u = 1;
     if (w.beats && (u !== w.u || h !== w.h)) { w.u = u; w.h = h; w.scrub = true; }
@@ -872,7 +874,12 @@ function placeOf(el) {
   if (seg) { const b = beat.getBoundingClientRect(), x = seg.q.states.find((y) => y.beat === beat); return Math.round(scrollY + b.top - (x?.T || 0) + (b.height - beat.firstElementChild.offsetHeight) * .85); }
   return Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - Math.min(80, innerHeight * .1) - pinnedOver(el)));   // (pinnedOver: below a run's pinned drawing)
 }
+// (the page places itself on Back and Forward: the browser's own restoring would put it back where a Contents jump had
+// landed when Explore closes, which steps back in history)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+let lastHash = location.hash;
 function go(hash, focus) {
+  lastHash = hash;
   let el = null; try { el = hash.length > 1 && document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) {}
   if (!el) return false;
   scrollTo({ top: el.id === 'top' ? 0 : placeOf(el), behavior: 'instant' });
@@ -888,7 +895,7 @@ document.addEventListener('click', (e) => {
   if (location.hash !== hash) history.pushState(null, '', hash);
   go(hash, true);
 });
-addEventListener('popstate', () => { if (location.hash) go(location.hash); });
+addEventListener('popstate', () => { if (location.hash && location.hash !== lastHash) go(location.hash); });   // (closing Explore steps back to the same address: stay)
 // ---- below 1401 px the contents have no room of their own: a pill naming the section opens them over the page; a
 // line of reading progress runs along the top, and a button goes back to the top
 const pill = document.getElementById('tocpill'), totop = document.getElementById('totop'), readbar = document.getElementById('readbar');
@@ -950,7 +957,7 @@ for (const v of document.querySelectorAll('.flyover video')) {
   const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !v.src) { v.src = !wideWin.matches && v.dataset.sm ? v.dataset.sm : v.dataset.src; near.disconnect(); } }, { rootMargin: '150% 0px' });
   near.observe(v);
   let was = false;
-  new IntersectionObserver((es) => { for (const e of es) { const on = e.intersectionRatio >= .6; if (on && !was) { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().catch(() => {}); } else if (!on && was) v.pause(); was = on; } }, { threshold: [0, .6] }).observe(v);
+  new IntersectionObserver((es) => { for (const e of es) { const on = e.intersectionRatio >= .6; document.body.classList.toggle('inflyover', on); if (on && !was) { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().catch(() => {}); } else if (!on && was) v.pause(); was = on; } }, { threshold: [0, .6] }).observe(v);
 }
 // ---- charts are simply there (nothing on the page plays on its own as it comes into view)
 // ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll

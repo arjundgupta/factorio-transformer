@@ -25,8 +25,8 @@
 <text class="mu" x="287.2" y="391" font-size="12" text-anchor="middle">800</text>
 <text class="mu" x="373.6" y="391" font-size="12" text-anchor="middle">1,000</text>
 <line class="base" x1="52" x2="384" y1="372" y2="372"/>
-<text class="mu ax" x="384" y="412" font-size="10.5" text-anchor="end">VOCABULARY SIZE (TOKENS)</text>
-<text class="mu ax" x="52" y="124" font-size="10.5">LETTERS PER TOKEN</text>
+<text class="mu ax" x="384" y="412" font-size="12" text-anchor="end">VOCABULARY SIZE (TOKENS)</text>
+<text class="mu ax" x="52" y="124" font-size="12">LETTERS PER TOKEN</text>
 <defs><linearGradient id="g-tokenizer_compression-n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2456a4" stop-opacity=".2"/><stop offset="1" stop-color="#2456a4" stop-opacity="0"/></linearGradient></defs><path class="area" fill="url(#g-tokenizer_compression-n)" d="M52.0,340.0 L162.7,252.3 L273.3,200.1 L330.4,181.5 L384.0,168.0 L384.0,372 L52.0,372 Z"/>
 <path class="ln s1" pathLength="1" d="M52.0,340.0 L162.7,252.3 L273.3,200.1 L330.4,181.5 L384.0,168.0"/>
 <circle class="s1 ring pt" r="3.5" style="--i:0" cx="52.0" cy="340.0" data-tip="letters per token|vocabulary size (tokens) 256|2.19"/>

@@ -83,7 +83,7 @@ export function cell(g, x, y, w, h, fill, o = {}) {
   const { alpha = 1, r = 2, label = null, color = P.ink, size = 14 } = o;
   if (alpha <= 0) return;
   g.save(); g.globalAlpha *= alpha; rrect(g, x, y, w, h, r); g.fillStyle = fill; g.fill(); g.restore();
-  if (label !== null) T(g, label, x + w / 2, y + h / 2 + .5, { size, color, align: 'center', base: 'middle', alpha, fit: w - 3 });
+  if (label !== null) T(g, label, x + w / 2, y + h / 2 + .5, { size, color, align: 'center', base: 'middle', alpha, fit: String(label).length > 1 ? w - 3 : 0 });
 }
 // a vector as one row of signed colour, revealed left to right up to fraction t
 export function band(g, x, y, w, h, vals, m = maxAbs(vals), o = {}) {

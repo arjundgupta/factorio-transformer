@@ -302,14 +302,14 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  // map in the opening) opens it full screen in this camera, where you can pan and pinch down to single combinators.
  // It is a modal dialog: the page behind it is inert, Tab stays inside it, Esc or ✕ (top right, as on the live view)
  // closes it and the focus goes back to what opened it. A hint says how to move about, until the first move.
- let fullItem=null, lastFocus=null, inerted=[];
- const hintEl=document.createElement('div'); hintEl.className='xhint'; hintEl.textContent='Drag · scroll or pinch to zoom'; game.append(hintEl);
+ let fullItem=null, lastFocus=null, inerted=[], keepY=0;   // keepY: the page's place, put back on close (the page behind gets shorter while the view is full screen)
+ const hintEl=document.createElement('div'); hintEl.className='xhint'; hintEl.textContent='';hintEl.hidden=true; game.append(hintEl);
  let hintT=0; function hint(on){ clearTimeout(hintT); hintEl.classList.toggle('on',on); if(on) hintT=setTimeout(()=>hint(false),5000); }
  game.addEventListener('keydown',e=>{ if(e.key!=='Tab'||!fullItem) return;
   const f=[...game.querySelectorAll('button,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>x.offsetParent&&getComputedStyle(x).visibility!=='hidden'); if(!f.length) return;
   const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){ e.preventDefault(); f[f.length-1].focus(); } else if(!e.shiftKey&&i===f.length-1){ e.preventDefault(); f[0].focus(); } });
  function openFull(it){
-  fullItem=it; lastFocus=document.activeElement; game.classList.add('full','explore'); document.documentElement.classList.add('machine-open');
+  keepY=scrollY; fullItem=it; lastFocus=document.activeElement; game.classList.add('full','explore'); document.documentElement.classList.add('machine-open');
   game.setAttribute('role','dialog'); game.setAttribute('aria-modal','true'); game.setAttribute('aria-label',`Explore ${it.meta?.place||'the build'}: drag to move, scroll or pinch to zoom`);
   inerted=[...document.body.children].filter(x=>x!==game&&!x.contains(game)&&!x.inert&&x.tagName!=='SCRIPT'); inerted.forEach(x=>{ x.inert=true; });
   game.querySelector('.gclose').focus({preventScroll:true}); hint(true);
@@ -321,7 +321,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   if(!fullItem) return; fullItem=null; target=null; annEl.classList.remove('on');
   game.classList.remove('full','explore','free','moved'); document.documentElement.classList.remove('machine-open');
   game.removeAttribute('role'); game.removeAttribute('aria-modal'); game.removeAttribute('aria-label'); inerted.forEach(x=>{ x.inert=false; }); inerted=[]; hint(false);
-  lastFocus?.focus?.({preventScroll:true});
+  scrollTo({top:keepY,behavior:'instant'}); lastFocus?.focus?.({preventScroll:true});
   if(!fromPop&&history.state?.fg==='full') history.back();
  }
  addEventListener('popstate',()=>closeFull(true));

@@ -10,15 +10,19 @@ document.querySelectorAll('.fgchart [data-tip]').forEach(el=>{
  const tp=el.getAttribute('data-tip').split('|'), val=tp.pop(), x=tp.pop(), name=tp.join('|');
  const rows=[['b',val],['s',name]]; if(x) rows.push(['s',x]);
  el.setAttribute('tabindex','0');
- el.addEventListener('pointermove',e=>showTip(e,rows)); el.addEventListener('pointerdown',e=>showTip(e,rows)); el.addEventListener('pointerleave',hideTip);
+ el.addEventListener('pointermove',e=>showTip(e,rows)); el.addEventListener('pointerdown',e=>showTip(e,rows)); el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')hideTip()});
  el.addEventListener('focus',()=>{const r=el.getBoundingClientRect();showTip({clientX:r.right,clientY:r.top},rows)}); el.addEventListener('blur',hideTip);
 });
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.fgchart [data-tip]'))hideTip()},true);   // (a tap elsewhere puts a tapped point's tip away)
 // ---------- table view per chart
 document.querySelectorAll('figure.chart').forEach(fig=>{
  const btn=fig.querySelector('.tablebtn'); let tbl=null;
  btn.onclick=()=>{ if(tbl){tbl.remove();tbl=null;btn.textContent='Show data';return;}
   tbl=document.createElement('table');tbl.className='ctable';const h=tbl.insertRow();['Series','At','Value'].forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th)});
-  (fig.querySelector('.cw')||fig).querySelectorAll('[data-tip]').forEach(el=>{const p=el.getAttribute('data-tip').split('|'),v=p.pop(),at=p.pop();const r=tbl.insertRow();[p.join('|'),at,v].forEach(t=>r.insertCell().textContent=t)});
+  const rows=[...(fig.querySelector('.cw')||fig).querySelectorAll('[data-tip]')].map(el=>{const p=el.getAttribute('data-tip').split('|'),v=p.pop(),at=p.pop();return [p.join('|'),at,v]});
+  const one=new Set(rows.map(r=>r[0])).size<2;   // (one series: its name is the chart's, not a column)
+  if(one) h.deleteCell(0);
+  rows.forEach(x=>{const r=tbl.insertRow();(one?x.slice(1):x).forEach(t=>r.insertCell().textContent=t)});
   const wrap=document.createElement('div');wrap.className='ctable-wrap';wrap.appendChild(tbl);fig.appendChild(wrap);tbl=wrap;btn.textContent='Hide data';};
 });
 
@@ -36,7 +40,7 @@ function runTok(){const raw=tokin.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g,'
  ids.forEach((id,k)=>{const s=document.createElement('span');s.className='chip '+(id<V0?'ch':'c'+(k%2));s.textContent=D.tokens[id].replace(/ /g,'␣');s.tabIndex=0;
   const info=()=>{tokout.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');tokinfo.textContent='Token #'+id+' "'+D.tokens[id]+'" travels on the wire as '+sigLabel(id)+'.'};
   s.onpointerenter=info;s.onfocus=info;s.onclick=info;tokout.appendChild(s)});
- const n=raw.length;tokstat.textContent=n?`${n} letters → ${ids.length} tokens (${(n/Math.max(ids.length,1)).toFixed(2)} letters per token): the model needs ${ids.length} steps instead of ${n}.`:'';}
+ const n=raw.length;tokstat.textContent=n?`${n} letters → ${ids.length} tokens (${(n/Math.max(ids.length,1)).toFixed(2)} letters per token): as a reply, ${ids.length} steps instead of ${n}.`:'';}
 // the box takes only what v3 can type: A–Z, 0–9, space and . ? ! (like the Ask v3 prompt)
 if(tokin){tokin.addEventListener('input',()=>{const v=tokin.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g,'');if(v!==tokin.value){const c=tokin.selectionStart-(tokin.value.length-v.length);tokin.value=v;tokin.setSelectionRange(c,c)}runTok()});runTok();}
 // ---------- attention heatmap

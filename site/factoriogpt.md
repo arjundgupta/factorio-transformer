@@ -11,7 +11,7 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 
 <video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline width="100%"></video>
 
-*“TELL ME A JOKE” → “WHY DID THE BELT STOP? IT WAS TIRED!” Sped up 9×. The question is read one letter per step; the answer comes out one token, about three letters, per step.*
+*“TELL ME A JOKE” → “WHY DID THE BELT STOP? IT WAS TIRED!” Sped up 9×. The model reads the question a letter at a time and writes the answer about three letters at a time.*
 
 **8,483,616** parameters · **205,349** wires · **768** BPE tokens
 

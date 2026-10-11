@@ -48,7 +48,7 @@ export default {
       const isLen = j === 8, a = isLen ? a2 : a1, s = isLen ? ease(a * 1.5) : stag(a, j, 8, .4);
       if (s <= 0) continue;
       const y = isLen ? LEN_Y : R0 + j * RP;
-      T(g, isLen ? 'len' : `rom ${j + 1}`, GX0 - 8, y + 12, { caps: true, color: P.ink2, align: 'right', alpha: s });
+      T(g, isLen ? 'len' : `rom ${j + 1}`, GX0 - 8, y + 12, { caps: true, color: P.ink2, align: 'right', alpha: s, fit: GX0 - 14 });
       if (ROM) { g.save(); g.globalAlpha *= s; g.imageSmoothingEnabled = false; g.beginPath(); g.roundRect ? g.roundRect(GX0, y, TW, RH, 2) : g.rect(GX0, y, TW, RH); g.clip(); g.drawImage(ROM, 0, j, V, 1, GX0, y, TW * easeOut(s), RH); g.restore(); }
       // what the column reads here
       const v = isLen ? d.len : j < d.len ? d.codes[j] : null, r = clamp01(s * 1.6 - .6), paired = !isLen && v !== null ? stag(a4, j, d.len, .45) : 0;
@@ -66,7 +66,7 @@ export default {
     const col = ease(a1 * 1.6);
     hair(g, mx, ty + 30, mx, lerp(ty + 30, R0 + 7 * RP + RH + 4, col), P.ember, 1, col, 1.5);
     T(g, 'ROM[t]', CX + CW / 2, LEN_Y - 12, { size: 14, color: P.ink2, align: 'center', alpha: ease(a1 * 2 - .6) * (1 - clamp01(a5 * 3)) });
-    T(g, 'CUR + j', AX + CW / 2 - 8, LEN_Y - 12, { size: 14, color: P.ink2, align: 'center', alpha: ease(a4 * 2) * (1 - clamp01(a5 * 3)) });
+    T(g, 'CUR + j', AX + CW / 2 - 8, LEN_Y - 32, { size: 14, color: P.ink2, align: 'center', alpha: ease(a4 * 2) * (1 - clamp01(a5 * 3)) });
 
     // 3. the screen and CUR
     const t3 = ease(a3 * 1.4);

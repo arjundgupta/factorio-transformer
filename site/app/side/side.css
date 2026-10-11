@@ -105,7 +105,7 @@ body.side .seq{margin:var(--rg) 0}
   /* (a run as on the front page's phones: the frame pinned at the top, the passages going by under it) */
   body.side .seq{margin:44px 0}
   body.side .seq-txt{padding:4vh 20px 24vh}
-  .sec-head{margin:84px 0 -18px}
+  .sec-head{margin:56px 0 -18px}
   .wide{margin:84px 0 44px}
   .sec-head h2{font-size:28px}
   body.side .walk{width:auto;margin:6vh 0}
@@ -138,3 +138,6 @@ body.side .hcap{margin:12px auto 0;text-align:center;font:14px/1.5 var(--serif);
   .txt h3,body.side .walk .walk-step h3{font-size:18.75px}
   body.side section.lede{margin-top:44px}
 }
+
+/* a row's picture stays beside its words while they scroll (a long passage never leaves an empty column beside it) */
+@media (min-width:900px){.row:not(.multi) .vis{position:sticky;top:max(72px,12vh);align-self:start}}

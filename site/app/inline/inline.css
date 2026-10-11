@@ -149,7 +149,6 @@ html:not(.js) .seq-step{opacity:1}
   .seq-ctx{height:26px;margin-bottom:4px;font-size:12.5px}
   .seq-ctx canvas{width:90px;height:25px}
   /* (the contents pill steps aside while a drawing is pinned over the top of the window) */
-  body.inrun:not(.tocopen) #tocpill{opacity:0;visibility:hidden}
 }
 figure.chart{margin:30px -40px}
 figure.chart .cn{display:none}
@@ -357,5 +356,28 @@ html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #t
 .fbar i{transition:none}
 
 /* the fly-over: the whole window, the game's ground and all, with no words beside it (played while it is on screen) */
-.flyover{position:relative;width:100vw;height:100vh;height:100svh;margin:64px 0 64px calc(50% - 50vw);background:#26241f;overflow:hidden}
+.flyover{position:relative;width:100vw;height:220vh;height:220svh;margin:64px 0 64px calc(50% - 50vw);background:#26241f}
+.fly-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .flyover video{width:100%;height:100%;object-fit:cover;display:block}
+body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop{opacity:0!important;visibility:hidden!important}
+/* phones: a portrait screen can't hold the wide recording, so it runs full width at its own shape, edge to edge */
+@media (max-width:899px){.flyover{height:auto;margin:40px 0 40px calc(50% - 50vw)}.fly-pin{position:static;height:auto}.flyover video{height:auto;aspect-ratio:16/9;object-fit:cover}}
+
+/* ---- reader's audit: one look and feel on every width */
+/* a chart's highlighted point is only a ring: the point under it answers the pointer */
+.fgchart .hl{pointer-events:none}
+/* "Show data": a full-size target */
+.tablebtn{padding:12px 0;min-height:44px}
+/* the bar at the top: links a finger can hit */
+.site-top nav a{display:inline-block;padding:12px 0}
+@media (pointer:coarse){#m-close{min-width:44px;min-height:44px}.pills button,.pills .pill{min-height:40px;min-width:36px}}
+@media (max-width:899px){
+  /* the Contents button sits at the foot of the window (the picture is pinned at the top) */
+  #tocpill{top:auto;bottom:calc(8px + env(safe-area-inset-bottom))}
+  body.tocopen #toc{top:auto;bottom:calc(60px + env(safe-area-inset-bottom))}
+  /* less white at the end of a drawing's run and at a section's start */
+  .seq-txt{padding-bottom:8vh}
+  /* the attention widget: the heatmap first, its layer and head buttons under it (a tap shows its change) */
+  #attw{display:flex;flex-direction:column}
+  #attw .wh{order:1}#attw .attwrap{order:2}#attw .ctrls{order:3;margin-top:12px}#attw .winfo{order:4}
+}

@@ -150,7 +150,7 @@ function partRows(g, S, a) {
   for (let p = 0; p < N; p++) {
     const y = rowY(p), cur = p === N - 1, s = cur ? 1 : stag(clamp01((S.a(3) - .3) / .7), p, N - 1, .35);
     if (s <= 0) continue;
-    T(g, lab[p], 44, y + 4.5, { size: 13, color: L.ember, align: 'center', alpha: ease(s * 2) });
+    T(g, lab[p], 44, y + (lab[p] === '␣' ? 1 : 4.5), { size: 13, color: lab[p] === '␣' ? L.muted : L.ember, align: 'center', alpha: ease(s * 2) });
     if (kvA <= 0) continue;
     if (cur) {   // this token's row: written by the pulse (the cells fly in, carried()); its band once they have landed
       const on = clamp01((S.a(4) - .82) / .14);
@@ -299,9 +299,9 @@ function headers(g, cols, y, alpha) {
   g.save(); g.font = `400 ${fsize(10.5)}px ${SERIF}`; if ('letterSpacing' in g) g.letterSpacing = '0.08em';
   const ends = [-1e9, -1e9];
   for (const [t, x] of cols.sort((p, q) => p[1] - q[1])) {
-    const w = g.measureText(t.toUpperCase()).width, l = x - w / 2, line = l > ends[0] + 8 ? 0 : 1;
-    ends[line] = x + w / 2;
-    T(g, t, x, y - line * 13, { caps: true, color: L.ink2, align: 'center', alpha });
+    const w = g.measureText(t.toUpperCase()).width, xx = Math.min(x, 596 - w / 2), l = xx - w / 2, line = l > ends[0] + 8 ? 0 : 1;   // (a name near the edge moves in to fit)
+    ends[line] = xx + w / 2;
+    T(g, t, xx, y - line * 13, { caps: true, color: L.ink2, align: 'center', alpha });
   }
   g.restore();
 }
@@ -361,7 +361,7 @@ function build(g, S, a) {
   if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1, ay1] = attention(LAY, l).box; g.strokeStyle = l === a.l ? `rgba(36,86,164,${e19})` : `rgba(138,138,138,${.7 * e19})`; g.lineWidth = 1.5 / s; g.beginPath(); g.roundRect ? g.roundRect(ax0, ay0, ax1 - ax0, ay1 - ay0, 3 / s) : g.rect(ax0, ay0, ax1 - ax0, ay1 - ay0); g.stroke(); }
   g.restore();
   // head 3's score column, outlined, while the rows line up
-  const hx = X(HX[a.h]), on17 = e17 * (1 - e18);
+  const hx = X(HX[a.h]), on17 = e17 * (1 - clamp01(e18 * 2));
   if (on17 > 0) {   // a thin blue outline on a white one, as on the photographs
     g.beginPath(); g.roundRect ? g.roundRect(hx - s * 1.08, Y(wy0) - s * .58, s * 2.16, s * (a.pos + 1.16), 3) : g.rect(hx - s * 1.08, Y(wy0) - s * .58, s * 2.16, s * (a.pos + 1.16));
     g.strokeStyle = `rgba(255,255,255,${.85 * on17})`; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = `rgba(36,86,164,${on17})`; g.lineWidth = 1.5; g.stroke();
@@ -373,7 +373,7 @@ function build(g, S, a) {
     T(g, 'scores, one column per head', X(HX[0]) - s, R17[1] - 9, { caps: true, color: L.blue, alpha: on17 });
     HX.forEach((x, h) => { if (X(x) < R17[0] + R17[2]) T(g, String(h + 1), X(x), R17[1] + R17[3] + 17, { size: 13, color: h === a.h ? L.blue : L.muted, align: 'center', alpha: on17 }); });
   }
-  const on18 = e18 * (1 - e19);
+  const on18 = clamp01(e18 * 2 - 1) * (1 - clamp01(e19 * 2));
   if (on18 > 0) {
     headers(g, [['q k v', (mid('q') + mid('v')) / 2], ['key cells', mid('kcell')], ['scores', mid('score')], ['value cells', mid('vcell')], ['weighted v', mid('wval')], ['softmax', mid('exp')]].map(([t, wx]) => [t, X(wx)]), R[1] - 9, on18);
     T(g, `rows ${a.pos + 1} to 255 continue below, empty`, R[0] + R[2] - 10, R[1] + R[3] - 10, { size: 12, color: L.muted, align: 'right', alpha: on18 });

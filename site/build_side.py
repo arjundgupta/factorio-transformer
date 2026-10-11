@@ -122,6 +122,7 @@ page = f"""<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{I.TITLE}</title>
 {I.HEAD_JS}
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="modulepreload" href="app/inline/inline.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

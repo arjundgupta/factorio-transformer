@@ -139,8 +139,8 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
     for t in xt:
         c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 19}" font-size="12" text-anchor="middle">{esc(xfmt(t))}</text>')
     c.add(f'<line class="base" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{c.mt + c.ph}" y2="{c.mt + c.ph}"/>')
-    c.add(f'<text class="mu ax" x="{c.ml + c.pw}" y="{c.h - 8}" font-size="10.5" text-anchor="end">{esc(xlab.upper())}</text>')
-    c.add(f'<text class="mu ax" x="{c.ml}" y="{c.mt - 12}" font-size="10.5">{esc(ylab.upper())}</text>')
+    c.add(f'<text class="mu ax" x="{c.ml + c.pw}" y="{c.h - 8}" font-size="12" text-anchor="end">{esc(xlab.upper())}</text>')
+    c.add(f'<text class="mu ax" x="{c.ml}" y="{c.mt - 12}" font-size="12">{esc(ylab.upper())}</text>')
     marks = []   # the ringed points and their words, drawn over the lines
     for note in notes:
         xv, text = note[0], note[1]
@@ -276,7 +276,7 @@ def charts():
                            "neurons", "updates per second (log)", ylog=True, xlog=True, ylim=(60, 2000)))
     # 8. dataset
     ds = F["dataset"]
-    made.append(hbar_chart("dataset_turns", f"{ds['dialogues']:,} synthetic chats, {ds['chars'] / 1e6:.1f}M characters of text",
+    made.append(hbar_chart("dataset_turns", f"{ds['dialogues']:,} dialogues, {ds['chars'] / 1e6:.1f}M characters",
                            "Dialogues by number of user/bot turns",
                            [(f"{k} turn{'s' if int(k) > 1 else ''}", v) for k, v in sorted(ds["by_turns"].items())], ml=120))
     # 9. trainer

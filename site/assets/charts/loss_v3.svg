@@ -26,8 +26,8 @@
 <text class="mu" x="501.7" y="351" font-size="12" text-anchor="middle">10K</text>
 <text class="mu" x="616.9" y="351" font-size="12" text-anchor="middle">12.5K</text>
 <line class="base" x1="64" x2="732" y1="332" y2="332"/>
-<text class="mu ax" x="732" y="372" font-size="10.5" text-anchor="end">TRAINING STEP</text>
-<text class="mu ax" x="64" y="84" font-size="10.5">NATS PER LETTER</text>
+<text class="mu ax" x="732" y="372" font-size="12" text-anchor="end">TRAINING STEP</text>
+<text class="mu ax" x="64" y="84" font-size="12">NATS PER LETTER</text>
 <line class="note" stroke-dasharray="2 3" x1="593.8" x2="593.8" y1="116" y2="332"/>
 <text class="mu ax" x="593.8" y="108" font-size="10.5" text-anchor="middle">QAT</text>
 <path class="ln s2" pathLength="1" d="M64.0,112.3 L87.0,175.1 L110.1,201.6 L133.1,219.1 L156.1,230.2 L179.2,241.3 L202.2,248.5 L225.3,254.2 L248.3,260.6 L271.3,265.3 L294.4,269.6 L317.4,273.3 L340.4,276.9 L363.5,280.5 L386.5,283.2 L409.5,286.6 L432.6,288.9 L455.6,290.7 L478.6,293.7 L501.7,295.5 L524.7,296.8 L547.8,298.0 L570.8,299.3 L593.8,299.8 L593.8,294.6 L616.9,293.9 L639.9,295.3 L662.9,297.1 L686.0,299.6 L709.0,301.1 L732.0,302.1"/>

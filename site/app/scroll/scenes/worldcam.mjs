@@ -18,7 +18,11 @@ let mc = null;
 function keyLayout(ann, W, mobile) {
   const g = mc || (mc = document.createElement('canvas').getContext('2d')), items = ann.slice(0, 6);
   const room = W - (mobile ? 28 : 48);
-  if (mobile) { const cols = Math.min(2, items.length), gap = 14, cw = Array(cols).fill((room - gap * (cols - 1)) / cols); return { cols, cw, gap, w: room, h: Math.ceil(items.length / cols) * KEY.pitch - (KEY.pitch - KEY.h) }; }
+  if (mobile) {
+    const need = Math.max(...items.map((n) => { g.font = KEY.txtF; track(g, false); const t = g.measureText(sub(n.t)).width; g.font = KEY.capF; track(g, true); return KEY.tag + 9 + Math.max(t, g.measureText(n.k.toUpperCase()).width); }));
+    const cols = Math.min(need * 2 + 14 <= room ? 2 : 1, items.length), gap = 14, cw = Array(cols).fill((room - gap * (cols - 1)) / cols);
+    return { cols, cw, gap, w: room, h: Math.ceil(items.length / cols) * KEY.pitch - (KEY.pitch - KEY.h) };
+  }
   const ws = items.map((n) => {
     g.font = KEY.capF; track(g, true); const a = g.measureText(n.k.toUpperCase()).width;
     g.font = KEY.txtF; track(g, false); return KEY.tag + 9 + Math.max(a, g.measureText(sub(n.t)).width);
@@ -218,7 +222,7 @@ export function makeWorld(meta) {
         fl = null; landAt = 0;
         if (moving && !scut && u < 1) {
           const [Lp, rp] = restOf(prev, W, H, mobile), t = ease(u), v = zoomPath([rp[0], rp[1], W / rp[2]], [rest[0], rest[1], W / rest[2]])(t);
-          cam = [v[0], v[1], W / v[2]]; frame = Lp.frame.map((x, j) => lerp(x, L.frame[j], t)); sfrom = steps[prev];
+          cam = [v[0], v[1], W / v[2]]; frame = Lp.frame.map((x, j) => lerp(x, L.frame[j], ease(clamp01(u / .3)))); sfrom = steps[prev];
         } else { cam = rest.slice(); frame = L.frame.slice(); sfrom = null; }
         const dx = steps[i].kind === 'view' && meta.viewPan?.[steps[i].name];
         if (dx) cam[0] += dx * (reduced ? .4 : ease(clamp01(((S.h ?? 1) - .45) / .5)));
@@ -297,8 +301,9 @@ export function makeWorld(meta) {
       if (ov > 0) { g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = `rgba(255,255,255,${ov})`; g.fillRect(fx, fy, fw, fh); g.restore(); }
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       const X = (x) => W / 2 + (x - cx) * k, Y = (y) => H / 2 + (y - cy) * k;
-      // the explore button sits on the picture's top right corner (over a card, on the paper just above it)
-      if (xbtn) { const above = L.card && fy >= 58, p = `${Math.round(Math.max(0, W - fx - fw) + (above ? 0 : 10))},${Math.round(above ? fy - 52 : Math.max(0, fy) + 10)}`; if (p !== xpos) { xpos = p; const [r, t] = p.split(','); xbtn.style.right = r + 'px'; xbtn.style.top = t + 'px'; } }
+      // the explore button sits on the picture's top right corner (over a card: on the paper just above it, clear of the
+      // names written over the frame, however tall the button is; it is taller on touch screens)
+      if (xbtn) { const bh = xbtn.offsetHeight || 32, above = L.card && fy >= bh + 26, p = `${Math.round(Math.max(0, W - fx - fw) + (above ? 0 : 10))},${Math.round(above ? fy - bh - 22 : Math.max(0, fy) + 10)}`; if (p !== xpos) { xpos = p; const [r, t] = p.split(','); xbtn.style.right = r + 'px'; xbtn.style.top = t + 'px'; } }
       // what is written over a step's picture, and its legend; drawn for the step being left (fading) and for this one
       const going = outLab ? [steps[outLab.i], layout(outLab.i, W, H, mobile).card, ease(clamp01(outLab.a)), null] : null, here = [steps[i], L.card, ease(labelT), labelT];
       // (lt: how far this step's arrival has played, 0..1; null for the step being left, which fades as a whole)
@@ -387,7 +392,7 @@ export function makeWorld(meta) {
       if (going) onMap(...going);
       onMap(...here);
       // zoomed far out on the way somewhere, the build's regions are named, so the flight keeps its bearings
-      const V3 = meta.V3, far = clamp01((W / k - 260) / 220) * ((smode ? !!sfrom : fl && !fl.fade) ? 1 : 0) * (1 - (REG.has(steps[i].kind === 'view' && steps[i].name) ? ease(labelT) : 0));
+      const V3 = meta.V3, far = clamp01((W / k - 260) / 220) * ((smode ? false : fl && !fl.fade) ? 1 : 0) * (1 - (REG.has(steps[i].kind === 'view' && steps[i].name) ? ease(labelT) : 0));
       if (far > 0 && X(V3[0] + V3[2]) > fx && X(V3[0]) < fx + fw && Y(V3[1]) < fy + fh && Y(V3[1] + V3[3]) > fy) { labelSet(); regions(far, null); g.shadowBlur = 0; track(g, false); }
       g.restore();
       // a scale bar on the views of a whole build: so many tiles, at this zoom (under a card, or in the frame's corner)
