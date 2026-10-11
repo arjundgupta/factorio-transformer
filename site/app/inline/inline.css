@@ -346,3 +346,14 @@ body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop,body.overhero 
   #narrow{display:flex;min-height:100vh;min-height:100svh;align-items:center;justify-content:center;padding:32px;box-sizing:border-box;text-align:center}
   #narrow p{max-width:300px;margin:0;font:17px/1.55 var(--serif);color:var(--ink2)}
 }
+/* a part named in the words, in its kind's colour (as in the picture beside it: build_site.py KIND_HUE); hovering it
+   brings those parts forward in the picture */
+.pk{--h:#141414;background:color-mix(in srgb,var(--h) 12%,transparent);box-shadow:inset 0 -2px 0 var(--h);border-radius:2px;padding:0 2px;margin:0 -1px;transition:background .15s}
+.pk[data-k=const]{--h:#c2501d}.pk[data-k=arith]{--h:#2456a4}.pk[data-k=decider]{--h:#a5770f}.pk[data-k=selector]{--h:#2e7d3c}
+.pk[data-k=display]{--h:#6a4c93}.pk[data-k=power]{--h:#6b6b6b}.pk[data-k=red]{--h:#c0392b}.pk[data-k=green]{--h:#2e7d3c}
+.pk:not([data-k=red]):not([data-k=green]){cursor:default}.pk:not([data-k=red]):not([data-k=green]):hover{background:color-mix(in srgb,var(--h) 24%,transparent)}
+.walk-stage[data-focus] .mark.in{opacity:.22}.walk-stage[data-focus] .key-item.in{opacity:.3}
+.walk-stage[data-focus=const] .mark.in[data-k=const],.walk-stage[data-focus=arith] .mark.in[data-k=arith],.walk-stage[data-focus=decider] .mark.in[data-k=decider],
+.walk-stage[data-focus=selector] .mark.in[data-k=selector],.walk-stage[data-focus=display] .mark.in[data-k=display],.walk-stage[data-focus=power] .mark.in[data-k=power]{opacity:1;border-width:3px}
+.walk-stage[data-focus=const] .key-item.in[data-k=const],.walk-stage[data-focus=arith] .key-item.in[data-k=arith],.walk-stage[data-focus=decider] .key-item.in[data-k=decider],
+.walk-stage[data-focus=selector] .key-item.in[data-k=selector],.walk-stage[data-focus=display] .key-item.in[data-k=display],.walk-stage[data-focus=power] .key-item.in[data-k=power]{opacity:1}

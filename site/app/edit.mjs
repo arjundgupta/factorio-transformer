@@ -67,7 +67,7 @@ const cap = (t) => t.slice(0, 1).toUpperCase() + t.slice(1);
 
 function valueOf(el) {
   const k = el.dataset.ek;
-  if (k === 'html') return el.innerHTML.replace(/&nbsp;/g, ' ').replace(/<br>$/, '').trim();
+  if (k === 'html') { const c = el.cloneNode(true); c.querySelectorAll('.pk').forEach((m) => m.replaceWith(m.textContent)); return c.innerHTML.replace(/&nbsp;/g, ' ').replace(/<br>$/, '').trim(); }   // (the page's own marks on part names are not in the source)
   if (k === 'ann' || k === 'quoted') return el.textContent.replace(/\s+/g, ' ').trim();
   return unquote(md(el), el.dataset.ev);
 }

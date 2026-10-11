@@ -64,7 +64,7 @@ export function makeWorld(meta) {
     return { ...st, rect: s.rect, title: s.place, ann: hues(s.ann || []), shot: st.name, toy: st.kind === 'toy', ctx: ctxRect(st.name), focus: s.focus || null, copper: s.copper ?? 1, tight: !!s.tight };
   });
   const REG = new Set(['v3', 'v3path']);   // the views of the whole build: its regions are named over it
-  let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0;
+  let focusKind = null, world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0;
   let lastWH = null, snap = null, xpos = '', t0path = 0, landAt = null, groundIm = null, groundT = 0;
   let smode = false, scut = false, sfade = false, sfrom = null;   // (scroll-driven: the page sets where the camera is, S.u)
   // a view the camera reads along once it has landed (meta.viewPan: tiles to the right): it holds, then glides at
@@ -186,8 +186,12 @@ export function makeWorld(meta) {
     },
     noKey(i) { if (steps[i]) steps[i].nokey = true; },   // this step's parts are listed by the page, not under the picture
     snug(i) { if (steps[i]) steps[i].snug = true; },
+    // the labelled parts' kinds at stop i (build_site.py KIND), and a kind to bring forward: its parts stay, the rest
+    // fade (the page's words, hovered, point at the parts they name)
+    kinds(i) { return new Set((steps[i]?.ann || []).map((n) => n.kind).filter(Boolean)); },
+    focus(kind) { if (focusKind === kind) return; focusKind = kind; env?.kick(); },
     // the panel height that step i's picture needs at panel width W (a small circuit, when snug; null for the map's views)
-    fitH(i, W) { const st = steps[i]; if (!st?.snug || !st.toy) return null; const [, , rw, rh] = rectOf(st); return 54 + 14 + keyH(st, W, false) + rh * Math.min((W - 32) / rw, snugK(st)); },
+    fitH(i, W) { const st = steps[i]; if (!st?.snug || !st.toy) return null; const [, , rw, rh] = rectOf(st); return 54 + 14 + keyH(st, W) + rh * Math.min((W - 32) / rw, snugK(st)); },
     activate(on) { if (on && !active) reentry = true; active = on; syncInset(); },
     onStep(i) {
       // the title sits on the map (light) or on the paper above a card (dark)
@@ -353,10 +357,11 @@ export function makeWorld(meta) {
       // the parts: their outlines drop in one after another with numbered tags, then everything outside them
       // washes toward white, so the parts are what is left to look at
       if (st.ann.length && la > 0) {
-        const all = lt == null ? la : 1, wash = (lt == null ? la : ease(clamp01((lt - .5) / .5))) * WASH;
+        const all = lt == null ? la : 1, wash = (lt == null ? la : ease(clamp01((lt - .5) / .5))) * (focusKind && st.ann.some((m) => m.kind === focusKind) ? Math.max(WASH, .62) : WASH);
         if (wash > 0) {
           g.save();
           for (const n of st.ann) {   // clip to the frame minus each part in turn: what remains is outside all of them
+            if (focusKind && n.kind !== focusKind && st.ann.some((m) => m.kind === focusKind)) continue;   // (a kind in focus: the others wash too)
             const [bx, by, bw, bh] = n.box, x0 = X(bx), y0 = Y(by);
             g.beginPath(); g.rect(fx, fy, fw, fh); g.roundRect ? g.roundRect(x0, y0, bw * k, bh * k, 3) : g.rect(x0, y0, bw * k, bh * k); g.clip('evenodd');
           }
@@ -376,9 +381,10 @@ export function makeWorld(meta) {
           placed.push(at);
           if (s <= 0) return;
           // a thin outline in the part's colour, on a white one that lifts it off the entities
-          g.globalAlpha = all * clamp01(s * 1.6);
+          const fo = !focusKind ? 1 : n.kind === focusKind ? 1 : .25, big = focusKind && n.kind === focusKind;
+          g.globalAlpha = all * clamp01(s * 1.6) * fo;
           g.beginPath(); g.roundRect ? g.roundRect(x0, y0 + dy, x1 - x0, y1 - y0, 3) : g.rect(x0, y0 + dy, x1 - x0, y1 - y0);
-          g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = n.col; g.lineWidth = 1.5; g.stroke();
+          g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = big ? 5.5 : 3.5; g.stroke(); g.strokeStyle = n.col; g.lineWidth = big ? 3 : 1.5; g.stroke();
           tag(g, at[0], at[1] + dy, j + 1, n.col);
           g.globalAlpha = 1;
         });
@@ -423,7 +429,7 @@ export function makeWorld(meta) {
         const xs = key.cw.map((w) => { const v = x; x += w + key.gap; return v; });
         g.save(); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
         st.ann.slice(0, 6).forEach((n, j) => {
-          const s = arrive(j, st.ann.length, lt); if (s <= 0) return; g.globalAlpha = all * clamp01(s * 1.6);
+          const s = arrive(j, st.ann.length, lt); if (s <= 0) return; g.globalAlpha = all * clamp01(s * 1.6) * (!focusKind || n.kind === focusKind ? 1 : .3);
           const c = j % key.cols, ix = xs[c], iy = y0 + ((j / key.cols) | 0) * KEY.pitch, tx = ix + KEY.tag + 9, max = Math.max(40, key.cw[c] - KEY.tag - 9);
           tag(g, ix + KEY.tag / 2, iy + KEY.tag / 2, j + 1, n.col, false);
           const fit = (t) => { while (t.length > 4 && g.measureText(t).width > max) t = t.slice(0, -2) + '…'; return t; };
