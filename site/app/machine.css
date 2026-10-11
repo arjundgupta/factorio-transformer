@@ -104,7 +104,7 @@ html.machine-open{overflow:hidden}
 .game.full.closing{opacity:0}
 .machine.on{opacity:1;transition:opacity .5s ease var(--mdelay,.5s)}
 @starting-style{.machine.on{opacity:0}}
-.hfly{position:fixed;z-index:45;border-radius:6px;transform-origin:0 0;pointer-events:none;transition:transform .8s cubic-bezier(.65,0,.35,1),opacity .4s ease .8s,border-radius .8s}
+.hfly{position:fixed;z-index:45;pointer-events:none;transition:opacity .7s ease}   /* the landing picture, dissolving into the live map under it */
 /* the explorer: the cut-out map on white, labels in ink with a white halo */
 .game.explore{background:#fff}
 .game.explore .sl{color:#1a1917;text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff}
@@ -181,3 +181,4 @@ html.machine-open{overflow:hidden}
 .m-tick{color:#a9a294;padding:6px 12px}.m-bar{background:rgba(255,255,255,.14)}.m-bar b{background:rgba(255,255,255,.32)}.m-bar i{background:#f2c94c}
 .m-legend{color:#bdb6a6}.m-legend .m-lnote{color:#8a8478}
 .m-top5{padding:8px 12px}.m-top5 .tk{color:#bdb6a6}.m-top5 .tk i{background:#56a6ff}.m-top5 .tk.win{color:#fff}.m-top5 .tk.win i{background:#78ff96}.m-top5::before{color:#8a8478}
+.game.full:not(.explore) .ann{display:none}   /* (the explorer's labels and their wash belong to Explore, not the live view) */

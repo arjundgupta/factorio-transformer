@@ -1005,21 +1005,23 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
     }
     return [y0, y1];
   };
-  // the opening's screen lifts off the page and lands on the real screen in the live map
+  // the opening's picture opens into the live map: the camera starts exactly where the picture was taken (frame 120 of
+  // the fly-over, harness/flyover.py: centred on x -510.25, y 800, 110 tiles across a 1920 x 1080 frame), lined up with
+  // the picture where it is on the page; the picture then dissolves into the map (the same build, on the same floor)
+  // and the camera pulls back to the whole build
+  const HERO = { cx: -510.25, cy: 800, tiles: 110, w: 1920, h: 1080 };
   const flyInto = (im, r) => {
-    const W = innerWidth, H = innerHeight, [y0, y1] = band(), asp = r.width / r.height;
-    const tw = Math.min(W * .86, (y1 - y0) * .8 * asp), th = tw / asp, tx = (W - tw) / 2, ty = (y0 + y1) / 2 - th / 2;
-    // the camera starts where the picture was filmed (the screen's top row, 18.3 tiles wide from x -890.15, y 1066.85;
-    // harness/record_chat.py), at the picture's own scale
-    const k = tw / 18.3;
-    stage.setView([-890.15 + (W / 2 - tx) / k, 1066.85 + (H / 2 - ty) / k, W / k]);
-    const c = document.createElement('canvas'); c.className = 'hfly';   // the video's current frame
-    c.width = im.videoWidth || 1800; c.height = im.videoHeight || 1061; try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } catch (e) {}
-    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
+    const W = innerWidth, H = innerHeight, s = Math.max(r.width / HERO.w, r.height / HERO.h), k = s * HERO.w / HERO.tiles;   // px per tile on the page
+    stage.setView([HERO.cx + (W / 2 - (r.left + r.width / 2)) / k, HERO.cy + (H / 2 - (r.top + r.height / 2)) / k, W / k]);
+    const c = im.cloneNode(); c.removeAttribute('id'); c.className = 'hfly';
+    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', objectFit: 'cover', margin: 0 });
     document.body.append(c); c.getBoundingClientRect();
-    c.style.transform = `translate(${tx - r.left}px, ${ty - r.top}px) scale(${tw / r.width})`;
-    c.style.opacity = '0';
-    setTimeout(() => c.remove(), 1600);
+    // the live view opens out of the picture's own rectangle to fill the window
+    const g = stage.game, ease = 'cubic-bezier(.65,0,.35,1)';
+    g.style.transition = 'none'; g.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px)`; g.getBoundingClientRect();
+    g.style.transition = `clip-path .9s ${ease} .2s`; g.style.clipPath = 'inset(0px 0px 0px 0px)';
+    setTimeout(() => { c.style.opacity = '0'; }, 150);
+    setTimeout(() => { c.remove(); g.style.transition = ''; g.style.clipPath = ''; }, 1300);
   };
   askIn.addEventListener('input', () => { askIn.value = askIn.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g, ''); });
   let machine = null, mod = null;

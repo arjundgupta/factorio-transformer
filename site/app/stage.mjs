@@ -183,17 +183,41 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  }
  const fading=()=>Object.values(imgs).some(im=>im._at&&performance.now()-im._at<250);
  let overlay=null, paused=false;
+ // the game's floor under the live machine: refined concrete (the game's own texture, 64 px per tile, in 8 x 8-tile
+ // blocks), so the cut-out build sits on the ground it stands on in the game and looks as it does there
+ let ground=false, gimg=null, gpat=null;
+ // and the build itself as the game draws it on that floor (harness/game_map.py: 32 px per tile, v3 only), for the
+ // live machine; the cut-out map stays for exploring
+ let GPYR=null, gload=null; const gtiles=new Map();
+ function gameMap(){ if(!gload) gload=fetch('assets/game_map/meta.json').then(r=>r.ok?r.json():null).then(p=>{ GPYR=p; kick(); }).catch(()=>{}); return GPYR; }
+ function gTile(z,x,y){ const key=z+'/'+x+'_'+y; let t=gtiles.get(key);
+  if(!t){ t=new Image(); t.src=`assets/game_map/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); gtiles.set(key,t); }
+  t._u=++tileUse; return t._ok?t:null; }
+ function drawGame(cx,cy,k){
+  const P=GPYR, T=P.tile, z=Math.max(0,Math.min(P.top,Math.round(P.top-Math.log2(P.pxPerTileTop/(k*dpr))+.35))), o=.6/k;
+  for(let lv=Math.max(0,z-3); lv<=z; lv++){   // coarse levels first, so nothing is ever blank while the fine ones load
+   const g=T/(P.pxPerTileTop/2**(P.top-lv)), i0=Math.max(0,Math.floor((cx-W/2/k-P.x0)/g)), i1=Math.min(Math.ceil(P.w/g)-1,Math.floor((cx+W/2/k-P.x0)/g)),
+    j0=Math.max(0,Math.floor((cy-H/2/k-P.y0)/g)), j1=Math.min(Math.ceil(P.h/g)-1,Math.floor((cy+H/2/k-P.y0)/g));
+   if((i1-i0+1)*(j1-j0+1)>400) continue; const s=g/T;
+   for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const im=gTile(lv,i,j); if(im) ctx.drawImage(im,P.x0+i*g,P.y0+j*g,im.naturalWidth*s+o,im.naturalHeight*s+o); }
+  }
+  if(gtiles.size>900){ [...gtiles.entries()].sort((a,b)=>a[1]._u-b[1]._u).slice(0,gtiles.size-700).forEach(([k2])=>gtiles.delete(k2)); }
+ }
+ function groundPat(){ if(!gimg){ gimg=new Image(); gimg.src='assets/machine/ground.webp'; gimg.decode().then(()=>{ gpat=ctx.createPattern(gimg,'repeat'); gpat.setTransform(new DOMMatrix().scale(1/64)); kick(); }).catch(()=>{}); } return gpat; }
  function draw(){
   if(!W||!view) return; const [cx,cy,vw]=view, k=W/vw;
   // the map is cut out (transparent): white for exploring, dark under the live machine's lights (it fades across)
   const night=overlay?Math.max(0,Math.min(1,overlay.night?overlay.night():1)):0, bgv=Math.round(255+(28-255)*night);
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=ground?'#5f5e5a':`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
+  if(ground&&groundPat()){ ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.fillStyle=gpat; ctx.fillRect(cx-W/2/k-1,cy-H/2/k-1,W/k+2,H/k+2); }
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
   // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
-  if(overlay){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
+  if(ground&&gameMap()) drawGame(cx,cy,k);
+  else if(overlay||ground){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   const vclip=[];
   for(const it of new Set([from,target])){
+   if(ground&&GPYR) break;   // (the game's own render: its wires and close-ups are in it)
    if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?._ok) continue;
    const [x0,y0,rw,rh]=it.meta.rect, native=W/shotView(it)[2];
    hdShot(it.name,im,rw,k*dpr);
@@ -206,21 +230,21 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   // wires, displays and arrows as vectors (app/vecdraw.mjs): over the map's sharpest two levels (no rendered wires there) and the photos in vclip
   { const z=PYR?levelFor(k):0, ppd=k*dpr, onMap=!!PYR?.dewired&&z>=(PYR.dewiredFrom??PYR.top-1)&&!(PYR.vecFrom&&ppd<PYR.vecFrom);
    // (the map's vectors only over the map: the small circuits off it have pictures of their own, reframed)
-   if(onMap||vclip.length) drawVectors(ctx,[cx-W/2/k,cy-H/2/k,cx+W/2/k,cy+H/2/k],ppd,kick,{wires:1,detail:Math.max(0,Math.min(1,(ppd-72)/24)),clip:onMap?[[PYR.x0,PYR.y0,PYR.w,PYR.h]]:vclip}); }
+   if(!(ground&&GPYR)&&(onMap||vclip.length)) drawVectors(ctx,[cx-W/2/k,cy-H/2/k,cx+W/2/k,cy+H/2/k],ppd,kick,{wires:1,detail:Math.max(0,Math.min(1,(ppd-72)/24)),clip:onMap?[[PYR.x0,PYR.y0,PYR.w,PYR.h]]:vclip}); }
   if(overlay){ ctx.save(); overlay(ctx,{cx,cy,k,W,H,dpr,vw}); ctx.restore(); }
   ctx.setTransform(dpr,0,0,dpr,0,0); const X=x=>(x-cx)*k+W/2, Y=y=>(y-cy)*k+H/2;
   ctx.font='400 10.5px "FG Palatino","Palatino","Palatino Linotype","Book Antiqua",Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
   // zoomed right out over the world: name the four builds
   const wOut=Math.max(0,Math.min(1,(vw*H/W/V3[3]-2.6)/.6));
-  const ink=night>.5?'242,236,222':'26,25,23';
+  const dark=night>.5||ground, ink=dark?'242,236,222':'26,25,23';
   if(wOut>0) for(const [n,x,y] of META._builds){ ctx.fillStyle=`rgba(${ink},${.9*wOut})`; ctx.fillText(n.toUpperCase(),X(x),Y(y)); }
   // over v3 (between sections): its regions, layer boundaries, and where we're heading
   const tgt=target&&!target.free?target:null;
   if(tgt){ const [x0,y0,rw,rh]=tgt.meta.rect, native=W/shotView(tgt)[2]; const out=Math.max(0,Math.min(1,(Math.log(native/k)-1.2)/1.2))*(1-wOut);
    if(out>0){
     ctx.strokeStyle=`rgba(${ink},${.18*out})`; ctx.lineWidth=1; for(const b of META._bounds){ ctx.beginPath(); ctx.moveTo(X(b),Y(V3[1])); ctx.lineTo(X(b),Y(V3[1]+V3[3])); ctx.stroke(); }
-    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${night>.5?'242,201,76':'36,86,164'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
-    ctx.strokeStyle=`rgba(${night>.5?'242,201,76':'36,86,164'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
+    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${dark?'242,201,76':'36,86,164'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
+    ctx.strokeStyle=`rgba(${dark?'242,201,76':'36,86,164'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
  }
 
  // ---- free movement: drag to pan, pinch or ctrl/⌘-scroll to zoom (anywhere; the next scroll step flies back)
@@ -407,7 +431,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
  // figures still in the text column (all of them on phones; deep-dive drawings everywhere) load as they come near
  const near=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ reveal(e.target); near.unobserve(e.target); } }),{rootMargin:'800px 0px'});
  document.querySelectorAll('#text figure.vid,#text figure.drawing').forEach(f=>near.observe(f));
- const api={ mobile, game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
+ const api={ mobile, game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, setGround:on=>{ground=!!on; if(on){ groundPat(); gameMap(); } draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
   // (ctx: what the view may pan over, the picture's build or, off the map, the picture itself)
   explore:(st)=>openFull(st.shot?{name:st.shot, src:`assets/white/shots/${st.shot}.avif`, onMap:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[], ctx:st.ctx}}:{name:'rect', src:'', onMap:true, free:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[], ctx:st.ctx}}),
   flyToRect:(R)=>{ from=null; flyTo({name:'rect', src:'', onMap:true, free:true, meta:{place:'v3', rect:R, ann:[]}}, false); },

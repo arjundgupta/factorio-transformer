@@ -6,11 +6,21 @@ const BASE = 'assets/machine';
 const PERIOD = 287, TPS = 60;           // one step = 287 game ticks; the game runs 60 ticks per second
 const FLASH = 14;                       // ticks a combinator glows bright after it settles
 // At night: the build dimmed, each combinator lit as it settles (additive light, brighter for a bigger value).
-const COL = {   // lights at night: warm for a positive value, cool for a negative one; pale gold where attention and the
-  // KV cache work, green for the chosen token
-  pos: [255, 176, 64], neg: [86, 166, 255], attn: [255, 236, 150], mem: [255, 214, 170],
-  exp: [120, 190, 255], win: [120, 255, 150], idle: [235, 228, 210], key: [255, 214, 120],
+// The clock's colour code (app/scroll/scenes/clock.mjs): each combinator lit in the colour of the stage it belongs to,
+// on the tick it settles; stronger for a bigger value. Brighter than the clock's own (on white): these sit on the
+// game's grey floor.
+const STAGE = {   // stage -> colour, legend (build_site.py writes the same key)
+  input: [242, 228, 196], norm: [255, 92, 170], qkv: [255, 82, 82], mem: [255, 204, 40], score: [255, 150, 40],
+  exp: [72, 150, 255], wval: [176, 124, 255], mlp: [40, 214, 204], head: [96, 226, 118], screen: [246, 242, 232],
 };
+const ROLE = {   // the build's roles -> stage (as the clock groups them)
+  keyboard: 'input', controller: 'input', detok: 'input', emb: 'input', embedding: 'input', norm: 'norm', norm1: 'norm', norm2: 'norm', final_norm: 'norm',
+  q: 'qkv', k: 'qkv', v: 'qkv', 'qkv.shift': 'qkv', qkv: 'qkv', kvwrite: 'mem', kcell: 'mem', vcell: 'mem',
+  score: 'score', softmax: 'exp', exp: 'exp', wval: 'wval', wo: 'wval', 'wo.post': 'wval',
+  w1: 'mlp', 'w1.post': 'mlp', w2: 'mlp', 'w2.post': 'mlp', head: 'head', 'head.post': 'head', screen: 'screen', panel: 'screen',
+};
+const stageOf = (r) => STAGE[ROLE[r] || ROLE[r.split('.')[0]] || (/^KEY|^key|^RESET/.test(r) ? 'input' : '')] || null;
+const COL = { pos: STAGE.input, neg: STAGE.input, attn: STAGE.score, mem: STAGE.mem, exp: STAGE.exp, win: STAGE.head, idle: STAGE.screen, key: STAGE.input };
 const SERIF = '"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif';
 const PHASES = {  // what a tick is doing, by the parts that settle on it
   emb: 'embedding', norm: 'RMSNorm', q: 'query, key, value', k: 'query, key, value', v: 'query, key, value',
@@ -87,7 +97,7 @@ function lightStep(s, pos) {
   const norm = (arr) => { let m = 1; for (let i = 0; i < arr.length; i++) { const v = Math.abs(arr[i]); if (v > m) m = v; } return m; };
   const scales = new Map();
   const sc = (key, arr) => { if (!scales.has(key)) scales.set(key, norm(arr)); return scales.get(key); };
-  const set = (i, I, c, hd = 0.6) => { fire[i] = I; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; hold[i] = I * hd; };
+  const set = (i, I, c, hd = 0.6) => { c = stageOf(L.role[L.g[i]]) || c; fire[i] = I; col[i * 3] = c[0]; col[i * 3 + 1] = c[1]; col[i * 3 + 2] = c[2]; hold[i] = I * hd; };
   const val = (i, v, m) => { const I = Math.pow(Math.min(1, Math.abs(v) / m), 0.55); set(i, 0.25 + 0.75 * I, v >= 0 ? COL.pos : COL.neg); };
   let maxLogit = 1; for (const v of tr.logits) if (Math.abs(v) > maxLogit) maxLogit = Math.abs(v);
   for (let i = 0; i < n; i++) {
@@ -139,7 +149,7 @@ export function createMachine(stage, ui) {
     const [x0, y0] = stage.V3, Lr = LAY, I = held[i];
     const px = (Lr.x[i] - Lr.w[i] / 2 - x0) * SPX + 0.5, py = (Lr.y[i] - Lr.h[i] / 2 - y0) * SPX + 0.5, pw = Lr.w[i] * SPX - 1, ph = Lr.h[i] * SPX - 1;
     sctx.clearRect(px, py, pw, ph);
-    sctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${Math.min(1, I).toFixed(3)})`;
+    sctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${I > 0.01 ? Math.min(1, 0.45 + 0.75 * I).toFixed(3) : 0})`;   // (solid enough to read on the game's floor)
     sctx.fillRect(px, py, pw, ph);
   }
 
@@ -159,7 +169,7 @@ export function createMachine(stage, ui) {
     cancelAnimationFrame(raf); returnFocus = document.activeElement;
     prompt = p; ui.root.style.setProperty('--mdelay', o.hold ? `${(o.hold + (follow ? 300 : 1100)) / 1000}s` : '.5s'); ui.root.classList.add('on'); document.documentElement.classList.add('machine-open');
     speed = 1; skipping = false; setPause(true); ui.root.classList.remove('done'); ui.tip.hidden = true; ui.close.focus({ preventScroll: true });
-    stage.pause(true); stage.game.classList.remove('closing'); stage.game.classList.add('full'); ui.status.textContent = 'Loading the machine…';
+    stage.pause(true); stage.game.classList.remove('closing'); stage.game.classList.add('full'); stage.setGround?.(true); ui.status.textContent = 'Loading the machine…';
     const t0 = performance.now() + (o.hold || 0);
     const glide = o.hold && follow;   // phones: from the opening's screen, the camera glides straight to the activity
     if (o.hold) setTimeout(() => { if (!glide) frameV3(); }, o.hold); else frameV3();   // from wherever the page left the camera to the build, framed
@@ -181,7 +191,7 @@ export function createMachine(stage, ui) {
   function close() {   // fades out, then hands the page back
     playing = false; cancelAnimationFrame(raf); ui.root.classList.remove('on'); stage.game.classList.add('closing');
     setTimeout(() => {
-      stage.setOverlay(null); stage.game.classList.remove('full', 'closing');
+      stage.setOverlay(null); stage.setGround?.(false); stage.game.classList.remove('full', 'closing');
       document.documentElement.classList.remove('machine-open'); stage.pause(false);
       ui.tip.hidden = true; returnFocus?.focus?.({ preventScroll: true });
     }, 320);
@@ -212,7 +222,7 @@ export function createMachine(stage, ui) {
   function commit() {    // end of a step: the new token is written to the screen (its panels light up)
     const before = text.length; text = curStep.text.slice(1); updateScreen(); updateDetails();
     for (let j = before; j < text.length && j < LAY.panels.length; j++) {
-      const i = LAY.panels[j]; held[i] = text[j] === ' ' ? 0.15 : 0.8; const c = j <= prompt.length ? COL.idle : [20, 20, 20];
+      const i = LAY.panels[j]; held[i] = text[j] === ' ' ? 0.15 : 0.8; const c = STAGE.screen;
       heldC[i * 3] = c[0]; heldC[i * 3 + 1] = c[1]; heldC[i * 3 + 2] = c[2]; paintHeld(i);
     }
   }
@@ -299,29 +309,28 @@ export function createMachine(stage, ui) {
   }
 
   // drawn by the stage camera after the map: dim the world, then the machine's light
-  drawOverlay.night = () => (held ? Math.min(1, (performance.now() - dimT0) / 600) : 0);   // the stage goes to night as the lights come on
+  drawOverlay.night = () => 0;   // (the stage draws the game's floor: stage.setGround)
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
-    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build darkens gently as the lights come on
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(8,8,10,${(0.58 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build darkens a little as the lights come on, so they read over it
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(14,14,13,${(0.16 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
     const [x0, y0, w, h] = stage.V3, Lr = LAY;
     const vx0 = cx - W / 2 / k, vy0 = cy - H / 2 / k, vx1 = cx + W / 2 / k, vy1 = cy + H / 2 / k;
     const zoomed = k > 5;
-    ctx.globalCompositeOperation = 'lighter';   // lights add up, as light does
     // glow first: the state texture blurred by downsampling, drawn large and soft
     const b1 = bloom1.getContext('2d'), b2 = bloom2.getContext('2d');
     b1.clearRect(0, 0, bloom1.width, bloom1.height); b1.imageSmoothingQuality = 'high'; b1.drawImage(stateCanvas, 0, 0, bloom1.width, bloom1.height);
     b2.clearRect(0, 0, bloom2.width, bloom2.height); b2.imageSmoothingQuality = 'high'; b2.drawImage(bloom1, 0, 0, bloom2.width, bloom2.height);
-    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.9; ctx.drawImage(bloom2, x0 - 4, y0 - 4, w + 8, h + 8);   // a soft glow around busy parts
-    ctx.globalAlpha = 0.7; ctx.drawImage(bloom1, x0 - 1, y0 - 1, w + 2, h + 2); ctx.globalAlpha = 1;
-    if (!zoomed) { ctx.drawImage(stateCanvas, x0, y0, w, h); ctx.drawImage(stateCanvas, x0, y0, w, h); }
+    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.35; ctx.drawImage(bloom2, x0 - 4, y0 - 4, w + 8, h + 8);   // a soft glow around busy parts
+    ctx.globalAlpha = 0.3; ctx.drawImage(bloom1, x0 - 1, y0 - 1, w + 2, h + 2); ctx.globalAlpha = 1;
+    if (!zoomed) ctx.drawImage(stateCanvas, x0, y0, w, h);
     else {     // crisp: draw the visible entities themselves
       const B = 16;
       for (let bx = Math.floor(vx0 / B); bx <= Math.floor(vx1 / B); bx++) for (let by = Math.floor(vy0 / B); by <= Math.floor(vy1 / B); by++) {
         const arr = Lr.bucket.get(bx + ',' + by); if (!arr) continue;
         for (const i of arr) { const I = held[i]; if (I <= 0.01) continue;
-          ctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${Math.min(0.92, I * 1.1)})`;
+          ctx.fillStyle = `rgba(${heldC[i * 3]},${heldC[i * 3 + 1]},${heldC[i * 3 + 2]},${Math.min(0.62, 0.28 + 0.5 * I)})`;   // (close up: a tint, the combinator showing through)
           const ex = Lr.x[i] - Lr.w[i] / 2 + 0.08, ey = Lr.y[i] - Lr.h[i] / 2 + 0.08, ew = Lr.w[i] - 0.16, eh = Lr.h[i] - 0.16;
           if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(ex, ey, ew, eh, 2 / k); ctx.fill(); } else ctx.fillRect(ex, ey, ew, eh); }
       }
@@ -337,7 +346,6 @@ export function createMachine(stage, ui) {
           ctx.fillRect(x - Lr.w[i] / 2 - pad, y - Lr.h[i] / 2 - pad, Lr.w[i] + 2 * pad, Lr.h[i] + 2 * pad); }
       }
     }
-    ctx.globalCompositeOperation = 'source-over';
     // the screen: every written letter on its own display panel, as in the game (once the panels are big enough to read)
     if (text && k * Lr.w[Lr.panels[0]] > 9) {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
