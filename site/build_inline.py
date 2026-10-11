@@ -552,7 +552,7 @@ page = f"""<!doctype html>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<div id="hscreen"><video poster="assets/video/hero_fly.jpg" autoplay muted loop playsinline aria-label="A flight over the build: from the keyboard, across all 8 layers to the output head"><source src="assets/video/hero_fly.sm.mp4" media="(max-width: 899px)"><source src="assets/video/hero_fly.mp4"></video></div>
+<div id="hscreen"><img src="assets/video/hero_still.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="The GPT's layers from above in the game: rows of combinators on their red and green wires"></div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>

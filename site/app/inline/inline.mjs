@@ -1036,7 +1036,7 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
           pauseBtn: $('m-pause'), legend: $('m-legend'), speedBtns: [...document.querySelectorAll('#machine [data-s]')],
         });
       }
-      const im = document.querySelector('#hscreen video'), r = im?.getBoundingClientRect();
+      const im = document.querySelector('#hscreen img, #hscreen video'), r = im?.getBoundingClientRect();
       const fly = !!(r && r.bottom > 0 && r.top < innerHeight) && !document.documentElement.classList.contains('machine-open');
       ['--ft', '--fr', '--fb', '--fl'].forEach((k) => $('game').style.setProperty(k, '0px'));
       const opened = machine.open(v, { hold: fly ? 1150 : 0 });
