@@ -5,12 +5,11 @@ import { makeModel, run } from './engine.mjs';
 const BASE = 'assets/machine';
 const PERIOD = 287, TPS = 60;           // one step = 287 game ticks; the game runs 60 ticks per second
 const FLASH = 14;                       // ticks a combinator glows bright after it settles
-// On white, in the page's two colours: blue for a positive value (and an attention weight, which is one), ember for a
-// negative one (and the softmax staircase), ink for what gets written (a KV-cache cell, the chosen token), grey for
-// the rest. A square's strength is its opacity.
-const COL = {
-  pos: [36, 86, 164], neg: [194, 80, 29], attn: [36, 86, 164], mem: [20, 20, 20],
-  exp: [194, 80, 29], win: [20, 20, 20], idle: [150, 150, 150], key: [36, 86, 164],
+// At night: the build dimmed, each combinator lit as it settles (additive light, brighter for a bigger value).
+const COL = {   // lights at night: warm for a positive value, cool for a negative one; pale gold where attention and the
+  // KV cache work, green for the chosen token
+  pos: [255, 176, 64], neg: [86, 166, 255], attn: [255, 236, 150], mem: [255, 214, 170],
+  exp: [120, 190, 255], win: [120, 255, 150], idle: [235, 228, 210], key: [255, 214, 120],
 };
 const SERIF = '"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif';
 const PHASES = {  // what a tick is doing, by the parts that settle on it
@@ -300,22 +299,23 @@ export function createMachine(stage, ui) {
   }
 
   // drawn by the stage camera after the map: dim the world, then the machine's light
-  drawOverlay.night = () => 0;   // (the stage draws the game's ground under the photograph)
+  drawOverlay.night = () => (held ? Math.min(1, (performance.now() - dimT0) / 600) : 0);   // the stage goes to night as the lights come on
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
-    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build darkens a little as the squares come on, so they read over it
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(22,21,19,${(0.28 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build darkens gently as the lights come on
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(8,8,10,${(0.58 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
     const [x0, y0, w, h] = stage.V3, Lr = LAY;
     const vx0 = cx - W / 2 / k, vy0 = cy - H / 2 / k, vx1 = cx + W / 2 / k, vy1 = cy + H / 2 / k;
     const zoomed = k > 5;
+    ctx.globalCompositeOperation = 'lighter';   // lights add up, as light does
     // glow first: the state texture blurred by downsampling, drawn large and soft
     const b1 = bloom1.getContext('2d'), b2 = bloom2.getContext('2d');
     b1.clearRect(0, 0, bloom1.width, bloom1.height); b1.imageSmoothingQuality = 'high'; b1.drawImage(stateCanvas, 0, 0, bloom1.width, bloom1.height);
     b2.clearRect(0, 0, bloom2.width, bloom2.height); b2.imageSmoothingQuality = 'high'; b2.drawImage(bloom1, 0, 0, bloom2.width, bloom2.height);
-    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.45; ctx.drawImage(bloom2, x0 - 4, y0 - 4, w + 8, h + 8);   // a soft tint around busy parts
-    ctx.globalAlpha = 0.35; ctx.drawImage(bloom1, x0 - 1, y0 - 1, w + 2, h + 2); ctx.globalAlpha = 1;
-    if (!zoomed) ctx.drawImage(stateCanvas, x0, y0, w, h);
+    ctx.imageSmoothingEnabled = true; ctx.globalAlpha = 0.9; ctx.drawImage(bloom2, x0 - 4, y0 - 4, w + 8, h + 8);   // a soft glow around busy parts
+    ctx.globalAlpha = 0.7; ctx.drawImage(bloom1, x0 - 1, y0 - 1, w + 2, h + 2); ctx.globalAlpha = 1;
+    if (!zoomed) { ctx.drawImage(stateCanvas, x0, y0, w, h); ctx.drawImage(stateCanvas, x0, y0, w, h); }
     else {     // crisp: draw the visible entities themselves
       const B = 16;
       for (let bx = Math.floor(vx0 / B); bx <= Math.floor(vx1 / B); bx++) for (let by = Math.floor(vy0 / B); by <= Math.floor(vy1 / B); by++) {
@@ -337,6 +337,7 @@ export function createMachine(stage, ui) {
           ctx.fillRect(x - Lr.w[i] / 2 - pad, y - Lr.h[i] / 2 - pad, Lr.w[i] + 2 * pad, Lr.h[i] + 2 * pad); }
       }
     }
+    ctx.globalCompositeOperation = 'source-over';
     // the screen: every written letter on its own display panel, as in the game (once the panels are big enough to read)
     if (text && k * Lr.w[Lr.panels[0]] > 9) {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -360,7 +361,7 @@ export function createMachine(stage, ui) {
       ctx.font = `400 10.5px ${SERIF}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.08em'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [name, x] of stage.regions) {
         const on = (name === 'Embed' && emb) || (name === 'Head' && head) || name === `L${act + 1}`;
-        ctx.fillStyle = on ? '#f2c94c' : 'rgba(236,231,218,.78)'; ctx.fillText(name.toUpperCase(), X(x), Yt);   // (light, over the game's ground)
+        ctx.fillStyle = on ? '#f2c94c' : 'rgba(236,231,218,.62)'; ctx.fillText(name.toUpperCase(), X(x), Yt);
       }
       ctx.restore();
     }
@@ -368,9 +369,9 @@ export function createMachine(stage, ui) {
     if (k > 7) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 0.8px ${SERIF}`;
       const draw = (i, ch, c) => { const x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1 || ch === ' ') return;
-        ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9); ctx.fillStyle = c; ctx.fillText(ch, x, y + 0.05); };
-      Lr.keys.forEach((i, j) => { if (j < prompt.length) draw(i, prompt[j], '#2456a4'); });
-      Lr.panels.forEach((i, j) => { if (j < text.length) draw(i, text[j], j < prompt.length + 2 ? '#8a8a8a' : '#141414'); });
+        ctx.fillStyle = 'rgba(10,10,10,0.85)'; ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9); ctx.fillStyle = c; ctx.fillText(ch, x, y + 0.05); };
+      Lr.keys.forEach((i, j) => { if (j < prompt.length) draw(i, prompt[j], '#ffd678'); });
+      Lr.panels.forEach((i, j) => { if (j < text.length) draw(i, text[j], j < prompt.length + 2 ? '#9d968a' : '#f6f1e6'); });
     }
   }
 
