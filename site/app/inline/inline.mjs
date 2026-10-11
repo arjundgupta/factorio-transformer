@@ -119,6 +119,14 @@ const drawMod = (g, m, c, now, W, H, dpr) => {   // one module on one canvas: it
 const zoomDpr = (W, H) => Math.max(1, Math.min((devicePixelRatio || 1) * (visualViewport?.scale || 1), 6, Math.sqrt(32e6 / Math.max(1, W * H))));
 const MINPX = () => (wideWin.matches ? 10 : 11);   // the smallest a drawing's label renders, in CSS px (kit.mjs: K.min)
 const mk = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+const clamp01 = (v) => Math.max(0, Math.min(1, v)), lerp = (a, b, t) => a + (b - a) * t;
+// ---- beats (the rhythm of nathanyan.ca/pi0.7): a passage of a run, or a stop in the game, sits in a box taller than
+// its words, and its words hold still at a line (CSS: position sticky) while the scroll goes through the box. How far
+// the scroll has gone through it is the passage's progress, 0 to 1, and that alone sets the picture: nothing plays on
+// a timer, nothing snaps, scrolling back undoes it. The picture beside the words (above them, on a phone) holds still
+// as well. The box's extra height: a passage gets room for each of its steps; a stop, for the camera's move and a rest
+const RUN_LEN = (n) => 120 + 190 * n, STOP_LEN = () => Math.round(Math.max(380, svh() * .62));
+const beatOf = (el) => { const b = mk('div', 'beat'); el.before(b); b.append(el); return b; };
 const span = (x) => { const o = []; for (let i = x.from; i <= x.to; i++) o.push(i); return o; };
 function stateOf(el, m) {   // a passage's (or a figure's) steps, crop and timing, from its attributes
   const d = el.dataset, from = +d.from || 0;
@@ -181,7 +189,7 @@ function frameOf(q, el, host, box, states) {
   const bar = mk('div', 'fbar'), cap = mk('div', 'fcap');
   s.fill = mk('i'); s.n = mk('span', 'fcap-n'); s.t = mk('span', 'fcap-t'); s.re = mk('button', 'fcap-re'); s.say = mk('p', 'sr-only');
   s.re.type = 'button'; s.re.innerHTML = '<span aria-hidden="true">↻</span> Replay'; s.re.setAttribute('aria-label', 'Replay this passage’s steps');
-  s.re.hidden = reduced; s.re.addEventListener('click', () => replay(q));
+  s.re.hidden = true;   // (scrolling back is the replay)
   s.say.setAttribute('aria-live', 'polite');
   bar.append(s.fill); cap.append(s.n, s.t, s.re); host.append(bar, cap, s.say);
   if (CTX[q.vis]) {   // the strip over a run about one part of the build
@@ -199,6 +207,7 @@ for (const el of document.querySelectorAll('.seq')) {
   if (!q) runIx.set(id, q = { run: true, m, vis: el.dataset.vis, segs: [], states: [], owner: [], a: new Float32Array(m.steps.length), tgt: new Float32Array(m.steps.length),
     J: -1, Jl: -2, Jon: -2, k: -1, c: 0, ct: 0, wait: 0, gv: 0, dirty: true, near: false, held: -1, force: -1 });
   const states = [...el.querySelectorAll('.seq-step')].map((st) => stateOf(st, m)), s = frameOf(q, el, el.querySelector('.seq-vis'), el.querySelector('.seqfig'), states);
+  for (const x of states) x.beat = beatOf(x.el);
   s.txt = el.querySelector('.seq-txt');
   for (const x of states) { x.seg = s; q.states.push(x); }
   q.segs.push(s);
@@ -213,12 +222,16 @@ for (const q of runIx.values()) {
     const prev = S[j - 1], keep = x.on || (prev && x.from === prev.to + 1 ? prev.set : new Set());
     x.own = span(x); x.set = new Set([...keep, ...x.own]);
     for (const i of x.own) q.owner[i] = x;
-    // where each of its steps starts, as a share of the passage's way up past the reading line (by their durations)
-    const d = x.own.map((i, n) => durOf(q, x, i) + (n === 0 && x.start ? .3 : 0)), tot = d.reduce((u, v) => u + v, 0); let c = 0;
-    x.th = d.map((v) => { const t = .6 * c / tot; c += v; return t; });
+    // the share of the passage's progress each of its steps takes (by their durations): built between 6% and 80%,
+    // so the passage stands complete for its last fifth
+    x.b = shares(q, x);
   });
   q.c = q.ct = (S[0].box[0] + S[0].box[1]) / 2;
   seqs.push(q);
+}
+function shares(q, x) {
+  const d = x.own.map((i, n) => durOf(q, x, i) + (n === 0 && x.start ? .3 : 0)), tot = d.reduce((u, v) => u + v, 0) || 1; let c = 0;
+  return d.map((v) => { const b0 = .06 + .74 * c / tot; c += v; return [b0, .06 + .74 * c / tot]; });
 }
 // figures: one drawing each, in a box of its crop's shape
 for (const el of document.querySelectorAll('figure.fig')) {
@@ -227,62 +240,49 @@ for (const el of document.querySelectorAll('figure.fig')) {
   box.style.setProperty('--ar', `${VW} / ${x.box[1] - x.box[0]}`); el.prepend(box);
   const f = { run: false, m, vis: el.dataset.vis, states: [x], owner: [], a: new Float32Array(n), tgt: new Float32Array(n), lo: x.from, hi: x.to, tall: x.box[1] - x.box[0],
     J: 0, k: -1, c: (x.box[0] + x.box[1]) / 2, wait: 0, gv: 0, dirty: true, near: false, started: false };
-  f.ct = f.c; f.cov = x.own = span(x); x.set = new Set([...(x.on || []), ...x.own]);
+  f.ct = f.c; f.cov = x.own = span(x); x.set = new Set([...(x.on || []), ...x.own]); x.b = shares(f, x);
   for (const i of x.own) f.owner[i] = x;
   for (const i of x.on || []) f.a[i] = f.tgt[i] = 1;      // the earlier steps it starts from
   f.a[x.from] = f.tgt[x.from] = x.start;                  // (it skips the clearing its first step opens with: there is nothing before it)
   f.segs = [frameOf(f, el, el, box, [x])];
   figs.push(f);
 }
-function replay(q) {   // the passage being read plays again, from the state before it
-  if (!q.run) { const x = q.states[0]; for (const i of x.own) { q.a[i] = 0; q.tgt[i] = 1; } q.a[x.from] = x.start; q.started = true; q.wait = .1; q.dirty = true; kick(); return; }
-  let J = q.J; if (J < 0) { q.force = J = 0; }
-  const x = q.states[J], prev = q.states[J - 1];
-  for (let i = q.lo; i <= q.hi; i++) if (!x.own.includes(i)) q.a[i] = prev?.set.has(i) ? 1 : 0;
-  for (const i of x.own) q.a[i] = 0;
-  q.held = J; q.wait = .1; aimRun(q); kick();
-}
-// where a figure is: it starts once most of it is in view (or once it has been scrolled past: it is then simply done)
+// a figure on its own builds as it comes up into view, and is complete once most of it is (scrolling back undoes it)
 function aimFig(f) {
-  const H = innerHeight, s = f.segs[0], r = s.box.getBoundingClientRect();
-  reach(s, r);
-  f.near = s.near;
-  if (!f.started && (r.bottom < 0 || reduced || Math.min(r.bottom, H) - Math.max(r.top, 0) >= Math.min(r.height * .7, H * .6))) {
-    f.started = true; for (const i of f.states[0].own) f.tgt[i] = 1; f.wait = .05; f.dirty = true;
-  }
-  if ((!f.near || reduced || r.bottom < 0) && f.a.some((v, i) => v !== f.tgt[i])) { f.a.set(f.tgt); f.dirty = true; }
+  const H = innerHeight, s = f.segs[0], r = s.box.getBoundingClientRect(), x = f.states[0];
+  reach(s, r); f.near = s.near;
+  const p = reduced ? 1 : clamp01((H * .92 - r.top) / Math.max(1, Math.min(H * .5, r.height + H * .12)));
+  const a = new Float32Array(f.a.length);
+  for (const i of x.on || []) a[i] = 1;
+  x.own.forEach((i, n) => { const [b0, b1] = x.b[n]; a[i] = clamp01((p - b0) / (b1 - b0)); });
+  if (x.start) a[x.from] = Math.max(a[x.from], x.start);   // (it skips the clearing its first step opens with: there is nothing before it)
+  set(f, a); f.J = 0;
 }
-// where a run is: which passage is past the reading line and how far, and from that the target of every step. A
-// passage's steps start at their share (x.th) of its way from the line to the next passage's arrival there (the
-// last one in a segment: its own height and a bit). The line is a third of the way down what the pinned frame leaves
-// of the window (beside the frame, on the side-by-side page: just below the window's middle)
+// a run: the passage being read is the last whose box has come up to its line (the first of a segment starts as its
+// drawing comes into view), and its progress sets every step: what it keeps of the passage before stays, what it does
+// not keep goes as it starts, and its own steps build one after another
 function aimRun(q) {
   const H = innerHeight, S = q.states; let nearAny = false;
   for (const s of q.segs) { s.r = s.el.getBoundingClientRect(); reach(s, s.r); nearAny = nearAny || s.near; }
   q.near = nearAny;
-  let J = -1, p = 0;
+  let J = 0, p = 0;
   S.forEach((x, j) => {
-    const s = x.seg, line = s.side ? H * .56 : s.vh + (H - s.vh) * .3, r = x.el.getBoundingClientRect(), nx = S[j + 1];
-    const end = nx && nx.seg === s ? nx.el.getBoundingClientRect().top : r.bottom + H * .15, v = (line - r.top) / Math.max(40, end - r.top);
-    if (v > 0) { J = j; p = Math.min(1, v); }
+    const T = x.T || 0, r = x.beat.getBoundingClientRect(), len = Math.max(1, r.height - x.el.offsetHeight), lead = !j || S[j - 1].seg !== x.seg ? H * .3 : 0;
+    if (r.top <= T + lead) { J = j; p = clamp01((T + lead - r.top) / (len + lead)); }
   });
-  if (J >= 0) q.force = -1; else if (q.force >= 0) { J = q.force; p = 1; }   // (replayed before the reader got to it)
-  if (q.held !== J) q.held = -1;
-  const was = q.tgt.slice(), wasC = q.ct; q.tgt.fill(0);
-  if (J >= 0) { const x = S[J]; for (const i of x.set) q.tgt[i] = 1; x.own.forEach((i, n) => { q.tgt[i] = q.held === J || p >= x.th[n] ? 1 : 0; }); }
-  if (!q.near || reduced) q.a.set(q.tgt);
-  else if (J !== q.Jl) {
-    const own = J >= 0 ? S[J].own : [];
-    // a jump (the contents, a fast scroll): straight to the state the passage starts from, skipping what it clears
-    if (Math.abs(J - q.Jl) > 1) { for (let i = q.lo; i <= q.hi; i++) if (!own.includes(i)) q.a[i] = q.tgt[i]; }
-    // on to the next passage: the one before it ends where it was going
-    else if (J > q.Jl && J >= 0) { for (let i = q.lo; i < S[J].from; i++) if (q.tgt[i] === 1) q.a[i] = 1; }
-  }
+  if (reduced) p = 1;
+  const x = S[J], prev = S[J - 1], a = new Float32Array(q.a.length);
+  for (const i of x.set) a[i] = 1;
+  x.own.forEach((i, n) => { const [b0, b1] = x.b[n]; a[i] = clamp01((p - b0) / (b1 - b0)); });
+  if (prev && p < .06) for (const i of prev.set) if (!x.set.has(i)) a[i] = 1 - p / .06;
+  set(q, a);
+  // the crop eases from the passage before's to this one's as it starts
+  const mid = (y) => (y.box[0] + y.box[1]) / 2, c = prev ? lerp(mid(prev), mid(x), ease(clamp01(p / .12))) : mid(x);
+  if (Math.abs(c - q.c) > .01) { q.c = q.ct = c; q.dirty = true; }
   q.J = q.Jl = J;
-  const on = Math.max(0, J); if (on !== q.Jon) { S.forEach((x, j) => x.el.classList.toggle('on', j === on)); q.Jon = on; }
-  const bx = S[on].box; q.ct = (bx[0] + bx[1]) / 2; if (!q.near || reduced) q.c = q.ct;
-  if (q.ct !== wasC || q.tgt.some((v, i) => v !== was[i])) q.dirty = true;   // (redrawn only when something changed)
+  if (J !== q.Jon) { S.forEach((y, j) => y.el.classList.toggle('on', j === J)); q.Jon = J; }
 }
+function set(q, a) { for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - q.a[i]) > 1e-4) { q.a.set(a); q.tgt.set(a); q.dirty = true; return; } }
 // a frame near the window has its canvases; one more than two windows away lets them go (their memory back)
 function reach(s, r) {
   const H = innerHeight, was = s.near; s.near = r.bottom > -H * .3 && r.top < H * 1.3;
@@ -306,8 +306,17 @@ function place1(s) {
   s.el.style.setProperty('--vish', s.vh + 'px');
   const H = innerHeight, top = Math.max(8, (H - s.vh) / 2);
   s.host.style.top = s.side ? top + 'px' : '';
-  s.txt.style.paddingTop = s.side ? Math.max(0, H * .56 - top - 16) + 'px' : '';
-  s.txt.style.paddingBottom = s.side ? Math.max(0, top + s.vh - H * .56 + H * .14) + 'px' : '';
+  // the line its passages hold still at: level with the frame's top beside them, or just under the frame pinned above
+  const mine = s.q.states.filter((x) => x.seg === s), last = mine[mine.length - 1];
+  for (const x of mine) {
+    const th = x.el.offsetHeight;
+    x.T = Math.round(s.side ? Math.max(72, Math.min(top + (s.vh - th) / 2, H * .42)) : s.vh + 14);
+    x.el.style.top = x.T + 'px';
+    x.beat.style.height = th + (reduced ? 0 : RUN_LEN(x.own.length)) + 'px';
+  }
+  s.T = last ? last.T : 0;
+  // (beside: the frame lets go as the last passage does)
+  s.txt.style.paddingBottom = s.side && last ? Math.max(0, top + s.vh - last.T - last.el.offsetHeight) + 'px' : '';
 }
 function size(f) { for (const s of f.segs) { place1(s); if (s.w) alloc(s); } }
 const seqSize = size;
@@ -393,10 +402,8 @@ function strip(s, k) {
 function drawing(q, dt, now) {   // one frame of a drawing: its steps, its crop, then its canvases; true while it moves
   if (!q.near) return false;
   let busy = false;
-  if (!reduced && play(q, dt)) busy = q.dirty = true;
-  if (q.c !== q.ct) { q.c = Math.abs(q.ct - q.c) < .3 ? q.ct : q.c + (q.ct - q.c) * Math.min(1, dt * 6); busy = q.dirty = true; }
   if (q.m.live && !reduced) busy = q.dirty = true;
-  if (q.dirty) { furniture(q); for (const s of q.segs) if (s.near && s.w) { ghost(s, now); paint(s, s.g, q.a, Math.max(q.k, q.lo), now); } q.dirty = false; }
+  if (q.dirty) { furniture(q); for (const s of q.segs) if (s.near && s.w) paint(s, s.g, q.a, Math.max(q.k, q.lo), now); q.dirty = false; }
   return busy;
 }
 // on every scroll: where each run is (and, on a phone, whether one is pinned over the top of the window)
@@ -474,6 +481,8 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
   // past freely instead of pinning it. One recording at its own shape, or, on the side-by-side page, any stage with a
   // single stop)
   const short = el.classList.contains('short') || el.classList.contains('solo');
+  const beats = !short && steps.length > 0;
+  if (beats) { el.classList.add('beats'); for (const s of steps) s.beat = beatOf(s.el); }
   const dots = document.createElement('nav'); dots.className = 'walk-dots'; dots.setAttribute('aria-label', 'Stops');
   if (steps.length > 1 && !short) steps.forEach((s, i) => {
     const b = document.createElement('button'); b.type = 'button'; s.dot = b;
@@ -494,7 +503,7 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
   const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'wexplore'; xb.textContent = 'Explore ⤢';
   xb.title = 'Open this picture full screen: drag to move, scroll or pinch to zoom';
   stage.append(xb);
-  const w = { el, stage, layers, steps, dots, xb, pin: el.querySelector('.walk-pin'), off: 0, on: -1, seen: false, short, world: steps.some((x) => x.kind === 'world'), near: false };
+  const w = { el, stage, layers, steps, dots, xb, pin: el.querySelector('.walk-pin'), off: 0, on: -1, seen: false, short, beats, u: 1, h: 0, T: 0, world: steps.some((x) => x.kind === 'world'), near: false };
   if (SIDE && el.classList.contains('solo') && steps[0]?.kind === 'world') cam.snug(steps[0].world);   // (a small circuit with a row to itself is framed on its parts and kept compact)
   const go = () => {
     const s = w.steps[w.on]; if (!s) return;
@@ -591,15 +600,20 @@ function photoLayer(name, sd, d) {
 // sets data-cap, in px per game tile). A stop about one part moves in on it: the picture, the outlines and each part's
 // clear copy all take the same move, so they stay locked together. The wash is one even sheet over the whole picture;
 // the part being talked about shows through it as its clear copy, which fades in where the part is (nothing travels).
-function pose(L, s, instant) {
+function pose(L, s, instant, from = null, u = 1) {
   const W = L.view.clientWidth, H = L.view.clientHeight; if (!W || !H) return;
   const [rx, ry, rw, rh] = L.sd.rect, [fx, fy, fw, fh] = L.frame || L.sd.rect;   // (what is fitted into the view: the whole picture, or its frame)
   const k0 = Math.min(W / fw, H / fh, L.cap || 1e9, L.ppt || 1e9), w0 = rw * k0, h0 = rh * k0;
-  const m = s && s.mark >= 0 ? L.marks[s.mark] : null;
-  const z = reduced || !m ? 1 : Math.max(1, Math.min(s.zoom || 1.5, L.cap ? L.cap * 1.5 / k0 : 9, L.ppt ? L.ppt * 1.15 / k0 : 9)), k = k0 * z;   // (never far past its own pixels)
   // centred if it fits; otherwise the part goes to the middle, as far as the picture's edges allow
   const at = (c, size, room) => (size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, room / 2 - c)));
-  const tx = at((m ? m.n.box[0] + m.n.box[2] / 2 - rx : fx + fw / 2 - rx) * k, w0 * z, W), ty = at((m ? m.n.box[1] + m.n.box[3] / 2 - ry : fy + fh / 2 - ry) * k, h0 * z, H);
+  const geo = (st) => {
+    const m = st && st.mark >= 0 ? L.marks[st.mark] : null;
+    const z = reduced || !m ? 1 : Math.max(1, Math.min(st.zoom || 1.5, L.cap ? L.cap * 1.5 / k0 : 9, L.ppt ? L.ppt * 1.15 / k0 : 9)), k = k0 * z;   // (never far past its own pixels)
+    return [at((m ? m.n.box[0] + m.n.box[2] / 2 - rx : fx + fw / 2 - rx) * k, w0 * z, W), at((m ? m.n.box[1] + m.n.box[3] / 2 - ry : fy + fh / 2 - ry) * k, h0 * z, H), z];
+  };
+  // (on its way from another stop of the same picture: the move follows the scroll)
+  const g1 = geo(s), g0 = from && u < 1 ? geo(from) : g1, t = ease(u), [tx, ty] = [lerp(g0[0], g1[0], t), lerp(g0[1], g1[1], t)];
+  const z = Math.exp(lerp(Math.log(g0[2]), Math.log(g1[2]), t)), k = k0 * z;
   if (instant) L.el.classList.add('still');
   for (const inner of L.inners) Object.assign(inner.style, { width: w0 + 'px', height: h0 + 'px', transform: `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${z.toFixed(4)})` });
   const edge = (q) => { const [bx, by, bw, bh] = q.n.box; return [tx + (bx - rx) * k, ty + (by - ry) * k, bw * k, bh * k]; };
@@ -644,10 +658,29 @@ function fit(w) {
   }
   w.off = Math.max(0, Math.round((innerHeight - w.pin.offsetHeight) / 2));
 }
+// a stage in boxes: the picture holds still (CSS sticky at --stage-top, --stage-h tall) and each stop's words hold at
+// the line T while the scroll goes through its box
+function beatFit(w) {
+  if (!w.beats) return;
+  const H = innerHeight, SV = svh(); let sh, st, T;
+  if (!wideWin.matches) { sh = parseFloat(w.pin.style.getPropertyValue('--picrow')) || SV * .5; st = 0; T = sh + 12; }
+  else if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = (ph || SV) - 48; st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
+  else { sh = SV - 48; st = 24; T = Math.round(H * .3); }
+  for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
+  for (const s of w.steps) {
+    const th = s.el.offsetHeight;
+    s.T = Math.round(wideWin.matches ? Math.max(72, Math.min(st + (sh - th) / 2, H * .42)) : T);
+    s.el.style.top = s.T + 'px';
+    s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
+  }
+  const lastS = w.steps[w.steps.length - 1]; w.T = lastS.T;
+  // (the picture lets go as the last stop's words do, not before them)
+  w.pin.style.paddingBottom = Math.round(Math.max(24, st + sh - lastS.T - lastS.el.offsetHeight)) + 'px';
+}
 function place() {
   SVH = 0;
   for (const w of walks) {
-    fit(w);
+    fit(w); beatFit(w);
     for (const L of Object.values(w.layers)) if (L.marks) pose(L, null, true);
     w.on = -1;
   }
@@ -664,6 +697,7 @@ function show(w) {
   else { w.stage.removeAttribute('tabindex'); w.stage.removeAttribute('role'); w.stage.removeAttribute('aria-label'); }
   for (const L of Object.values(w.layers)) L.el.classList.toggle('on', L.el === up);
   if (camWalk === w) camPanel.classList.toggle('on', s.kind === 'world');
+  if (w.beats) scrubStage(w);
   for (const L of Object.values(w.layers)) {
     if (L.video) {
       const play = w.seen && L.el === up, v = L.video;
@@ -689,9 +723,32 @@ function show(w) {
       m.d.classList.toggle('on', on); m.item.classList.toggle('on', on); m.d.classList.toggle('dim', dim); m.item.classList.toggle('dim', dim); m.lit.classList.toggle('on', on); if (on) m.lab.textContent = s.label;
     });
     s.L.wash.classList.toggle('on', s.mark >= 0);
-    pose(s.L, s, false);
+    if (!w.beats) pose(s.L, s, false);
     const [r, t] = s.L.corner || [0, 0]; w.xb.style.right = r + 10 + 'px'; w.xb.style.top = t + 10 + 'px';
   }
+}
+// a stage in boxes, between two stops: the picture coming in fades up over the first half of the move while the one it
+// replaces fades out; a photograph moves from the last stop's framing to this one's; a module's view builds its step;
+// the camera flies (drawCam hands it w.u). All of it from the scroll position, none of it on a timer
+function scrubStage(w) {
+  const s = w.steps[w.on]; if (!s) return;
+  const prev = w.steps[w.on - 1], u = w.u, elOf = (x) => (x.kind === 'world' ? camPanel : x.L.el), up = elOf(s), down = prev ? elOf(prev) : null;
+  const f = down && down !== up ? ease(clamp01(u / .5)) : 1;
+  const els = [...new Set([...Object.values(w.layers).map((L) => L.el), ...(camWalk === w ? [camPanel] : [])])];
+  for (const e of els) e.style.opacity = e === up ? f : e === down ? 1 - f : 0;
+  if (s.kind === 'photo') {
+    const from = prev && prev.kind === 'photo' && prev.L === s.L ? prev : null;
+    pose(s.L, s, true, from, from ? u : 1);
+    const [r, t] = s.L.corner || [0, 0]; w.xb.style.right = r + 10 + 'px'; w.xb.style.top = t + 10 + 'px';
+  }
+  if (prev?.kind === 'photo' && prev.L !== s.L) pose(prev.L, prev, true);
+  if (s.kind === 'canvas') {
+    const c = s.L, same = prev?.kind === 'canvas' && prev.L === c; c.manual = true;
+    for (let i = c.lo; i <= c.hi; i++) c.a[i] = i < s.step ? 1 : i === s.step ? (same ? u : 1) : 0;
+    c.p = w.h; c.dirty = true;
+  }
+  if (s.kind === 'world' || prev?.kind === 'world') camDirty = true;
+  kick();
 }
 // where each stage is on the page: the scroll positions of its first and last stops, and the distance between stops
 // (0.7 of the small viewport height: the stage's CSS height is in svh too)
@@ -701,9 +758,8 @@ function zones() {
   // (a short stage is not pinned: the page scrolls past it freely)
   return walks.filter((w) => w.steps.length && !w.short).map((w) => { const top = Math.round(w.el.getBoundingClientRect().top + scrollY) - w.off; return { w, start: top, end: top + Math.round((w.steps.length - 1) * STEP()), n: w.steps.length }; });
 }
-let atStop = null;   // the pinned stage and its stop, as of the last scroll (a resize puts the page back on it)
 function layout() {
-  let active = null, most = 0, pinned = false; atStop = null;
+  let active = null, most = 0, pinned = false;
   for (const w of walks) {
     if (!w.steps.length) continue;
     const r = w.el.getBoundingClientRect(), vis = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0), seen = vis > 0;
@@ -713,10 +769,15 @@ function layout() {
       if (f > .02 && r.top < H * .8) pinned = true;   // (the contents come back only once the stage has gone)
     }
     if (w.world && vis > most) { most = vis; active = w; }
-    const best = Math.max(0, Math.min(w.steps.length - 1, Math.round((w.off - r.top) / STEP())));   // the stop the scroll position is on
+    let best = 0, u = 1, h = 0;   // the stop the scroll position is on, how far the move to it has come, how far through it the reader is
+    if (w.beats) w.steps.forEach((s, j) => {
+      const b = s.beat.getBoundingClientRect(); if (b.top > s.T + 1) return;
+      best = j; h = clamp01((s.T - b.top) / Math.max(1, b.height - s.el.offsetHeight)); u = j ? clamp01(h / .45) : 1;
+    });
+    if (reduced) u = 1;
+    if (w.beats && (u !== w.u || h !== w.h)) { w.u = u; w.h = h; w.scrub = true; }
     const full = vis >= Math.min(innerHeight * .6, r.height * .8);   // most of the window is the stage (or most of a small stage is in view): what drops in on arrival can start
     if (best !== w.on || seen !== w.seen || full !== w.full) { w.on = best; w.seen = seen; w.full = full; w.pending = true; }
-    if (!w.short && r.top <= w.off + 2 && r.bottom >= innerHeight - 2) atStop = { w, i: best };
   }
   document.body.classList.toggle('instage', pinned);
   // the one camera lives in whichever of its stages is on screen
@@ -731,84 +792,16 @@ function layout() {
     if (active) { active.ghost?.classList.remove('on'); active.stage.append(camPanel); cam.activate(true); active.pending = true; }
     camDirty = true;
   }
-  for (const w of walks) if (w.pending) { w.pending = false; show(w); }
+  for (const w of walks) { if (w.pending) { w.pending = false; w.scrub = false; show(w); } else if (w.scrub) { w.scrub = false; scrubStage(w); } }
   kick();
 }
-// a change of the window's size keeps the stop that was up: the page is put back on it before anything is laid out
-addEventListener('resize', () => {
-  const k = atStop; SVH = 0; if (!k) return;
-  fit(k.w); const z = zones().find((q) => q.w === k.w);
-  if (z) scrollTo({ top: z.start + Math.round(k.i * STEP()), behavior: 'instant' });
-});
-
-// ---- stepping through a stage. Inside one, a mouse wheel's notch and the keys (↓ ↑, Page Down and Up, space) move a
-// stop at a time. Everything else scrolls as it always does: a trackpad, a finger, the scrollbar. When it comes to
-// rest inside a stage, a gentle glide lands it on the nearest stop (never while a finger is still on the screen).
-// Coming up to a stage nothing pulls the page in: a step key that would jump past the stage's first stop lands on it.
-// Under reduced motion none of this: the page scrolls as it is told, and the stops follow the scroll position.
-// (A notch: a wheel event in lines, or one of 50 px or more that comes on its own, at least 30 ms after the one before:
-// a trackpad sends a stream of small ones, a few ms apart.)
-const settle = (t) => 1 - Math.pow(1 - t, 3);
-let gliding = null, idle = 0, lastWheel = 0, lastStep = 0, finger = 0;
-function glide(to, ms) {
-  const from = scrollY, dist = to - from; if (Math.abs(dist) < 1) return;
-  if (reduced) { scrollTo({ top: to, behavior: 'instant' }); return; }
-  const t0 = performance.now(), me = gliding = {};
-  const tick = (now) => {
-    if (gliding !== me) return;
-    const t = Math.min(1, (now - t0) / ms);
-    scrollTo({ top: from + dist * settle(t), behavior: 'instant' });
-    if (t < 1) requestAnimationFrame(tick); else gliding = null;
-  };
-  requestAnimationFrame(tick);
+// a stop's dot, or a link to a stop's words: the page scrolls to where that stop has arrived and rests
+function stopAt(w, i) {
+  const s = w.steps[Math.max(0, i)]; if (!s?.beat) return null;
+  const b = s.beat.getBoundingClientRect();
+  return Math.round(scrollY + b.top - s.T + (b.height - s.el.offsetHeight) * (i > 0 ? .55 : 0));
 }
-function stepIn(z, d) {   // one stop on in direction d, if there is one
-  const i = Math.round((scrollY - z.start) / STEP()), j = i + d;
-  if (j < 0 || j > z.n - 1) return false;
-  lastStep = performance.now(); glide(z.start + Math.round(j * STEP()), 300); return true;
-}
-function toStop(w, i) { const z = zones().find((q) => q.w === w); if (z) { lastStep = performance.now(); glide(z.start + Math.round(i * STEP()), 420); } }
-const busyPage = () => document.documentElement.classList.contains('machine-open') || document.body.classList.contains('tocopen');
-addEventListener('wheel', (e) => {
-  const now = performance.now(), gap = now - lastWheel; lastWheel = now;
-  if (reduced || e.ctrlKey || e.metaKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || busyPage() || e.target.closest?.('.widget,#game')) return;
-  const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * innerHeight : e.deltaY, d = Math.sign(dy); if (!d) return;
-  const notch = e.deltaMode !== 0 || (Math.abs(dy) >= 50 && gap > 30);
-  const y = scrollY, z = zones().find((q) => y >= q.start - 2 && y <= q.end + 2);
-  if (!z) return;
-  const i = Math.round((y - z.start) / STEP());
-  if (i + d < 0 || i + d > z.n - 1) return;   // past the first or last stop: the page scrolls on
-  if (!notch) return;                        // a trackpad: native scrolling, landed by the idle glide
-  e.preventDefault();
-  if (!gliding || now - lastStep > 220) stepIn(z, d);
-}, { passive: false });
-addEventListener('keydown', (e) => {
-  if (reduced || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName || '') || e.target.isContentEditable || busyPage()) return;
-  const big = e.key === 'PageDown' || e.key === 'PageUp' || e.key === ' ';
-  const d = e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' || (e.key === ' ' && e.shiftKey) ? -1 : 0;
-  if (!d) return;
-  const y = scrollY, Z = zones(), z = Z.find((q) => y >= q.start - 2 && y <= q.end + 2);
-  if (z) { if (stepIn(z, d)) e.preventDefault(); return; }
-  // outside a stage: a key whose jump would pass a stage's first (or, going up, last) stop lands on it instead, so no
-  // key ever moves the page more than a window
-  const jump = big ? innerHeight * .875 : 40, to = y + d * jump;
-  const hit = d > 0 ? Z.find((q) => q.start > y && q.start <= to) : [...Z].reverse().find((q) => q.end < y && q.end >= to);
-  if (hit) { e.preventDefault(); lastStep = performance.now(); glide(d > 0 ? hit.start : hit.end, 300); }
-});
-addEventListener('touchstart', (e) => { finger = e.touches.length; clearTimeout(idle); }, { passive: true });
-addEventListener('touchend', (e) => { finger = e.touches.length; }, { passive: true });
-addEventListener('touchcancel', () => { finger = 0; }, { passive: true });
-// the soft landing: once the page has been still for a moment inside a stage, it glides to the nearest stop
-addEventListener('scroll', () => {
-  clearTimeout(idle); if (gliding || reduced) return;
-  idle = setTimeout(function land() {
-    if (gliding) return;
-    if (finger) { idle = setTimeout(land, 200); return; }
-    const y = scrollY, z = zones().find((q) => y > q.start - innerHeight * .15 && y < q.end + innerHeight * .15); if (!z) return;
-    const to = z.start + Math.round(Math.max(0, Math.min(z.n - 1, Math.round((y - z.start) / STEP()))) * STEP());
-    if (Math.abs(to - y) > 2) glide(to, 340);
-  }, 240);
-}, { passive: true });
+function toStop(w, i) { const y = stopAt(w, i); if (y != null) scrollTo({ top: y, behavior: reduced ? 'instant' : 'smooth' }); }
 
 function drawCam(now) {   // true while the camera is still moving
   const s = camWalk?.steps[camWalk.on]; if (!s || s.kind !== 'world') return false;
@@ -818,7 +811,8 @@ function drawCam(now) {   // true while the camera is still moving
   if (s.world !== camStep) { camStep = s.world; cam.onStep?.(s.world); camDirty = true; }
   if (!camDirty && !cam.live) return false;
   // (no clearing first: the camera paints the whole canvas, and the picture it is leaving is still there to crossfade from)
-  try { cam.draw(camG, { step: s.world, a: () => 1, e: () => 1, p: 0, t: now / 1000, W, H, dpr, data, img, kick: () => { camDirty = true; kick(); }, vk: 1, mobile: W < 600 }); } catch (err) { fail(err); }
+  const pv = camWalk.steps[camWalk.on - 1], by = camWalk.beats ? { u: camWalk.u, prev: pv?.kind === 'world' ? pv.world : -1, h: camWalk.h } : {};
+  try { cam.draw(camG, { step: s.world, a: () => 1, e: () => 1, p: 0, t: now / 1000, W, H, dpr, data, img, kick: () => { camDirty = true; kick(); }, vk: 1, mobile: W < 600, ...by }); } catch (err) { fail(err); }
   camDirty = false;
   return cam.live;
 }
@@ -832,12 +826,12 @@ function frame(now) {
     if (!c.active) continue;
     const W = c.el.clientWidth, H = c.el.clientHeight, dpr = zoomDpr(W, H); if (!W || !H) continue;
     if (c.size !== W + 'x' + H + '@' + dpr) { c.size = W + 'x' + H + '@' + dpr; c.cv.width = Math.round(W * dpr); c.cv.height = Math.round(H * dpr); c.dirty = true; }
-    for (let s = c.lo; s <= c.hi; s++) {
+    for (let s = c.lo; s <= c.hi && !c.manual; s++) {
       const tgt = s <= c.k ? 1 : 0; if (c.a[s] === tgt) continue;
       const d = (c.m.steps[s]?.dur || .7) / PACE;
       c.a[s] = reduced ? tgt : tgt > c.a[s] ? Math.min(1, c.a[s] + dt / d) : Math.max(0, c.a[s] - dt / (d * .55)); c.dirty = true; busy = true;
     }
-    if (c.scrub && c.p < 1) { c.p = reduced ? 1 : Math.min(1, c.p + dt / c.scrub); c.dirty = true; busy = true; }
+    if (c.scrub && c.p < 1 && !c.manual) { c.p = reduced ? 1 : Math.min(1, c.p + dt / c.scrub); c.dirty = true; busy = true; }
     if (c.m.live) { c.dirty = true; busy = true; }
     if (c.dirty) { drawMod(c.g, c.m, c, now, W, H, dpr); c.dirty = false; }
   }
@@ -868,11 +862,9 @@ const tocLinks = [...tocEl.querySelectorAll('a[href^="#"]')], heads = tocLinks.m
 // zones()). An address opened fresh lands the same way once the page is laid out.
 function placeOf(el) {
   const { w, i } = stopOf(el);
-  if (w) {
-    const z = zones().find((q) => q.w === w);
-    if (z) return z.n > 1 ? z.start + Math.round(Math.max(0, i) * (z.end - z.start) / (z.n - 1)) : z.start;
-    return Math.round(w.el.getBoundingClientRect().top + scrollY);
-  }
+  if (w) { const y = w.beats ? stopAt(w, i) : null; return y ?? Math.round(w.el.getBoundingClientRect().top + scrollY); }
+  const beat = el.closest('.seq .beat'), seg = beat && seqs.flatMap((q) => q.segs).find((x) => x.el.contains(beat));
+  if (seg) { const b = beat.getBoundingClientRect(), x = seg.q.states.find((y) => y.beat === beat); return Math.round(scrollY + b.top - (x?.T || 0) + (b.height - beat.firstElementChild.offsetHeight) * .85); }
   return Math.max(0, Math.round(el.getBoundingClientRect().top + scrollY - Math.min(80, innerHeight * .1) - pinnedOver(el)));   // (pinnedOver: below a run's pinned drawing)
 }
 function go(hash, focus) {
@@ -948,11 +940,7 @@ function passed() {   // (the drawings see to this themselves: aimFig, aimRun)
   for (const c of charts) if (!c.classList.contains('in') && c.getBoundingClientRect().bottom < 0) c.classList.add('in', 'still');
 }
 addEventListener('scroll', () => { layout(); contents(); passed(); starts(); seqAim(); }, { passive: true });
-// ---- charts draw themselves once, when most of one is on screen
-if (!reduced) {
-  const seen = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }, { threshold: .2, rootMargin: '0px 0px -10% 0px' });
-  for (const f of document.querySelectorAll('figure.chart')) { f.classList.add('anim'); seen.observe(f); }
-}
+// ---- charts are simply there (nothing on the page plays on its own as it comes into view)
 // ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
 // prompt; the attention figures then show the reader's prompt instead of "TELL ME A JOKE" (the same bit-exact numbers,

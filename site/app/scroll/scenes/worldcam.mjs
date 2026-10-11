@@ -67,6 +67,7 @@ export function makeWorld(meta) {
   const REG = new Set(['v3', 'v3path']);   // the views of the whole build: its regions are named over it
   let world = null, env = null, inset = null, active = false, cur = -1, fl = null, cam = null, frame = null, labelT = 0, lastS = null, reentry = true, outLab = null, lastNow = 0;
   let lastWH = null, snap = null, xpos = '', t0path = 0, landAt = null, groundIm = null, groundT = 0;
+  let smode = false, scut = false, sfade = false, sfrom = null;   // (scroll-driven: the page sets where the camera is, S.u)
   // a view the camera reads along once it has landed (meta.viewPan: tiles to the right): it holds, then glides at
   // 8 tiles a second (under reduced motion it rests a third of the way along, where the answer starts)
   const PAN_HOLD = 1.2, PAN_RATE = 8;
@@ -158,7 +159,7 @@ export function makeWorld(meta) {
   const mod = {
     world: true,
     steps: steps.map((s) => ({ t: s.title, c: 'muted', dur: .9 })),
-    get live() { const st = steps[cur]; return !!fl || labelT < 1 || !!outLab || !!world?.busy() || (active && st?.name === 'v3path' && !reducedQ.matches) || (active && !!meta.viewPan?.[st?.name] && landAt != null && lastNow - landAt < PAN_HOLD + meta.viewPan[st.name] / PAN_RATE + .1); },
+    get live() { const st = steps[cur]; if (smode) return !!world?.busy() || (active && st?.name === 'v3path' && !reducedQ.matches); return !!fl || labelT < 1 || !!outLab || !!world?.busy() || (active && st?.name === 'v3path' && !reducedQ.matches) || (active && !!meta.viewPan?.[st?.name] && landAt != null && lastNow - landAt < PAN_HOLD + meta.viewPan[st.name] / PAN_RATE + .1); },
     init(e) {
       env = e;
       // (if the map can't be reached, the two pictures of the whole world stand in for it)
@@ -199,6 +200,33 @@ export function makeWorld(meta) {
       // Moving to another step starts at once: the camera flies while what was written over the step being left fades
       // in its first quarter second, and the new step's labels arrive once it has landed
       const i = Math.max(0, S.step), [L, rest] = restOf(i, W, H, mobile);
+      let fade = 0;
+      smode = S.u != null;
+      if (smode) {
+        // Scroll-driven (the front page): S.u is how far the camera has come from step S.prev to this one (0..1), S.h how
+        // far the reader is through this stop. Nothing moves on its own: the flight, the labels leaving and arriving,
+        // a crossfade to or from a small circuit, and a reading pan all follow the scroll, forwards or back
+        const prev = S.prev ?? -1, moving = prev >= 0 && prev !== i, u = reduced || !moving ? 1 : clamp01(S.u);
+        if (i !== cur || !cam) {
+          cur = i; syncInset(); prefetch(i); if (steps[i].name === 'v3path') t0path = now;
+          scut = moving && (steps[prev].toy || steps[i].toy);
+          sfade = scut && !!cam && !reentry;
+          if (sfade) { snap ??= document.createElement('canvas'); snap.width = g.canvas.width; snap.height = g.canvas.height; snap.getContext('2d').drawImage(g.canvas, 0, 0); }
+        }
+        fl = null; landAt = 0;
+        if (moving && !scut && u < 1) {
+          const [Lp, rp] = restOf(prev, W, H, mobile), t = ease(u), v = zoomPath([rp[0], rp[1], W / rp[2]], [rest[0], rest[1], W / rest[2]])(t);
+          cam = [v[0], v[1], W / v[2]]; frame = Lp.frame.map((x, j) => lerp(x, L.frame[j], t)); sfrom = steps[prev];
+        } else { cam = rest.slice(); frame = L.frame.slice(); sfrom = null; }
+        const dx = steps[i].kind === 'view' && meta.viewPan?.[steps[i].name];
+        if (dx) cam[0] += dx * (reduced ? .4 : ease(clamp01(((S.h ?? 1) - .45) / .5)));
+        fade = sfade && moving ? 1 - ease(clamp01(u / .6)) : 0;
+        labelT = moving ? clamp01((u - .55) / .45) : 1;
+        outLab = moving && !scut && u < .3 ? { i: prev, a: 1 - u / .3 } : null;
+        reentry = false;
+      } else {
+      // Moving to another step starts at once: the camera flies while what was written over the step being left fades
+      // in its first quarter second, and the new step's labels arrive once it has landed
       if (i !== cur || !cam) {
         const prev = cur; cur = i; syncInset();
         if (prev >= 0 && cam && labelT > 0 && !reentry) outLab = { i: prev, a: Math.min(1, labelT) };
@@ -216,7 +244,6 @@ export function makeWorld(meta) {
         }
       }
       // advance the flight
-      let fade = 0;
       if (fl) {
         if (fl.fade && fl.t0 == null) { const st = steps[i]; if (!st.shot || S.img(st.shot) || now - fl.wait > .5) fl.t0 = now; }
         const t = fl.t0 == null ? 0 : clamp01((now - fl.t0) * 1000 / fl.ms);
@@ -225,10 +252,11 @@ export function makeWorld(meta) {
         if (t >= 1) { fl = null; cam = rest.slice(); frame = L.frame.slice(); }
       } else { if (landAt == null) landAt = now; cam = rest.slice(); cam[0] += panOf(steps[i], now); frame = L.frame.slice(); }
       reentry = false;
-      // (a flight follows its path untouched: the map is on white, so passing over its edge shows nothing odd)
       // once the camera has landed, what is written on the picture arrives: names quickly, parts one after another
       if (!fl) labelT = Math.min(1, labelT + dtn / (steps[i].ann.length ? ARRIVE : .3));
       if (outLab) { outLab.a -= dtn / LEAVE; if (outLab.a <= 0) outLab = null; }
+      }
+      // (a flight follows its path untouched: the map is on white, so passing over its edge shows nothing odd)
       // (a picture that runs past the frame is cut cleanly at its edges: a fade there left entities half washed out)
       // paper, then the frame with the map in it
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = C.card; g.fillRect(0, 0, W, H);
@@ -238,7 +266,8 @@ export function makeWorld(meta) {
       world.draw(g, cx, cy, k, W, H, dpr);
       // screenshots of this step (and the one we come from, during a flight), sharp at their place
       const vclip = [];   // the photos drawn without their rendered wires: the vectors draw them
-      for (const st of fl?.from && fl.from !== steps[i] ? [fl.from, steps[i]] : [steps[i]]) {
+      const from = smode ? sfrom : fl?.from;
+      for (const st of from && from !== steps[i] ? [from, steps[i]] : [steps[i]]) {
         if (!st.shot) continue;
         // (the copy without rendered wires once vectors are drawn: past the render's own sharpness, or wherever its
         // power cables are to be dimmed)
@@ -356,7 +385,7 @@ export function makeWorld(meta) {
       if (going) onMap(...going);
       onMap(...here);
       // zoomed far out on the way somewhere, the build's regions are named, so the flight keeps its bearings
-      const V3 = meta.V3, far = clamp01((W / k - 260) / 220) * (fl && !fl.fade ? 1 : 0) * (1 - (REG.has(steps[i].kind === 'view' && steps[i].name) ? ease(labelT) : 0));
+      const V3 = meta.V3, far = clamp01((W / k - 260) / 220) * ((smode ? !!sfrom : fl && !fl.fade) ? 1 : 0) * (1 - (REG.has(steps[i].kind === 'view' && steps[i].name) ? ease(labelT) : 0));
       if (far > 0 && X(V3[0] + V3[2]) > fx && X(V3[0]) < fx + fw && Y(V3[1]) < fy + fh && Y(V3[1] + V3[3]) > fy) { labelSet(); regions(far, null); g.shadowBlur = 0; track(g, false); }
       g.restore();
       // a scale bar on the views of a whole build: so many tiles, at this zoom (under a card, or in the frame's corner)

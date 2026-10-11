@@ -328,3 +328,30 @@ html:not(.js) .walk .walk-step h3{margin-top:2em}
 html:not(.js) .walk-stage,html:not(.js) .walk-count,html:not(.js) figure.fig,html:not(.js) .widget,html:not(.js) .ask,html:not(.js) .tablebtn,
 html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #tocpill,html:not(.js) #totop,html:not(.js) #readbar,html:not(.js) .end-links .js-only{display:none!important}
 .nojs-note{max-width:620px;margin:16px auto 0;font:14px/1.5 var(--serif);color:var(--muted)}
+
+/* ==== beats (app/inline/inline.mjs, as nathanyan.ca/pi0.7 reads): a passage of a run, or the words for a stop in the
+   game, hold still at a line (--beat-top) while the scroll goes through their box; the picture holds still beside them
+   (above them on a phone), and the scroll position alone sets it. Nothing is dimmed, nothing fades on a timer */
+.beat{position:relative}
+.seq-txt .beat>.seq-step{position:sticky;top:var(--beat-top,30vh)}
+.seq-txt{row-gap:6vh}
+.seq-step,.seq-step.on{min-height:0;opacity:1;transition:none}
+.walk.beats{height:auto!important}
+.walk.beats .walk-pin{position:relative;top:auto!important;height:auto!important;opacity:1!important;align-items:start}
+.walk.beats .walk-cap{position:static}
+.walk.beats .walk-step{position:sticky;top:var(--beat-top,30vh);left:auto;right:auto;bottom:auto;display:block;opacity:1;pointer-events:auto;transform:none;transition:none}
+.walk.beats .walk-step::before{display:none}
+.walk.beats .walk-stage{position:sticky;top:var(--stage-top,24px);height:var(--stage-h,calc(100vh - 48px));align-self:start}
+.walk.beats .walk-dots{display:none}
+.walk.beats .layer{transition:none}
+.walk.beats .shot{--mv:0s}
+@media (max-width:899px){
+  .walk.beats .walk-pin{display:flex;flex-direction:column;padding:0 16px}
+  .walk.beats .walk-stage{order:-1;flex:none;width:auto;align-self:stretch}
+  .walk.beats .walk-stage{top:0;margin:0 -16px;padding:0 16px;box-sizing:border-box;background:#fff;z-index:2}
+  .walk.beats .walk-step{overflow:visible}
+}
+/* (in a stage in boxes, a photograph's parts, its wash and its highlighted part come with the picture: no timed drop-in;
+   a run's progress line is the scroll position, so it does not ease after it) */
+.walk.beats .mark,.walk.beats .mark.in,.walk.beats .key-item,.walk.beats .shot-lit,.walk.beats .shot-wash,.walk.beats .mark span{transition:none!important;translate:0 0}
+.fbar i{transition:none}

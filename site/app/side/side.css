@@ -12,7 +12,7 @@
 body.side{--serif:Palatino,"FG Palatino","Palatino Linotype","Book Antiqua",P052,Georgia,serif;--ink:#2c2724;--link:#656565;
   font:17px/1.6 var(--serif);color:var(--ink);
   --lane:0px;--p:clamp(20px,2.6vw,40px);--padl:calc(var(--lane) + var(--p));--padr:32px;--gap:clamp(36px,4vw,64px);
-  --tw:clamp(360px,30vw,520px);--rg:56px}
+  --tw:clamp(360px,30vw,520px);--rg:64px}
 @media (min-width:1200px){body.side{--lane:224px}}
 body.side a{color:var(--link);text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px}
 body.side a:hover{color:var(--ink)}
@@ -56,19 +56,20 @@ body.side .seq{margin:var(--rg) 0}
 
 @media (min-width:900px){
   .row,.sec-head,.wide{box-sizing:border-box;padding:0 var(--padr) 0 var(--padl)}
-  .row{display:grid;grid-template-columns:var(--tw) minmax(0,1fr);column-gap:var(--gap);align-items:center;margin:var(--rg) 0}
+  .row{display:grid;grid-template-columns:var(--tw) minmax(0,1fr);column-gap:var(--gap);align-items:start;margin:var(--rg) 0}
   .row .txt{min-width:0}
   /* (the picture holds still in the middle of the window while its texts go by) */
   /* (the frame holds still in the middle of the window, beside the passages: the page code sets its top and pads the
      passages so the first reaches the reading line as it locks and the last has played before it lets go) */
   body.side .seq{box-sizing:border-box;display:grid;grid-template-columns:var(--tw) minmax(0,1fr);column-gap:var(--gap);align-items:start;padding:0 var(--padr) 0 var(--padl);--fmax:88vh}
-  body.side .seq-txt{grid-column:1;grid-row:1;min-width:0;display:grid;align-content:start;row-gap:clamp(110px,22vh,230px);padding:0}
+  body.side .seq-txt{grid-column:1;grid-row:1;min-width:0;display:grid;align-content:start;row-gap:6vh;padding:0}
   body.side .seq-vis{grid-column:2;grid-row:1;min-width:0;padding:0;z-index:auto;background:none}
   body.side .seq-vis::after{display:none}
   body.side .seq-vis>*{max-width:min(860px,calc((var(--fmax) - var(--furn)) * 600 / var(--bh)))}
   body.side .seq-vis>.sr-only{max-width:1px}
   /* a section opens: its title, then its first row with the words starting right under the title */
-  .sec-head{margin:96px 0 calc(var(--rg) * -.45)}
+  .sec-head{margin:112px 0 28px}
+  .sec-head+*{margin-top:0!important}
   .sec-head+.row{align-items:start}
   /* several pictures under one text: the words stay beside them while they pass */
   .row.multi{align-items:start}
