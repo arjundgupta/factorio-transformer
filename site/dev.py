@@ -4,7 +4,7 @@
 
 Watches the sources. CSS changes swap in place (no reload). Page code (.mjs) reloads at the same scene.
 The article, build scripts and data rebuild the pages (build_site.py: the data and scroll.html; build_inline.py:
-index.html; build_side.py: side.html), then reload at the same scene.
+single.html; build_side.py: index.html), then reload at the same scene.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 PY = sys.executable
 PORT = int(os.environ.get("PORT", "8765"))
-OUTPUTS = {ROOT / "index.html", ROOT / "scroll.html", ROOT / "side.html"}
+OUTPUTS = {ROOT / "index.html", ROOT / "scroll.html", ROOT / "single.html"}
 WATCH_EXT = {".md", ".py", ".mjs", ".css", ".json"}
 SKIP_DIRS = {"assets", "node_modules", "drawings", "raw", "frames", "__pycache__"}
 
@@ -63,7 +63,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/__dev/events":
             return self.events()
-        if path in ("/", "/index.html", "/test.html", "/scroll.html", "/side.html"):
+        if path in ("/", "/index.html", "/test.html", "/scroll.html", "/single.html"):
             f = ROOT / ("index.html" if path == "/" else path[1:])
             body = f.read_bytes().replace(b"</body>", CLIENT + b"</body>", 1)
             self.send_response(200)

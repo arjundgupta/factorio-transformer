@@ -58,7 +58,7 @@ body.reading #toc{opacity:1;visibility:visible;pointer-events:auto;transition:op
 /* the place: a small blue dot beside the link being read */
 .toc-dot{position:absolute;left:2px;top:0;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#2456a4;opacity:0;transition:top .34s cubic-bezier(.3,1.55,.5,1),opacity .25s}
 #toc.has-dot .toc-dot{opacity:1}
-@media (max-width:1400px){#toc{display:none}}
+@media (max-width:1199px){#toc{display:none}}
 /* (the contents stay beside the stages too: a stage keeps clear of them with the lane rule after the stage rules,
    at the end of this file) */
 /* the column */
@@ -290,7 +290,7 @@ figure.chart .cn{display:none}
 
 /* ==== design, navigation and access (kept at the end: the lane rule must come after the stage rules it adjusts) ==== */
 /* where the contents are showing (1401 px and wider) the stages keep clear of them, so the contents stay in view */
-@media (min-width:1401px){.walk-pin{padding-left:236px}.walk.short .walk-pin{padding-left:236px}}
+@media (min-width:1200px){.walk-pin{padding-left:236px}.walk.short .walk-pin{padding-left:236px}}
 /* phones: a shorter line and a little less leading; the 400-wide drawing of each chart instead of the shrunk wide one */
 @media (max-width:600px){
   body{font-size:18px}
@@ -306,7 +306,7 @@ main:focus{outline:none}
 /* narrower windows, where the contents have no room of their own: a pill naming the section opens them, and a way
    back to the top */
 #tocpill,#totop{display:none}
-@media (max-width:1400px){
+@media (max-width:1199px){
   #tocpill,#totop{display:block;position:fixed;z-index:31;min-width:44px;min-height:44px;padding:5px;border:0;background:none;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
   body.reading #tocpill,body.reading #totop,body.tocopen #tocpill{opacity:1;visibility:visible;transition:opacity .3s}
   #tocpill{left:8px;top:8px;max-width:calc(100vw - 80px)}

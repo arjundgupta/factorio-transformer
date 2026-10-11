@@ -552,8 +552,9 @@ if EDIT:   # the opening and the footer, which are written into the page above
     page = re.sub(r'<div class="hstats">.*?</div></div>', lambda h: re.sub(r'<b>([^<]*)</b>|<span>([^<]*)</span>', stat, h.group(0)), page, count=1)
     page = re.sub(r'(?<=<footer class="end">\n)<p>(.*?)</p>', one, page, count=1)
     page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
-OUT = "edit.html" if EDIT else "index.html"
+OUT = None if EDIT else "single.html"
 
-if __name__ == "__main__":
-    (ROOT / OUT).write_text(page)
+if __name__ == "__main__" and OUT:
+    # (the article's closing line names the other edition: here that is the side-by-side front page)
+    (ROOT / OUT).write_text(page.replace('href="single.html">single-column edition', 'href="index.html">side-by-side edition'))
     print(f"wrote {ROOT / OUT} ({len(page) / 1e3:.0f} kB) · {n_fig} figures in {n_run} runs · {n_walk} stops in the game · world steps {world_i}")

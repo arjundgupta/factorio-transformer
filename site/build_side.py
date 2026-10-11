@@ -1,5 +1,6 @@
-"""The side-by-side edition: the whole article with the words on the left and what they describe on the right,
-site/side.html.
+"""The front page, side by side: the whole article with the words on the left and what they describe on the right,
+site/index.html (with FG_EDIT=1, the edit page site/edit.html). The single-column edition, build_inline.py, is
+site/single.html.
 
   .venv/bin/python site/build_side.py      (after build_site.py, which writes the data this page reads)
 
@@ -26,7 +27,7 @@ from pathlib import Path
 import build_inline as I
 
 ROOT = Path(__file__).resolve().parent
-H2 = re.compile(r'\s*(<h2 id="[^"]+">.*?</h2>)(.*)', re.S)
+H2 = re.compile(r'\s*(<h2 id="[^"]+"[^>]*>.*?</h2>)(.*)', re.S)
 
 
 def kind(b):
@@ -110,7 +111,7 @@ n_solo = sum('class="walk solo"' in o for o in out)
 
 # the opening, the closing note and the live view are the front page's own
 part = lambda pat: re.search(pat, I.page, flags=re.S).group(0)
-hero = "".join(part(p) for p in (r"<h1>.*?</h1>", r'<p class="dek">.*?</p>', r'<div class="byline">.*?</div>', r'<form class="ask".*?</form>',
+hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<p class="dek"[^>]*>.*?</p>', r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>',
                                  r'<div class="hstats">.*?</div></div>'))
 page = f"""<!doctype html>
 <html lang="en">
@@ -145,7 +146,11 @@ page = f"""<!doctype html>
 </body>
 </html>
 """
+if I.EDIT:   # the edit page: the front page with its text editable (edit_server.py, app/edit.mjs)
+    page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
+OUT = "edit.html" if I.EDIT else "index.html"
+
 if __name__ == "__main__":
-    (ROOT / "side.html").write_text(page)
+    (ROOT / OUT).write_text(page)
     n_stage = sum(1 for o in out if o.startswith("<section class=\"walk"))
-    print(f"wrote {ROOT / 'side.html'} ({len(page) / 1e3:.0f} kB) · {n_rows} rows · {n_seq} drawings with {n_states} states between them · {n_stage - n_solo} stages · {n_solo} single views as rows")
+    print(f"wrote {ROOT / OUT} ({len(page) / 1e3:.0f} kB) · {n_rows} rows · {n_seq} drawings with {n_states} states between them · {n_stage - n_solo} stages · {n_solo} single views as rows")

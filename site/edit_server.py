@@ -5,7 +5,7 @@
 edit.html is the front page built with FG_EDIT=1 (build_inline.py): every piece of text carries the file it comes
 from and its exact source, and there is no motion. Each edit is one replacement in one of the files below (the old text
 must be found exactly once; in a .py file, inside exactly one string literal), or one field of data/annotations.json.
-After each save every page is rebuilt: scroll.html, index.html, side.html and edit.html.
+After each save every page is rebuilt: edit.html, scroll.html, single.html and index.html (the front page, build_side.py).
 """
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ def rebuild():
     which build_site.py writes."""
     with BUILD:
         changed = set(CHANGED); CHANGED.clear()
-        steps = [("build_inline.py", True), ("build_site.py", False), ("build_inline.py", False), ("build_side.py", False)]
+        steps = [("build_side.py", True), ("build_site.py", False), ("build_inline.py", False), ("build_side.py", False)]
         if changed & {"build_site.py", "data/annotations.json", "charts.py"}:
             steps = steps[1:] + steps[:1]
         if "charts.py" in changed:

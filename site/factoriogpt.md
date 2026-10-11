@@ -534,7 +534,7 @@ It is small: an alphabet of 40 characters, questions of up to 31, a memory of 25
 
 Two things are left: follow-up questions, which more than half the training dialogues include, though the circuit stops after one reply; and a trainer that doesn't blow up.
 
-The code is at [github.com/arjundgupta/factoriogpt](https://github.com/arjundgupta/factoriogpt), and the 85 MB blueprint and the save are in its [latest release](https://github.com/arjundgupta/factoriogpt/releases/latest). This post is also a [plain Markdown edition](factoriogpt.md) and a [side-by-side edition](side.html).
+The code is at [github.com/arjundgupta/factoriogpt](https://github.com/arjundgupta/factoriogpt), and the 85 MB blueprint and the save are in its [latest release](https://github.com/arjundgupta/factoriogpt/releases/latest). This post is also a [plain Markdown edition](factoriogpt.md) and a [single-column edition](single.html).
 
 ---
 

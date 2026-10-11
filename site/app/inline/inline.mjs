@@ -6,7 +6,7 @@
 //     Past the last stop the page scrolls on.
 // Drawings are the scroll scenes' own modules (app/scroll/scenes), each passage showing a stretch of their steps
 // (data-from, data-to), keeping the earlier steps named in data-on.
-// The side-by-side edition (side.html, built by build_side.py, laid out by app/side/side.css) runs on this same code:
+// The side-by-side front page (index.html, built by build_side.py, laid out by app/side/side.css) runs on this same code:
 // SIDE marks what it does differently (one push is one stop, stages only as tall as their pictures, single views that
 // are not pinned, and runs whose drawing holds still beside their passages instead of over them).
 import { VW, VH, K, ease } from '../scroll/kit.mjs';
@@ -16,7 +16,7 @@ import { makeWorld } from '../scroll/scenes/worldcam.mjs';
 import { loadLayout } from '../scroll/layout.mjs';
 
 const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');   // (calm: the edit page with ?calm, no motion)
-const SIDE = document.body.classList.contains('side'), wideWin = matchMedia('(min-width:900px)');   // (SIDE: this is the side-by-side page, side.html)
+const SIDE = document.body.classList.contains('side'), wideWin = matchMedia('(min-width:900px)');   // (SIDE: this is the side-by-side front page, index.html)
 // Errors are for the console, never for the reader ("ResizeObserver loop…", which a phone turning sets off, is
 // harmless and ignored). One while the page is still setting up may have stopped it: if it is not ready a few seconds
 // later, the reader gets the plain text (window.fgDown, in the page's head: the stages' captions as paragraphs, and a
