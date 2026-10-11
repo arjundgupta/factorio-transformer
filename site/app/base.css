@@ -110,3 +110,7 @@ padding:7px 11px 8px;font:13px/1.45 var(--serif);display:none;max-width:300px}
 .pill.on{background:#2456a4;color:#fff}
 .attwrap{overflow:auto} #attc{display:block;max-width:100%}
 footer{max-width:1180px;margin:0 auto;padding:28px 24px 64px;color:var(--muted);font:11.5px/1.6 var(--mono);letter-spacing:.02em;border-top:1px solid var(--grid)}
+
+/* a chart's data table: long ones scroll inside a fixed height */
+.ctable-wrap{max-height:320px;overflow:auto;margin-top:8px;border-top:1px solid #e4e4e4}
+.ctable-wrap .ctable{margin:0;width:100%}

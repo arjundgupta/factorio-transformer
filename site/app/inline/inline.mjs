@@ -406,7 +406,7 @@ function strip(s, k) {
 function drawing(q, dt, now) {   // one frame of a drawing: its steps, its crop, then its canvases; true while it moves
   if (!q.near) return false;
   let busy = false;
-  if (q.m.live && !reduced) busy = q.dirty = true;
+  if (q.m.live && !reduced && !q.run) busy = q.dirty = true;   // (a run moves only with the scroll)
   if (q.dirty) { furniture(q); for (const s of q.segs) if (s.near && s.w) paint(s, s.g, q.a, Math.max(q.k, q.lo), now); q.dirty = false; }
   return busy;
 }
@@ -441,7 +441,6 @@ camPanel.className = 'layer'; camPanel.append(camCv);
 cam.init({ data, kick: () => { camDirty = true; kick(); }, img, panel: camPanel });
 cam.onExplore = (st) => explore(camPanel, st);
 // the whole build at the end of the page: tap to explore it at full sharpness
-{ const em = document.querySelector('.end-map'); if (em) { em.style.cursor = 'zoom-in'; em.title = 'Explore the build'; em.addEventListener('click', () => explore(em, { title: 'the GPT', rect: meta.V3 })); } }
 let camWalk = null, camStep = -1, camSize = '';
 const ONCE = new Set(['flyover_v3']);   // recordings that play through once and stop, instead of looping
 // the stages' height unit: the small viewport height (100svh: what a phone shows with its toolbars out), measured
@@ -647,8 +646,9 @@ function fit(w) {
   }
   if (!SIDE) return;
   if (w.short) {   // a single view that is a small circuit: its row is as tall as the circuit, not most of a window
-    const s = w.steps.length === 1 && w.steps[0].kind === 'world' ? w.steps[0] : null, h = s && w.stage.clientWidth ? cam.fitH(s.world, w.stage.clientWidth) : null;
-    if (h) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * .8, h)) + 'px'); else w.el.style.removeProperty('--sh');
+    const s = w.steps.length === 1 && w.steps[0].kind === 'world' ? w.steps[0] : null, cw = w.stage.clientWidth, h = s && cw ? cam.fitH(s.world, cw) : null;
+    if (h) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * .8, h)) + 'px');
+    else if (s && cw) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * .74, cw * .72)) + 'px'); else w.el.style.removeProperty('--sh');
     return;
   }
   w.el.style.removeProperty('--ph');
@@ -668,7 +668,7 @@ function beatFit(w) {
   if (!w.beats) return;
   const H = innerHeight, SV = svh(); let sh, st, T;
   if (!wideWin.matches) { sh = parseFloat(w.pin.style.getPropertyValue('--picrow')) || SV * .5; st = 0; T = sh + 12; }
-  else if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(w.stage.clientWidth * .82)); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
+  else if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(Math.max(...w.steps.map((s) => (s.kind === 'world' && cam.fitH(s.world, w.stage.clientWidth)) || w.stage.clientWidth * (s.kind === 'world' ? .82 : .6))))); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
   else { sh = SV - 48; st = 24; T = Math.round(H * .3); }
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
@@ -678,8 +678,9 @@ function beatFit(w) {
     s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
   }
   const lastS = w.steps[w.steps.length - 1]; w.T = lastS.T;
-  // (the picture lets go as the last stop's words do, not before them)
-  w.pin.style.paddingBottom = Math.round(Math.max(24, st + sh - lastS.T - lastS.el.offsetHeight)) + 'px';
+  // (the picture lets go as the last stop's words do, not before them: room under the words, inside what holds the
+  // picture, since a pinned box never leaves its container's content)
+  w.pin.querySelector('.walk-cap').style.paddingBottom = Math.round(Math.max(0, st + sh - lastS.T - lastS.el.offsetHeight)) + 'px';
 }
 function place() {
   SVH = 0;
@@ -902,7 +903,6 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.cla
 document.addEventListener('pointerdown', (e) => { if (document.body.classList.contains('tocopen') && !tocEl.contains(e.target) && !pill.contains(e.target)) tocOpen(false); });
 totop?.addEventListener('click', () => { scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' }); document.getElementById('top')?.setAttribute('tabindex', '-1'); document.getElementById('top')?.focus({ preventScroll: true }); });
 // (the whole build at the foot of the page opens the explorer on a click: the keyboard can open it too)
-{ const em = document.querySelector('.end-map'); if (em && stageHost) { em.tabIndex = 0; em.setAttribute('role', 'button'); em.setAttribute('aria-label', 'Explore the build'); em.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); em.click(); } }); } }
 function placeDot() {   // the dot beside the place (offsets summed up to the list: offsetTop alone is relative to the open section)
   const a = tocLinks[tocCur]; if (!a || !a.offsetHeight) return;
   let y = a.offsetHeight / 2; for (let e = a; e && e !== tocEl; e = e.offsetParent) y += e.offsetTop;
@@ -944,6 +944,14 @@ function passed() {   // (the drawings see to this themselves: aimFig, aimRun)
   for (const c of charts) if (!c.classList.contains('in') && c.getBoundingClientRect().bottom < 0) c.classList.add('in', 'still');
 }
 addEventListener('scroll', () => { layout(); contents(); passed(); starts(); seqAim(); }, { passive: true });
+// ---- a full-window recording (the fly-over): loaded as it comes near, played while most of it is on screen, from the
+// start each time it comes back into view
+for (const v of document.querySelectorAll('.flyover video')) {
+  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting) && !v.src) { v.src = !wideWin.matches && v.dataset.sm ? v.dataset.sm : v.dataset.src; near.disconnect(); } }, { rootMargin: '150% 0px' });
+  near.observe(v);
+  let was = false;
+  new IntersectionObserver((es) => { for (const e of es) { const on = e.intersectionRatio >= .6; if (on && !was) { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().catch(() => {}); } else if (!on && was) v.pause(); was = on; } }, { threshold: [0, .6] }).observe(v);
+}
 // ---- charts are simply there (nothing on the page plays on its own as it comes into view)
 // ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a

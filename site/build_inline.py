@@ -92,8 +92,10 @@ R = lambda a, b: tuple(range(a, b + 1))
 # the neuron built in the game, and the neurons in the build: photographs, gone through part by part
 # (the real-time screen is shown as its panel copy: the screen's two 32-cell rows cut in halves and stacked, 4 x 16 cells,
 # so its letters are four times the size of the full-width strip's)
-VIDEO_SIZE = {"flyover_v3": (1600, 900), "chat_v3_realtime": (1920, 284), "trainer_learning": (1600, 476)}   # px, measured
-PANEL_VIDEO = set()   # (the 4 x 16 copy of the real-time screen: not used on this page)
+VIDEO_SIZE = {"flyover_v3": (1600, 900), "chat_v3_realtime": (960, 568), "trainer_learning": (1600, 476)}   # px, measured
+PANEL_VIDEO = {"chat_v3_realtime"}   # (the real-time screen as 4 rows of 16, so its letters can be read)
+# recordings shown across the whole window, with the game's ground (assets/video): name -> what it shows (for screen readers)
+FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across all 8 layers to the output head, then out over the whole build"}
 # a recording's legend, drawn over it ([words, left %, top %] of the video's own frame), and its step counter: the
 # trainer's video has a frame every 14 SGD steps at 12 frames a second, 4,550 steps (harness/record_trainer.py)
 VIDEO_LEGEND = {}   # (labels over a recording: none on this page)
@@ -235,7 +237,7 @@ BEATS = {
 }
 # runs whose parts stand one under another (the scene draws part k ST * k further down when S.seq): each passage's crop
 # moves down with its part, so the frame travels from one part to the next as it builds
-STACK = {"trainer": 480, "fixed": 420, "qatdd": 330, "qat": 460}
+STACK = {"trainer": 480, "fixed": 420, "qatdd": 330, "qat": 460, "rules": 250}
 for _v, _st in STACK.items():
     for _b in BEATS[_v]:
         _k = (1 if _b["a"] >= 3 else 0) if _v == "qat" else _b["a"]
@@ -330,7 +332,7 @@ def figure(vis, b):
 # A stage, a chart or a widget between two of them splits the run into segments: the drawing steps aside for it and
 # comes back in the state it had reached. A run is one data-run id; its frame is as tall as its tallest crop (--bh).
 # The rules stay small figures, one per rule.
-SMALL = {"rules"}
+SMALL = set()
 FIG = re.compile(r'\s*<figure class="fig"([^>]*)></figure>\s*')
 TEXT = re.compile(r"\s*<(?:h[3-6]|p|ul|ol|blockquote|pre|table|dl)\b")
 H2 = re.compile(r"(\s*<h2[^>]*>.*?</h2>)(.*)", re.S)
@@ -434,6 +436,11 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                     step(attrs(world=world_i), fallback, key=listed); world_i += 1
                     if (sm := STILL.get(("after", key, heading))) and sm[0] in MOMENTS:
                         step(attrs(still=sm[0]), sm[1])
+            elif vis == "video" and parts[1] in FULL_VIDEO:
+                # (a full-window recording: it ends the stretch in the game before it; inline.mjs plays it while in view)
+                flush(); lead = ""
+                out.append(f'<section class="flyover" aria-label="{H.escape(FULL_VIDEO[parts[1]])}"><video muted playsinline preload="none" '
+                           f'data-src="assets/video/{parts[1]}.mp4" data-sm="assets/video/{parts[1]}.sm.mp4" poster="assets/video/{parts[1]}.jpg"></video></section>')
             elif vis == "video":
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, sm=1 if v in SM_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
@@ -543,7 +550,7 @@ page = f"""<!doctype html>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<div id="hscreen"><video src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg" autoplay muted loop playsinline aria-describedby="hcap"></video>{HERO_CAP}</div>
+<div id="hscreen"><video src="assets/video/chat_hero.mp4" poster="assets/video/chat_hero.jpg" autoplay muted loop playsinline aria-describedby="hcap"></video>{HERO_CAP}</div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>

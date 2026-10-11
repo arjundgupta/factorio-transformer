@@ -24,7 +24,7 @@ function stairs(g, S, cx, y, kind, a1, a2) {
   if (r <= 0) return;
   const x0 = x + 6, y0 = my + (w / 2 - 6) / u * v, t = ease(a2);
   hair(g, x0, y0, lerp(x0, x + w - 6, t), lerp(y0, my - (w / 2 - 6) / u * v, t), P.blue, 1, r, 1.8);
-  if (a2 >= 1) { const p = (S.t * .35) % 1; cell(g, lerp(x + w - 6, x0, p) - 3, lerp(my - (w / 2 - 6) / u * v, y0, p) - 3, 6, 6, P.blue, { alpha: Math.sin(Math.PI * p), r: 1.5 }); }   // the gradient, walking back
+  if (a2 >= 1 && !S.seq) { const p = (S.t * .35) % 1; cell(g, lerp(x + w - 6, x0, p) - 3, lerp(my - (w / 2 - 6) / u * v, y0, p) - 3, 6, 6, P.blue, { alpha: Math.sin(Math.PI * p), r: 1.5 }); }   // the gradient, walking back
   T(g, 'slope 1', cx, y + h + 22, { size: 14, color: P.blue, align: 'center', alpha: r });
 }
 

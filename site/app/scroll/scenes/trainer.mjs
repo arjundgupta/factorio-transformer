@@ -41,7 +41,7 @@ export default {
 
 // ---- 0: every weight, by matrix (master weights, 2^14 = 1.0); the update pulse passes over all of them
 function weights(g, S, t, a) {
-  const beat = a >= 1 ? Math.max(0, 1 - ((S.t % 2.6) / .5)) : 0, base = g.globalAlpha;
+  const beat = a >= 1 && !S.seq ? Math.max(0, 1 - ((S.t % 2.6) / .5)) : 0, base = g.globalAlpha;
   BLOCKS.forEach(([name, x, y], i) => {
     const s = stag(a, i, BLOCKS.length, .45); if (s <= 0) return;
     const [R, Kc] = t.shapes[name];

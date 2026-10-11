@@ -28,6 +28,19 @@ export default {
     const F = [scalar, square, wrap, shift, divide, ticks, reach, cost, dot, width];
     // the x row of the first two figures: it holds while the rest changes under it (moving up the 6 units the
     // squares have it at), and goes when the next figure comes in
+    const ST = S.seq ? 250 : 0;
+    // (in a run on the front page, S.seq, the rules stand one under another, ST apart, and the frame moves down to each
+    // as it builds: nothing clears; build_inline.py's STACK moves the crops)
+    if (ST) {
+      for (let k = 0; k < F.length; k++) {
+        if (S.a(k) <= 0) continue;
+        g.save(); g.translate(0, k * ST);
+        if (k < 2) xrow(g, k ? 170 : lerp(176, 170, ease(clamp01((S.a(1) - .3) * 5))), 1);
+        if (k === 3) shift(g, S.a(3), S); else F[k](g, S.a(k), S);
+        g.restore();
+      }
+      return;
+    }
     const a0 = S.a(0), aq = clamp01((S.a(1) - .3) / .7), off = 1 - ease(clamp01(S.a(2) * 3));
     if ((a0 > 0 || aq > 0) && off > 0) {
       const y = a0 > 0 ? lerp(176, 170, ease(clamp01((S.a(1) - .3) * 5))) : 170;

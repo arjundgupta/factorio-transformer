@@ -355,3 +355,7 @@ html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #t
    a run's progress line is the scroll position, so it does not ease after it) */
 .walk.beats .mark,.walk.beats .mark.in,.walk.beats .key-item,.walk.beats .shot-lit,.walk.beats .shot-wash,.walk.beats .mark span{transition:none!important;translate:0 0}
 .fbar i{transition:none}
+
+/* the fly-over: the whole window, the game's ground and all, with no words beside it (played while it is on screen) */
+.flyover{position:relative;width:100vw;height:100vh;height:100svh;margin:64px 0 64px calc(50% - 50vw);background:#26241f;overflow:hidden}
+.flyover video{width:100%;height:100%;object-fit:cover;display:block}

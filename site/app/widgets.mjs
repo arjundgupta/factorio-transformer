@@ -7,7 +7,7 @@ function showTip(e,html){tip.replaceChildren();for(const [cls,t] of html){const 
 export function hideTip(){tip.style.display='none'}
 addEventListener('scroll',()=>{if(tip.style.display==='block')hideTip()},{passive:true});
 document.querySelectorAll('.fgchart [data-tip]').forEach(el=>{
- const [name,x,val]=el.getAttribute('data-tip').split('|');
+ const tp=el.getAttribute('data-tip').split('|'), val=tp.pop(), x=tp.pop(), name=tp.join('|');
  const rows=[['b',val],['s',name]]; if(x) rows.push(['s',x]);
  el.setAttribute('tabindex','0');
  el.addEventListener('pointermove',e=>showTip(e,rows)); el.addEventListener('pointerdown',e=>showTip(e,rows)); el.addEventListener('pointerleave',hideTip);
@@ -18,8 +18,8 @@ document.querySelectorAll('figure.chart').forEach(fig=>{
  const btn=fig.querySelector('.tablebtn'); let tbl=null;
  btn.onclick=()=>{ if(tbl){tbl.remove();tbl=null;btn.textContent='Show data';return;}
   tbl=document.createElement('table');tbl.className='ctable';const h=tbl.insertRow();['Series','At','Value'].forEach(t=>{const th=document.createElement('th');th.textContent=t;h.appendChild(th)});
-  (fig.querySelector('.cw')||fig).querySelectorAll('[data-tip]').forEach(el=>{const p=el.getAttribute('data-tip').split('|');const r=tbl.insertRow();[p[0],p[1],p[2]].forEach(t=>r.insertCell().textContent=t)});
-  fig.appendChild(tbl);btn.textContent='Hide data';};
+  (fig.querySelector('.cw')||fig).querySelectorAll('[data-tip]').forEach(el=>{const p=el.getAttribute('data-tip').split('|'),v=p.pop(),at=p.pop();const r=tbl.insertRow();[p.join('|'),at,v].forEach(t=>r.insertCell().textContent=t)});
+  const wrap=document.createElement('div');wrap.className='ctable-wrap';wrap.appendChild(tbl);fig.appendChild(wrap);tbl=wrap;btn.textContent='Hide data';};
 });
 
 export async function initWidgets(dataUrl){

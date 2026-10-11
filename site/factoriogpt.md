@@ -154,7 +154,7 @@ The model's input wire also carries 256 position signals, one per place in the c
 "WHY DID THE BELT STOP? IT WAS TIRED!" is 36 characters but **11 tokens**. Your question stays as single characters, which are tokens too, so the keyboard feeds one character per step and nothing needs splitting. Only the bot's replies use merged tokens, and the model was trained on that mix.
 
 ### Every token is a signal
-<!-- scene: tokens 4; widget tokenizer -->
+<!-- scene: tokens 4; world toy:tokens; widget tokenizer -->
 
 The characters travel on the game's letter, digit and symbol signals, so they can be typed straight into the keyboard. The 726 merged tokens borrow signals the game leaves unused: `␣THE` is the rail chain signal, `␣BELT` the coal liquefaction recipe, `␣LAMP` steel plate.
 
@@ -468,7 +468,7 @@ A combinator wire reaches about 9 tiles, so each net (the entities on one wire) 
 ![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/shots/v3_power_lanes.jpg)
 
 ### Where it all goes
-<!-- scene: chart v3_entities_by_part; chart v3_params_by_part -->
+<!-- scene: world shot:v3_section; chart v3_entities_by_part; chart v3_params_by_part -->
 
 The KV cache and score grid are 45% of the entities but hold no weights: they are memory and scoring, built once per position. The MLP is the reverse: 23% of the entities, 63% of the weights.
 
