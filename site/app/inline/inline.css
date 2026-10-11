@@ -352,3 +352,16 @@ body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop,body.overhero 
 .pk[data-f]{cursor:default}.pk[data-f]:hover{background:color-mix(in srgb,var(--h) 24%,transparent)}
 .walk-stage .mark.in.fo{opacity:.22}.walk-stage .key-item.in.fo{opacity:.3}.walk-stage .mark.in.fx{opacity:1;border-width:3px}
 .parts li{cursor:default;border-radius:3px;transition:background .15s}.parts li:hover{background:color-mix(in srgb,var(--hue) 8%,transparent)}
+/* the appendix's table of the game's arithmetic: one rule a row; a link from the article lands on its row */
+table.rules{width:100%;border-collapse:collapse;margin:1.2em 0 0;font:15px/1.45 var(--serif)}
+body.side .spreads .wide:has(table.rules)>*{max-width:980px}   /* (the table needs three columns: its heading and lead line up with it) */
+body.side .wide table.rules{width:min(980px,100%)}
+table.rules th{font:400 10.5px/1 var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:0 18px 10px 0;border-bottom:1px solid #e4e4e4}
+table.rules td{padding:10px 18px 10px 0;border-bottom:1px solid #eeeeee;vertical-align:top}
+table.rules td:first-child{width:42%}
+table.rules .use{width:24%}
+table.rules .ex{font-variant-numeric:tabular-nums;white-space:nowrap}
+table.rules .use{color:var(--ink2)}
+table.rules code{font-size:.86em}
+table.rules tr{scroll-margin-top:30vh;transition:background .6s;outline:0}
+table.rules tr:target{background:#e9eef6}

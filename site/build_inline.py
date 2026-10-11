@@ -142,18 +142,6 @@ BEATS = {
         beat(6, 7, box=(140, 576), dur=(3.4, 2.8), on=(0, 1, 2, 3, 4)),   # (step 5 is the photo: the stop above)
         beat(8, 9, html=WALK_BUILD),
     ],
-    "rules": [   # (module steps: 0 scalar, 1 squares, 2 int32, 3 shift, 4 division, 5 ticks, 6 reach, 7 cost, 8 dot product, 9 width)
-        beat(8, box=(156, 384), dur=(2.8,), fig=False, h="A dot product in one entity", text="`each × each` with one output signal multiplies the same-named signals of two wires and adds the products: (3, −1, 2) · (2, 4, 1) = 4. That is one combinator per neuron."),
-        beat(0, box=(156, 346), dur=(2.4,), start=.3, h="A number times a vector", text="`each × R → each` multiplies every signal on one wire by R, a single signal from the other wire, in one entity."),
-        beat(1, box=(150, 388), dur=(3.2,), start=.3, h="A sum of squares", text="`each ^ 2` with one output signal squares every signal and adds them: (3, −1, 2) gives 9 + 1 + 4 = 14."),
-        beat(9, box=(170, 360), dur=(2.2,), start=.3, fig=False, h="1,210 signals on one wire", text="A wire holds at most 1,210 different signals."),
-        beat(2, box=(170, 372), dur=(3.3,), start=.3, h="Numbers are int32, and they wrap", text="Every number is a 32-bit integer. Add 1 to the largest, 2,147,483,647, and it wraps around to the smallest, −2,147,483,648. So every number in the model is kept well inside the range."),
-        beat(3, box=(160, 392), dur=(3.6,), on=(2,), h="A right shift copies the sign in", text="`>>` slides the bits right, dividing by a power of 2, and fills the gap with copies of the sign, so −20 >> 2 is −5. The shift amount wraps at 32: 40 >> 33 is the same as 40 >> 1. Every matrix product is rescaled this way."),
-        beat(4, box=(216, 352), dur=(3,), start=.3, h="Division drops the fraction", text="Division drops the fraction, rounding toward zero: 7 / 2 is 3, and −7 / 2 is −3. Dividing by zero gives zero."),
-        beat(5, box=(162, 362), dur=(3.2,), start=.3, h="One tick per combinator", text="A value moves one combinator per tick. Here 5 passes through + 1, × 2 and − 3: each row is one tick later, and the newest result is one column further along. The clock is designed around this."),
-        beat(6, box=(156, 340), dur=(2.6,), start=.3, h="Wires reach nine tiles", text="A wire spans about 9 tiles, measured edge to edge between the two entities it joins. That limit shapes the layout and its routing."),
-        beat(7, box=(150, 340), dur=(3.3,), start=.3, h="What a tick costs", text="Each multiply costs the computer running the game about 1.5 ns per tick (M5 MacBook, busy neurons), so a tick takes longer the more weights there are."),
-    ],
     "tokens": [
         beat(0, 1, box=(150, 402), dur=(1.6, 2.8)),
         beat(2, box=(130, 540), dur=(3.2,), on=(0, 1), h="One token, one signal", text="Token 190 is one of the 768 in the vocabulary. On the wire it is a single signal set to 1; every other token is absent."),
@@ -173,7 +161,7 @@ BEATS = {
     "fixed": [
         beat(0, box=(152, 508), dur=(3.2,), h="Q.8", text="The model's values are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
         beat(1, box=(130, 492), dur=(3.2,), start=.2, h="int8 weights, one scale per matrix", text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale per matrix. The embedding tables are stored directly in Q.8."),
-        beat(2, box=(130, 506), dur=(4.2,), h="A product, then one shift", text="A matrix product is `(each × each) >> s`: one combinator per neuron, then one shift per output vector, dividing by 2<sup>s</sup>."),
+        beat(2, box=(130, 506), dur=(4.2,), h="A product, then one shift", text="A matrix product is `(each × each)` [`>> s`](#rule-shift): one combinator per neuron, then one shift per output vector, dividing by 2<sup>s</sup>."),
     ],
     "attn": [
         beat(0, 2, box=(92, 560), dur=(1.8, 2.4, 2.6)),
@@ -224,7 +212,7 @@ BEATS = {
         beat(2, box=(104, 440), dur=(2.4,), start=.25, h="Blueprint", text="The exported 85 MB blueprint (the game's copy-paste format), pasted into an empty world: 3 of 3 prompts."),
         beat(3, box=(104, 640), dur=(2.2,), start=.25, h="Main save", text="The model deployed in the normal save: 8 of 8 prompts, including every reply quoted in this post."),
         beat(4, box=(204, 366), dur=(3.2,), text="Asked \"DO YOU LIKE IRON?\", the game's screen reads “YES! IRON PLATES ARE MY FAVORITE THING.”, matching the reference letter for letter."),
-        beat(5, box=(100, 560), dur=(3.2,), h="One line per combinator", text="The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: int32 wraparound, truncating division and arithmetic shifts, in the circuit's order."),
+        beat(5, box=(100, 560), dur=(3.2,), h="One line per combinator", text="The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: [int32 wraparound](#rule-int), [truncating division](#rule-div) and arithmetic shifts, in the circuit's order."),
     ],
     "trainer": [
         beat(0, box=(130, 480), dur=(2.6,), text="The weights live in memory cells so they can change: 3,040 of them."),
@@ -236,7 +224,7 @@ BEATS = {
 }
 # runs whose parts stand one under another (the scene draws part k ST * k further down when S.seq): each passage's crop
 # moves down with its part, so the frame travels from one part to the next as it builds
-STACK = {"trainer": 480, "fixed": 420, "qatdd": 330, "qat": 460, "rules": 250}
+STACK = {"trainer": 480, "fixed": 420, "qatdd": 330, "qat": 460}
 for _v, _st in STACK.items():
     for _b in BEATS[_v]:
         _k = (1 if _b["a"] >= 3 else 0) if _v == "qat" else _b["a"]
@@ -471,6 +459,18 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
 flush()
 out, n_run = runs(out)
 
+# the appendix: the game's arithmetic, one plain table; each row has an id the article's first mention links to
+RULE_IDS = ["rule-dot", "rule-scale", "rule-square", "rule-width", "rule-int", "rule-shift", "rule-div", "rule-tick", "rule-reach", "rule-cost"]
+r = re.search(r"<details>\s*<summary><b>Appendix: the game's arithmetic</b></summary>(.*?)</details>", rest, flags=re.S)
+if r:
+    lead = next((p for p in re.split(r"\n\s*\n", r.group(1).strip()) if not p.startswith("|")), "")
+    rows = [(m.group(0), [c.strip() for c in re.split(r"\s*\|\s*", m.group(1))]) for m in re.finditer(r"^\| (?!---)(?!Rule \|)(.+?) \|$", r.group(1), flags=re.M)]
+    cell = lambda line, t: ed(md(t).removeprefix("<p>").removesuffix("</p>") if t else "", "factoriogpt.md", line, t) if t else ""
+    out.append('<h2 id="rules">The game\'s arithmetic</h2>' + (ed(md(lead), "factoriogpt.md", lead) if lead else "") +
+               '<table class="rules"><thead><tr><th>Rule</th><th>Example</th><th>Used for</th></tr></thead><tbody>' + "".join(
+                   f'<tr id="{RULE_IDS[n]}"><td>{cell(line, c[0])}</td><td class="ex">{cell(line, c[1])}</td><td class="use">{cell(line, c[2])}</td></tr>'
+                   for n, (line, c) in enumerate(rows) if n < len(RULE_IDS)) + "</tbody></table>")
+
 # the appendix: the key numbers as a grid
 g = re.search(r"<details>\s*<summary><b>Appendix: at a glance</b></summary>(.*?)</details>", rest, flags=re.S)
 if g:
@@ -483,6 +483,7 @@ if g:
 # one being read; a dot marks the place
 labels, tree = dict(toc), []
 labels["at-a-glance"] = "At a glance"
+labels["rules"] = "The game's arithmetic"
 
 
 def heading(m):

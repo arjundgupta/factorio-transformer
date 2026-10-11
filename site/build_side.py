@@ -32,7 +32,7 @@ H2 = re.compile(r'\s*(<h2 id="[^"]+"[^>]*>.*?</h2>)(.*)', re.S)
 
 def kind(b):
     s = b.lstrip()
-    if s.startswith('<h2 id="at-a-glance"'):
+    if s.startswith(('<h2 id="at-a-glance"', '<h2 id="rules"')):
         return "glance"
     if "<section class=\"walk" in s[:400] and (s.startswith("<section") or H2.match(s)):
         return "stage"
