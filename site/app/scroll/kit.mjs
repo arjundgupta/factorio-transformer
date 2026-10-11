@@ -134,7 +134,7 @@ export function photo(g, im, rect, ann, x, y, w, h, o = {}) {
     g.drawImage(im, X(rx), Y(ry), rw * k, rh * k);
     if (ann) ann.forEach((n, i) => {
       const a = labels * (lit ? lit[i] ?? 0 : 1); if (a <= 0) return;
-      const [bx, by, bw, bh] = n.box, c = colors[i % colors.length];
+      const [bx, by, bw, bh] = n.box, c = o.colors ? colors[i % colors.length] : n.hue || colors[i % colors.length];   // (its kind's colour, unless the drawing gives its own: the toy's red and green wires)
       // a thin outline in the part's colour on a white one, which lifts it off the entities; tags: a numbered square on its corner
       g.save(); g.globalAlpha = base * alpha * a; rrect(g, X(bx), Y(by), bw * k, bh * k, 3);
       g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = c; g.lineWidth = 1.5; g.stroke();

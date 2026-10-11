@@ -288,7 +288,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
    const [x,y,w,h]=a.box, bx=X(x), by=Y(y), bw=w*k, bh=h*k;
    mask.append(set(document.createElementNS(NS,'rect'),{x:bx-2,y:by-2,width:bw+4,height:bh+4,rx:4,fill:'#000',class:'hole'}));
    const g=set(document.createElementNS(NS,'g'),{class:'part','data-i':i});
-   const col=a.tc==='#999999'?'#6b6b6b':'#141414';   // (by meaning, as on the stops: ink, the rest grey; the part in focus blue)
+   const col=a.hue||'#141414';   // (each part in its kind's colour, as on the stops: build_site.py KIND_HUE)
    const box=set(document.createElementNS(NS,'rect'),{x:bx,y:by,width:bw,height:bh,rx:3,fill:'none',stroke:col,'stroke-width':1.5,'stroke-dasharray':a.faint?'4 3':'none',class:'pbox'});
    const hit=set(document.createElementNS(NS,'rect'),{x:bx,y:by,width:bw,height:bh,fill:'transparent',class:'hit'});
    hit.addEventListener('pointerenter',()=>focusPart(i)); hit.addEventListener('pointerleave',()=>focusPart('all'));

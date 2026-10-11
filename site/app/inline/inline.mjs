@@ -598,10 +598,11 @@ function photoLayer(name, sd, d) {
   };
   inner.append(im); clip.append(inner); view.append(clip, wash);
   // each labelled part: its outline and numbered square on the picture, and its entry in the key underneath (the
-  // squares in ink; the part a stop is about in blue: CSS, .mark.on)
+  // squares in the colour of the part's kind; the part a stop is about drawn heavier: CSS, .mark.on)
   const marks = sd.ann.map((n, i) => {
     const k = mk('div', 'mark'), tag = mk('i'), lab = mk('span', 'side-' + (n.side || 'above')), item = mk('div', 'key-item'), no = mk('i'), nm = mk('b'), what = mk('span');
-    for (const e of [k, item]) { e.style.setProperty('--hue', n.tc === '#999999' ? '#6b6b6b' : '#141414'); e.style.setProperty('--d', (i * .12).toFixed(2) + 's'); }
+    for (const e of [k, item]) { e.style.setProperty('--hue', n.hue || '#141414');   // (its kind's colour: build_site.py KIND_HUE)
+      e.style.setProperty('--d', (i * .12).toFixed(2) + 's'); }
     tag.textContent = no.textContent = i + 1; nm.textContent = n.k; what.textContent = n.t.replace('_i', 'ᵢ');
     // its own clear copy of the picture, cut to the part: it sits over the wash and fades in when the part is the subject
     const lit = mk('div', 'shot-lit'), lin = mk('div', 'shot-in'), lim = new Image(); lim.alt = ''; lin.append(lim); lit.append(lin); inners.push(lin); imgs.push(lim);

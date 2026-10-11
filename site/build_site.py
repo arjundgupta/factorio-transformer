@@ -92,12 +92,33 @@ TEXT = {"weight": "#7048e8", "resid": "#1c7ed6", "key": "#c2620e", "opt": "#cc5d
         "red": "#c9372c", "green": "#2f8f46"}
 
 
+# Every labelled part is coloured by what kind of thing it is, the same everywhere on the page: each combinator in a
+# darker take on its colour in the game (constant red, arithmetic blue, decider amber, selector green), displays
+# purple, power grey, and a whole region (a layer, a build, attention, the MLP) in ink.
+KIND_HUE = {"const": "#c2501d", "arith": "#2456a4", "decider": "#a5770f", "selector": "#2e7d3c", "display": "#6a4c93",
+            "power": "#6b6b6b", "region": "#141414"}
+KIND = [   # (first match wins) words in a label's name -> its kind
+    ("const", ("constant", "letter tables", "31 keys", "“")),
+    ("decider", ("decider", "memory cell", "write pulse", "staircase", "key gate", "rescale", "done flag", "letter code")),
+    ("selector", ("selector", "clock")),
+    ("arith", ("arithmetic", "neurons", "sum of squares", "mean square", "scores", "output head", "phase", "position register")),
+    ("display", ("display", "screen", "target", "prediction", "letter bus")),
+    ("power", ("substation", "pole", "lane")),
+]
+
+
+def kind_of(label):
+    low = label.lower()
+    return next((k for k, words in KIND if any(w in low for w in words)), "region")
+
+
 def ann(name):
     out = []
     for a in ANNF.get(name, []):
         a = dict(a)
         cname = a["c"]
         a["c"], a["tc"] = FILL.get(cname, cname), TEXT.get(cname, "#999999")
+        a["kind"] = kind_of(a["k"]); a["hue"] = KIND_HUE[a["kind"]]
         out.append(a)
     return out
 
@@ -166,6 +187,8 @@ VIEW_ANN = {"parts": [
     {"box": [-889, 778, 2, 1], "k": "Selector combinator", "t": "reads the game tick"},
     {"box": [-892, 776, 2, 2], "k": "Substation", "t": "power"},
 ]}
+for _a in VIEW_ANN["parts"]:
+    _a["kind"] = kind_of(_a["k"]); _a["hue"] = KIND_HUE[_a["kind"]]
 # a view the camera reads along once it has landed: how far right it goes (tiles). The screen's top row holds the
 # prompt and then the answer, "DO YOU LIKE IRON? YES! IRON PLATES ARE MY FAVORITE THING.", 70 tiles long (read off
 # the render, captures/vec/panels.json)

@@ -187,7 +187,7 @@ figure.chart .cn{display:none}
 .parts{list-style:none;padding:0;margin-top:1.1em;margin-bottom:0;display:grid;row-gap:13px}
 .parts li{display:grid;grid-template-columns:16px 1fr;column-gap:11px;row-gap:1px;align-items:center}
 .parts i{display:block;width:16px;height:16px;border-radius:2.5px;background:var(--hue);color:#fff;font:400 11px/16px var(--serif);font-style:normal;text-align:center}
-.parts b{font:400 11px/16px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:#141414}
+.parts b{font:400 11px/16px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--hue)}
 .parts span{grid-column:2;font:16px/1.4 var(--serif);color:var(--ink2)}
 /* the stops, as dots: the one up in blue, the others pale; each goes to its stop */
 .walk-dots{position:absolute;right:0;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:500px;transition:top .35s}
@@ -246,7 +246,7 @@ figure.chart .cn{display:none}
   transition:left var(--mv),top var(--mv),width var(--mv),height var(--mv),opacity .3s,translate .3s}
 .mark.in{opacity:1;translate:0 0;transition:left var(--mv),top var(--mv),width var(--mv),height var(--mv),opacity .4s var(--d),translate .5s cubic-bezier(.2,.7,.2,1) var(--d)}
 .mark.in.dim{opacity:.3}
-.mark.on,.key-item.on{--hue:#2456a4!important}
+.mark.on{border-width:2.5px}.key-item.on b{font-weight:700}
 .mark.on,.mark.dim,.key-item.dim{transition-delay:0s}
 .mark i,.key-item i{display:block;width:16px;height:16px;border-radius:2.5px;background:var(--hue);color:#fff;font:400 11px/16px var(--serif);font-style:normal;text-align:center}
 .mark i{position:absolute;left:-9px;top:-9px;box-shadow:0 0 0 1.5px #fff}
@@ -259,7 +259,7 @@ figure.chart .cn{display:none}
 .shot-key{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:12px 36px;padding:14px 24px}
 .key-item{display:grid;grid-template-columns:16px auto;column-gap:9px;row-gap:2px;align-items:center;opacity:0;transition:opacity .4s var(--d)}
 .key-item.in{opacity:1}.key-item.in.dim{opacity:.35}
-.key-item b{font:400 10.5px/16px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:#141414}
+.key-item b{font:400 10.5px/16px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--hue)}
 .key-item span{grid-column:2;font:13px/1.35 var(--serif);color:#4a4a4a}
 .still,.still *{transition:none!important}
 /* phones: the picture on top, the caption under it. The picture's row is what the stage's longest caption leaves

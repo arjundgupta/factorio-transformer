@@ -48,8 +48,8 @@ export default {
       g.restore();
     }
     const d = S.data.shots, a8 = S.e(8) * (1 - S.e(9)), a9 = S.e(9);
-    if (a8 > 0) photo(g, S.img('v3_neuron'), d.v3_neuron.rect, d.v3_neuron.ann, 30, 160, 540, 340, { alpha: a8, labels: clamp01(S.a(8) * 2 - 1), colors: [P.blue, P.ink] });
-    if (a9 > 0) photo(g, S.img('v3_neurons_block'), d.v3_neurons_block.rect, d.v3_neurons_block.ann, 30, 160, 540, 340, { alpha: a9, labels: clamp01(S.a(9) * 2 - 1), colors: [P.blue, P.ink] });
+    if (a8 > 0) photo(g, S.img('v3_neuron'), d.v3_neuron.rect, d.v3_neuron.ann, 30, 160, 540, 340, { alpha: a8, labels: clamp01(S.a(8) * 2 - 1) });
+    if (a9 > 0) photo(g, S.img('v3_neurons_block'), d.v3_neurons_block.rect, d.v3_neurons_block.ann, 30, 160, 540, 340, { alpha: a9, labels: clamp01(S.a(9) * 2 - 1) });
   },
 };
 

@@ -282,11 +282,11 @@ def auto_walk_text(kind, name):
     if kind == "view":
         t = META['viewTitles'].get(name, name)
         return ed(f"<h4>{H.escape(cap(t))}</h4>", "build_site.py", t, kind="quoted")
-    # the parts as a numbered list in the colours of their squares on the picture (the same rule as the camera's, by
-    # meaning: every square ink, a part marked grey, the rest, stays grey), so the list is the picture's key
+    # the parts as a numbered list in the colours of their squares on the picture (each part's kind: build_site.py
+    # KIND_HUE), so the list is the picture's key
     s, rows = META["shots"][name], []
     for n, a in enumerate(s["ann"]):
-        hue = "#6b6b6b" if a.get("tc") == "#999999" else "#141414"
+        hue = a.get("hue", "#141414")
         k = ed(f'<b>{H.escape(a["k"])}</b>', "data/annotations.json", a["k"], kind="ann", a=f"{name}|{n}|k")
         t = ed(f'<span>{H.escape(a["t"]).replace("_i", "ᵢ")}</span>', "data/annotations.json", a["t"], kind="ann", a=f"{name}|{n}|t")
         rows.append(f'<li style="--hue:{hue}"><i>{n + 1}</i>{k}{t}</li>')

@@ -40,7 +40,7 @@ const ARRIVE = .6, LEAVE = .25, DROP = 14, WASH = .42,
 // part j of n: the outlines start one after another over the first half of the arrival
 const arrive = (j, n, lt) => (lt == null ? 1 : clamp01((lt - (n > 1 ? j * .3 / (n - 1) : 0)) / .3));
 // part colours by meaning (the one colour rule): every key square is ink; a part marked grey (the rest) stays grey
-const hues = (ann) => ann.map((n) => ({ ...n, col: n.tc === '#999999' ? P.muted : P.ink }));
+const hues = (ann) => ann.map((n) => ({ ...n, col: n.hue || P.ink }));   // (each part in its kind's colour: build_site.py KIND_HUE)
 const reducedQ = matchMedia('(prefers-reduced-motion: reduce)');
 
 const ease = (t) => (1 - Math.cos(Math.PI * clamp01(t))) / 2;
@@ -432,7 +432,7 @@ export function makeWorld(meta) {
           const c = j % key.cols, ix = xs[c], iy = y0 + ((j / key.cols) | 0) * KEY.pitch, tx = ix + KEY.tag + 9, max = Math.max(40, key.cw[c] - KEY.tag - 9);
           tag(g, ix + KEY.tag / 2, iy + KEY.tag / 2, j + 1, n.col, false);
           const fit = (t) => { while (t.length > 4 && g.measureText(t).width > max) t = t.slice(0, -2) + '…'; return t; };
-          g.font = KEY.capF; if ('letterSpacing' in g) g.letterSpacing = mobile ? '0.03em' : '0.08em'; g.fillStyle = P.ink; g.fillText(fit(n.k.toUpperCase()), tx, iy + 12);   // (tighter on a phone, so a name fits its column)
+          g.font = KEY.capF; if ('letterSpacing' in g) g.letterSpacing = mobile ? '0.03em' : '0.08em'; g.fillStyle = n.col; g.fillText(fit(n.k.toUpperCase()), tx, iy + 12);   // (tighter on a phone, so a name fits its column)
           g.font = KEY.txtF; track(g, false); g.fillStyle = P.ink2; g.fillText(fit(sub(n.t)), tx, iy + 31);
         });
         g.restore();
