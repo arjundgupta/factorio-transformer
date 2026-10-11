@@ -208,7 +208,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   if(!W||!view) return; const [cx,cy,vw]=view, k=W/vw;
   // the map is cut out (transparent): white for exploring, dark under the live machine's lights (it fades across)
   const night=overlay?Math.max(0,Math.min(1,overlay.night?overlay.night():1)):0, bgv=Math.round(255+(28-255)*night);
-  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=ground?'#151513':`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
+  ctx.setTransform(dpr,0,0,dpr,0,0); if(ground) ctx.clearRect(0,0,W,H); else { ctx.fillStyle=`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H); }   // (the live view: clear, over the blurred page)
   if(ground&&!GPYR&&groundPat()){ ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-4,V3[1]-4,V3[2]+8,V3[3]+8); ctx.clip(); ctx.fillStyle=gpat; ctx.fillRect(cx-W/2/k-1,cy-H/2/k-1,W/k+2,H/k+2); ctx.restore(); }
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
   // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
@@ -236,7 +236,7 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   ctx.font='400 10.5px "FG Palatino","Palatino","Palatino Linotype","Book Antiqua",Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
   // zoomed right out over the world: name the four builds
   const wOut=Math.max(0,Math.min(1,(vw*H/W/V3[3]-2.6)/.6));
-  const dark=night>.5||ground, ink=dark?'242,236,222':'26,25,23';
+  const dark=night>.5, ink=dark?'242,236,222':'26,25,23';
   if(wOut>0) for(const [n,x,y] of META._builds){ ctx.fillStyle=`rgba(${ink},${.9*wOut})`; ctx.fillText(n.toUpperCase(),X(x),Y(y)); }
   // over v3 (between sections): its regions, layer boundaries, and where we're heading
   const tgt=target&&!target.free?target:null;

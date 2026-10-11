@@ -313,7 +313,7 @@ export function createMachine(stage, ui) {
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
     const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the build darkens a little as the lights come on, so they read over it
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(14,14,13,${(0.16 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k)); ctx.fillStyle = `rgba(14,14,13,${(0.16 * dim).toFixed(3)})`; ctx.fillRect(stage.V3[0], stage.V3[1], stage.V3[2], stage.V3[3]);   // (over the build only)
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
     const [x0, y0, w, h] = stage.V3, Lr = LAY;
     const vx0 = cx - W / 2 / k, vy0 = cy - H / 2 / k, vx1 = cx + W / 2 / k, vy1 = cy + H / 2 / k;
@@ -369,7 +369,7 @@ export function createMachine(stage, ui) {
       ctx.font = `400 10.5px ${SERIF}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.08em'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [name, x] of stage.regions) {
         const on = (name === 'Embed' && emb) || (name === 'Head' && head) || name === `L${act + 1}`;
-        ctx.fillStyle = on ? '#ffffff' : 'rgba(236,231,218,.5)'; ctx.fillText(name.toUpperCase(), X(x), Yt);
+        ctx.fillStyle = on ? '#141414' : 'rgba(26,25,23,.45)'; ctx.fillText(name.toUpperCase(), X(x), Yt);
       }
       ctx.restore();
     }

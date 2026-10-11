@@ -166,23 +166,23 @@ html.machine-open{overflow:hidden}
 @media (min-width:900px) and (min-height:560px){
  .m-legend,.machine.details .m-legend{top:calc(100vh - 92px - 22px);transform:translateY(-100%)}   /* (its foot 22 px off the window's foot: the readout box starts 92 px down) */
 }
-/* the live view: the build as the game draws it, cut out on a dark ground; the readouts on quiet glass in the page's
-   serif. Nothing yellow: white marks what is current (the speed, the letter being read, the progress, the layer) */
-.machine{color:#ece7da}
-.m-title,.m-top5,.m-screen,.m-tick,.m-ctl{background:rgba(20,20,18,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;box-shadow:none;border-radius:8px}
-.m-title span{color:#f3efe6}.m-title small{color:#a9a396}
-.machine button,.machine .m-ctl button{color:#b9b3a6;background:none;border:0;border-radius:6px;outline:0}
-.machine button:hover,.machine .m-ctl button:hover{color:#fff;background:rgba(255,255,255,.08)}
-.machine button.on,.machine .m-ctl button.on{color:#fff;background:rgba(255,255,255,.16)}
-.machine .m-title button{color:#fff;background:rgba(255,255,255,.14);border:0;padding:6px 12px;font:14px var(--serif)}
-.machine .m-title button:hover{background:rgba(255,255,255,.24);color:#fff}
+/* the live view: the build as the game draws it, over the page itself, blurred (so it stays part of the page); the
+   readouts on light glass in the page's serif, ink for what is current */
+.game.full:not(.explore){background:rgba(250,250,248,.5);-webkit-backdrop-filter:blur(22px) saturate(1.05);backdrop-filter:blur(22px) saturate(1.05)}
+.machine{color:#141414}
+.m-title,.m-top5,.m-screen,.m-ctl{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;box-shadow:none;border-radius:8px}
+.m-title span{color:#141414}.m-title small{color:#6b6b6b}
+.machine button,.machine .m-ctl button{color:#4a4a4a;background:none;border:0;border-radius:6px;outline:0}
+.machine button:hover,.machine .m-ctl button:hover{color:#141414;background:rgba(0,0,0,.05)}
+.machine button.on,.machine .m-ctl button.on{color:#141414;background:rgba(0,0,0,.08)}
+.machine .m-title button{color:#141414;background:rgba(0,0,0,.07);border:0;padding:6px 12px;font:14px var(--serif)}
+.machine .m-title button:hover{background:rgba(0,0,0,.12);color:#141414}
 .m-ctl{padding:4px;gap:2px}
-.machine .m-close,.machine #m-close{color:#d9d3c4}
-.machine :focus{outline:0}.machine :focus-visible,.game :focus-visible{outline:1.5px solid rgba(255,255,255,.7);outline-offset:2px}
-.m-screen{color:#f6f1e6;padding:6px 16px}.m-screen .pa{color:#9d968a}.m-screen .caret{background:#fff}
-.m-screen .pr-done{color:#e4ded1}.m-screen .pr-now{color:#141414;background:#f6f1e6}.m-screen .pr-todo{color:#6d675d}
-.m-tick{color:#a9a396;padding:8px 14px;-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(20,20,18,.78)}   /* (no blur here: it would hold the key, placed against the window, inside this card) */.m-bar{background:rgba(255,255,255,.14)}.m-bar b{background:rgba(255,255,255,.3)}.m-bar i{background:#f6f1e6}
-.m-legend{color:#bdb6a6}.m-legend .m-lnote{color:#8a8478}
-.m-top5{padding:10px 14px}.m-top5 .tk{color:#bdb6a6}.m-top5 .tk i{background:rgba(255,255,255,.3)}.m-top5 .tk.win{color:#fff}.m-top5 .tk.win i{background:#60e276}.m-top5::before{color:#8a8478}
-.game.full:not(.explore){background:#151513}
+.machine :focus{outline:0}.machine :focus-visible,.game :focus-visible{outline:1.5px solid rgba(20,20,20,.5);outline-offset:2px}
+.m-screen{color:#141414;padding:6px 16px}.m-screen .pa{color:#6b6b6b}.m-screen .caret{background:#141414}
+.m-screen .pr-done{color:#4a4a4a}.m-screen .pr-now{color:#fff;background:#141414}.m-screen .pr-todo{color:#b0b0b0}
+.m-tick{color:#6b6b6b;padding:8px 14px;background:rgba(255,255,255,.72);border:0;box-shadow:none;border-radius:8px}   /* (no blur here: it would hold the key, placed against the window, inside this card) */
+.m-bar{background:rgba(0,0,0,.1)}.m-bar b{background:rgba(0,0,0,.25)}.m-bar i{background:#141414}
+.m-legend{color:#4a4a4a}.m-legend .m-lnote{color:#6b6b6b}
+.m-top5{padding:10px 14px}.m-top5 .tk{color:#6b6b6b}.m-top5 .tk i{background:rgba(0,0,0,.18)}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#2e9e48}.m-top5::before{color:#6b6b6b}
 .game.full:not(.explore) .ann{display:none}   /* (the explorer's labels and their wash belong to Explore, not the live view) */

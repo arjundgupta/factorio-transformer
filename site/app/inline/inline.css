@@ -317,7 +317,7 @@ main:focus{outline:none}
   body.reading #tocpill,body.reading #totop,body.tocopen #tocpill{opacity:1;visibility:visible;transition:opacity .3s}
   #tocpill{left:8px;top:8px;max-width:calc(100vw - 80px)}
   #totop{right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}
-  #tocpill>span,#totop>span{display:block;padding:7px 13px;border:0;border-radius:17px;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.08);font:13.5px/18px var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums}
+  #tocpill>span,#totop>span{display:block;padding:7px 13px;border:0;border-radius:17px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none;font:13.5px/18px var(--serif);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:lining-nums}
   #tocpill b{font-weight:400;color:var(--ink)}
   #tocpill:hover>span,#totop:hover>span{color:var(--ink)}
   body.tocopen #toc{display:block;position:fixed;top:56px;left:8px;width:min(300px,calc(100vw - 16px));max-height:calc(100vh - 72px);padding:12px 16px 12px 6px;background:#fff;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);opacity:1;visibility:visible;pointer-events:auto;z-index:31;transition:none}
