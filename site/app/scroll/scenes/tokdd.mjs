@@ -51,12 +51,12 @@ function chunks(g, S, D) {
   g.save(); g.globalAlpha *= gone;
   L.forEach((ch, i) => {
     const sp = ch === ' ', x = lerp(x0 + i * pt, xs[i], open);
-    cell(g, x, y, pt - 1.5, h, sp ? (open > .5 ? P.blue1 : P.pale) : P.grey, { alpha: clamp01(a * 3.5 - i / n * 1.6), label: sp ? '␣' : ch, size: lerp(12, 11, lift), color: sp ? P.blue : P.ink2 });
+    cell(g, x, y, pt - 1.5, h, sp ? (open > .5 ? P.ember1 : P.pale) : P.grey, { alpha: clamp01(a * 3.5 - i / n * 1.6), label: sp ? '␣' : ch, size: lerp(12, 11, lift), color: sp ? P.ember : P.ink2 });
   });
   let i = 0;
-  D.chunks.forEach((c, ci) => { bracket(g, xs[i], xs[i + c.length - 1] + pt - 1.5, y + h + 6, P.blue, clamp01(open * 2 - .6 - ci * .04), 1 - lift); i += c.length; });
+  D.chunks.forEach((c, ci) => { bracket(g, xs[i], xs[i + c.length - 1] + pt - 1.5, y + h + 6, P.ember, clamp01(open * 2 - .6 - ci * .04), 1 - lift); i += c.length; });
   T(g, `${n} characters`, 300, YC - 18, { size: 15, align: 'center', alpha: ease(a * 3) * (1 - open) });
-  T(g, `${D.chunks.length} chunks`, 300, YC + HC + 40, { size: 15, color: P.blue, align: 'center', alpha: clamp01(open * 2 - 1) * (1 - lift) });
+  T(g, `${D.chunks.length} chunks`, 300, YC + HC + 40, { size: 15, color: P.ember, align: 'center', alpha: clamp01(open * 2 - 1) * (1 - lift) });
   g.restore();
 }
 
@@ -70,7 +70,7 @@ function merges(g, a, D) {
     let li = 0;
     seq.forEach(([t, id]) => {
       const fresh = m && id === m.id && t === m.l + m.r, w = t.length * LW - 3;
-      cell(g, x0 + li * LW, y, w, H, fresh ? P.blue1 : t.length > 1 ? P.blue0 : P.grey, { alpha: al, label: vis(t), size: 13, color: fresh || t.length === 1 ? P.ink : P.ink2 });
+      cell(g, x0 + li * LW, y, w, H, fresh ? P.ember1 : t.length > 1 ? P.ember0 : P.grey, { alpha: al, label: vis(t), size: 13, color: fresh || t.length === 1 ? P.ink : P.ink2 });
       li += t.length;
     });
     if (m) { T(g, `#${m.rank}`, x0 - 12, y + 15, { size: 10, color: P.muted, align: 'right', alpha: al }); T(g, String(m.id), x0 + chars.length * LW + 9, y + 16, { size: 12, color: P.ink2, alpha: al }); }
@@ -108,19 +108,19 @@ function sequence(g, S, D, carried) {
     const fx = mark || !carried ? x : xs[li], fw = mark || !carried ? w : xs[last] + pt - 1.5 - xs[li];
     const cx = lerp(fx, x, m), cy = carried ? lerp(YS, Y2, m) : Y2 + (1 - s) * 5, ch = carried ? lerp(HS, 26, m) : 26;
     if (r3 > 0 && t === D.sig.ex.tok) return;   // (the signal list takes this one)
-    cell(g, cx, cy, lerp(fw, w, m), ch, mark ? P.faint : t.length > 1 ? P.blue1 : P.blue0, { alpha: s, label: vis(t), size: lerp(11, 12, m), color: mark ? P.ink : P.ink });
+    cell(g, cx, cy, lerp(fw, w, m), ch, mark ? P.faint : t.length > 1 ? P.ember1 : P.ember0, { alpha: s, label: vis(t), size: lerp(11, 12, m), color: mark ? P.ink : P.ink });
     const tw = T(g, String(np + i), -1e4, -1e4, { size: 10 });
     if (x + w / 2 - tw / 2 > edge + 3) { T(g, String(np + i), x + w / 2, Y2 + 40, { size: 10, color: P.muted, align: 'center', alpha: carried ? clamp01((ap - .6) * 3) : s }); edge = x + w / 2 + tw / 2; }
   });
   const ra = carried ? clamp01((ap - .6) * 3) : ar, nch = R.reduce((s, x) => s + x.t.length, 0);
-  bracket(g, GX0, GX1, Y2 + 46, P.blue, clamp01(ra * 2 - .9)); T(g, `${nch} characters, ${R.length} steps`, 300, Y2 + 72, { size: 15, color: P.blue, align: 'center', alpha: clamp01(ra * 2.4 - 1.4) });
+  bracket(g, GX0, GX1, Y2 + 46, P.ember, clamp01(ra * 2 - .9)); T(g, `${nch} characters, ${R.length} steps`, 300, Y2 + 72, { size: 15, color: P.ember, align: 'center', alpha: clamp01(ra * 2.4 - 1.4) });
   // the median dialogue, a square per character and a square per token
   const [chn, tk] = D.conv.median, sp = W / chn, y3 = 396;
   T(g, 'median dialogue', GX0, y3 - 7, { caps: true, color: P.ink2, alpha: ease(b * 2) });
   for (let i = 0; i < chn; i++) cell(g, GX0 + i * sp, y3, sp - 1.5, 8, P.grey, { alpha: clamp01(b * 3 - i / chn), r: 1 });
-  for (let i = 0; i < tk; i++) cell(g, GX0 + i * sp, y3 + 11, sp - 1.5, 8, P.blue1, { alpha: clamp01(b * 3 - .6 - i / chn), r: 1 });
+  for (let i = 0; i < tk; i++) cell(g, GX0 + i * sp, y3 + 11, sp - 1.5, 8, P.ember1, { alpha: clamp01(b * 3 - .6 - i / chn), r: 1 });
   T(g, `${chn} characters`, GX1, y3 - 7, { size: 11, color: P.muted, align: 'right', alpha: clamp01(b * 2 - .6) });
-  bracket(g, GX0, GX0 + tk * sp - 1.5, y3 + 24, P.blue, clamp01(b * 2 - .9)); T(g, `${tk} tokens`, GX0 + tk * sp / 2, y3 + 50, { size: 15, color: P.blue, align: 'center', alpha: clamp01(b * 2.4 - 1.4) });
+  bracket(g, GX0, GX0 + tk * sp - 1.5, y3 + 24, P.ember, clamp01(b * 2 - .9)); T(g, `${tk} tokens`, GX0 + tk * sp / 2, y3 + 50, { size: 15, color: P.ember, align: 'center', alpha: clamp01(b * 2.4 - 1.4) });
   g.restore();
 }
 
@@ -134,23 +134,23 @@ function signals(g, S, D, carried) {
   for (let k = 0; k < N; k++) {
     const col = k % COLS, rr = (k / COLS) | 0, s = clamp01((s1 * 1.7 - (col + rr * 2) / (COLS + rows * 2)) * 5); if (s <= 0) continue;
     const pos = k < 256, hit = k === E.pos || k === E.idx;
-    g.globalAlpha = base * s * fade * (hit ? 1 : .6); g.fillStyle = hit ? (pos ? P.ink : P.blue) : pos ? P.faint : P.blue1;
+    g.globalAlpha = base * s * fade * (hit ? 1 : .6); g.fillStyle = hit ? (pos ? P.ink : P.ember) : pos ? P.faint : P.ember1;
     g.beginPath(); g.roundRect ? g.roundRect(GX0 + col * pt, top + rr * pt, sq, sq, 1.5) : g.rect(GX0 + col * pt, top + rr * pt, sq, sq); g.fill();
   }
   g.restore();
   const yb = top + rows * pt + 4, la = clamp01(s1 * 2.4 - 1.3) * fade;
   bracket(g, GX0, GX1, yb, P.ink, clamp01(s1 * 2 - .8) * fade);
-  T(g, '256 positions', 300 - 14, yb + 26, { size: 15, color: P.ink, align: 'right', alpha: la }); T(g, '+', 300, yb + 26, { size: 15, color: P.ink2, align: 'center', alpha: la }); T(g, `${num(N - 256)} tokens`, 300 + 14, yb + 26, { size: 15, color: P.blue, alpha: la });
+  T(g, '256 positions', 300 - 14, yb + 26, { size: 15, color: P.ink, align: 'right', alpha: la }); T(g, '+', 300, yb + 26, { size: 15, color: P.ink2, align: 'center', alpha: la }); T(g, `${num(N - 256)} tokens`, 300 + 14, yb + 26, { size: 15, color: P.ember, alpha: la });
   // " BELT", from the reply row into its square
   if (carried) {
     const R = rlay(D).find((x) => x.t === E.tok), [tx, ty] = at(E.idx), m = ease(clamp01(r / .5)), sz = lerp(26, sq, m);
-    cell(g, lerp(R.x, tx, m), lerp(Y2, ty, m), lerp(R.w, sq, m), sz, m < 1 ? P.blue1 : P.blue, { label: m < .6 ? vis(E.tok) : null, size: 12 });
+    cell(g, lerp(R.x, tx, m), lerp(Y2, ty, m), lerp(R.w, sq, m), sz, m < 1 ? P.ember1 : P.ember, { label: m < .6 ? vis(E.tok) : null, size: 12 });
   }
   // step 19: its position and its token, each one signal set to 1 on the same wire, as the game shows them
   const wy = yb + 86, bw = 34, mv = easeOut(c);
   hair(g, 40, wy + bw / 2, GX1, wy + bw / 2, P.red, easeOut(c * 1.4), .9);
   T(g, 'one wire', 40, wy + bw / 2 - 7, { caps: true, color: P.red, alpha: clamp01(c * 3) });
-  [[E.pos, 190, P.ink, E.posSig, `${E.posName} = 1`, `position ${E.pos}`], [E.idx, 410, P.blue, E.tokSig, `${E.tokName} = 1`, `${vis(E.tok)}, token ${E.id}`]].forEach(([k, cx, ink, sig, name, sub]) => {
+  [[E.pos, 190, P.ink, E.posSig, `${E.posName} = 1`, `position ${E.pos}`], [E.idx, 410, P.ember, E.tokSig, `${E.tokName} = 1`, `${vis(E.tok)}, token ${E.id}`]].forEach(([k, cx, ink, sig, name, sub]) => {
     const [hx, hy] = at(k), x = lerp(hx, cx - bw / 2, mv), y = lerp(hy, wy, mv), s = lerp(sq, bw, mv), on = clamp01(mv * 2 - 1);
     if (c > 0) { cell(g, x, y, s, s, ink, { alpha: 1 - on }); slot(g, S, sig, x, y, s, on); }
     T(g, name, cx, wy - 10, { size: 14, color: ink, align: 'center', alpha: clamp01(c * 2 - 1) });

@@ -37,7 +37,7 @@ export default {
 };
 
 // a check mark, drawn (so it is the same in every font)
-function tick(g, x, y, s, al, c = P.ember) {
+function tick(g, x, y, s, al, c = P.blue) {
   if (al <= 0) return;
   g.save(); g.globalAlpha *= al; g.strokeStyle = c; g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round';
   g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * .35, y + s * .35); g.lineTo(x + s, y - s * .45); g.stroke(); g.restore();
@@ -56,7 +56,7 @@ function checks(g, S, D) {
   rows.forEach(([name, what, res], i) => {
     const a = S.a(i), y = 130 + i * 28, s = ease(a * 2.2), done = clamp01(a * 2 - 1), cur = i === Math.min(3, S.step);
     if (s <= 0) return;
-    T(g, name, LX, y, { caps: true, color: cur ? P.ember : P.ink2, alpha: s });
+    T(g, name, LX, y, { caps: true, color: cur ? P.blue : P.ink2, alpha: s });
     T(g, what, nx, y, { size: 14, color: P.ink2, alpha: s });
     T(g, res, GX1, y, { size: 15, color: P.ink, align: 'right', alpha: s * done });
   });
@@ -89,10 +89,10 @@ export function trainCheck(g, a, D, toks, y0, bottom) {
   cols.forEach((c, i) => {
     const p = c.p, y = y0 + c.line * LH, hit = clamp01(sweep - i), s = in0 * clamp01((a * 12 - i / nc * 1.2));
     if (s <= 0) return;
-    cell(g, c.x, y, c.w, RH, P.blue0, { alpha: s, label: sh(ch.x[p]), size: 11, color: P.ink2 });   // (tokens: blue; the picks darker)
+    cell(g, c.x, y, c.w, RH, P.ember0, { alpha: s, label: sh(ch.x[p]), size: 11, color: P.ink2 });   // (tokens: ember; the picks darker)
     for (const [k, t] of [[1, ch.qat[p]], [2, ch.ref[p]]]) {
       cell(g, c.x, y + k * (RH + 2), c.w, RH, P.pale, { alpha: s });
-      cell(g, c.x, y + k * (RH + 2), c.w, RH, P.blue1, { alpha: s * hit, label: sh(t), size: 11 });
+      cell(g, c.x, y + k * (RH + 2), c.w, RH, P.ember1, { alpha: s * hit, label: sh(t), size: 11 });
       if (hit < 1) T(g, sh(t), c.x + c.w / 2, y + k * (RH + 2) + RH / 2 + 4, { size: 11, color: P.ink2, align: 'center', alpha: s * (1 - hit) });
     }
   });
@@ -105,7 +105,7 @@ export function trainCheck(g, a, D, toks, y0, bottom) {
   D.check.forEach((c, j) => {
     const s = clamp01(cas - j); if (s <= 0) return;
     const y = yg + j * rp;
-    g.save(); g.globalAlpha *= s; g.fillStyle = j === D.show ? P.blue : P.blue1;
+    g.save(); g.globalAlpha *= s; g.fillStyle = j === D.show ? P.ember : P.ember1;
     for (let p = 0; p < c.x.length; p++) if (c.qat[p] === c.ref[p]) g.fillRect(GX0 + p * pt, y, sq, Math.max(1.2, rp - 1.2));
     g.restore();
   });
@@ -149,7 +149,7 @@ function world(g, S, D, a) {
   const parts = [[S.data.V3, 'the GPT', `${k(pr.v3t)} parameters, 8 layers`], [V.trainer, 'trainer', 'learns in the game, 3,040 parameters'],
     [V.v1, '1M version', `the ${k(pr.v1t)}-parameter copy`], [V.v0, 'prototype', `the first build, ${k(pr.v0)} parameters`]].filter(([b]) => b);
   photo(g, S.img('world_context'), m.rect, parts.map(([box, kk, t]) => ({ box, k: kk, t })), 300 - w / 2, DY, w, h, { labels: clamp01(a * 2 - .6), legend: true, tags: true,
-    colors: [P.ember, P.ink, P.ink, P.ink] });
+    colors: [P.blue, P.ink, P.ink, P.ink] });
 }
 
 // ---- the reference's reply and the game's screen, letter by letter (the result said once the sweep is through)
@@ -163,7 +163,7 @@ function letters(g, S, D) {
     const s = clamp01(a * 4 - i / n * 1.2), same = gm[i] === r[i], hit = sweep * n > i + .5;
     if (same) ok++;
     cell(g, GX0 + i * pt, y1, pt - 2, 26, P.grey, { alpha: s, label: r[i] === ' ' ? null : r[i], size: 12, color: P.ink2 });
-    cell(g, GX0 + i * pt, y2, pt - 2, 26, hit && same ? P.blue1 : P.pale, { alpha: s, label: gm[i] === ' ' ? null : gm[i], size: 12, color: hit ? P.ink : P.ink2 });
+    cell(g, GX0 + i * pt, y2, pt - 2, 26, hit && same ? P.ember1 : P.pale, { alpha: s, label: gm[i] === ' ' ? null : gm[i], size: 12, color: hit ? P.ink : P.ink2 });
   }
   if (sweep > 0 && sweep < 1) { const x = GX0 + sweep * W; hair(g, x, y1 - 5, x, y2 + 31, P.ink, 1, .9, 1.5); }   // the comparison, passing along
   const e = clamp01((sweep - .9) * 10);
@@ -185,7 +185,7 @@ function lines(g, S, D) {
     T(g, r.code.length > 58 ? r.show : r.code, GX0, y + 12, { size: 12.5, color: P.ink, alpha: ease(s * 2) });
     // the combinator: its setting, its kind, and how many of it the build holds
     hair(g, GX0 + 2, y + 18, GX0 + 2, y + 34, P.faint, 1, on, 1);
-    T(g, r.setting, GX0 + 12, y + 33, { size: 13, color: P.ember, alpha: on });
+    T(g, r.setting, GX0 + 12, y + 33, { size: 13, color: P.blue, alpha: on });
     T(g, r.note, two ? GX0 + 12 : GX1, two ? y + 33 + fsize(12) * 1.15 : y + 33, { size: 12, color: P.ink2, align: two ? 'left' : 'right', alpha: on });
   });
 }

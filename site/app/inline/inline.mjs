@@ -371,7 +371,7 @@ function strip(s, k) {
   const { Lay, by } = LAYQ, V = data.V3, gw = Math.round(W * dpr), gh = Math.round(H * dpr), g = c.cv.getContext('2d');
   c.cv.width = gw; c.cv.height = gh;
   const cellOf = (i) => { const x = Math.floor((Lay.x[i] - V[0]) / V[2] * gw), y = Math.floor((Lay.y[i] - V[1]) / V[3] * gh); return x >= 0 && x < gw && y >= 0 && y < gh ? y * gw + x : -1; };
-  // the whole build in grey, darker where it is denser (entities counted per pixel); then the part, in ember
+  // the whole build in grey, darker where it is denser (entities counted per pixel); then the part, in blue
   if (!LAYQ.base || LAYQ.base.sz !== sz) {
     const n = new Float32Array(gw * gh); for (let i = 0; i < Lay.n; i++) { const j = cellOf(i); if (j >= 0) n[j]++; }
     let mx = 1; for (const v of n) mx = Math.max(mx, v);
@@ -384,7 +384,7 @@ function strip(s, k) {
   let idx = spec ? roles.split(' ').flatMap((r) => by.get(layer + '|' + r) || []) : [];
   const ticks = [...new Set(idx.map((i) => Lay.t[i]))].sort((u, v) => u - v);
   if (rg) { const t0 = ticks[rg[0]], t1 = ticks[Math.min(rg[1], ticks.length - 1)]; idx = idx.filter((i) => Lay.t[i] >= t0 && Lay.t[i] <= t1); }
-  for (const i of idx) { const j = cellOf(i); if (j >= 0) for (const d of [0, 1]) if ((j + d) % gw) im.data.set([194, 80, 29, 255], (j + d) * 4); }   // (two pixels wide, so a thin part shows)
+  for (const i of idx) { const j = cellOf(i); if (j >= 0) for (const d of [0, 1]) if ((j + d) % gw) im.data.set([36, 86, 164, 255], (j + d) * 4); }   // (two pixels wide, so a thin part shows)
   g.putImageData(im, 0, 0);
   if (!spec) { c.lab.textContent = ''; return; }
   const lt = [...new Set(idx.map((i) => Lay.t[i]))].sort((u, v) => u - v), tk = !lt.length || noTick ? '' : lt.length === 1 ? ` · tick ${lt[0]}` : ` · ticks ${lt[0]}–${lt[lt.length - 1]}`;
@@ -562,7 +562,7 @@ function photoLayer(name, sd, d) {
   };
   inner.append(im); clip.append(inner); view.append(clip, wash);
   // each labelled part: its outline and numbered square on the picture, and its entry in the key underneath (the
-  // squares in ink; the part a stop is about in ember: CSS, .mark.on)
+  // squares in ink; the part a stop is about in blue: CSS, .mark.on)
   const marks = sd.ann.map((n, i) => {
     const k = mk('div', 'mark'), tag = mk('i'), lab = mk('span', 'side-' + (n.side || 'above')), item = mk('div', 'key-item'), no = mk('i'), nm = mk('b'), what = mk('span');
     for (const e of [k, item]) { e.style.setProperty('--hue', n.tc === '#999999' ? '#6b6b6b' : '#141414'); e.style.setProperty('--d', (i * .12).toFixed(2) + 's'); }

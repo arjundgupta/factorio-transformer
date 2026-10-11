@@ -25,12 +25,12 @@ export default {
     // what each grid is
     T(g, `${num(D.V)} token signals`, GX0, YT - 30, { caps: true, color: P.ink2, alpha: ease(S.a(0) * 3) });
     T(g, `${num(D.T)} position signals`, GX0, YP - 30, { caps: true, color: P.ink2, alpha: ease(S.a(1) * 3) });
-    grid(g, S.a(0), D.V, YT, D.colE, mE, D.tok, P.blue, e2, a3);
+    grid(g, S.a(0), D.V, YT, D.colE, mE, D.tok, P.ember, e2, a3);
     grid(g, S.a(1), D.T, YP, D.colP, mP, D.pos, P.ink, e2, a3);
     Tsub(g, 'E', D.i, LX, YT + 9, { size: 15, alpha: e2 }); Tsub(g, 'P', D.i, LX, YP + 9, { size: 15, alpha: e2 });
     // the two ones, and from step 3 the weights they pick out
     const w3 = clamp01(a3 * 2.5 - 1.2);
-    mark(g, at(D.tok, YT), `“${D.tokText}” = 1`, num(D.e), P.blue, ease(S.a(0) * 1.6 - .5), w3);
+    mark(g, at(D.tok, YT), `“${D.tokText}” = 1`, num(D.e), P.ember, ease(S.a(0) * 1.6 - .5), w3);
     mark(g, at(D.pos, YP), `${D.pos} = 1`, num(D.p), P.ink, ease(S.a(1) * 1.6 - .5), w3);
     if (a4 > 0) neuron(g, D, a4);
   },
@@ -75,14 +75,14 @@ function neuron(g, D, a) {
   hair(g, b0, BY - 3, b1, BY - 3, P.ink2, wl, 1, 1.5);
   for (let j = 0; j < LN; j++) {
     const k = j0 + j, s = stag(wl, j, LN, .5), me = k === D.i;
-    T(g, String(k), lx(j) + LW / 2, LY - 8, { size: 10, color: me ? P.ember : P.muted, align: 'center', alpha: s });
+    T(g, String(k), lx(j) + LW / 2, LY - 8, { size: 10, color: me ? P.blue : P.muted, align: 'center', alpha: s });
     if (!me) cell(g, lx(j), LY, LW, 28, tone(D.x0[k], mx, .12), { alpha: s, label: num(D.x0[k]), size: 12 });
     else cell(g, lx(j), LY, LW, 28, P.pale, { alpha: s });
   }
   // the two weights fall into the slot, one after the other; the slot shows what it holds
   const [tx, ty] = at(D.tok, YT), [px, py] = at(D.pos, YP), f1 = clamp01((a - .22) / .3), f2 = clamp01((a - .48) / .28), held = f2 >= 1 ? D.e + D.p : f1 >= 1 ? D.e : null;
-  if (held !== null) cell(g, lx(D.i - j0), LY, LW, 28, f2 >= 1 ? P.ember1 : tone(held, mx, .12), { label: num(held), size: 12, color: P.ink });
-  hair(g, mid, LY + 30, GX0 + (D.i + .5) * cw, BY - 3, P.ember, clamp01(f2 * 2 - 1), 1, 1.5);
+  if (held !== null) cell(g, lx(D.i - j0), LY, LW, 28, f2 >= 1 ? P.blue1 : tone(held, mx, .12), { label: num(held), size: 12, color: P.ink });
+  hair(g, mid, LY + 30, GX0 + (D.i + .5) * cw, BY - 3, P.blue, clamp01(f2 * 2 - 1), 1, 1.5);
   [[f1, tx, ty, D.e], [f2, px, py, D.p]].forEach(([f, x, y, v]) => {
     if (f <= 0 || f >= 1) return;
     const e = ease(f);
@@ -90,7 +90,7 @@ function neuron(g, D, a) {
   });
   // after a beat, the sum written out
   const e = clamp01((a - .84) / .16);
-  const parts = [[num(D.e), P.ink], [' + ', P.ink2], [num(D.p), P.ink], [` = ${num(D.e + D.p)}`, P.ember], [`  (${((D.e + D.p) / 256).toFixed(2)})`, P.ink2]];
+  const parts = [[num(D.e), P.ink], [' + ', P.ink2], [num(D.p), P.ink], [` = ${num(D.e + D.p)}`, P.blue], [`  (${((D.e + D.p) / 256).toFixed(2)})`, P.ink2]];
   const xw = T(g, 'x', -1e4, -1e4, { size: 16 }) + T(g, String(D.i), -1e4, -1e4, { size: 16 * .66 }) + 1, ew = T(g, ' = ', -1e4, -1e4, { size: 16 });
   let x = 300 - (xw + ew + parts.reduce((s, [t]) => s + T(g, t, -1e4, -1e4, { size: 16 }), 0)) / 2;
   Tsub(g, 'x', D.i, x, LY - 30, { size: 16, alpha: e }); x += xw; x += T(g, ' = ', x, LY - 30, { size: 16, alpha: e }) || ew;

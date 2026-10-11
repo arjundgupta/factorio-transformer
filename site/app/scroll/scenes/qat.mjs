@@ -12,7 +12,7 @@ function stairs(g, S, cx, y, kind, a1, a2) {
   const w = 190, h = 150, x = cx - w / 2, n = 4, u = w / (2 * n), v = h / (2 * n + 2), my = y + h / 2;
   hair(g, x, my, x + w, my, P.rule, 1, s); hair(g, cx, y, cx, y + h, P.rule, 1, s);
   g.save(); g.globalAlpha *= s; g.beginPath(); g.rect(x, y, w * easeOut(a1 * 1.4), h); g.clip();
-  g.strokeStyle = P.blue; g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath();
+  g.strokeStyle = P.ember; g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath();
   for (let k = -n; k < n; k++) {   // value bands of width 1: round jumps at k + .5, floor at k
     const val = kind === 'round' ? k + 1 : k, x0 = Math.max(x, cx + (kind === 'round' ? k + .5 : k) * u), x1 = Math.min(x + w, x0 + u), yy = my - val * v;
     if (k === -n) g.moveTo(x, kind === 'round' ? my + n * v : yy); g.lineTo(x0, yy); g.lineTo(x1, yy);
@@ -20,12 +20,12 @@ function stairs(g, S, cx, y, kind, a1, a2) {
   g.stroke(); g.restore();
   T(g, kind === 'round' ? 'round(w)' : '⌊v⌋', cx, y - 10, { size: 14, color: P.ink2, align: 'center', alpha: s });
   const r = ease(a2 * 1.4);
-  T(g, 'slope 0', cx, y + h + 22, { size: 14, color: P.blue, align: 'center', alpha: s * (1 - r) });
+  T(g, 'slope 0', cx, y + h + 22, { size: 14, color: P.ember, align: 'center', alpha: s * (1 - r) });
   if (r <= 0) return;
   const x0 = x + 6, y0 = my + (w / 2 - 6) / u * v, t = ease(a2);
-  hair(g, x0, y0, lerp(x0, x + w - 6, t), lerp(y0, my - (w / 2 - 6) / u * v, t), P.ember, 1, r, 1.8);
-  if (a2 >= 1) { const p = (S.t * .35) % 1; cell(g, lerp(x + w - 6, x0, p) - 3, lerp(my - (w / 2 - 6) / u * v, y0, p) - 3, 6, 6, P.ember, { alpha: Math.sin(Math.PI * p), r: 1.5 }); }   // the gradient, walking back
-  T(g, 'slope 1', cx, y + h + 22, { size: 14, color: P.ember, align: 'center', alpha: r });
+  hair(g, x0, y0, lerp(x0, x + w - 6, t), lerp(y0, my - (w / 2 - 6) / u * v, t), P.blue, 1, r, 1.8);
+  if (a2 >= 1) { const p = (S.t * .35) % 1; cell(g, lerp(x + w - 6, x0, p) - 3, lerp(my - (w / 2 - 6) / u * v, y0, p) - 3, 6, 6, P.blue, { alpha: Math.sin(Math.PI * p), r: 1.5 }); }   // the gradient, walking back
+  T(g, 'slope 1', cx, y + h + 22, { size: 14, color: P.blue, align: 'center', alpha: r });
 }
 
 export default {
@@ -62,7 +62,7 @@ function forward(g, S, q) {
   }
   bracket(g, GX0, GX1, 254, P.ink, t(2) * 1.5);
   T(g, `Σ of all 288 products = ${num(q.raw)}`, 300, 280, { size: 15, align: 'center', alpha: clamp01(t(2) * 2 - 1) });
-  T(g, `⌊${num(q.raw)} ÷ 2${sp}⌋ = ⌊${num(q.raw / two, 2)}⌋ = ${num(q.y)}`, 300, 306, { size: 15, color: P.ember, align: 'center', alpha: t(3) });
+  T(g, `⌊${num(q.raw)} ÷ 2${sp}⌋ = ⌊${num(q.raw / two, 2)}⌋ = ${num(q.y)}`, 300, 306, { size: 15, color: P.blue, align: 'center', alpha: t(3) });
   stairs(g, S, 186, 356, 'round', S.a(1), S.a(2)); stairs(g, S, 300 + 114, 356, 'floor', S.a(1), S.a(2));
 }
 
@@ -71,10 +71,10 @@ function forward(g, S, q) {
 // give 0.803; training on in that math ends at 0.782
 function schedule(g, S, q) {
   const a = S.a(3), n = (q.floatSteps + q.qatSteps) / 100, nf = q.floatSteps / 100, pt = W / n, y = 320, xs = GX0 + nf * pt;
-  for (let i = 0; i < n; i++) cell(g, GX0 + i * pt, y, pt - 1.2, 22, i < nf ? P.blue1 : P.ember1, { alpha: clamp01(a * 2.4 * n / 100 - i / 100 * 1.4), r: 1 });
+  for (let i = 0; i < n; i++) cell(g, GX0 + i * pt, y, pt - 1.2, 22, i < nf ? P.ember1 : P.blue1, { alpha: clamp01(a * 2.4 * n / 100 - i / 100 * 1.4), r: 1 });
   const f = clamp01(a * 2.4 - 1), z = clamp01(a * 2.4 - 1.3), m = clamp01(a * 2.4 - 1.5);
-  bracket(g, GX0, xs - 1.2, y + 28, P.blue, f * 1.5); T(g, `${num(q.floatSteps)} float`, (GX0 + xs) / 2, y + 54, { size: 15, color: P.blue, align: 'center', alpha: f });
-  bracket(g, xs, GX1, y + 28, P.ember, z * 1.5); T(g, `${num(q.qatSteps)} integer`, (xs + GX1) / 2, y + 54, { size: 15, color: P.ember, align: 'center', alpha: z });
+  bracket(g, GX0, xs - 1.2, y + 28, P.ember, f * 1.5); T(g, `${num(q.floatSteps)} float`, (GX0 + xs) / 2, y + 54, { size: 15, color: P.ember, align: 'center', alpha: f });
+  bracket(g, xs, GX1, y + 28, P.blue, z * 1.5); T(g, `${num(q.qatSteps)} integer`, (xs + GX1) / 2, y + 54, { size: 15, color: P.blue, align: 'center', alpha: z });
   bracket(g, GX0, GX1, y + 70, P.ink, m * 1.5); T(g, `${q.minutes} minutes, one ${q.gpu}`, 300, y + 96, { size: 15, align: 'center', alpha: m });
   // the loss, drawn along with the cells (the first float readings, above 0.95, are off the top: the line comes in from above)
   if (!q.fl) return;
@@ -85,9 +85,9 @@ function schedule(g, S, q) {
   hair(g, xs - .6, yt - 4, xs - .6, y + 22, P.ink, 1, on * .8, 1); T(g, 'shifts frozen', xs - 6, y - 7, { caps: true, color: P.ink2, align: 'right', alpha: on });   // (just over the cells: the chart's title is above)
   const pts = [...q.fl.map(([st, v]) => [X(st), Y(v)]), ...q.qt.map(([st, v]) => [X(q.floatSteps + st), Y(v)])], nfl = q.fl.length;
   g.save(); g.beginPath(); g.rect(GX0 - 2, yt, reach - GX0 + 2, yb - yt + 10); g.clip(); g.lineWidth = 1.6; g.lineJoin = 'round';
-  [[0, nfl, P.blue], [nfl, pts.length, P.ember]].forEach(([i0, i1, c]) => { g.strokeStyle = c; g.beginPath(); for (let i = i0; i < i1; i++) i === i0 ? g.moveTo(...pts[i]) : g.lineTo(...pts[i]); g.stroke(); });
+  [[0, nfl, P.ember], [nfl, pts.length, P.blue]].forEach(([i0, i1, c]) => { g.strokeStyle = c; g.beginPath(); for (let i = i0; i < i1; i++) i === i0 ? g.moveTo(...pts[i]) : g.lineTo(...pts[i]); g.stroke(); });
   hair(g, pts[nfl - 1][0], pts[nfl - 1][1], pts[nfl][0], pts[nfl][1], P.ink2, 1, .8, 1);   // the same weights, run in integers
   g.restore();
   const lab = (i, v, c, dx, dy, al) => { if (pts[i][0] > reach + 1) return; cell(g, pts[i][0] - 2.5, pts[i][1] - 2.5, 5, 5, c, { alpha: al, r: 2.5 }); T(g, v.toFixed(3), pts[i][0] + dx, pts[i][1] + dy, { size: 13, color: c, align: dx < 0 ? 'right' : 'left', alpha: al }); };
-  lab(nfl - 1, q.fl[nfl - 1][1], P.blue, -8, 16, on); lab(nfl, q.qt[0][1], P.ember, -8, -8, on); lab(pts.length - 1, q.qt[q.qt.length - 1][1], P.ember, -4, 18, on);
+  lab(nfl - 1, q.fl[nfl - 1][1], P.ember, -8, 16, on); lab(nfl, q.qt[0][1], P.blue, -8, -8, on); lab(pts.length - 1, q.qt[q.qt.length - 1][1], P.blue, -4, 18, on);
 }

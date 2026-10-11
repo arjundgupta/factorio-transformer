@@ -59,7 +59,7 @@ function matmul(g, a, q) {
   // the product for this row, then the shift
   const r = clamp01((a - .78) / .22);
   T(g, `x · w = ${num(q.raw)}`, 300 - 12, yb + 92 + fsize(13) * 1.3, { size: 15, align: 'right', alpha: ease(r * 2) });
-  T(g, `≫ ${s} = ${num(q.y)}`, 300 + 6, yb + 92 + fsize(13) * 1.3, { size: 15, color: P.ember, alpha: ease(r * 2 - .8) });
+  T(g, `≫ ${s} = ${num(q.y)}`, 300 + 6, yb + 92 + fsize(13) * 1.3, { size: 15, color: P.blue, alpha: ease(r * 2 - .8) });
 }
 
 // ---- 1: 1/sqrt twice over: the staircase the forward pass reads (the circuit's deciders) and the true curve the
@@ -76,10 +76,10 @@ function rms(g, a, m) {
   T(g, 'inv', x0 - 8, yt - 8, { caps: true, color: P.muted, align: 'right', alpha: in0 });
   // the true curve, then the stairs climbing down it
   const tl = easeOut(clamp01((a - .08) / .25)), ts = clamp01((a - .28) / .42), base = g.globalAlpha;
-  hair(g, X(1), Y(65536), X(65536), Y(256), P.blue, tl, 1, 1.5);
+  hair(g, X(1), Y(65536), X(65536), Y(256), P.ember, tl, 1, 1.5);
   if (ts > 0) {
     g.save(); g.beginPath(); g.rect(x0 - 2, yt - 20, (x1 - x0 + 4) * ts, yb - yt + 30); g.clip();
-    g.strokeStyle = P.ember; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
+    g.strokeStyle = P.blue; g.lineWidth = 2; g.lineJoin = 'round'; g.beginPath();
     let inv = R.base;
     for (let i = 0; i < n; i++) {
       inv += R.delta[i];
@@ -90,14 +90,14 @@ function rms(g, a, m) {
     g.stroke(); g.restore();
   }
   g.globalAlpha = base;
-  T(g, 'the gradient: the true 1/√', x1, yt + 4, { size: 14, color: P.blue, align: 'right', alpha: ease(tl * 2 - .6) });
-  T(g, `the forward pass: ${n} deciders`, x1, yt + 26, { size: 14, color: P.ember, align: 'right', alpha: ease(ts * 3) });
+  T(g, 'the gradient: the true 1/√', x1, yt + 4, { size: 14, color: P.ember, align: 'right', alpha: ease(tl * 2 - .6) });
+  T(g, `the forward pass: ${n} deciders`, x1, yt + 26, { size: 14, color: P.blue, align: 'right', alpha: ease(ts * 3) });
   // this case: its mean square, read off the stairs
   const f = clamp01((a - .72) / .28), mx = X(m.ms), my = Y(m.inv);
   hair(g, mx, yb + 6, mx, my, P.ink, easeOut(f * 1.6), .7, 1);
-  if (f > .5) { g.save(); g.globalAlpha *= clamp01(f * 4 - 2); g.fillStyle = '#fff'; g.strokeStyle = P.ember; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill(); g.stroke(); g.restore(); }
+  if (f > .5) { g.save(); g.globalAlpha *= clamp01(f * 4 - 2); g.fillStyle = '#fff'; g.strokeStyle = P.blue; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 4.5, 0, 7); g.fill(); g.stroke(); g.restore(); }
   T(g, `ms = ${num(m.ms)}`, mx + 8, yb - 6, { size: 14, color: P.ink2, alpha: clamp01(f * 3 - 1) });
-  T(g, `INV = ${num(m.inv)}`, mx + 10, my - 9, { size: 15, color: P.ember, alpha: clamp01(f * 3 - 1.8) });
+  T(g, `INV = ${num(m.inv)}`, mx + 10, my - 9, { size: 15, color: P.blue, alpha: clamp01(f * 3 - 1.8) });
 }
 
 // ---- 2: the two places attention loses bits: a score's low 8 fall off in the shift, and the one division drops its
@@ -108,24 +108,24 @@ function attn(g, a, d) {
   T(g, '(q · k + 2²⁸) ≫ 8', 300, 154, { size: 14, color: P.ink2, align: 'center', alpha: in0 });
   for (let i = 0; i < 32; i++) {
     const b = 31 - i, bit = Math.floor(u / 2 ** b) % 2, t = clamp01(a * 7 - i / 32 * 1.2); if (t <= 0) continue;
-    if (b >= 8) cell(g, bitX(i) + sh * 8 * BITP, yr, BITW, 22, bit ? P.ember1 : P.ember0, { alpha: t, label: String(bit), size: 10.5, color: bit ? P.ink : '#c9a491' });   // kept: moves down 8 places
-    else cell(g, bitX(i), yr + sh * 16, BITW, 22, bit ? P.blue1 : P.blue0, { alpha: t * (1 - clamp01(sh * 1.6)), label: String(bit), size: 10.5, color: bit ? P.ink : '#97a8bd' });   // the low 8: gone
+    if (b >= 8) cell(g, bitX(i) + sh * 8 * BITP, yr, BITW, 22, bit ? P.blue1 : P.blue0, { alpha: t, label: String(bit), size: 10.5, color: bit ? P.ink : '#9faabd' });   // kept: moves down 8 places
+    else cell(g, bitX(i), yr + sh * 16, BITW, 22, bit ? P.ember1 : P.ember0, { alpha: t * (1 - clamp01(sh * 1.6)), label: String(bit), size: 10.5, color: bit ? P.ink : '#c9a491' });   // the low 8: gone
     if (i < 8 && sh > 0) cell(g, bitX(i), yr, BITW, 22, P.pale, { alpha: clamp01(sh * 2 - 1), label: '0', size: 10.5, color: P.faint });
   }
   T(g, num(u), GX1, yr + 44, { size: 14, color: P.ink2, align: 'right', alpha: in0 * (1 - sh) });
-  T(g, `s = ${num(d.s[p])}`, GX1, yr + 44, { size: 15, color: P.ember, align: 'right', alpha: sh });
-  T(g, 'the low 8 bits fall off', bitX(24) - 12, yr + 44, { size: 13, color: P.blue, align: 'right', alpha: clamp01(sh * 2) * (1 - clamp01((a - .6) * 5)) });
+  T(g, `s = ${num(d.s[p])}`, GX1, yr + 44, { size: 15, color: P.blue, align: 'right', alpha: sh });
+  T(g, 'the low 8 bits fall off', bitX(24) - 12, yr + 44, { size: 13, color: P.ember, align: 'right', alpha: clamp01(sh * 2) * (1 - clamp01((a - .6) * 5)) });
   // the division: where the exact quotient is, and where the circuit (and the training code) put it
   const f = clamp01((a - .58) / .42), numer = d.V.reduce((t, v, j) => t + d.e[j] * v[0], 0), q = numer / d.Z, lo = Math.trunc(q), hi = lo + (q < 0 ? -1 : 1);
   if (f <= 0) return;
   const ya = 306, xa = GX0 + 110, xb = GX1 - 110, X = (v) => lerp(xa, xb, Math.abs(v - lo)), on = ease(f * 4), mv = ease(clamp01((f - .45) / .4));
   T(g, 'out = trunc(Σ e × v ÷ Z)', 300, ya - 44, { size: 14, color: P.ink2, align: 'center', alpha: on });
   hair(g, xa - 24, ya, xb + 24, ya, P.faint, easeOut(f * 3), 1, 1);
-  [lo, hi].forEach((v) => { hair(g, X(v), ya - 5, X(v), ya + 5, P.ink2, 1, on, 1); T(g, num(v), X(v), ya + 23, { size: 13, color: v === lo && mv > .9 ? P.ember : P.muted, align: 'center', alpha: on }); });
-  cell(g, X(lo), ya - 1.5, X(q) - X(lo), 3, P.ember1, { alpha: on * mv, r: 1.5 });   // what is dropped
-  T(g, `${num(numer)} ÷ ${num(d.Z)} = ${q.toFixed(2)}`, X(q), ya - 14, { size: 13, color: P.blue, align: 'center', alpha: on * (1 - mv * .55) });
-  g.save(); g.globalAlpha *= on; g.fillStyle = mv > .02 ? P.ember : P.blue; g.beginPath(); g.arc(lerp(X(q), X(lo), mv), ya, 4.5, 0, 7); g.fill(); g.restore();
-  T(g, `out = ${num(d.out[0])}`, 300, ya + 56, { size: 15, color: P.ember, align: 'center', alpha: clamp01(mv * 3 - 2) });
+  [lo, hi].forEach((v) => { hair(g, X(v), ya - 5, X(v), ya + 5, P.ink2, 1, on, 1); T(g, num(v), X(v), ya + 23, { size: 13, color: v === lo && mv > .9 ? P.blue : P.muted, align: 'center', alpha: on }); });
+  cell(g, X(lo), ya - 1.5, X(q) - X(lo), 3, P.blue1, { alpha: on * mv, r: 1.5 });   // what is dropped
+  T(g, `${num(numer)} ÷ ${num(d.Z)} = ${q.toFixed(2)}`, X(q), ya - 14, { size: 13, color: P.ember, align: 'center', alpha: on * (1 - mv * .55) });
+  g.save(); g.globalAlpha *= on; g.fillStyle = mv > .02 ? P.blue : P.ember; g.beginPath(); g.arc(lerp(X(q), X(lo), mv), ya, 4.5, 0, 7); g.fill(); g.restore();
+  T(g, `out = ${num(d.out[0])}`, 300, ya + 56, { size: 15, color: P.blue, align: 'center', alpha: clamp01(mv * 3 - 2) });
 }
 
 // ---- 3: export, then the integer reference against the QAT model: the same drawing as the first of the four checks

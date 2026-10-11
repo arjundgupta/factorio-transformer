@@ -5,10 +5,10 @@ import { createWorld } from '../world.mjs';
 import { loadLayout, whenNear } from '../layout.mjs';
 import { P, SERIF, clamp01 } from '../kit.mjs';
 
-// Coloured by state, not by kind: what has settled is grey, the stage settling now is ember, what is still to come is
+// Coloured by state, not by kind: what has settled is grey, the stage settling now is blue, what is still to come is
 // pale. The readout names the stage. (The layout is 1.7 MB: it loads when the clock is about to be seen, not with the page.)
 const PERIOD = 287, FLASH = 10, SPX = 2;
-const DONE = P.faint, NOW = P.ember, TODO = P.grey;
+const DONE = P.faint, NOW = P.blue, TODO = P.grey;
 const GROUP = ['input', 'norm', 'qkv', 'mem', 'score', 'exp', 'wval', 'mlp', 'head', 'screen'];
 const ROLE = {
   keyboard: 'input', controller: 'input', detok: 'input', emb: 'input', norm: 'norm',

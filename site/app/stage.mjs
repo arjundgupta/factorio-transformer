@@ -205,8 +205,8 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   if(tgt){ const [x0,y0,rw,rh]=tgt.meta.rect, native=W/shotView(tgt)[2]; const out=Math.max(0,Math.min(1,(Math.log(native/k)-1.2)/1.2))*(1-wOut);
    if(out>0){
     ctx.strokeStyle=`rgba(${ink},${.18*out})`; ctx.lineWidth=1; for(const b of META._bounds){ ctx.beginPath(); ctx.moveTo(X(b),Y(V3[1])); ctx.lineTo(X(b),Y(V3[1]+V3[3])); ctx.stroke(); }
-    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${night>.5?'242,201,76':'194,80,29'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
-    ctx.strokeStyle=`rgba(${night>.5?'242,201,76':'194,80,29'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
+    for(const [n,x] of META._regions){ const on=x>=x0-40&&x<=x0+rw+40; ctx.fillStyle=on?`rgba(${night>.5?'242,201,76':'36,86,164'},${out})`:`rgba(${ink},${.75*out})`; ctx.fillText(n.toUpperCase(),X(x),Y(V3[1])-7); }
+    ctx.strokeStyle=`rgba(${night>.5?'242,201,76':'36,86,164'},${out})`; ctx.lineWidth=1.5; ctx.strokeRect(X(x0)-3,Y(y0)-3,Math.max(8,rw*k)+6,Math.max(8,rh*k)+6); } }
  }
 
  // ---- free movement: drag to pan, pinch or ctrl/⌘-scroll to zoom (anywhere; the next scroll step flies back)

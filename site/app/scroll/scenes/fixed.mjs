@@ -36,9 +36,9 @@ function q8(g, a, D) {
   const rows = [256, ...D.acts.map(([, v]) => v).sort((p, q) => q - p)], neg = rows.length - 1;
   rows.forEach((v, r) => {
     const s = stag(clamp01(a * 1.6), r, rows.length, .45), y = top + r * RP, one = r === 0;
-    T(g, num(v), x0 - 14, y + 17, { size: 15, color: v < 0 ? P.blue : P.ink, align: 'right', alpha: s });
+    T(g, num(v), x0 - 14, y + 17, { size: 15, color: v < 0 ? P.ember : P.ink, align: 'right', alpha: s });
     for (let i = 0; i < 16; i++) { const b = (v >> (15 - i)) & 1; cell(g, x0 + i * PT, y + (1 - s) * 5, BW, BH, bitc(b), { alpha: s, label: String(b), size: 12, color: bitt(b) }); }
-    T(g, `= ${f2(v / 256)}`, x0 + 16 * PT + 10, y + 17, { size: 15, color: one ? P.ink : v < 0 ? P.blue : P.ink2, alpha: clamp01(s * 2 - 1) });
+    T(g, `= ${f2(v / 256)}`, x0 + 16 * PT + 10, y + 17, { size: 15, color: one ? P.ink : v < 0 ? P.ember : P.ink2, alpha: clamp01(s * 2 - 1) });
   });
   // the point
   const px = x0 + 8 * PT - 1.25, m = ease(clamp01(a * 2.2 - .8));
@@ -48,9 +48,9 @@ function q8(g, a, D) {
   bracket(g, px + 2.5, x0 + 16 * PT - 2.5, yb, P.ink2, e * 1.5); T(g, '256ths', (px + x0 + 16 * PT) / 2, yb + 26, { size: 14, color: P.ink2, align: 'center', alpha: e });
   // the negative row read out: its whole part is −2 (two's complement), its fraction 170/256
   const v = rows[neg], w = v >> 8, f = v & 255, n2 = clamp01((a - .82) / .18), yn = yb + 56;
-  T(g, `${(w & 255).toString(2).padStart(8, '0')} = ${num(w)}`, (x0 + px) / 2, yn, { size: 14, color: P.blue, align: 'center', alpha: n2 });
-  T(g, `${f.toString(2).padStart(8, '0')} = ${f} ÷ 256 = ${f2(f / 256)}`, (px + x0 + 16 * PT) / 2, yn + 24, { size: 14, color: P.blue, align: 'center', alpha: n2 });
-  T(g, `${num(v)} = ${num(w)} + ${f2(f / 256)} = ${f2(v / 256)}`, 300, yn + 54, { size: 15, color: P.blue, align: 'center', alpha: clamp01(n2 * 2 - 1) });
+  T(g, `${(w & 255).toString(2).padStart(8, '0')} = ${num(w)}`, (x0 + px) / 2, yn, { size: 14, color: P.ember, align: 'center', alpha: n2 });
+  T(g, `${f.toString(2).padStart(8, '0')} = ${f} ÷ 256 = ${f2(f / 256)}`, (px + x0 + 16 * PT) / 2, yn + 24, { size: 14, color: P.ember, align: 'center', alpha: n2 });
+  T(g, `${num(v)} = ${num(w)} + ${f2(f / 256)} = ${f2(v / 256)}`, 300, yn + 54, { size: 15, color: P.ember, align: 'center', alpha: clamp01(n2 * 2 - 1) });
 }
 
 // ---- every matrix's shift amount (8 layers by 6 matrices): a weight w in that matrix stands for w ÷ 2^s
@@ -64,7 +64,7 @@ function shifts(g, a, D) {
     T(g, `layer ${r + 1}`, x0 - 14, ry(r) + 14, { caps: true, color: P.ink2, align: 'right', alpha: stag(ga, r, 8, .5) });
     row.forEach((s, c) => {
       const hl = r === HL[0] && c === HL[1];
-      cell(g, cx(c), ry(r), CW - 4, CH, hl ? P.ember1 : P.grey, { alpha: stag(ga, r * 6 + c, 48, .3), label: String(s), size: 12, color: P.ink });
+      cell(g, cx(c), ry(r), CW - 4, CH, hl ? P.blue1 : P.grey, { alpha: stag(ga, r * 6 + c, 48, .3), label: String(s), size: 12, color: P.ink });
     });
   });
   // the highlighted matrix's row (drawn by wrow): the int8 numbers on the wire, and what each stands for
@@ -117,11 +117,11 @@ function neuron(g, a, D, S) {
     const lo = i >= 32 - D.s, x = bx(i) + D.s * BP * mv; if (mv <= 0) return;
     cell(g, lo ? bx(i) + BP * 2 * mv : x, yb2 + (lo ? 14 * mv : 0), BW, BH, bitc(b), { alpha: (lo ? 1 - mv : 1) * ease(mv * 4), label: String(b), size: 10.5, color: lo ? P.muted : bitt(b) });
   });
-  for (let i = 0; i < D.s; i++) cell(g, bx(i), yb2, BW, BH, P.ember0, { alpha: clamp01(mv * 3 - 2), label: '0', size: 10.5, color: P.ember });   // (copies of the sign, filled in)
-  bracket(g, GX0, GX1, yb2 + 24, P.ember, e * 1.5); T(g, `${num(D.y)} = ${f2(D.y / 256)}`, 300, yb2 + 50, { size: 15, color: P.ember, align: 'center', alpha: e });
+  for (let i = 0; i < D.s; i++) cell(g, bx(i), yb2, BW, BH, P.blue0, { alpha: clamp01(mv * 3 - 2), label: '0', size: 10.5, color: P.blue });   // (copies of the sign, filled in)
+  bracket(g, GX0, GX1, yb2 + 24, P.blue, e * 1.5); T(g, `${num(D.y)} = ${f2(D.y / 256)}`, 300, yb2 + 50, { size: 15, color: P.blue, align: 'center', alpha: e });
   // the same shift, once, for every neuron of the layer
   const yo = yb2 + 76, mk = GX0 + (D.k + .5) * (GX1 - GX0) / D.ff;
   band(g, GX0, yo, GX1 - GX0, 14, D.raw, D.rawMax, { t: easeOut(e * 1.4), floor: .1 });
-  hair(g, mk, yo - 8, mk, yo + 14, P.ember, 1, clamp01(e * 2 - 1), 2);
+  hair(g, mk, yo - 8, mk, yo + 14, P.blue, 1, clamp01(e * 2 - 1), 2);
   T(g, num(D.ff), GX1, yo + 28, { size: 10, color: P.muted, align: 'right', alpha: e });
 }

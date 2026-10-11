@@ -77,7 +77,7 @@ function scalar(g, a) {
   T(g, 'R', col3(0) - 22, 236 + CH / 2 + 5, { size: 15, align: 'right', alpha: ease(s2 * 2) });
   for (let i = 0; i < 3; i++) {   // the one cell, and where it is used again
     const u = i ? stag(s2, i - 1, 2, .6) : ease(s2 * 2);
-    cell(g, lerp(col3(0), col3(i), easeOut(u)), 236, CW, CH, i ? P.blue0 : P.blue1, { alpha: i ? u : ease(s2 * 2), label: '2', size: 15, color: i ? P.blue : P.ink });
+    cell(g, lerp(col3(0), col3(i), easeOut(u)), 236, CW, CH, i ? P.ember0 : P.ember1, { alpha: i ? u : ease(s2 * 2), label: '2', size: 15, color: i ? P.ember : P.ink });
   }
   signs(g, '=', 286, s3);
   row3(g, X3.map((v) => v * 2), 296, P.grey, s3);
@@ -91,8 +91,8 @@ function square(g, a) {
   const x0 = CX - all.length * qp / 2 + 1, yr = 322;
   all.forEach(([i, x, y], n) => {
     const grow = stag(s2, i, 3, .6), mv = ease(stag(s3, n, all.length, .55));
-    cell(g, x, y, q, q, P.ember0, { alpha: grow, r: 1.5 });   // where it came from
-    cell(g, lerp(x, x0 + n * qp, mv), lerp(y, yr, mv), q, q, P.ember1, { alpha: grow, r: 1.5 });
+    cell(g, x, y, q, q, P.blue0, { alpha: grow, r: 1.5 });   // where it came from
+    cell(g, lerp(x, x0 + n * qp, mv), lerp(y, yr, mv), q, q, P.blue1, { alpha: grow, r: 1.5 });
   });
   const e = clamp01((a - .9) / .1);
   bracket(g, x0 - 1, x0 + all.length * qp - 1, yr + 18, P.ink, e * 1.5);
@@ -113,7 +113,7 @@ function wrap(g, a, S) {
   bracket(g, GX0, GX1, YW1 + 26, P.ink, s1 * 1.5); T(g, '2,147,483,647', CX, YW1 + 52, { size: 15, align: 'center', alpha: s1 });
   T(g, '+ 1', CX, YW2 - 22, { size: 15, color: P.ink2, align: 'center', alpha: ease(c * 5) });
   if (S.a(3) <= 0) carryRow(g, c);   // (once the shift figure starts, it has these bits)
-  bracket(g, GX0, GX1, YW2 + 26, P.blue, s3 * 1.5); T(g, '−2,147,483,648', CX, YW2 + 52, { size: 15, color: P.blue, align: 'center', alpha: s3 });
+  bracket(g, GX0, GX1, YW2 + 26, P.ember, s3 * 1.5); T(g, '−2,147,483,648', CX, YW2 + 52, { size: 15, color: P.ember, align: 'center', alpha: s3 });
 }
 // the sum's bits as the carry passes, right to left: slow over the first bits, quicker through the run of ones, and
 // slow again into the sign, which flips the number negative
@@ -121,9 +121,9 @@ function carryRow(g, c) {
   const u = c < .5 ? 2 * c * c : 1 - Math.pow(-2 * c + 2, 2) / 2, done = Math.floor(u * 32.999), head = 31 - (done - 1);
   for (let i = 0; i < 32; i++) {
     const hit = 31 - i < done, v = i === 0 ? (hit ? 1 : 0) : (hit ? 0 : 1);
-    bit(g, bx(i), YW2, v, ease(c * 6), i === head && c < 1 ? P.ember : i === 0 && hit ? P.blue : null);
+    bit(g, bx(i), YW2, v, ease(c * 6), i === head && c < 1 ? P.blue : i === 0 && hit ? P.ember : null);
   }
-  if (c > 0 && c < 1 && head > 0) T(g, '1', bx(head - 1) + BW / 2, YW2 - 5, { size: 10.5, color: P.ember, align: 'center', alpha: ease(c * 6) });   // the carry, riding ahead
+  if (c > 0 && c < 1 && head > 0) T(g, '1', bx(head - 1) + BW / 2, YW2 - 5, { size: 10.5, color: P.blue, align: 'center', alpha: ease(c * 6) });   // the carry, riding ahead
 }
 // 3 · a right shift slides the bits along and fills in copies of the sign; only the low five bits of the amount count.
 // After the int32 figure, its 32 cells move up and become −20 (the same cells, another number).
@@ -135,7 +135,7 @@ function shift(g, a, S) {
   const m = carried ? ease(clamp01((r - .08) / .3)) : 1, fl = carried ? clamp01((r - .2) / .25) : 1, y0 = lerp(YW2, 176, m);
   b.forEach((v, i) => {
     const turned = fl * 33 > i + 1, al = carried ? 1 : fresh * stag(clamp01(a / .25), i, 32, .3);
-    bit(g, bx(i), y0, turned ? v : from[i], al, !turned && i === 0 ? P.blue : null);
+    bit(g, bx(i), y0, turned ? v : from[i], al, !turned && i === 0 ? P.ember : null);
   });
   T(g, '−20', LX, y0 + 14.5, { size: 14, alpha: carried ? clamp01(fl * 2 - 1) : fresh });
   g.globalAlpha *= carried ? 1 : fresh;
@@ -143,13 +143,13 @@ function shift(g, a, S) {
   T(g, '≫ 2', CX, 224, { size: 15, color: P.ink2, align: 'center', alpha: ease(s1 * 2 - .8) });
   T(g, '−5', LX, 236 + 14.5, { size: 14, alpha: clamp01(mv * 3 - 2) });
   b.forEach((v, i) => { const x = bx(i) + 2 * BP * mv, gone = i >= 30 ? 1 - mv : 1; bit(g, x, 236, v, s1 * gone * ease(s1 * 2 - .8)); });
-  for (let i = 0; i < 2; i++) bit(g, bx(i), 236, 1, clamp01(mv * 3 - 1.6 - i * .2), P.ember);   // the sign's copies
+  for (let i = 0; i < 2; i++) bit(g, bx(i), 236, 1, clamp01(mv * 3 - 1.6 - i * .2), P.blue);   // the sign's copies
   // the amount: 33 is 100001; the top bit is dropped
   const am = [1, 0, 0, 0, 0, 1], y = 322;
   T(g, '33', LX, y + 14.5, { size: 14, alpha: s3 });
-  am.forEach((v, i) => cell(g, bx(i), y, BW, BH, i ? (v ? P.blue1 : P.blue0) : P.pale, { alpha: s3, label: String(v), size: 11, color: i ? (v ? P.ink : P.blue) : P.muted }));
+  am.forEach((v, i) => cell(g, bx(i), y, BW, BH, i ? (v ? P.ember1 : P.ember0) : P.pale, { alpha: s3, label: String(v), size: 11, color: i ? (v ? P.ink : P.ember) : P.muted }));
   hair(g, bx(0) - 1, y + BH / 2, bx(0) + BW + 1, y + BH / 2, P.ink2, clamp01(s3 * 2 - .5), 1, 1.2);   // (struck out)
-  bracket(g, bx(1), bx(5) + BW, y + 26, P.blue, s3 * 1.5); T(g, '1', (bx(1) + bx(5) + BW) / 2, y + 52, { size: 15, color: P.blue, align: 'center', alpha: s3 });
+  bracket(g, bx(1), bx(5) + BW, y + 26, P.ember, s3 * 1.5); T(g, '1', (bx(1) + bx(5) + BW) / 2, y + 52, { size: 15, color: P.ember, align: 'center', alpha: s3 });
   T(g, '40 ≫ 33 = 40 ≫ 1 = 20', bx(6) + 42, y + 15, { size: 15, alpha: clamp01(s3 * 2 - 1) });
   g.restore();
 }
@@ -160,7 +160,7 @@ function divide(g, a) {
   for (let v = -4; v <= 4; v++) { hair(g, X(v), Y, X(v), Y + 5, P.ink, 1, s0); T(g, num(v), X(v), Y + 20, { size: 11, color: P.muted, align: 'center', alpha: s0 }); }
   // each result is marked at its true value first, then (after a beat) drops its fraction, moving toward zero
   const at = clamp01((a - .12) / .2), mv = ease(clamp01((a - .38) / .45)), lab = clamp01((a - .86) / .14);
-  [[3.5, 3, '7 / 2 = 3', P.ember, '3.5'], [-3.5, -3, '−7 / 2 = −3', P.blue, '−3.5']].forEach(([from, to, eq, col, f]) => {
+  [[3.5, 3, '7 / 2 = 3', P.blue, '3.5'], [-3.5, -3, '−7 / 2 = −3', P.ember, '−3.5']].forEach(([from, to, eq, col, f]) => {
     const x = X(lerp(from, to, mv));
     hair(g, X(from), Y - 30, X(from), Y, P.faint, 1, at);
     T(g, f, X(from) + (from > 0 ? 6 : -6), Y - 18, { size: 11, color: P.muted, align: from > 0 ? 'left' : 'right', alpha: at });
@@ -184,7 +184,7 @@ function ticks(g, a) {
     for (let i = 0; i < 4; i++) {
       const on = i <= t, now = i === t;
       cell(g, X(i), Y(t), W, CH, P.pale, { alpha: build });
-      if (on) cell(g, X(i), Y(t), W, CH, now ? P.ember1 : P.grey, { alpha: s });
+      if (on) cell(g, X(i), Y(t), W, CH, now ? P.blue1 : P.grey, { alpha: s });
       if (on) T(g, String(vals[i]), X(i) + W / 2 - (now ? (1 - s) * (W + 8) : 0), Y(t) + CH / 2 + .5, { size: 15, color: now ? P.ink : P.ink2, align: 'center', base: 'middle', alpha: s });
     }
   }
@@ -201,7 +201,7 @@ function reach(g, a) {
   const x0 = X(0) + W / 2, x1 = X(10) + W / 2, t = easeOut(s2);
   g.save(); g.globalAlpha *= s1; g.strokeStyle = P.red; g.lineWidth = 1.4; g.beginPath(); g.rect(x0, Y - 80, (x1 - x0) * t, 80); g.clip();
   g.beginPath(); g.moveTo(x0, Y); g.quadraticCurveTo((x0 + x1) / 2, Y - 86, x1, Y); g.stroke(); g.restore();
-  bracket(g, X(1), X(9) + W, Y + W + 8, P.ember, s3 * 1.5); T(g, '9 tiles', (X(1) + X(9) + W) / 2, Y + W + 36, { size: 15, color: P.ember, align: 'center', alpha: s3 });
+  bracket(g, X(1), X(9) + W, Y + W + 8, P.blue, s3 * 1.5); T(g, '9 tiles', (X(1) + X(9) + W) / 2, Y + W + 36, { size: 15, color: P.blue, align: 'center', alpha: s3 });
 }
 // 7 · what one tick costs, if every input changes: each weight is one multiply at 1.5 ns, so the tick's time is the
 // model's parts end to end (the embedding, then each layer's attention and MLP, then the head), against the 16.7 ms
@@ -221,7 +221,7 @@ function cost(g, a, S) {
   // the parts, end to end, filling in the order the tick computes them
   let t0 = 0;
   segs.forEach(([k, d, l]) => {
-    const w = clamp01((fill - t0) / d); if (w > 0) cell(g, X(t0) + .5, Y, (X(t0 + d) - X(t0)) * w - 1, H, k === 'att' ? P.blue1 : k === 'mlp' ? P.ember1 : P.faint, { r: 1 });
+    const w = clamp01((fill - t0) / d); if (w > 0) cell(g, X(t0) + .5, Y, (X(t0 + d) - X(t0)) * w - 1, H, k === 'att' ? P.ember1 : k === 'mlp' ? P.blue1 : P.faint, { r: 1 });
     if (k === 'mlp') T(g, `L${l + 1}`, (X(t0 - segs[1][1]) + X(t0 + d)) / 2, Y + H + 18, { size: 11, color: P.ink2, align: 'center', alpha: clamp01(w * 3) * s0 });   // (under the layer's two parts)
     t0 += d;
   });
@@ -231,11 +231,11 @@ function cost(g, a, S) {
   T(g, 'head', X(total), Y - 10, { size: 11, color: P.ink2, align: 'right', alpha: clamp01((fill - total + segs.at(-1)[1]) / segs.at(-1)[1] * 2) });
   // the key
   const ky = Y - 66;
-  [[P.blue1, 'attention'], [P.ember1, 'MLP']].forEach(([c, nm], i) => { cell(g, GX0 + i * 110, ky - 9, 10, 10, c, { alpha: s0 }); T(g, nm, GX0 + i * 110 + 16, ky, { size: 13, color: P.ink2, alpha: s0 }); });
+  [[P.ember1, 'attention'], [P.blue1, 'MLP']].forEach(([c, nm], i) => { cell(g, GX0 + i * 110, ky - 9, 10, 10, c, { alpha: s0 }); T(g, nm, GX0 + i * 110 + 16, ky, { size: 13, color: P.ink2, alpha: s0 }); });
   T(g, `one multiply per weight, ${R.ns} ns each`, GX1, ky, { size: 13, color: P.ink2, align: 'right', alpha: s0 });
   // after a beat: the total
-  bracket(g, GX0, X(total), Y + H + 30, P.ember, e * 1.5);
-  T(g, `${total.toFixed(1)} ms a tick ≈ ${Math.round(1000 / total)} updates a second`, (GX0 + X(total)) / 2, Y + H + 56, { size: 15, color: P.ember, align: 'center', alpha: e });
+  bracket(g, GX0, X(total), Y + H + 30, P.blue, e * 1.5);
+  T(g, `${total.toFixed(1)} ms a tick ≈ ${Math.round(1000 / total)} updates a second`, (GX0 + X(total)) / 2, Y + H + 56, { size: 15, color: P.blue, align: 'center', alpha: e });
 }
 // 8 · a dot product in one entity (the same as "One combinator is one neuron", for pages that show the rules alone)
 function dot(g, a) {
@@ -258,9 +258,9 @@ function width(g, a) {
     const s = clamp01((a - i * .25) / .3), f = ease(clamp01((a - .1 - i * .25) / .4));
     hair(g, GX0 - 14, y + H / 2, GX1 + 14, y + H / 2, P.red, easeOut(s * 1.4), .9);
     cell(g, GX0, y, GX1 - GX0, H, P.grey, { alpha: s, r: 1.5 });
-    cell(g, GX0, y, n * k * f, H, P.ember1, { alpha: s, r: 1.5 });
+    cell(g, GX0, y, n * k * f, H, P.blue1, { alpha: s, r: 1.5 });
     T(g, nm, GX0, y - 10, { caps: true, color: P.ink2, alpha: s });
     T(g, `${num(Math.round(n * f))} of ${num(N)}`, GX1, y - 10, { size: 13, color: P.ink2, align: 'right', alpha: s });
-    bracket(g, GX0, GX0 + n * k, y + H + 6, P.ember, clamp01(f * 2 - 1) * 1.5); T(g, num(n), GX0 + n * k / 2, y + H + 30, { size: 15, color: P.ember, align: 'center', alpha: clamp01(f * 2 - 1) });
+    bracket(g, GX0, GX0 + n * k, y + H + 6, P.blue, clamp01(f * 2 - 1) * 1.5); T(g, num(n), GX0 + n * k / 2, y + H + 30, { size: 15, color: P.blue, align: 'center', alpha: clamp01(f * 2 - 1) });
   });
 }

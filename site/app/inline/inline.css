@@ -3,7 +3,7 @@
    pinned on the right and a paragraph on the left for each place. */
 body{font-size:19px;overflow-x:clip}
 /* a note for the reader when part of the page could not load (never a raw error: those go to the console) */
-#err{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;padding:10px 8px 10px 16px;background:#fff;color:var(--ink);border-left:2px solid #c2501d;box-shadow:0 4px 24px rgba(0,0,0,.14);font:15px/1.45 var(--serif)}
+#err{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;box-sizing:border-box;width:max-content;max-width:calc(100% - 32px);display:flex;gap:14px;align-items:center;padding:10px 8px 10px 16px;background:#fff;color:var(--ink);border-left:2px solid #2456a4;box-shadow:0 4px 24px rgba(0,0,0,.14);font:15px/1.45 var(--serif)}
 #err[hidden]{display:none}
 #err button{flex:none;min-width:44px;min-height:44px;border:0;background:none;color:var(--ink2);font:16px var(--serif);cursor:pointer}
 /* the opening: a window of its own. The title large and centred, one line under it, then the screen, centred, with
@@ -25,12 +25,12 @@ header.top video{width:var(--hw);height:auto;display:block;margin:5vh auto 0;bac
 .hstats b{display:block;font:400 21px/1.1 var(--serif);color:var(--ink)}
 .hstats span{display:block;margin-top:5px;font:12.5px/1.35 var(--serif);color:var(--muted)}
 /* the prompt box under the screen: two cells on one row, as on the diagrams' grid. A pale cell to type in and an
-   ember cell that runs the real model on it */
+   blue cell that runs the real model on it */
 .ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;width:min(100%,400px);box-sizing:border-box;margin:30px auto 0}
-.ask input{min-width:0;height:42px;box-sizing:border-box;padding:0 15px;border:0;border-radius:2px;background:#f6f6f6;font:16px var(--serif);letter-spacing:.06em;color:var(--ink);caret-color:#c2501d;text-transform:uppercase;outline:none;transition:background .15s}
+.ask input{min-width:0;height:42px;box-sizing:border-box;padding:0 15px;border:0;border-radius:2px;background:#f6f6f6;font:16px var(--serif);letter-spacing:.06em;color:var(--ink);caret-color:#2456a4;text-transform:uppercase;outline:none;transition:background .15s}
 .ask input::placeholder{color:#a8a8a8;text-transform:none;letter-spacing:0}
-.ask button{height:44px;padding:0 19px;border:0;border-radius:2px;background:#c2501d;color:#fff;font:15px var(--serif);cursor:pointer;white-space:nowrap;transition:background .15s}
-.ask button:hover{background:#a8431a}
+.ask button{height:44px;padding:0 19px;border:0;border-radius:2px;background:#2456a4;color:#fff;font:15px var(--serif);cursor:pointer;white-space:nowrap;transition:background .15s}
+.ask button:hover{background:#1f4a8d}
 /* under the box: what it does, what it takes, and three prompts to try */
 .ask .ask-note,.ask .ask-eg{grid-column:1/-1;margin:0;font:13.5px/1.45 var(--serif);color:var(--muted);text-align:left}
 .ask .ask-note{margin-top:4px}
@@ -55,8 +55,8 @@ body.reading #toc{opacity:1;visibility:visible;pointer-events:auto;transition:op
 .toc-sec.open .toc-sub{display:block;animation:tocin .3s ease}
 #toc .toc-sub a{padding-left:27px;font-size:11.5px}
 @keyframes tocin{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-/* the place: a short ember bar beside the link being read */
-.toc-dot{position:absolute;left:2px;top:0;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:var(--ink);opacity:0;transition:top .34s cubic-bezier(.3,1.55,.5,1),opacity .25s}
+/* the place: a small blue dot beside the link being read */
+.toc-dot{position:absolute;left:2px;top:0;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#2456a4;opacity:0;transition:top .34s cubic-bezier(.3,1.55,.5,1),opacity .25s}
 #toc.has-dot .toc-dot{opacity:1}
 @media (max-width:1400px){#toc{display:none}}
 /* (the contents stay beside the stages too: a stage keeps clear of them with the lane rule after the stage rules,
@@ -79,7 +79,7 @@ body.reading #toc{opacity:1;visibility:visible;pointer-events:auto;transition:op
 .dd-end{height:0}
 /* "your prompt": a note above a figure or widget that is showing the reader's prompt instead of the article's */
 .yours{display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;margin:18px 0 -6px;font:14px/1.45 var(--serif);color:var(--ink2)}
-.yours b{font-weight:400;letter-spacing:.04em;color:#c2501d}
+.yours b{font-weight:400;letter-spacing:.04em;color:#2456a4}
 .yours button{min-height:44px;padding:0 2px;border:0;background:none;color:var(--ink2);font:14px var(--serif);cursor:pointer;text-decoration:underline;text-decoration-color:#c4c4c4;text-underline-offset:3px}
 .yours button:hover{color:var(--ink);text-decoration-color:var(--ink)}
 /* the end of the page: the closing note and links, then the whole machine across the full width, rising out of the white */
@@ -101,15 +101,15 @@ canvas.fghost{opacity:0;filter:grayscale(1);transition:opacity .5s}
 /* under every drawing: a thin progress line, then n / N, the step being drawn and a button that plays the passage's
    steps again. One fixed height (two lines of title at most), so a pinned frame never changes size */
 .fbar{position:relative;height:2px;margin-top:8px;background:#eee;overflow:hidden}
-.fbar i{position:absolute;inset:0;background:#c2501d;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s}
+.fbar i{position:absolute;inset:0;background:#2456a4;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s}
 .fcap{display:flex;align-items:center;gap:12px;height:44px;font:14px/1.3 var(--serif);color:var(--ink2)}
 .fcap-n{flex:none;min-width:42px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums lining-nums}
 .fcap-t{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;transition:color .3s}
 .fcap-t.pending{color:var(--muted)}
 .fcap-re{flex:none;height:32px;padding:0 13px;border:1px solid #c4c4c4;border-radius:16px;background:#fff;color:var(--ink2);font:13.5px/1 var(--serif);cursor:pointer;white-space:nowrap}
 .fcap-re:hover{border-color:var(--ink2);color:var(--ink)}
-.fcap-re:focus-visible{outline:2px solid #2b5b98;outline-offset:2px}
-.fcap-re span{display:inline-block;margin-right:3px;color:#c2501d}
+.fcap-re:focus-visible{outline:2px solid #2456a4;outline-offset:2px}
+.fcap-re span{display:inline-block;margin-right:3px;color:#2456a4}
 .fcap-re[hidden]{display:none}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 /* a run: one drawing for a module's consecutive passages. Its frame (the drawing, and what goes with it) stays pinned
@@ -187,17 +187,17 @@ figure.chart .cn{display:none}
 .parts i{display:block;width:16px;height:16px;border-radius:2.5px;background:var(--hue);color:#fff;font:400 11px/16px var(--serif);font-style:normal;text-align:center}
 .parts b{font:400 11px/16px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:#141414}
 .parts span{grid-column:2;font:16px/1.4 var(--serif);color:var(--ink2)}
-/* the stops, as dots: the one up in ember, the others pale; each goes to its stop */
+/* the stops, as dots: the one up in blue, the others pale; each goes to its stop */
 .walk-dots{position:absolute;right:0;bottom:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;max-width:500px;transition:top .35s}
 .walk-dots[style*="top"]{bottom:auto}
 .walk-dots button{width:20px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .walk-dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:#c4c4c4;transition:background .2s,transform .2s}
 .walk-dots button:hover::before{background:var(--ink2)}
-.walk-dots button.on::before{background:#c2501d;transform:scale(1.25)}
-.walk-dots button:focus-visible{outline:2px solid #c2501d;outline-offset:-2px;border-radius:3px}
+.walk-dots button.on::before{background:#2456a4;transform:scale(1.25)}
+.walk-dots button:focus-visible{outline:2px solid #2456a4;outline-offset:-2px;border-radius:3px}
 .walk-stage{position:relative;width:100%;height:100%;overflow:hidden}
 .walk-stage.can-x{cursor:zoom-in}
-.walk-stage:focus-visible{outline:2px solid #c2501d;outline-offset:-2px}
+.walk-stage:focus-visible{outline:2px solid #2456a4;outline-offset:-2px}
 .layer{position:absolute;inset:0;opacity:0;transition:opacity .45s;pointer-events:none}
 .layer.on{opacity:1}
 .layer canvas{width:100%;height:100%;display:block}
@@ -220,7 +220,7 @@ figure.chart .cn{display:none}
 /* (on a phone the recording is too small for its legend: the caption says what its rows are; the step counter stays) */
 @media (max-width:599px){.vlab{display:none}}
 /* a photograph of the build, gone through part by part: the whole picture above its key. Each part has a thin
-   outline and a numbered square, in ink, and the part a stop is about in ember; at a stop about one part the picture
+   outline and a numbered square, in ink, and the part a stop is about in blue; at a stop about one part the picture
    moves in on it and everything else is washed toward white, the part itself showing through as a clear copy.
    Outlines and copies are placed in the stage's own pixels and move with the same timing as the picture, so they
    stay on it and keep their weight at any zoom. */
@@ -240,7 +240,7 @@ figure.chart .cn{display:none}
   transition:left var(--mv),top var(--mv),width var(--mv),height var(--mv),opacity .3s,translate .3s}
 .mark.in{opacity:1;translate:0 0;transition:left var(--mv),top var(--mv),width var(--mv),height var(--mv),opacity .4s var(--d),translate .5s cubic-bezier(.2,.7,.2,1) var(--d)}
 .mark.in.dim{opacity:.3}
-.mark.on,.key-item.on{--hue:#c2501d!important}
+.mark.on,.key-item.on{--hue:#2456a4!important}
 .mark.on,.mark.dim,.key-item.dim{transition-delay:0s}
 .mark i,.key-item i{display:block;width:16px;height:16px;border-radius:2.5px;background:var(--hue);color:#fff;font:400 11px/16px var(--serif);font-style:normal;text-align:center}
 .mark i{position:absolute;left:-9px;top:-9px;box-shadow:0 0 0 1.5px #fff}
@@ -272,12 +272,12 @@ figure.chart .cn{display:none}
 }
 
 /* the explorer (app/stage.mjs): the stop's picture full screen. Its parts as on the stop: a numbered square in ink (the
-   part under the pointer in ember), the name in 13 px serif on a white halo; the controls pale pills; a hint at the
+   part under the pointer in blue), the name in 13 px serif on a white halo; the controls pale pills; a hint at the
    foot until the first move. (On a phone the squares alone sit on the parts, and the names make a key along the foot) */
 #game.explore .sl{display:flex;align-items:center;gap:6px;font:13px/1.2 var(--serif);color:var(--ink);text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 10px #fff,0 0 2px #fff}
 #game.explore .sl i{flex:none;width:16px;height:16px;border-radius:2.5px;background:var(--c,#141414);color:#fff;font:400 11px/16px var(--serif);font-style:normal;text-align:center;text-shadow:none;box-shadow:0 0 0 1.5px #fff}
-#game.explore .sl.hot i{background:#c2501d}#game.explore .sl.hot{color:#c2501d}
-#game.explore .part.hot .pbox,#game.explore .part.hot path{stroke:#c2501d}
+#game.explore .sl.hot i{background:#2456a4}#game.explore .sl.hot{color:#2456a4}
+#game.explore .part.hot .pbox,#game.explore .part.hot path{stroke:#2456a4}
 #game.explore .xkey{position:absolute;left:10px;right:10px;bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
 #game.explore .xkey .sl{position:static;padding:5px 9px 5px 6px;border:0;border-radius:3px;background:rgba(255,255,255,.94);box-shadow:0 0 0 1px #e4e4e4;cursor:pointer;text-shadow:none}
 #game.explore .ctl a,#game.explore .ctl button{font:13.5px/1 var(--serif);color:#4a4a4a;background:#f3f3f3;border-radius:3px;padding:9px 13px;min-width:38px}
@@ -302,7 +302,7 @@ figure.chart .cn{display:none}
 .skip{position:fixed;left:12px;top:-80px;z-index:100;padding:12px 16px;background:#141414;color:#fff;font:15px var(--serif);text-decoration:none;border-radius:3px}
 .skip:focus{top:12px}
 main:focus{outline:none}
-#readbar{position:fixed;left:0;top:0;z-index:32;width:100%;height:3px;background:#c2501d;transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
+#readbar{position:fixed;left:0;top:0;z-index:32;width:100%;height:3px;background:#2456a4;transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
 /* narrower windows, where the contents have no room of their own: a pill naming the section opens them, and a way
    back to the top */
 #tocpill,#totop{display:none}

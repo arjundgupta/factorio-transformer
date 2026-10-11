@@ -37,24 +37,24 @@ export const maxAbs = (a) => { let m = 1; for (const v of a) if (Math.abs(v) > m
 // ---------------------------------------------------------------------------------------------------------------
 // The diagram language. Data is drawn as tinted cells on one grid; the math sits above the cells it describes; a
 // result hangs under a bracket. No boxes, no italics, one serif. Scenes built on it use only what is below this line.
-// One colour rule: ember is the subject, a positive value, the active state, the winner; blue is its counterpart or a
+// One colour rule: blue is the subject, a positive value, the active state, the winner; ember is its counterpart or a
 // negative value, and every token; red and green are the game's two circuit wires, used only for a wire's line and
 // its label (the cells on a wire are neutral or signed); ink is text, and "wrong"; muted is quiet text; faint, rule,
 // grey and pale are only for cells, rules, ticks and pending states, never for text.
 export const P = {
   ink: '#141414', ink2: '#4a4a4a', muted: '#6b6b6b', faint: '#c4c4c4', grey: '#eeeeee', pale: '#f6f6f6', rule: '#e4e4e4', paper: '#ffffff',
-  ember: '#c2501d', ember1: '#ebb397', ember0: '#f9ebe2', blue: '#2b5b98', blue1: '#a9c1df', blue0: '#e9eff7',
+  blue: '#2456a4', blue1: '#a3b8d9', blue0: '#e9eef6', ember: '#c2501d', ember1: '#ebb397', ember0: '#f9ebe2',
   red: '#c0392b', green: '#2e7d3c',   // the game's red and green wires
 };
 Object.assign(C, { ember: P.ember, azure: P.blue });   // step-title colours
 export const LX = 24, GX0 = 72, GX1 = 576;             // row labels, data left and right edges (the 600-wide box)
 const RGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const EM = RGB(P.ember), BL = RGB(P.blue);
+const BL = RGB(P.blue), EM = RGB(P.ember);
 // a colour mixed toward white: a = 1 is the colour itself
 export const tint = (hex, a) => `rgb(${RGB(hex).map((c) => Math.round(255 + (c - 255) * a)).join(',')})`;
-// a signed value as colour: blue below zero, ember above, white at zero (floor keeps small values visible)
+// a signed value as colour: ember below zero, blue above, white at zero (floor keeps small values visible)
 export function tone(v, m = 1, floor = 0) {
-  const t = Math.min(1, Math.abs(v) / (m || 1)), a = (floor + (1 - floor) * Math.pow(t, .8)) * .85, c = v < 0 ? BL : EM;
+  const t = Math.min(1, Math.abs(v) / (m || 1)), a = (floor + (1 - floor) * Math.pow(t, .8)) * .85, c = v < 0 ? EM : BL;
   return `rgb(${c.map((x) => Math.round(255 + (x - 255) * a)).join(',')})`;
 }
 // text: 14 for math and values, 10.5 tracked caps for labels (caps: true), 10 for ticks. fit: the room it has (a cell's
@@ -120,7 +120,7 @@ export function tag(g, x, y, i, c, o = {}) {
 // an in-game photograph (a cut-out on white): labelled outlines (boxes in world tiles), and a legend in the page's type.
 // ann: [{box, k, t}], colors: one per label; lit: per-label alpha (default all on); names: short label drawn at each box
 export function photo(g, im, rect, ann, x, y, w, h, o = {}) {
-  const { alpha = 1, labels = 1, colors = [P.ember, P.blue, P.ink, P.ink], lit = null, names = null, legend = true, nameSide = null, tags = false } = o;
+  const { alpha = 1, labels = 1, colors = [P.blue, P.ember, P.ink, P.ink], lit = null, names = null, legend = true, nameSide = null, tags = false } = o;
   if (alpha <= 0) return;
   const [rx, ry, rw, rh] = rect, k = Math.max(w / rw, h / rh);
   let cx = rx + rw / 2, cy = ry + rh / 2;
@@ -157,10 +157,10 @@ export function photo(g, im, rect, ann, x, y, w, h, o = {}) {
   });
   return [X, Y, k];
 }
-// 32 bits on the grid, bit 31 on the left: the sign cell grey, the high field ember, the low `lo` bits blue; a 1 takes
+// 32 bits on the grid, bit 31 on the left: the sign cell grey, the high field blue, the low `lo` bits ember; a 1 takes
 // the field's mid tone, a 0 its pale one. Revealed left to right up to fraction t
 export const BITP = (GX1 - GX0) / 32, BITW = BITP - 2.25, bitX = (i) => GX0 + i * BITP;
-const FIELD = { s: [P.grey, '#9a9a9a', '#bdbdbd'], h: [P.ember0, '#c9a491', P.ember1], l: [P.blue0, '#97a8bd', P.blue1] };
+const FIELD = { s: [P.grey, '#9a9a9a', '#bdbdbd'], h: [P.blue0, '#9faabd', P.blue1], l: [P.ember0, '#c9a491', P.ember1] };
 export function bitrow(g, u, y, o = {}) {
   const { h = 20, alpha = 1, t = 1, lo = 10 } = o;
   for (let i = 0; i < 32; i++) {
@@ -169,14 +169,14 @@ export function bitrow(g, u, y, o = {}) {
     cell(g, bitX(i), y, BITW, h, bit ? f[2] : f[0], { alpha: s, label: String(bit), size: 10.5, color: bit ? P.ink : f[1] });
   }
 }
-// a row of signed bars on a zero line (768 logits): ember above, blue below, k pixels per unit, revealed up to t
+// a row of signed bars on a zero line (768 logits): blue above, ember below, k pixels per unit, revealed up to t
 export function spikes(g, vals, x, zy, w, k, o = {}) {
   const { t = 1, alpha = 1, dim = 0 } = o, n = vals.length, bw = w / n, shown = Math.ceil(n * clamp01(t));
   if (alpha <= 0 || shown <= 0) return;
   g.save(); g.globalAlpha *= alpha * (1 - dim * .6);
   for (let i = 0; i < shown; i++) {
     const v = vals[i], hh = Math.max(.8, Math.abs(v) * k);
-    g.fillStyle = v >= 0 ? 'rgba(194,80,29,.42)' : 'rgba(43,91,152,.42)'; g.fillRect(x + i * bw, v >= 0 ? zy - hh : zy, Math.max(.7, bw - .12), hh);
+    g.fillStyle = v >= 0 ? 'rgba(36,86,164,.42)' : 'rgba(194,80,29,.42)'; g.fillRect(x + i * bw, v >= 0 ? zy - hh : zy, Math.max(.7, bw - .12), hh);
   }
   g.restore();
 }

@@ -14,8 +14,8 @@ function tables(tokens) {
   const code = {}; tokens.forEach((t, i) => { if (t.length === 1) code[t] = i + 1; });
   const cv = document.createElement('canvas'); cv.width = tokens.length; cv.height = 9; const c = cv.getContext('2d');
   tokens.forEach((t, i) => {
-    for (let j = 0; j < 8; j++) { const v = j < t.length ? code[t[j]] : 0; c.fillStyle = v ? tint(P.blue, .16 + .6 * v / 42) : P.pale; c.fillRect(i, j, 1, 1); }
-    c.fillStyle = tint(P.ember, .1 + .07 * t.length); c.fillRect(i, 8, 1, 1);
+    for (let j = 0; j < 8; j++) { const v = j < t.length ? code[t[j]] : 0; c.fillStyle = v ? tint(P.ember, .16 + .6 * v / 42) : P.pale; c.fillRect(i, j, 1, 1); }
+    c.fillStyle = tint(P.blue, .1 + .07 * t.length); c.fillRect(i, 8, 1, 1);
   });
   return cv;
 }
@@ -39,8 +39,8 @@ export default {
 
     // 0. the committed token: one signal set to 1
     const t0 = ease(a0 * 1.4), tw = 96, tx = lerp(300 - tw / 2, mx - tw / 2, e1), ty = lerp(250, 100, e1);
-    cell(g, tx, ty, tw, 30, P.blue1, { alpha: t0, label: `${show(d.tok[0])}${d.tok.slice(1)}`, size: 15 });   // (a token: blue)
-    T(g, String(d.id), tx + tw + 9, ty + 20, { size: 13, color: P.blue, alpha: t0 });
+    cell(g, tx, ty, tw, 30, P.ember1, { alpha: t0, label: `${show(d.tok[0])}${d.tok.slice(1)}`, size: 15 });   // (a token: ember)
+    T(g, String(d.id), tx + tw + 9, ty + 20, { size: 13, color: P.ember, alpha: t0 });
     T(g, `${d.signal} = 1`, tx + tw / 2, ty + 52, { size: 14, color: P.ink2, align: 'center', alpha: ease(a0 * 2 - .6) * (1 - e1) });
 
     // 1-2. the tables, and the token's column through them
@@ -54,17 +54,17 @@ export default {
       const v = isLen ? d.len : j < d.len ? d.codes[j] : null, r = clamp01(s * 1.6 - .6), paired = !isLen && v !== null ? stag(a4, j, d.len, .45) : 0;
       const fly = paired ? stag(a5, j, d.len, .5) : 0, mv = easeOut(fly), k = d.cur + j + 1;
       if (v === null) cell(g, CX, y - 2, CW, RH + 4, P.pale, { alpha: r });
-      else if (isLen) cell(g, CX, y - 2, CW, RH + 4, P.ember1, { alpha: r, label: String(v), size: 13 });
+      else if (isLen) cell(g, CX, y - 2, CW, RH + 4, P.blue1, { alpha: r, label: String(v), size: 13 });
       else {
         // the (cell, letter) pair, which then drops into its screen cell
         const land = clamp01(fly * 2 - 1), px = lerp(CX, cellX(k), mv), py = lerp(y - 2, SY, mv);
-        cell(g, lerp(AX, cellX(k), mv), py, lerp(CW, SP - 2, mv), lerp(RH + 4, 24, mv), P.ember1, { alpha: paired * (1 - land), label: fly < .3 ? String(k) : null, size: 13 });
-        cell(g, px, py, lerp(CW, SP - 2, mv), lerp(RH + 4, 24, mv), P.blue1, { alpha: r * (1 - land), label: fly < .3 ? String(v) : null, size: 13 });
+        cell(g, lerp(AX, cellX(k), mv), py, lerp(CW, SP - 2, mv), lerp(RH + 4, 24, mv), P.blue1, { alpha: paired * (1 - land), label: fly < .3 ? String(k) : null, size: 13 });
+        cell(g, px, py, lerp(CW, SP - 2, mv), lerp(RH + 4, 24, mv), P.ember1, { alpha: r * (1 - land), label: fly < .3 ? String(v) : null, size: 13 });
         T(g, show(d.letters[j]), CX + CW + 12, y + 13, { size: 14, color: P.ink2, alpha: r * (1 - clamp01(fly * 3)) });
       }
     }
     const col = ease(a1 * 1.6);
-    hair(g, mx, ty + 30, mx, lerp(ty + 30, R0 + 7 * RP + RH + 4, col), P.blue, 1, col, 1.5);
+    hair(g, mx, ty + 30, mx, lerp(ty + 30, R0 + 7 * RP + RH + 4, col), P.ember, 1, col, 1.5);
     T(g, 'ROM[t]', CX + CW / 2, LEN_Y - 12, { size: 14, color: P.ink2, align: 'center', alpha: ease(a1 * 2 - .6) * (1 - clamp01(a5 * 3)) });
     T(g, 'CUR + j', AX + CW / 2 - 8, LEN_Y - 12, { size: 14, color: P.ink2, align: 'center', alpha: ease(a4 * 2) * (1 - clamp01(a5 * 3)) });
 
@@ -78,15 +78,15 @@ export default {
       }
       for (let j = 0; j < d.len; j++) {   // the letters that have landed
         const land = clamp01(stag(a5, j, d.len, .5) * 2 - 1);
-        cell(g, cellX(d.cur + j + 1), SY, SP - 2, 24, P.ember1, { alpha: land, label: d.letters[j] === ' ' ? null : d.letters[j], size: 12 });
+        cell(g, cellX(d.cur + j + 1), SY, SP - 2, 24, P.blue1, { alpha: land, label: d.letters[j] === ' ' ? null : d.letters[j], size: 12 });
       }
       // the marker: after the last letter written; it moves on by LEN at step 6
       const cur = lerp(d.cur, d.next, ease(a6 * 1.2)), x = GX0 + cur * SP - 1;
-      hair(g, x, SY - 10, x, SY + 28, P.ember, 1, t3, 2); hair(g, x - 4, SY - 10, x + 4, SY - 10, P.ember, 1, t3, 2);
-      T(g, a6 > .5 ? `CUR = ${d.cur} + ${d.len} = ${d.next}` : `CUR = ${d.cur}`, x, SY - 18, { size: 14, color: P.ember, align: 'center', alpha: t3 * (1 - (a6 > 0 && a6 < 1 ? 1 - Math.abs(a6 * 2 - 1) : 0)) });
+      hair(g, x, SY - 10, x, SY + 28, P.blue, 1, t3, 2); hair(g, x - 4, SY - 10, x + 4, SY - 10, P.blue, 1, t3, 2);
+      T(g, a6 > .5 ? `CUR = ${d.cur} + ${d.len} = ${d.next}` : `CUR = ${d.cur}`, x, SY - 18, { size: 14, color: P.blue, align: 'center', alpha: t3 * (1 - (a6 > 0 && a6 < 1 ? 1 - Math.abs(a6 * 2 - 1) : 0)) });
       const b = clamp01(a5 * 2 - 1.2);
-      bracket(g, cellX(d.cur + 1), cellX(d.next) + SP - 2, SY + 30, P.ember, b * 1.5);
-      T(g, `${show(d.tok[0])}${d.tok.slice(1)}`, (cellX(d.cur + 1) + cellX(d.next) + SP - 2) / 2, SY + 56, { size: 14, color: P.ember, align: 'center', alpha: b });
+      bracket(g, cellX(d.cur + 1), cellX(d.next) + SP - 2, SY + 30, P.blue, b * 1.5);
+      T(g, `${show(d.tok[0])}${d.tok.slice(1)}`, (cellX(d.cur + 1) + cellX(d.next) + SP - 2) / 2, SY + 56, { size: 14, color: P.blue, align: 'center', alpha: b });
     }
   },
 };

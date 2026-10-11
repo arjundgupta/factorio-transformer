@@ -49,7 +49,7 @@ export default {
     // the positions
     for (let p = 0; p < N; p++) {
       const s = stag(S.a(0), p, N, .5); if (s <= 0) continue;
-      T(g, P.lab[p], 44, rowY(p) + 4.5, { size: 13, color: L.blue, align: 'center', alpha: s });
+      T(g, P.lab[p], 44, rowY(p) + 4.5, { size: 13, color: L.ember, align: 'center', alpha: s });
     }
     for (let i = 0; i < 6; i++) { const w = W(i); if (w > 0) STEP[i](g, S, a, w, (p, n = N) => stag(S.a(i), p, n, .5)); }
     for (const [id, map] of Object.entries(COLS)) column(g, S, a, id, map, W);
@@ -77,11 +77,11 @@ function column(g, S, a, id, map, W) {
     else if (id === 'ev') band(g, 332, y - 6, GX1 - 332, 12, P.ev[p], P.mEv, { alpha: r });
     else if (id === 'e') {
       const w = 80 * a.e[p] / 1024;
-      cell(g, x - 48 - w, y - 5, Math.max(1.5, w), 10, L.blue1, { alpha: r, r: 1.5 });
-      T(g, num(a.e[p]), x, y + 4.5, { size: 12, color: L.blue, align: 'right', alpha: r });
+      cell(g, x - 48 - w, y - 5, Math.max(1.5, w), 10, L.ember1, { alpha: r, r: 1.5 });
+      T(g, num(a.e[p]), x, y + 4.5, { size: 12, color: L.ember, align: 'right', alpha: r });
     } else {
       const v = id === 'raw' ? a.raw[p] : id === 'k' ? P.k[p] : a.s[p];
-      T(g, id === 's' || id === 'pass' ? s20(v) : num(v), x, y + 4.5, { size: 12, color: id === 'k' ? L.blue : cur ? L.ink : L.ink2, align: 'right', alpha: r });
+      T(g, id === 's' || id === 'pass' ? s20(v) : num(v), x, y + 4.5, { size: 12, color: id === 'k' ? L.ember : cur ? L.ink : L.ink2, align: 'right', alpha: r });
     }
   }
 }
@@ -90,14 +90,14 @@ const STEP = [
   // 0: q passes down the keys; the row of ">" worked out below
   (g, S, a, al) => {
     const a0 = S.a(0), sc = clamp01((a0 - .2) / .6);
-    T(g, 'q', LX, 118 + 11, { size: 15, color: L.ember, alpha: al });
+    T(g, 'q', LX, 118 + 11, { size: 15, color: L.blue, alpha: al });
     band(g, GX0, 118, 114, 12, a.q, maxAbs(a.q), { t: easeOut(a0 * 1.6), alpha: al });
     if (sc > 0 && sc < 1) band(g, GX0, lerp(118, rowY(P.N - 1) - 6, ease(sc)), 114, 12, a.q, maxAbs(a.q), { alpha: al * .6 * Math.sin(Math.PI * Math.min(1, sc * 1.1)) });
     const b = al * ease(a0 * 1.6 - .5), y = YB;
     if (b <= 0) return;
-    cell(g, SLOT.B - 62, rowY(a.pos) - 8.5, 68, 17, L.ember0, { alpha: b });
+    cell(g, SLOT.B - 62, rowY(a.pos) - 8.5, 68, 17, L.blue0, { alpha: b });
     const rp = Math.max(18, fsize(13) * 1.05);   // (rows as far apart as their labels are tall)
-    [['q', a.q, L.ember], ['k', a.K[a.pos], L.blue], ['q × k', P.prod, L.ink]].forEach(([l, v, c], i) => {
+    [['q', a.q, L.blue], ['k', a.K[a.pos], L.ember], ['q × k', P.prod, L.ink]].forEach(([l, v, c], i) => {
       T(g, l, GX0 - 12, y + 11 + i * rp, { size: 13, color: c, align: 'right', alpha: b });
       band(g, GX0, y + i * rp, GX1 - GX0, 13, v, maxAbs(v), { t: easeOut(a0 * 1.6 - .5), alpha: b });
     });
@@ -117,14 +117,14 @@ const STEP = [
       const y = rowY(p) - 5.5, f = easeOut(stag(clamp01((a1 - .3) / .5), p, P.N, .5));
       if (reach > X0 + 2) cell(g, X0 + 1, y, Math.min(reach, XB) - X0 - 1, 11, L.grey, { alpha: al });          // the lift, the same for every row
       if (reach > XZ) cell(g, XZ, y, Math.min(reach, XM) - XZ, 11, L.pale, { alpha: al });
-      if (f > 0) cell(g, XZ, y, Math.max(2, (end(p) - XZ) * f), 11, p === a.pos ? L.ember1 : L.blue1, { alpha: al });   // where this row's score lands
+      if (f > 0) cell(g, XZ, y, Math.max(2, (end(p) - XZ) * f), 11, p === a.pos ? L.blue1 : L.ember1, { alpha: al });   // where this row's score lands
     }
     hair(g, X0, top - 3, X0, bot + 3, L.ink, 1, on, 1);                                                          // zero
     for (const dx of [2, 7]) hair(g, XB + dx - 2, top - 5, XB + dx + 2, top - 13, L.muted, 1, on, 1);             // the break in the axis
     // the smallest score is still far from zero
     const e3 = clamp01((a1 - .75) / .25);
-    bracket(g, X0, end(pm), bot + 8, L.ember, e3 * 1.5, al);
-    T(g, `min s = ${s20(mn)} > 0`, (X0 + end(pm)) / 2, bot + 34, { size: 15, color: L.ember, align: 'center', alpha: al * clamp01(e3 * 2 - .6) });
+    bracket(g, X0, end(pm), bot + 8, L.blue, e3 * 1.5, al);
+    T(g, `min s = ${s20(mn)} > 0`, (X0 + end(pm)) / 2, bot + 34, { size: 15, color: L.blue, align: 'center', alpha: al * clamp01(e3 * 2 - .6) });
     T(g, `(${num(a.raw[a.pos])} + 2²⁸) ≫ 8 = ${num(a.s[a.pos])} = ${s20(a.s[a.pos])}`, 300, bot + 72, { size: 15, align: 'center', alpha: al * ease(a1 * 2 - .9) });
   },
   // 2: one selector over all rows: the largest so far is carried down the column
@@ -132,10 +132,10 @@ const STEP = [
     const a2 = S.a(2), upto = Math.min(P.N - 1, Math.floor(clamp01(a2 * 1.25) * P.N));
     let best = 0; for (let p = 1; p <= upto; p++) if (a.s[p] > a.s[best]) best = p;
     if (a2 > 0 && upto < P.N - 1) cell(g, SLOT.A - 62, rowY(upto) - 8.5, 68, 17, L.pale, { alpha: al });
-    if (a2 > 0) cell(g, SLOT.A - 62, rowY(best) - 8.5, 68, 17, L.ember1, { alpha: al });
+    if (a2 > 0) cell(g, SLOT.A - 62, rowY(best) - 8.5, 68, 17, L.blue1, { alpha: al });
     const e = al * clamp01(a2 * 3 - 2);
-    hair(g, SLOT.A + 10, rowY(P.mx), SLOT.A + 60, rowY(P.mx), L.ember, e, 1, 1.5);
-    T(g, `m = ${s20(a.mx)}`, SLOT.A + 68, rowY(P.mx) + 5, { size: 15, color: L.ember, alpha: e });
+    hair(g, SLOT.A + 10, rowY(P.mx), SLOT.A + 60, rowY(P.mx), L.blue, e, 1, 1.5);
+    T(g, `m = ${s20(a.mx)}`, SLOT.A + 68, rowY(P.mx) + 5, { size: 15, color: L.blue, alpha: e });
     // the same scores on one line: the selector's pick is the one furthest right
     line(g, a, al * ease(a2 * 3), upto, best, e, 0, 536);
   },
@@ -149,8 +149,8 @@ const STEP = [
     for (let i = 0; i < 64; i++) {
       const h = Math.max(1.5, Hm * P.lv[i] / 1024), step = P.lv[i] !== P.lv[i + 1], s = b * clamp01((a3 * 1.6 - .5) * 2 - i / 64);
       if (s <= 0) continue;
-      cell(g, X0 + i * BW, Yb - h, BW - 1.5, h, step ? L.blue1 : L.grey, { alpha: s, r: 1.5 });
-      if (used.has(i)) cell(g, X0 + i * BW + (BW - 1.5) / 2 - 2.5, Yb - h - 8, 5, 5, L.ember, { alpha: s, r: 1.5 });
+      cell(g, X0 + i * BW, Yb - h, BW - 1.5, h, step ? L.ember1 : L.grey, { alpha: s, r: 1.5 });
+      if (used.has(i)) cell(g, X0 + i * BW + (BW - 1.5) / 2 - 2.5, Yb - h - 8, 5, 5, L.blue, { alpha: s, r: 1.5 });
     }
     [0, 8, 16, 32, 63].forEach((i) => T(g, String(i), X0 + i * BW + (BW - 1.5) / 2, Yb + 13, { size: 10, color: L.muted, align: 'center', alpha: b }));
   },
@@ -166,13 +166,13 @@ const STEP = [
     T(g, 'out', X - 12, y + 55, { size: 13, color: L.ink, align: 'right', alpha: b });
     // the first of the 36, worked: the division drops the fraction
     const cw = Wd / 36;
-    hair(g, X + cw / 2, y - 6, X + cw / 2, y + 62, L.ember, 1, b, 1.5);
+    hair(g, X + cw / 2, y - 6, X + cw / 2, y + 62, L.blue, 1, b, 1.5);
     T(g, `${num(P.sum[0])} ÷ ${num(a.Z)} = ${(P.sum[0] / a.Z).toFixed(2)}`, GX0, y + 34, { size: 13, color: L.ink2, alpha: b });
-    T(g, `→ ${num(a.out[0])}`, GX0, y + 55, { size: 14, color: L.ember, alpha: b });
+    T(g, `→ ${num(a.out[0])}`, GX0, y + 55, { size: 14, color: L.blue, alpha: b });
     const ln = al * ease(clamp01((a4 - .55) / .3)), lw = (GX1 - GX0) / 8, ly = y + 78, mo = maxAbs(a.out.slice(0, 8)) * 1.6;
     if (ln <= 0) return;
     hair(g, X, y + 59, GX0, ly - 3, L.faint, 1, ln); hair(g, X + 8 * cw, y + 59, GX1 - 4, ly - 3, L.faint, 1, ln);
-    for (let j = 0; j < 8; j++) cell(g, GX0 + j * lw, ly, lw - 4, 22, j ? tone(a.out[j], mo, .12) : L.ember1, { alpha: ln, label: num(a.out[j]), size: 12 });
+    for (let j = 0; j < 8; j++) cell(g, GX0 + j * lw, ly, lw - 4, 22, j ? tone(a.out[j], mo, .12) : L.blue1, { alpha: ln, label: num(a.out[j]), size: 12 });
   },
   // 5: every position gets the offset, written or not. An unwritten row's score is 2^20 exactly, more than m: it would
   // win the max. So one decider passes only the positions on the mask wire
@@ -183,7 +183,7 @@ const STEP = [
       if (s <= 0) continue;
       T(g, String(p), 44, y + 4, { size: 10, color: L.muted, align: 'center', alpha: s });
       T(g, '2²⁰', SLOT.A, y + 4.5, { size: 12, color: L.ink2, align: 'right', alpha: s * (1 - hot) });
-      T(g, '2²⁰', SLOT.A, y + 4.5, { size: 12, color: L.ember, align: 'right', alpha: s * hot });
+      T(g, '2²⁰', SLOT.A, y + 4.5, { size: 12, color: L.blue, align: 'right', alpha: s * hot });
       T(g, '—', SLOT.B, y + 4.5, { size: 12, color: L.muted, align: 'right', alpha: s });
     }
     T(g, `… ${a.T - 1}`, 44, rowY(n) + 4, { size: 10, color: L.muted, align: 'center', alpha: al * ease(a5 * 2 - .5) });
@@ -191,9 +191,9 @@ const STEP = [
     T(g, 'mask', mx, 152, { size: 14, color: L.ink2, align: 'center', alpha: al });
     for (let p = 0; p < n; p++) {
       const s = al * st(p, n), y = rowY(p); if (s <= 0) continue;
-      cell(g, mx - 5, y - 5, 10, 10, p < P.N ? L.blue1 : L.pale, { alpha: s, r: 2 });
+      cell(g, mx - 5, y - 5, 10, 10, p < P.N ? L.ember1 : L.pale, { alpha: s, r: 2 });
     }
-    T(g, '> m', SLOT.A + 8, rowY(P.N + 1) + 4.5, { size: 13, color: L.ember, alpha: hot });
+    T(g, '> m', SLOT.A + 8, rowY(P.N + 1) + 4.5, { size: 13, color: L.blue, alpha: hot });
     // the scores on one line: the unwritten rows' 2^20 lands right of m
     line(g, a, al, P.N - 1, P.mx, 1, hot, 574);
     const k = al * ease(clamp01((a5 - .6) / .3)), yk = 574 + 46;
@@ -203,17 +203,17 @@ const STEP = [
 ];
 
 // ---- the scores of the written rows on one line, close to 2^20 (each a tick); the selector's running best and its pick
-// m in ember; with the unwritten rows (u > 0), their 2^20 to the right of m
+// m in blue; with the unwritten rows (u > 0), their 2^20 to the right of m
 function line(g, a, al, upto, best, done, u, y) {
   if (al <= 0) return;
   const lo = BIG - 1250, hi = BIG + 60, X = (v) => GX0 + (v - lo) / (hi - lo) * (GX1 - GX0);
   hair(g, GX0, y, GX1, y, L.faint, 1, al);
   [[BIG - 1000, '2²⁰ − 1,000'], [BIG - 500, '2²⁰ − 500'], [BIG, '2²⁰']].forEach(([v, t]) => { hair(g, X(v), y, X(v), y + 4, L.muted, 1, al); T(g, t, X(v), y + 17, { size: 10, color: L.muted, align: 'center', alpha: al }); });
-  for (let p = 0; p <= upto; p++) cell(g, X(a.s[p]) - 1.5, y - 14, 3, 14, p === best ? L.ember : L.blue1, { alpha: al, r: 1 });
+  for (let p = 0; p <= upto; p++) cell(g, X(a.s[p]) - 1.5, y - 14, 3, 14, p === best ? L.blue : L.ember1, { alpha: al, r: 1 });
   const mx = X(a.mx);
-  T(g, 'm', mx - 5, y - 3, { size: 13, color: L.ember, align: 'right', alpha: al * done });
+  T(g, 'm', mx - 5, y - 3, { size: 13, color: L.blue, align: 'right', alpha: al * done });
   if (u > 0) {
-    cell(g, X(BIG) - 2.5, y - 26, 5, 26, L.ember, { alpha: al * u, r: 1.5 });
-    T(g, 'unwritten', X(BIG) + 3, y - 32, { size: 13, color: L.ember, align: 'right', alpha: al * u });
+    cell(g, X(BIG) - 2.5, y - 26, 5, 26, L.blue, { alpha: al * u, r: 1.5 });
+    T(g, 'unwritten', X(BIG) + 3, y - 32, { size: 13, color: L.blue, align: 'right', alpha: al * u });
   }
 }

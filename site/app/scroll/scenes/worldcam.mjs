@@ -283,12 +283,12 @@ export function makeWorld(meta) {
         drawn.push([p[0], p[2], p[1]]); g.fillStyle = col || `rgba(26,25,23,${la})`; g.fillText(t, p[0], p[1]);
       };
       // v3's regions, named over the build: the layers first, then the ends, which get short names if they would touch a
-      // layer label (active: the one a token is passing through, in ember)
+      // layer label (active: the one a token is passing through, in blue)
       const regions = (la, activeName) => {
         const V3 = meta.V3, regs = [...meta.regions.filter(([n]) => /^L\d/.test(n)), ...meta.regions.filter(([n]) => !/^L\d/.test(n))];
         // (over the build's top edge, on the paper; or at the frame's top when that edge is out of view)
         const y = Y(V3[1]) - 3;
-        for (const [n, x] of regs) label(n.toUpperCase(), X(x), y >= 12 ? y : fy + 15, { Embed: 'E', Head: 'H' }[n] || null, y >= 12, n === activeName ? `rgba(194,80,29,${la})` : null, la);
+        for (const [n, x] of regs) label(n.toUpperCase(), X(x), y >= 12 ? y : fy + 15, { Embed: 'E', Head: 'H' }[n] || null, y >= 12, n === activeName ? `rgba(36,86,164,${la})` : null, la);
       };
       const onMap = (st, card, la, lt) => {
       // named views: the builds, or v3's regions
@@ -341,16 +341,16 @@ export function makeWorld(meta) {
       }
       };
       // v3path: one token passing through the build from left to right, the embedding, the eight layers, the head; the
-      // region it is in washes ember and its name turns ember (returns that name)
+      // region it is in washes blue and its name turns blue (returns that name)
       const tokenPass = (la) => {
         const V3 = meta.V3, regs = meta.regions, b = meta.bounds, n = regs.length, per = .55;
         const spans = regs.map((_, j) => [j ? b[j - 1] : V3[0], j < b.length ? b[j] : V3[0] + V3[2]]);
         const T = reduced ? n - 1 : ((now - t0path) / per) % (n + 1.5), j = Math.min(n - 1, Math.floor(T)), f = reduced ? 1 : clamp01((T - j) / .45);
         if (T >= n) return null;   // (a breath between passes)
         const x = lerp(j ? regs[j - 1][1] : V3[0], regs[j][1], ease(f)), at = f < .5 && j > 0 ? j - 1 : j, [s0, s1] = spans[at];   // (the region it is in: the next one from halfway)
-        g.fillStyle = `rgba(194,80,29,${.12 * la})`; g.fillRect(X(s0), Math.max(fy, Y(V3[1])), (s1 - s0) * k, Math.min(fy + fh, Y(V3[1] + V3[3])) - Math.max(fy, Y(V3[1])));
-        // the token: a blue square riding the build's top edge
-        const ty = Math.max(fy, Y(V3[1])) + 7; g.save(); g.shadowBlur = 0; g.globalAlpha = la; g.fillStyle = '#fff'; g.fillRect(X(x) - 6, ty - 6, 12, 12); g.fillStyle = P.blue; g.fillRect(X(x) - 4.5, ty - 4.5, 9, 9); g.restore();
+        g.fillStyle = `rgba(36,86,164,${.12 * la})`; g.fillRect(X(s0), Math.max(fy, Y(V3[1])), (s1 - s0) * k, Math.min(fy + fh, Y(V3[1] + V3[3])) - Math.max(fy, Y(V3[1])));
+        // the token: an ember square riding the build's top edge
+        const ty = Math.max(fy, Y(V3[1])) + 7; g.save(); g.shadowBlur = 0; g.globalAlpha = la; g.fillStyle = '#fff'; g.fillRect(X(x) - 6, ty - 6, 12, 12); g.fillStyle = P.ember; g.fillRect(X(x) - 4.5, ty - 4.5, 9, 9); g.restore();
         return regs[at][0];
       };
       if (going) onMap(...going);

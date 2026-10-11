@@ -74,7 +74,7 @@ function mlp(g, S, a) {
   }
   g.globalAlpha = base;
   const yb = GY + ROWS * PT + 4, c = clamp01(a1 * 2 - .9);
-  bracket(g, GX0, GX1, yb, P.ember, c * 1.5); T(g, `${num(D.pass)} / ${num(a.ff)} > 0`, 300, yb + 26, { size: 15, color: P.ember, align: 'center', alpha: clamp01(a1 * 2.4 - 1.4) });
+  bracket(g, GX0, GX1, yb, P.blue, c * 1.5); T(g, `${num(D.pass)} / ${num(a.ff)} > 0`, 300, yb + 26, { size: 15, color: P.blue, align: 'center', alpha: clamp01(a1 * 2.4 - 1.4) });
   wsub(g, 2, ' · h', 300, YF0 - 10, { color: P.ink2, alpha: ease(a2 * 2) });
 }
 
@@ -100,9 +100,9 @@ function residual(g, S, a) {
   // the fresh wire, empty
   T(g, 'wire', GX0 - 8, YW + 13, { caps: true, color: P.ink2, align: 'right', fit: GX0 - 12, alpha: tr });
   cell(g, GX0 - 4, YW - 4, (W + 8) * easeOut(tr), 26, P.pale, { alpha: tr, r: 3 });
-  // a short ember glow each time something lands on it
+  // a short blue glow each time something lands on it
   const glow = Math.max(dx >= 1 ? 1 - clamp01((e - .52) / .08) : 0, df >= 1 ? 1 - clamp01((e - .7) / .1) : 0);
-  if (glow > 0) cell(g, GX0 - 4, YW - 4, W + 8, 26, P.ember1, { alpha: glow * .7, r: 3 });
+  if (glow > 0) cell(g, GX0 - 4, YW - 4, W + 8, 26, P.blue1, { alpha: glow * .7, r: 3 });
   // x drops onto the wire, then f(x) onto the same wire (on x's scale, so faint); from then on the wire holds x + f(x)
   if (dx > 0 && dx < 1) band(g, GX0, lerp(YX, YW, dx), W, 18, a.x1, D.mx, { alpha: .9 });
   if (df > 0 && df < 1) band(g, GX0, lerp(YF, YW, df), W, 18, a.fx, D.mx, { alpha: .9 });
@@ -163,17 +163,17 @@ function stairs(g, a, a6) {
   const walk = clamp01((a6 - .2) / .6), xm = lerp(x0, X(N.ms), easeOut(walk));
   // the deciders, lit once the mean square has passed them
   let inv = R.base;
-  for (let i = 0; i < n; i++) { const x = X(R.th[i]), lit = N.passed[i] && x <= xm + .5; cell(g, x - 1.2, yb + 4, 2.4, 14, lit ? P.ember : P.grey, { alpha: show, r: .8 }); }
-  // the staircase: grey ahead, ember up to where the mean square has got to
+  for (let i = 0; i < n; i++) { const x = X(R.th[i]), lit = N.passed[i] && x <= xm + .5; cell(g, x - 1.2, yb + 4, 2.4, 14, lit ? P.blue : P.grey, { alpha: show, r: .8 }); }
+  // the staircase: grey ahead, blue up to where the mean square has got to
   const path = (upto) => { g.beginPath(); let v = R.base, px = x0; g.moveTo(x0, Y(v)); for (let i = 0; i < n; i++) { const x = Math.min(X(R.th[i]), upto); g.lineTo(x, Y(v)); if (X(R.th[i]) > upto) break; v += R.delta[i]; g.lineTo(x, Y(v)); px = x; } if (upto > px) g.lineTo(Math.min(upto, x1), Y(v)); };
   g.save(); g.globalAlpha *= show * .9; g.strokeStyle = P.faint; g.lineWidth = 1.2; path(x1); g.stroke(); g.restore();
-  if (walk > 0) { g.save(); g.globalAlpha *= show; g.strokeStyle = P.ember; g.lineWidth = 2; g.lineJoin = 'round'; path(xm); g.stroke(); g.restore(); }
+  if (walk > 0) { g.save(); g.globalAlpha *= show; g.strokeStyle = P.blue; g.lineWidth = 2; g.lineJoin = 'round'; path(xm); g.stroke(); g.restore(); }
   for (let i = 0; i < n; i++) if (N.passed[i] && X(R.th[i]) <= xm + .5) inv = (inv + R.delta[i]) | 0;
   if (walk > 0) {
     const y = Y(inv);
-    hair(g, xm, yb, xm, y, P.ember, 1, show * .8, 1);
+    hair(g, xm, yb, xm, y, P.blue, 1, show * .8, 1);
     T(g, `ms = ${num(N.ms)}`, xm + 6, yb - 6, { size: 13, color: P.ink2, alpha: show * clamp01(walk * 3 - 2) });
-    T(g, `INV = ${num(inv)}`, xm + 8, y - 8, { size: 15, color: P.ember, alpha: show });
+    T(g, `INV = ${num(inv)}`, xm + 8, y - 8, { size: 15, color: P.blue, alpha: show });
   }
   T(g, `${n} deciders: each passed one lowers INV`, x1, yt - 6, { size: 12, color: P.ink2, align: 'right', alpha: show });
 }

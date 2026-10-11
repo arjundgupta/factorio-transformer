@@ -31,18 +31,18 @@ def wrap(text, n):
             cur = f"{cur} {word}" if cur else word
     return lines + [cur] if cur else lines
 
-# The diagrams' language: one serif, ember for the subject, blue for its counterpart, grey for the rest; no boxes and no
+# The diagrams' language: one serif, blue for the subject, ember for its counterpart, grey for the rest; no boxes and no
 # arrows (a note is a ringed point and a word beside it). The page's own CSS restyles the inline copies the same way and
 # adds the drawing-in when a chart scrolls into view.
-SERIES = {"s1": "#c2501d", "s2": "#2b5b98", "s3": "#c2501d", "s4": "#2b5b98", "s5": "#8a8a8a", "s6": "#8a8a8a"}
+SERIES = {"s1": "#2456a4", "s2": "#c2501d", "s3": "#2456a4", "s4": "#c2501d", "s5": "#8a8a8a", "s6": "#8a8a8a"}
 STYLE = """
 <style>
  .bg{fill:#ffffff} .t1{fill:#141414} .t2{fill:#4a4a4a} .mu{fill:#8a8a8a}
  .grid{stroke:#efefef;stroke-width:1} .base{stroke:#c4c4c4;stroke-width:1}
- .s1{fill:#c2501d;stroke:#c2501d} .s2{fill:#2b5b98;stroke:#2b5b98} .s3{fill:#c2501d;stroke:#c2501d}
- .s4{fill:#2b5b98;stroke:#2b5b98} .s5{fill:#8a8a8a;stroke:#8a8a8a} .s6{fill:#8a8a8a;stroke:#8a8a8a}
+ .s1{fill:#2456a4;stroke:#2456a4} .s2{fill:#c2501d;stroke:#c2501d} .s3{fill:#2456a4;stroke:#2456a4}
+ .s4{fill:#c2501d;stroke:#c2501d} .s5{fill:#8a8a8a;stroke:#8a8a8a} .s6{fill:#8a8a8a;stroke:#8a8a8a}
  .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .lg{stroke-width:2;stroke-linecap:round} .ring{stroke:#ffffff;stroke-width:1.5}
- .note{stroke:#c4c4c4;stroke-width:1;fill:none} .hl{fill:#ffffff;stroke:#c2501d;stroke-width:2} .nt{fill:#c2501d}
+ .note{stroke:#c4c4c4;stroke-width:1;fill:none} .hl{fill:#ffffff;stroke:#2456a4;stroke-width:2} .nt{fill:#2456a4}
  text{font-family:"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif;font-variant-numeric:tabular-nums}
  .ax{letter-spacing:.08em}
 </style>"""

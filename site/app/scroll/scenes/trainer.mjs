@@ -4,7 +4,7 @@
 // product (a row per combinator), and the update pulse that lands on every weight on the same tick.
 // One continuous build: each part hands one thing on to the next. The first position's wrong guess "S" becomes its bar
 // among the probabilities; the error p − y becomes the first column of the outer product; the right letter's gradient
-// row becomes the update Δ. (A wrong guess is ink; ember is a positive value and blue a negative one.)
+// row becomes the update Δ. (A wrong guess is ink; blue is a positive value and ember a negative one.)
 import { K, fsize, P, LX, GX0, GX1, T, Tsub, cell, bracket, hair, tone, stag, ease, easeOut, lerp, clamp01, num, maxAbs } from '../kit.mjs';
 
 const W = GX1 - GX0;
@@ -68,11 +68,11 @@ function forward(g, S, t, a) {
     const q = cw / 4;   // the 16 numbers this position carries into the output layer
     for (let k = 0; k < 16; k++) cell(g, x + (k % 4) * q, 212 + ((k / 4) | 0) * q, q - 2, q - 2, tone(t.x2[p][k], mH, .1), { alpha: clamp01(s * 2 - .5), r: 1.5 });
     const yp = 212 + 4 * q + 12;
-    if (ok) cell(g, x, yp, cw, 28, P.blue1, { alpha: s2, label: t.chars[t.pred[p]], size: 15 });
+    if (ok) cell(g, x, yp, cw, 28, P.ember1, { alpha: s2, label: t.chars[t.pred[p]], size: 15 });
     else if (!(p === 0 && S.a(2) > 0)) wrong(g, x, yp, cw, 28, t.chars[t.pred[p]], s2);   // (position 0's is carried on: carry())
     T(g, t.chars[tg[p]], x + cw / 2, yp + 54, { size: 15, color: P.ink2, align: 'center', alpha: s2 });
     const pr = t.probs[p][tg[p]] / 1024;
-    cell(g, x, yp + 70, cw, 8, P.grey, { alpha: s2, r: 1.5 }); cell(g, x, yp + 70, Math.max(2, cw * pr), 8, P.blue1, { alpha: s2, r: 1.5 });
+    cell(g, x, yp + 70, cw, 8, P.grey, { alpha: s2, r: 1.5 }); cell(g, x, yp + 70, Math.max(2, cw * pr), 8, P.ember1, { alpha: s2, r: 1.5 });
     T(g, pr.toFixed(2), x + cw / 2, yp + 96, { size: 12, color: P.ink2, align: 'center', alpha: s2 });
   }
   const e = clamp01(a * 2 - 1.1);
@@ -83,22 +83,22 @@ function forward(g, S, t, a) {
 function error(g, S, t, a) {
   const p = 0, y = t.seq[p + 1], pr = t.probs[p], dl = t.dl[p], V = t.chars.length, pt = W / V, bw = pt - 4, H = 74, pred = t.pred[p];
   const X = (j) => GX0 + j * pt, s0 = stag(a, 0, 3), s1 = stag(a, 1, 3), s2 = stag(a, 2, 3), ys = [236, 336, 446];
-  T(g, 'p', LX, ys[0] - 4, { size: 15, color: P.blue, alpha: s0 }); T(g, 'y', LX, ys[1] - 4, { size: 15, alpha: s1 }); T(g, 'p − y', LX, ys[2] + 5, { size: 15, color: P.ember, alpha: s2 });
+  T(g, 'p', LX, ys[0] - 4, { size: 15, color: P.ember, alpha: s0 }); T(g, 'y', LX, ys[1] - 4, { size: 15, alpha: s1 }); T(g, 'p − y', LX, ys[2] + 5, { size: 15, color: P.blue, alpha: s2 });
   ys.forEach((yy, i) => hair(g, GX0, yy, GX1 - 4, yy, P.rule, [s0, s1, s2][i], 1));
   for (let j = 0; j < V; j++) {
     const x = X(j), hp = H * pr[j] / 1024 * easeOut(s0), he = H * dl[j] / 1024 * easeOut(s2);
-    if (hp > .4) cell(g, x, ys[0] - hp, bw, hp, P.blue1, { r: 1.5 });
+    if (hp > .4) cell(g, x, ys[0] - hp, bw, hp, P.ember1, { r: 1.5 });
     if (j === y) {   // the one-hot: the right letter's 1 (the 26 zeros draw nothing)
       cell(g, x, ys[1] - H * easeOut(s1), bw, H * easeOut(s1), P.faint, { alpha: s1, r: 1.5 });
       T(g, '1', x + bw / 2, ys[1] - H * easeOut(s1) - 6, { size: 11, color: P.ink, align: 'center', alpha: s1 });
     }
-    if (Math.abs(he) > .4) cell(g, x, he > 0 ? ys[2] - he : ys[2], bw, Math.abs(he), dl[j] < 0 ? P.blue1 : P.ember1, { alpha: s2, r: 1.5 });
+    if (Math.abs(he) > .4) cell(g, x, he > 0 ? ys[2] - he : ys[2], bw, Math.abs(he), dl[j] < 0 ? P.ember1 : P.blue1, { alpha: s2, r: 1.5 });
     T(g, t.chars[j], x + bw / 2, 548 + fsize(11) * .4, { size: 11, color: j === y || j === pred ? P.ink : P.muted, align: 'center', alpha: s0, weight: j === y || j === pred ? 700 : 400 });
   }
   // the two that matter: what it gave the letter it chose, and the right one
   const lab = (j, v, yy, c, al) => T(g, (v / 1024).toFixed(2), X(j) + bw / 2, yy, { size: 11, color: c, align: 'center', alpha: al });
-  lab(pred, pr[pred], ys[0] - H * pr[pred] / 1024 - 6, P.blue, s0); lab(y, pr[y], ys[0] - Math.max(H * pr[y] / 1024, 2) - 6, P.blue, s0);
-  lab(pred, dl[pred], ys[2] - H * dl[pred] / 1024 - 6, P.ember, s2); lab(y, dl[y], ys[2] - H * dl[y] / 1024 + 15, P.blue, s2);
+  lab(pred, pr[pred], ys[0] - H * pr[pred] / 1024 - 6, P.ember, s0); lab(y, pr[y], ys[0] - Math.max(H * pr[y] / 1024, 2) - 6, P.ember, s0);
+  lab(pred, dl[pred], ys[2] - H * dl[pred] / 1024 - 6, P.blue, s2); lab(y, dl[y], ys[2] - H * dl[y] / 1024 + 15, P.ember, s2);
   T(g, `reads “${t.chars[t.seq[p]]}”`, GX1, 152, { size: 10, color: P.muted, align: 'right', alpha: s0 });
 }
 
@@ -110,7 +110,7 @@ function outer(g, S, t, a) {
   g.globalAlpha = base; Tsub(g, 'x', 2, XA + 16 * c + 12, YA + 4 * c + 5, { size: 15, alpha: s0 }); T(g, '8 × 16', XA + 16 * c + 12, YA + 4 * c + 22, { size: 10, color: P.muted, alpha: s0 });
   g.globalAlpha = base * s1; for (let j = 0; j < V; j++) for (let p = 0; p < t.T; p++) { g.fillStyle = tone(t.dl[p][j], mD, .08); g.fillRect(XL + p * c, YL + j * c, c - .7, c - .7); }
   g.globalAlpha = base;
-  for (let j = 0; j < V; j++) T(g, t.chars[j], XL - 7, YL + j * c + 7.5, { size: Math.min(fsize(9), c * 1.05), px: true, color: j === row ? P.ember : P.muted, align: 'right', alpha: s1 });   // (held to the rows' pitch)
+  for (let j = 0; j < V; j++) T(g, t.chars[j], XL - 7, YL + j * c + 7.5, { size: Math.min(fsize(9), c * 1.05), px: true, color: j === row ? P.blue : P.muted, align: 'right', alpha: s1 });   // (held to the rows' pitch)
   T(g, 'p − y', XL + 4 * c, YL - 8, { size: 14, color: P.ink2, align: 'center', alpha: s1 });
   // gradient rows appear one after another, each its row of the error times x2
   const done = clamp01(a * 1.6 - .5) * V;
@@ -118,8 +118,8 @@ function outer(g, S, t, a) {
   g.globalAlpha = base;
   // the right letter's row: one combinator
   const hr = clamp01(a * 2 - 1), yr = YL + row * c + c / 2 - .35, xe = XA + 16 * c;
-  hair(g, xe + 6, yr, xe + 26, yr, P.ember, hr, 1, 1.5);
-  const tw = T(g, `(p − y)[${t.chars[row]}] × `, xe + 32, yr + 5, { size: 14, color: P.ember, alpha: hr }); Tsub(g, 'x', 2, xe + 32 + tw, yr + 5, { size: 14, color: P.ember, alpha: hr });
+  hair(g, xe + 6, yr, xe + 26, yr, P.blue, hr, 1, 1.5);
+  const tw = T(g, `(p − y)[${t.chars[row]}] × `, xe + 32, yr + 5, { size: 14, color: P.blue, alpha: hr }); Tsub(g, 'x', 2, xe + 32 + tw, yr + 5, { size: 14, color: P.blue, alpha: hr });
   const yb = YL + V * c + 4, e = clamp01(done / V * 2 - 1);
   bracket(g, XA, xe - .7, yb, P.ink, clamp01(done / V * 2)); T(g, '∇', (XA + xe) / 2 - 16, yb + 26, { size: 15, align: 'right', alpha: e }); Tsub(g, 'W', 'h', (XA + xe) / 2 - 14, yb + 26, { size: 15, alpha: e }); T(g, '27 × 16', (XA + xe) / 2 + 22, yb + 25, { size: 10, color: P.muted, alpha: e });
 }
@@ -140,12 +140,12 @@ function update(g, S, t, a) {
   T(g, `Δ = ${num(grad[jm])} ÷ −${num(t.div)} = ${num(delta[jm])}`, 300, ys[2] + 58, { size: 15, align: 'center', alpha: clamp01(a * 2 - 1) });
   // the clock: a cell per tick; on the last one the pulse lands on every weight
   const n = t.ticks, pt = W / n, ty = 420, pr = clamp01((a - .3) / .6), lit = Math.floor(pr * n);
-  for (let i = 0; i < n; i++) cell(g, GX0 + i * pt, ty, pt - 2, 14, i === n - 1 && lit >= n - 1 ? P.ember : i < lit ? P.ember1 : P.grey, { alpha: ease(a * 3), r: 1.5 });
+  for (let i = 0; i < n; i++) cell(g, GX0 + i * pt, ty, pt - 2, 14, i === n - 1 && lit >= n - 1 ? P.blue : i < lit ? P.blue1 : P.grey, { alpha: ease(a * 3), r: 1.5 });
   const e = clamp01(a * 4 - 3);
-  bracket(g, GX0, GX1 - 2, ty + 20, P.ember, e * 1.5); T(g, `tick ${n}: all ${num(3040)} weights at once`, 300, ty + 46, { size: 15, color: P.ember, align: 'center', alpha: e });
+  bracket(g, GX0, GX1 - 2, ty + 20, P.blue, e * 1.5); T(g, `tick ${n}: all ${num(3040)} weights at once`, 300, ty + 46, { size: 15, color: P.blue, align: 'center', alpha: e });
 }
 
-// a wrong guess: ink on white (ember is for positive values and winners)
+// a wrong guess: ink on white (blue is for positive values and winners)
 function wrong(g, x, y, w, h, ch, al) {
   if (al <= 0) return;
   cell(g, x, y, w, h, '#ffffff', { alpha: al }); g.save(); g.globalAlpha *= al; g.strokeStyle = P.ink; g.lineWidth = 1.2; g.strokeRect(x + .6, y + .6, w - 1.2, h - 1.2); g.restore();
@@ -168,7 +168,7 @@ function carry(g, S, t) {
     const c = 9.6, XL = GX0 + 28, YL = 148 + 8 * c + 24, mD = maxAbs(t.dl.flat()), m = easeOut(clamp01(a3 / .4)), fade = 1 - clamp01((a3 - .38) / .1);
     for (let j = 0; j < W27; j++) {
       const he = H * t.dl[0][j] / 1024, x0 = GX0 + j * pt, y0 = he > 0 ? ys[2] - he : ys[2], h0 = Math.max(1, Math.abs(he));
-      cell(g, lerp(x0, XL, m), lerp(y0, YL + j * c, m), lerp(bw, c - .7, m), lerp(h0, c - .7, m), m < .5 ? (t.dl[0][j] < 0 ? P.blue1 : P.ember1) : tone(t.dl[0][j], mD, .08), { alpha: fade * (Math.abs(t.dl[0][j]) > 4 || m > .3 ? 1 : 0), r: 1 });
+      cell(g, lerp(x0, XL, m), lerp(y0, YL + j * c, m), lerp(bw, c - .7, m), lerp(h0, c - .7, m), m < .5 ? (t.dl[0][j] < 0 ? P.ember1 : P.blue1) : tone(t.dl[0][j], mD, .08), { alpha: fade * (Math.abs(t.dl[0][j]) > 4 || m > .3 ? 1 : 0), r: 1 });
     }
   }
   // 3 -> 4: the right letter's gradient row becomes Δ: divided by −2^k, so its signs flip as it lands

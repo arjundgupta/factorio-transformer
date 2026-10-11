@@ -44,12 +44,12 @@ export default {
     const la = clamp01(a1 * 2 - 1);
     for (const L of D.lab) {
       const ly = ZY - L.logit * D.k - 8 - L.lane * 14, dim = 1 - e3;
-      T(g, L.label, L.x, ly, { size: 11, color: P.blue, align: 'center', alpha: la * dim });
+      T(g, L.label, L.x, ly, { size: 11, color: P.ember, align: 'center', alpha: la * dim });
     }
     // the winner's marker
     const wx = D.xOf(a.pred), top = ZY - a.logits[a.pred] * D.k;
-    hair(g, wx, ZY, wx, top - 4, P.ember, e3, e3, 2); hair(g, wx - 4, top - 4, wx + 4, top - 4, P.ember, 1, clamp01(e3 * 3 - 2), 2);
-    T(g, D.show(a.predTok), wx + 10, top + 6, { caps: true, color: P.ember, alpha: clamp01(e3 * 3 - 2) });
+    hair(g, wx, ZY, wx, top - 4, P.blue, e3, e3, 2); hair(g, wx - 4, top - 4, wx + 4, top - 4, P.blue, 1, clamp01(e3 * 3 - 2), 2);
+    T(g, D.show(a.predTok), wx + 10, top + 6, { caps: true, color: P.blue, alpha: clamp01(e3 * 3 - 2) });
     const tie = S.e(2) * (1 - e4);
     if (tie > 0) { g.save(); g.globalAlpha = tie; ties(g, S, a); g.restore(); }
     if (e4 > 0) onehot(g, S, a, wx, top);
@@ -63,11 +63,11 @@ function ties(g, S, a) {
   T(g, `${a.V - 1} − token`, (lx0 + lx1) / 2, ys[0] - 9, { size: 14, color: P.ink2, align: 'center', alpha: ease(a2 * 2) });
   a.top.slice(0, 2).forEach((t, i) => {
     const s = stag(a2, i, 2, .6), y = ys[i], al = i ? 1 - e3 * .55 : 1; if (s <= 0) return;
-    T(g, D.show(t.tok), GX0 - 6, y + 14, { caps: true, color: i ? P.blue : P.ember, align: 'right', fit: GX0 - 10, alpha: s * al });
+    T(g, D.show(t.tok), GX0 - 6, y + 14, { caps: true, color: i ? P.ember : P.blue, align: 'right', fit: GX0 - 10, alpha: s * al });
     bitrow(g, t.u, y, { t: s * 1.2, alpha: al });
     const c = clamp01(s * 2 - 1) * al;
-    bracket(g, hx0, hx1, y + 26, P.ember, c * 1.5, al); T(g, `${num(t.logit)} + 2¹⁹`, (hx0 + hx1) / 2, y + 50, { size: 14, color: P.ember, align: 'center', alpha: c });
-    bracket(g, lx0, lx1, y + 26, P.blue, c * 1.5, al); T(g, num(a.V - 1 - t.t), (lx0 + lx1) / 2, y + 50, { size: 14, color: P.blue, align: 'center', alpha: c });
+    bracket(g, hx0, hx1, y + 26, P.blue, c * 1.5, al); T(g, `${num(t.logit)} + 2¹⁹`, (hx0 + hx1) / 2, y + 50, { size: 14, color: P.blue, align: 'center', alpha: c });
+    bracket(g, lx0, lx1, y + 26, P.ember, c * 1.5, al); T(g, num(a.V - 1 - t.t), (lx0 + lx1) / 2, y + 50, { size: 14, color: P.ember, align: 'center', alpha: c });
   });
   // the selector's pick: the larger of the two numbers
   bracket(g, GX0, GX1, ys[0] + 60, P.ink, clamp01(S.a(3) * 2));
@@ -78,7 +78,7 @@ function ties(g, S, a) {
 }
 
 // the winner as a one-hot: one signal among 768 set to 1, the next step's input. Beside it the next position's one-hot:
-// the two grids the embedding starts from (the token in blue, the position in ink, as the embedding draws them)
+// the two grids the embedding starts from (the token in ember, the position in ink, as the embedding draws them)
 function onehot(g, S, a, wx, top) {
   const a4 = S.a(4), COLS = 64, PT = W / COLS, SQ = PT - 1.6, gy = 386, base = g.globalAlpha, hit = a.pred, nT = 256, gp = gy + (a.V / COLS) * PT + 34, np = a.pos + 1;
   const sq = (x, y, fill) => { g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(x, y, SQ, SQ, 1.5) : g.rect(x, y, SQ, SQ); g.fill(); };
@@ -88,12 +88,12 @@ function onehot(g, S, a, wx, top) {
   }
   g.globalAlpha = base;
   T(g, `${a.V} token signals`, GX0, gy - 8, { caps: true, color: P.ink2, alpha: clamp01(a4 * 3) });
-  // the score comes down off the wire and lands in its token's square, where it is a token (blue)
+  // the score comes down off the wire and lands in its token's square, where it is a token (ember)
   const hx = GX0 + (hit % COLS) * PT, hy = gy + ((hit / COLS) | 0) * PT, mv = easeOut(clamp01((a4 - .25) / .4)), on = clamp01((a4 - .62) / .15);
-  if (a4 > .25) { cell(g, lerp(wx - 1.5, hx, mv), lerp(top, hy, mv), lerp(3, SQ, mv), lerp(8, SQ, mv), P.ember, { alpha: 1 - mv, r: 1.5 }); cell(g, lerp(wx - 1.5, hx, mv), lerp(top, hy, mv), lerp(3, SQ, mv), lerp(8, SQ, mv), P.blue, { alpha: mv, r: 1.5 }); }
-  hair(g, hx + SQ / 2, hy - 18, hx + SQ / 2, hy - 1, P.blue, 1, on, 2); hair(g, hx + SQ / 2 - 4, hy - 18, hx + SQ / 2 + 4, hy - 18, P.blue, 1, on, 2);
+  if (a4 > .25) { cell(g, lerp(wx - 1.5, hx, mv), lerp(top, hy, mv), lerp(3, SQ, mv), lerp(8, SQ, mv), P.blue, { alpha: 1 - mv, r: 1.5 }); cell(g, lerp(wx - 1.5, hx, mv), lerp(top, hy, mv), lerp(3, SQ, mv), lerp(8, SQ, mv), P.ember, { alpha: mv, r: 1.5 }); }
+  hair(g, hx + SQ / 2, hy - 18, hx + SQ / 2, hy - 1, P.ember, 1, on, 2); hair(g, hx + SQ / 2 - 4, hy - 18, hx + SQ / 2 + 4, hy - 18, P.ember, 1, on, 2);
   const rt = hx < 300;   // (the label on the side with room)
-  T(g, `“${D.show(a.predTok)}” = 1`, hx + SQ / 2 + (rt ? 10 : -10), hy - 9, { size: 13, color: P.blue, align: rt ? 'left' : 'right', alpha: on });
+  T(g, `“${D.show(a.predTok)}” = 1`, hx + SQ / 2 + (rt ? 10 : -10), hy - 9, { size: 13, color: P.ember, align: rt ? 'left' : 'right', alpha: on });
   // the position grid: the next step is position pos + 1
   const pa = clamp01((a4 - .55) / .3);
   for (let k = 0; k < nT; k++) {

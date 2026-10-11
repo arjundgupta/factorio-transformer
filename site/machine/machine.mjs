@@ -5,12 +5,12 @@ import { makeModel, run } from './engine.mjs';
 const BASE = 'assets/machine';
 const PERIOD = 287, TPS = 60;           // one step = 287 game ticks; the game runs 60 ticks per second
 const FLASH = 14;                       // ticks a combinator glows bright after it settles
-// On white, in the page's two colours: ember for a positive value (and an attention weight, which is one), blue for a
+// On white, in the page's two colours: blue for a positive value (and an attention weight, which is one), ember for a
 // negative one (and the softmax staircase), ink for what gets written (a KV-cache cell, the chosen token), grey for
 // the rest. A square's strength is its opacity.
 const COL = {
-  pos: [194, 80, 29], neg: [43, 91, 152], attn: [194, 80, 29], mem: [20, 20, 20],
-  exp: [43, 91, 152], win: [20, 20, 20], idle: [150, 150, 150], key: [194, 80, 29],
+  pos: [36, 86, 164], neg: [194, 80, 29], attn: [36, 86, 164], mem: [20, 20, 20],
+  exp: [194, 80, 29], win: [20, 20, 20], idle: [150, 150, 150], key: [36, 86, 164],
 };
 const SERIF = '"FG Palatino","Palatino","Palatino Linotype","Book Antiqua","P052","URW Palladio L",Georgia,"Times New Roman",serif';
 const PHASES = {  // what a tick is doing, by the parts that settle on it
@@ -346,12 +346,12 @@ export function createMachine(stage, ui) {
         const ch = text[j]; if (ch === ' ') continue;
         const i = Lr.panels[j], x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue;
         const X = (x - cx) * k + W / 2, Y = (y - cy) * k + H / 2, s = k * 0.86;
-        ctx.fillStyle = j <= prompt.length ? '#eeeeee' : '#ebb397'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - s / 2, Y - s / 2, s, s, Math.min(3, s * .1)) : ctx.rect(X - s / 2, Y - s / 2, s, s); ctx.fill();
+        ctx.fillStyle = j <= prompt.length ? '#eeeeee' : '#a3b8d9'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - s / 2, Y - s / 2, s, s, Math.min(3, s * .1)) : ctx.rect(X - s / 2, Y - s / 2, s, s); ctx.fill();
         ctx.fillStyle = j <= prompt.length ? '#4a4a4a' : '#141414'; ctx.fillText(ch, X, Y + px * .06);
       }
       ctx.restore();
     }
-    // which part of v3 is working: layer names along the top, the active one in ember
+    // which part of v3 is working: layer names along the top, the active one in blue
     if (curStep && stage.regions) {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const X = (x) => (x - cx) * k + W / 2, Yt = (y0 - cy) * k + H / 2 - 8;
@@ -360,7 +360,7 @@ export function createMachine(stage, ui) {
       ctx.font = `400 10.5px ${SERIF}`; if ('letterSpacing' in ctx) ctx.letterSpacing = '0.08em'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
       for (const [name, x] of stage.regions) {
         const on = (name === 'Embed' && emb) || (name === 'Head' && head) || name === `L${act + 1}`;
-        ctx.fillStyle = on ? '#c2501d' : '#8a8a8a'; ctx.fillText(name.toUpperCase(), X(x), Yt);
+        ctx.fillStyle = on ? '#2456a4' : '#8a8a8a'; ctx.fillText(name.toUpperCase(), X(x), Yt);
       }
       ctx.restore();
     }
@@ -369,7 +369,7 @@ export function createMachine(stage, ui) {
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `400 0.8px ${SERIF}`;
       const draw = (i, ch, c) => { const x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1 || ch === ' ') return;
         ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fillRect(x - 0.45, y - 0.45, 0.9, 0.9); ctx.fillStyle = c; ctx.fillText(ch, x, y + 0.05); };
-      Lr.keys.forEach((i, j) => { if (j < prompt.length) draw(i, prompt[j], '#c2501d'); });
+      Lr.keys.forEach((i, j) => { if (j < prompt.length) draw(i, prompt[j], '#2456a4'); });
       Lr.panels.forEach((i, j) => { if (j < text.length) draw(i, text[j], j < prompt.length + 2 ? '#8a8a8a' : '#141414'); });
     }
   }

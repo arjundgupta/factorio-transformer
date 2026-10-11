@@ -74,7 +74,7 @@ export default {
 };
 
 // ---- q, k, v from the residual stream, and one head's 36 numbers lifted out of each (the cells: carried())
-const QKV = [['q', 'q288', L.ember], ['k', 'k288', L.blue], ['v', 'v288', L.ink]];
+const QKV = [['q', 'q288', L.blue], ['k', 'k288', L.ember], ['v', 'v288', L.ink]];
 const KX = GX0, KW = 150, SX = 236, VX = 400, VW = 140, BX = GX0;   // the cache's key and value columns, the scores
 function partQKV(g, S, a) {
   const a0 = S.a(0), a1 = S.a(1), a2 = S.a(2), h0 = a.h * a.dh, W = GX1 - GX0, sx = GX0 + W * h0 / a.d, sw = W * a.dh / a.d;
@@ -133,7 +133,7 @@ function carried(g, S, a) {
 function deciders(g, x, y, s, write, hold, al) {
   if (al <= 0) return;
   const x2 = x + s + 4, sq = (x0, lit, c) => { cell(g, x0, y - s / 2, s, s, L.grey, { alpha: al, r: 2 }); if (lit > 0) cell(g, x0, y - s / 2, s, s, c, { alpha: al * lit, r: 2 }); };
-  sq(x, write, L.ember); sq(x2, hold, L.faint);
+  sq(x, write, L.blue); sq(x2, hold, L.faint);
   // the hold decider's loop: its output back into its own input
   g.save(); g.globalAlpha *= al * (.4 + .6 * hold); g.strokeStyle = L.ink2; g.lineWidth = 1; g.beginPath();
   g.moveTo(x2 + s - 2, y - s / 2); g.bezierCurveTo(x2 + s + 2, y - s * 1.3, x2 - 2, y - s * 1.3, x2 + 2, y - s / 2); g.stroke(); g.restore();
@@ -146,11 +146,11 @@ function partRows(g, S, a) {
   const kvA = 1 - e10, vA = kvA * (1 - S.e(6) * .6) * (1 - e7);   // key and value columns, until the softmax takes the space
   T(g, 'k', KX + KW / 2, y0 - 12, { size: 14, color: L.ink2, align: 'center', alpha: S.e(3) * kvA });
   T(g, 'v', VX + VW / 2, y0 - 12, { size: 14, color: L.ink2, align: 'center', alpha: S.e(3) * vA });
-  // rows (the tokens on the left, in the tokens' blue)
+  // rows (the tokens on the left, in the tokens' ember)
   for (let p = 0; p < N; p++) {
     const y = rowY(p), cur = p === N - 1, s = cur ? 1 : stag(clamp01((S.a(3) - .3) / .7), p, N - 1, .35);
     if (s <= 0) continue;
-    T(g, lab[p], 44, y + 4.5, { size: 13, color: L.blue, align: 'center', alpha: ease(s * 2) });
+    T(g, lab[p], 44, y + 4.5, { size: 13, color: L.ember, align: 'center', alpha: ease(s * 2) });
     if (kvA <= 0) continue;
     if (cur) {   // this token's row: written by the pulse (the cells fly in, carried()); its band once they have landed
       const on = clamp01((S.a(4) - .82) / .14);
@@ -159,7 +159,7 @@ function partRows(g, S, a) {
       const a4 = S.a(4), wr = a4 > 0 && a4 < .9 ? 1 : 0, hd = clamp01((a4 - .82) / .15), da = kvA * (1 - e7) * ease(S.a(3) * 2 - 1), ds = Math.min(12, rh * .62);
       deciders(g, KX + KW + 6, y, ds, wr, hd, da); deciders(g, VX + VW + 6, y, ds, wr, hd, vA * ease(S.a(3) * 2 - 1));
       T(g, 'write · hold', KX + KW + 6, y + rh / 2 + fsize(10.5), { caps: true, color: L.ink2, alpha: da * (1 - S.e(5)) });   // (under its two deciders)
-      if (a4 > 0 && a4 < .85) { const wx = lerp(30, GX1, easeOut(a4 / .8)); hair(g, wx, y - rh / 2 + 1, wx, y + rh / 2 - 1, L.ember, 1, kvA, 2); }   // the write pulse
+      if (a4 > 0 && a4 < .85) { const wx = lerp(30, GX1, easeOut(a4 / .8)); hair(g, wx, y - rh / 2 + 1, wx, y + rh / 2 - 1, L.blue, 1, kvA, 2); }   // the write pulse
       continue;
     }
     band(g, KX, y - h / 2, KW, h, a.K[p], P.mK, { alpha: kvA * ease(s) });
@@ -184,8 +184,8 @@ function partRows(g, S, a) {
   const a7 = S.a(7), e9 = S.e(9);
   if (a7 > 0) {
     const bx = lerp(SX, BX, e10), grow = easeOut(a7 * 1.3);
-    // the raw scores are signed: bars from a zero line, left and blue for negative (here all of them), its value right of
-    // the line. The shift makes them all positive (ember); the max, the winner, is ember throughout
+    // the raw scores are signed: bars from a zero line, left and ember for negative (here all of them), its value right of
+    // the line. The shift makes them all positive (blue); the max, the winner, is blue throughout
     const neg = Math.max(0, -P.scMin), pos = Math.max(0, P.scMax), k = 240 / Math.max(1, neg + pos), Z0 = SX + neg * k;
     const zA = clamp01(1 - e10 * 2);   // (gone before the staircase's axes come in)
     hair(g, Z0, y0 - 4, Z0, rowY(N - 1) + rh / 2, L.ink, ease(a7 * 2), zA);
@@ -195,16 +195,16 @@ function partRows(g, S, a) {
       const w1 = 4 + 100 * a.sh[p] / 2048, w2 = 4 + 100 * a.weights[p] / P.wMax;
       const w = e13 > 0 ? lerp(w1, w2, e13) * grow : lerp(w0, w1, e10) * grow, x = lerp(x0, bx, e10), hot = p === P.mx ? e9 : 0;
       const dim = 1 - e14 * .35, negA = v < 0 ? 1 - e10 : 0;
-      if (negA > 0) cell(g, x, y - h / 2, w, h, L.blue1, { alpha: dim * negA });
-      if (negA < 1) cell(g, x, y - h / 2, w, h, L.ember1, { alpha: dim * (1 - negA) });
-      if (hot > 0) cell(g, x, y - h / 2, w, h, L.ember, { alpha: hot * dim });
+      if (negA > 0) cell(g, x, y - h / 2, w, h, L.ember1, { alpha: dim * negA });
+      if (negA < 1) cell(g, x, y - h / 2, w, h, L.blue1, { alpha: dim * (1 - negA) });
+      if (hot > 0) cell(g, x, y - h / 2, w, h, L.blue, { alpha: hot * dim });
       const label = e13 > .5 ? `${(a.weights[p] * 100).toFixed(0)}%` : e10 > .5 ? num(a.sh[p]) : num(v);
       const flip = e13 > 0 ? 1 - Math.abs(e13 * 2 - 1) : e10 > 0 ? 1 - Math.abs(e10 * 2 - 1) : 0;   // the number changes while it is faded
-      T(g, label, e10 > .5 ? x + w + 6 : (v < 0 ? Z0 : Z0 + w) + 6, y + 4.5, { size: 12, color: hot > .5 ? L.ember : L.ink2, alpha: ease(a7 * 2 - .6) * (1 - flip) });
+      T(g, label, e10 > .5 ? x + w + 6 : (v < 0 ? Z0 : Z0 + w) + 6, y + 4.5, { size: 12, color: hot > .5 ? L.blue : L.ink2, alpha: ease(a7 * 2 - .6) * (1 - flip) });
     }
     const hd = e13 > .5 ? 'e ÷ Z' : e10 > .5 ? 's − max + 2,048' : 'q · k ≫ 8';
     T(g, hd, bx, y0 - 12, { size: 14, color: L.ink2, alpha: ease(a7 * 2) * (1 - (e13 > 0 ? 1 - Math.abs(e13 * 2 - 1) : e10 > 0 ? 1 - Math.abs(e10 * 2 - 1) : 0)) });
-    T(g, 'max', Z0 + pos * k + 56, rowY(P.mx) + 4, { caps: true, color: L.ember, alpha: e9 * (1 - e10) });
+    T(g, 'max', Z0 + pos * k + 56, rowY(P.mx) + 4, { caps: true, color: L.blue, alpha: e9 * (1 - e10) });
   }
   if (e10 > 0) staircase(g, S, a);
   if (e14 > 0) { g.save(); g.globalAlpha *= 1 - e17; values(g, S, a); g.restore(); }
@@ -223,25 +223,25 @@ function staircase(g, S, a) {
   for (const [t, d] of th) { pts.push([X(t), Y(e)]); e += d; pts.push([X(t), Y(e)]); }
   pts.push([X(2100), Y(e)]);
   const tt = easeOut(clamp01(a11 * 1.6)), reach = X0 + (X1 - X0) * tt;
-  th.forEach(([t]) => { const x = X(t); if (x <= reach) cell(g, x - 1.5, Y0 + 4, 3, 14, L.blue, { alpha: al * .75, r: .8 }); else if (a11 > 0) cell(g, x - 1.5, Y0 + 4, 3, 14, L.grey, { alpha: al, r: .8 }); });
+  th.forEach(([t]) => { const x = X(t); if (x <= reach) cell(g, x - 1.5, Y0 + 4, 3, 14, L.ember, { alpha: al * .75, r: .8 }); else if (a11 > 0) cell(g, x - 1.5, Y0 + 4, 3, 14, L.grey, { alpha: al, r: .8 }); });
   const db = clamp01(a11 * 2.5 - 1.5);
-  T(g, `${th.length} deciders, one per step`, X1, Y0 + 52, { size: 12, color: L.blue, align: 'right', alpha: al * db });
-  if (tt > 0) { g.save(); g.globalAlpha *= fade; g.beginPath(); g.rect(X0, Y1 - 10, (X1 - X0) * tt, Y0 - Y1 + 10); g.clip(); g.strokeStyle = L.blue; g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.restore(); }
-  T(g, 'eˣ', X0 + 6, Y1 + 22, { size: 15, color: L.blue, alpha: ease(a11 * 2) * fade });
+  T(g, `${th.length} deciders, one per step`, X1, Y0 + 52, { size: 12, color: L.ember, align: 'right', alpha: al * db });
+  if (tt > 0) { g.save(); g.globalAlpha *= fade; g.beginPath(); g.rect(X0, Y1 - 10, (X1 - X0) * tt, Y0 - Y1 + 10); g.clip(); g.strokeStyle = L.ember; g.lineWidth = 1.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); g.restore(); }
+  T(g, 'eˣ', X0 + 6, Y1 + 22, { size: 15, color: L.ember, alpha: ease(a11 * 2) * fade });
   // each row reads its e off the staircase
   const ex = 304;
   T(g, 'e', ex, P.y0 - 12, { size: 14, color: L.ink2, align: 'right', alpha: ease(a11 * 2) * fade });
   for (let p = 0; p < N; p++) {
     const s = clamp01((a11 * 1.6 - .5) * 1.4 - (p / N) * .4); if (s <= 0) continue;
     const px = X(a.sh[p]), py = Y(a.e[p]);
-    hair(g, px, Y0, px, py, L.blue1, 1, s * fade * .7);
-    cell(g, px - 2.5, py - 2.5, 5, 5, L.blue, { alpha: s * fade, r: 1.5 });
-    if (a.weights[p] > .07 && P.dot[p]) T(g, P.dot[p], px - 7, py - 4, { size: 11, color: L.blue, align: 'right', alpha: s * fade });
-    T(g, num(a.e[p]), ex, rowY(p) + 4.5, { size: 12, color: L.blue, align: 'right', alpha: s * (1 - e13 * .4) * fade });
+    hair(g, px, Y0, px, py, L.ember1, 1, s * fade * .7);
+    cell(g, px - 2.5, py - 2.5, 5, 5, L.ember, { alpha: s * fade, r: 1.5 });
+    if (a.weights[p] > .07 && P.dot[p]) T(g, P.dot[p], px - 7, py - 4, { size: 11, color: L.ember, align: 'right', alpha: s * fade });
+    T(g, num(a.e[p]), ex, rowY(p) + 4.5, { size: 12, color: L.ember, align: 'right', alpha: s * (1 - e13 * .4) * fade });
   }
   // Z: the column, added up
   const z = clamp01(S.a(12) * 1.5), yb = rowY(N - 1) + P.rh * .5 + 2;
-  bracket(g, ex - 44, ex + 2, yb, L.blue, z, fade); T(g, `Z = ${num(a.Z)}`, ex - 21, yb + 24, { size: 14, color: L.blue, align: 'center', alpha: clamp01(z * 2 - 1) * fade });
+  bracket(g, ex - 44, ex + 2, yb, L.ember, z, fade); T(g, `Z = ${num(a.Z)}`, ex - 21, yb + 24, { size: 14, color: L.ember, align: 'center', alpha: clamp01(z * 2 - 1) * fade });
 }
 
 // ---- weighted values and their sum divided by Z (14); then, in the space the weighted rows leave, the 8 heads side by
@@ -268,7 +268,7 @@ function values(g, S, a) {
     band(g, RX, y8, RW, 16, a.att288, P.m8, { t: easeOut(clamp01((a15 - .15) / .5)) });
     if (a15 > .2 && fly < 1) band(g, lerp(X0, hx, fly), lerp(ys, y8, fly), lerp(Wd, hw, fly), 16, a.out, P.mO, {});
     const on = ease(clamp01((a15 - .6) / .3));
-    bracket(g, hx, hx + hw, y8 + 21, L.ember, on * 1.5); T(g, H(a), hx + hw / 2, y8 + 44, { size: 14, color: L.ember, align: 'center', alpha: on });
+    bracket(g, hx, hx + hw, y8 + 21, L.blue, on * 1.5); T(g, H(a), hx + hw / 2, y8 + 44, { size: 14, color: L.blue, align: 'center', alpha: on });
   }
   if (S.a(16) > 0) projection(g, S, a, y8);
 }
@@ -285,15 +285,15 @@ function projection(g, S, a, y8) {
   band(g, RX, yx, RW, 16, drop >= 1 ? a.x1 : a.x, P.mX1, { alpha: xin });
   if (drop > 0 && drop < 1) band(g, RX, lerp(yp, yx, drop), RW, 16, a.proj, P.mP, { alpha: .85 });
   const glow = drop >= 1 ? 1 - res : 0;
-  if (glow > 0) cell(g, RX - 4, yx - 4, RW + 8, 24, L.ember1, { alpha: glow * .5, r: 3 });
+  if (glow > 0) cell(g, RX - 4, yx - 4, RW + 8, 24, L.blue1, { alpha: glow * .5, r: 3 });
   bracket(g, RX, GX1, yx + 22, L.ink, res * 1.5);
   T(g, 'x + attention:', cx, yx + 44, { size: 14, align: 'center', alpha: res });
   T(g, 'on to the MLP', cx, yx + 44 + fsize(14) * 1.25, { size: 14, align: 'center', alpha: res });
 }
 
 // ---- the same numbers on the real build: the rows lined up with layer 3's grid, then the whole grid, then v3
-// lights over the (ghosted) machines, in the page's two colours: what is stored is blue, what this token computes is ember
-const EM = [194, 80, 29], BL = [43, 91, 152], LIT = { mem: BL, amber: EM, exp: BL };
+// lights over the (ghosted) machines, in the page's two colours: what is stored is ember, what this token computes is blue
+const BL = [36, 86, 164], EM = [194, 80, 29], LIT = { mem: EM, amber: BL, exp: EM };
 // labels over columns: each on the first of two lines where it does not run into the one before it
 function headers(g, cols, y, alpha) {
   g.save(); g.font = `400 ${fsize(10.5)}px ${SERIF}`; if ('letterSpacing' in g) g.letterSpacing = '0.08em';
@@ -348,7 +348,7 @@ function build(g, S, a) {
     const r = LAY.role[LAY.g[i]], ai = LAY.a[i], bi = LAY.b[i]; let c = null, al = 0;
     if (r === 'kcell' || r === 'vcell' || r === 'kvwrite') { if (ai <= a.pos) { c = LIT.mem; al = .34; } }
     else if (r === 'score' || r === 'wval') { if (ai <= a.pos) { c = LIT.amber; al = .14 + .82 * Math.pow(a.attnAll[bi][ai] / wmax[bi], .7); } }
-    else if (r === 'q' || r === 'k' || r === 'v') { const v = (r === 'q' ? a.q288 : r === 'k' ? a.k288 : a.v288)[ai], mm = r === 'q' ? mq : r === 'k' ? mk : mv; c = v < 0 ? BL : EM; al = .16 + .64 * Math.abs(v) / mm; }
+    else if (r === 'q' || r === 'k' || r === 'v') { const v = (r === 'q' ? a.q288 : r === 'k' ? a.k288 : a.v288)[ai], mm = r === 'q' ? mq : r === 'k' ? mk : mv; c = v < 0 ? EM : BL; al = .16 + .64 * Math.abs(v) / mm; }
     else if (r === 'exp') { let n = 0; for (const v of a.shAll[bi]) if (v > ai) n++; if (n) { c = LIT.exp; al = .2 + .7 * n / (a.pos + 1); } }
     else if (r === 'softmax') { c = LIT.exp; al = .45; }
     if (!c) continue;
@@ -358,25 +358,25 @@ function build(g, S, a) {
     if (s * ch > 5 && g.roundRect) { g.beginPath(); g.roundRect(x - cw / 2, y - ch / 2, cw, ch, 2 / s); g.fill(); } else g.fillRect(x - cw / 2, y - ch / 2, cw, ch);
   }
   // all 8 layers' attention blocks, outlined
-  if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1, ay1] = attention(LAY, l).box; g.strokeStyle = l === a.l ? `rgba(194,80,29,${e19})` : `rgba(138,138,138,${.7 * e19})`; g.lineWidth = 1.5 / s; g.beginPath(); g.roundRect ? g.roundRect(ax0, ay0, ax1 - ax0, ay1 - ay0, 3 / s) : g.rect(ax0, ay0, ax1 - ax0, ay1 - ay0); g.stroke(); }
+  if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1, ay1] = attention(LAY, l).box; g.strokeStyle = l === a.l ? `rgba(36,86,164,${e19})` : `rgba(138,138,138,${.7 * e19})`; g.lineWidth = 1.5 / s; g.beginPath(); g.roundRect ? g.roundRect(ax0, ay0, ax1 - ax0, ay1 - ay0, 3 / s) : g.rect(ax0, ay0, ax1 - ax0, ay1 - ay0); g.stroke(); }
   g.restore();
   // head 3's score column, outlined, while the rows line up
   const hx = X(HX[a.h]), on17 = e17 * (1 - e18);
-  if (on17 > 0) {   // a thin ember outline on a white one, as on the photographs
+  if (on17 > 0) {   // a thin blue outline on a white one, as on the photographs
     g.beginPath(); g.roundRect ? g.roundRect(hx - s * 1.08, Y(wy0) - s * .58, s * 2.16, s * (a.pos + 1.16), 3) : g.rect(hx - s * 1.08, Y(wy0) - s * .58, s * 2.16, s * (a.pos + 1.16));
-    g.strokeStyle = `rgba(255,255,255,${.85 * on17})`; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = `rgba(194,80,29,${on17})`; g.lineWidth = 1.5; g.stroke();
+    g.strokeStyle = `rgba(255,255,255,${.85 * on17})`; g.lineWidth = 3.5; g.stroke(); g.strokeStyle = `rgba(36,86,164,${on17})`; g.lineWidth = 1.5; g.stroke();
   }
   g.restore();
   // labels
   if (on17 > 0) {
-    T(g, 'key cells', X(mid('kcell')), R17[1] - 9, { caps: true, color: L.blue, align: 'center', alpha: on17 });
-    T(g, 'scores, one column per head', X(HX[0]) - s, R17[1] - 9, { caps: true, color: L.ember, alpha: on17 });
-    HX.forEach((x, h) => { if (X(x) < R17[0] + R17[2]) T(g, String(h + 1), X(x), R17[1] + R17[3] + 17, { size: 13, color: h === a.h ? L.ember : L.muted, align: 'center', alpha: on17 }); });
+    T(g, 'key cells', X(mid('kcell')), R17[1] - 9, { caps: true, color: L.ember, align: 'center', alpha: on17 });
+    T(g, 'scores, one column per head', X(HX[0]) - s, R17[1] - 9, { caps: true, color: L.blue, alpha: on17 });
+    HX.forEach((x, h) => { if (X(x) < R17[0] + R17[2]) T(g, String(h + 1), X(x), R17[1] + R17[3] + 17, { size: 13, color: h === a.h ? L.blue : L.muted, align: 'center', alpha: on17 }); });
   }
   const on18 = e18 * (1 - e19);
   if (on18 > 0) {
     headers(g, [['q k v', (mid('q') + mid('v')) / 2], ['key cells', mid('kcell')], ['scores', mid('score')], ['value cells', mid('vcell')], ['weighted v', mid('wval')], ['softmax', mid('exp')]].map(([t, wx]) => [t, X(wx)]), R[1] - 9, on18);
     T(g, `rows ${a.pos + 1} to 255 continue below, empty`, R[0] + R[2] - 10, R[1] + R[3] - 10, { size: 12, color: L.muted, align: 'right', alpha: on18 });
   }
-  if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1] = attention(LAY, l).box; T(g, `L${l + 1}`, X((ax0 + ax1) / 2), Y(ay0) - 7, { caps: true, color: l === a.l ? L.ember : L.muted, align: 'center', alpha: e19 }); }
+  if (e19 > 0) for (let l = 0; l < 8; l++) { const [ax0, ay0, ax1] = attention(LAY, l).box; T(g, `L${l + 1}`, X((ax0 + ax1) / 2), Y(ay0) - 7, { caps: true, color: l === a.l ? L.blue : L.muted, align: 'center', alpha: e19 }); }
 }

@@ -54,7 +54,7 @@ function word(g, S, D) {
   D.chars.forEach(([t, id], i) => {
     const s = stag(a0, i, 5, .5) * stair;
     T(g, String(id), X0 + i * LW + (LW - 3) / 2, R0 - 9, { size: 10, color: P.muted, align: 'center', alpha: s });
-    cell(g, X0 + i * LW, R0 + (1 - stag(a0, i, 5, .5)) * 6, LW - 3, CH, P.blue0, { alpha: s, label: vis(t), size: 16 });
+    cell(g, X0 + i * LW, R0 + (1 - stag(a0, i, 5, .5)) * 6, LW - 3, CH, P.ember0, { alpha: s, label: vis(t), size: 16 });
   });
   // one row per merge: the fused token grows by a letter, the rest wait
   D.merges.forEach((m, r) => {
@@ -62,9 +62,9 @@ function word(g, S, D) {
     const y = lerp(R0 + r * RP, R0 + (r + 1) * RP, easeOut(f)), n = m.seq[0][0].length, al = ease(clamp01(f * 2)) * (last ? 1 : stair);
     const yy = last ? lerp(y, 150, ease(clamp01(a2 * 2.5))) : y;
     T(g, `#${m.rank}`, X0 - 14, yy + CH / 2 + 4, { size: 10, color: P.muted, align: 'right', alpha: al * stair });
-    cell(g, X0, yy, n * LW - 3, CH, P.blue1, { alpha: al, label: vis(m.seq[0][0]), size: 16 });
+    cell(g, X0, yy, n * LW - 3, CH, P.ember1, { alpha: al, label: vis(m.seq[0][0]), size: 16 });
     for (let i = n; i < 5; i++) cell(g, X0 + i * LW, yy, LW - 3, CH, P.pale, { alpha: al * stair, label: vis(D.chars[i][0]), size: 16, color: P.muted });
-    T(g, String(m.id), X0 + 5 * LW + 11, yy + CH / 2 + 5, { size: 14, color: last ? P.blue : P.ink2, alpha: al });
+    T(g, String(m.id), X0 + 5 * LW + 11, yy + CH / 2 + 5, { size: 14, color: last ? P.ember : P.ink2, alpha: al });
   });
   if (a2 > 0) vocab(g, S, D, a2);
   g.restore();
@@ -77,7 +77,7 @@ function vocab(g, S, D, a2) {
   g.save(); const base = g.globalAlpha;
   for (let k = 0; k < N; k++) {
     const c = k % COLS, r = (k / COLS) | 0, s = clamp01((s1 * 1.6 - (c + r * 2) / (COLS + 32)) * 5); if (s <= 0) continue;
-    g.globalAlpha = base * s; g.fillStyle = k === hit ? P.blue : P.grey;
+    g.globalAlpha = base * s; g.fillStyle = k === hit ? P.ember : P.grey;
     g.beginPath(); g.roundRect ? g.roundRect(GX0 + c * pt, top + r * pt, sq, sq, 1.5) : g.rect(GX0 + c * pt, top + r * pt, sq, sq); g.fill();
   }
   g.restore();
@@ -89,7 +89,7 @@ function vocab(g, S, D, a2) {
   T(g, 'wire', 40, wy + bw / 2 - 7, { caps: true, color: P.red, alpha: clamp01(s2 * 3) });
   if (s2 > 0) {
     const x = lerp(hx, 300 - bw / 2, mv), y = lerp(hy, wy, mv), s = lerp(sq, bw, mv);
-    cell(g, x, y, s, s, P.blue, { alpha: 1 - clamp01(mv * 2 - 1) });
+    cell(g, x, y, s, s, P.ember, { alpha: 1 - clamp01(mv * 2 - 1) });
     slot(g, S, D.icon, x, y, s, clamp01(mv * 2 - 1), mv >= 1 ? '1' : '');
   }
   const e = clamp01((s2 - .7) / .3);
@@ -106,7 +106,7 @@ function sentence(g, S, D) {
   L.forEach((ch, i) => cell(g, GX0 + i * LP, YL, LP - 2, 24, ch === ' ' ? P.pale : P.grey, { alpha: clamp01(b * 4 - i / n * 1.5), label: ch === ' ' ? null : ch, size: 11, color: P.ink2 }));
   bracket(g, GX0, GX1, YL + 30, P.ink, clamp01(b * 3 - .8)); T(g, `${n} characters`, 300, YL + 56, { size: 15, align: 'center', alpha: clamp01(b * 3 - 1.2) });
   const e = clamp01(drop * 2.5 - 1.4);
-  bracket(g, GX0, GX1, YT + 50, P.blue, e * 1.5); T(g, `${D.toks.length} tokens`, 300, YT + 76, { size: 15, color: P.blue, align: 'center', alpha: e });
+  bracket(g, GX0, GX1, YT + 50, P.ember, e * 1.5); T(g, `${D.toks.length} tokens`, 300, YT + 76, { size: 15, color: P.ember, align: 'center', alpha: e });
   g.restore();
   if (S.a(4) > 0) return;   // (the chips are drawn by the list from here on)
   chips(g, S, D, (i, x, w) => {
@@ -124,7 +124,7 @@ function chips(g, S, D, place) {
   D.toks.forEach(([t, id], i) => {
     const x0 = GX0 + li * LP, w0 = t.length * LP - 2; li += t.length;
     const [x, y, w, h, al, k] = place(i, x0, w0); if (al <= 0) return;
-    cell(g, x, y, w, h, t.length > 1 ? P.blue1 : P.blue0, { alpha: al, label: vis(t), size: lerp(16, 11, k), color: P.ink });
+    cell(g, x, y, w, h, t.length > 1 ? P.ember1 : P.ember0, { alpha: al, label: vis(t), size: lerp(16, 11, k), color: P.ink });
     if (S.a(4) > 0) return;
     // its id under it, unless the one before took the room (phones, where the labels are larger)
     const tw = T(g, String(id), -1e4, -1e4, { size: 10 }), cx = x0 + w0 / 2;

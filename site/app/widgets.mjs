@@ -52,9 +52,9 @@ const selH=pillGroup('attH',[...[...Array(Hn)].map((_,h)=>[String(h+1),h]),['avg
 // open on the sharpest head: highest mean row-max attention over the reply
 let best=[0,0,-1];for(let l=0;l<L;l++)for(let h=0;h<Hn;h++){const M=A.attn[l][h];let s=0;for(let p=4;p<M.length;p++)s+=Math.max(...M[p]);if(s>best[2])best=[l,h,s]}
 selL.set(best[0]);selH.set(best[1]);
-// attention as colour: white at none, the page's ember at the most (the weights in the figure above are ember too)
-const EMBER=[194,80,29];
-function lerpRamp(v){if(v<0.02)return null;const t=0.14+0.86*Math.min(1,v/0.6)**0.6;return 'rgb('+EMBER.map(c=>Math.round(255+(c-255)*t)).join(',')+')'}
+// attention as colour: white at none, the page's blue at the most (the weights in the figure above are blue too)
+const BLUE=[36,86,164];
+function lerpRamp(v){if(v<0.02)return null;const t=0.14+0.86*Math.min(1,v/0.6)**0.6;return 'rgb('+BLUE.map(c=>Math.round(255+(c-255)*t)).join(',')+')'}
 let hov=null;   // the cell under the pointer: [row, column]
 let cell=18,labL=70,labT=70;
 function mat(){const l=+selL.value;if(selH.value!=='avg')return A.attn[l][+selH.value];const n=A.attn[l][0].length;return A.attn[l][0].map((row,p)=>row.map((_,j)=>A.attn[l].reduce((s,hm)=>s+hm[p][j],0)/Hn))}
@@ -72,9 +72,9 @@ function drawAtt(){const M=mat(),n=M.length,dpr=Math.min((devicePixelRatio||1)*(
  const W=labL+cell*n+8,H=labT+cell*n+8;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
  const g=cv.getContext('2d');g.scale(dpr,dpr);
  g.fillStyle='#ffffff';g.fillRect(0,0,W,H);g.font=f+'px '+serif;
- // the tokens down the side and along the top; the pair under the pointer is named in ember
- for(let p=0;p<n;p++){g.fillStyle=hov&&hov[0]===p?'#c2501d':'#4a4a4a';g.textAlign='right';g.textBaseline='middle';g.fillText(labs[p],labL-8,labT+cell*p+cell*.52);
-  if(colLab){g.fillStyle=hov&&hov[1]===p?'#c2501d':'#4a4a4a';g.save();g.translate(labL+cell*p+cell*.52,labT-8);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(labs[p],0,0);g.restore();}}
+ // the tokens down the side and along the top; the pair under the pointer is named in blue
+ for(let p=0;p<n;p++){g.fillStyle=hov&&hov[0]===p?'#2456a4':'#4a4a4a';g.textAlign='right';g.textBaseline='middle';g.fillText(labs[p],labL-8,labT+cell*p+cell*.52);
+  if(colLab){g.fillStyle=hov&&hov[1]===p?'#2456a4':'#4a4a4a';g.save();g.translate(labL+cell*p+cell*.52,labT-8);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(labs[p],0,0);g.restore();}}
  // one rounded square per pair a token can look back at: pale where there is next to no attention
  const gap=cell>=8?1:.5,r=Math.min(2,cell*.12),sq=(p,j)=>{g.beginPath();g.roundRect?g.roundRect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap,r):g.rect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap)};
  for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.fillStyle=lerpRamp(M[p][j])||'#f4f4f4';sq(p,j);g.fill()}

@@ -108,37 +108,37 @@ html.machine-open{overflow:hidden}
 .game .ann .dim{fill:#fff}
 
 /* ---- the live view on white, in the page's language (this overrides the night styling above). No cards and no
-   borders: small rounded buttons, pale until picked and ember when on; the screen as large serif letters; one
+   borders: small rounded buttons, pale until picked and blue when on; the screen as large serif letters; one
    hairline of progress; a key of small squares. The build is a faint ground and the squares on it carry the colour */
 .game.full{background:#fff}
 .machine{font-family:var(--serif);color:#141414}
 .machine button{font:13px/18px var(--serif);letter-spacing:0;color:#4a4a4a;background:#f3f3f3;border:0;border-radius:3px;padding:5px 11px;transition:background .15s,color .15s}
 .machine button:hover{color:#141414;background:#e8e8e8}
-.machine button.on{background:#c2501d;color:#fff}
+.machine button.on{background:#2456a4;color:#fff}
 .m-top{left:22px;right:22px;top:20px}
 .m-ctl{gap:4px;background:none;border:0;border-radius:0;padding:0}
 .machine .m-ctl button{background:#f3f3f3;border-radius:3px;padding:5px 11px;color:#4a4a4a;letter-spacing:0}
 .machine .m-ctl button:hover{color:#141414;background:#e8e8e8}
-.machine .m-ctl button.on{background:#c2501d;color:#fff}
+.machine .m-ctl button.on{background:#2456a4;color:#fff}
 .m-seg{gap:4px;padding-right:8px;margin-right:4px;border-right:1px solid #e4e4e4}
 #m-pause{min-width:34px}
 .m-bottom{gap:16px;width:min(720px,calc(100% - 44px))}
 .m-screen{background:none;border:0;border-radius:0;padding:0;text-align:center;font:400 26px/1.4 var(--serif);letter-spacing:.06em;min-height:38px;color:#141414}
 .m-screen .pa{color:#8a8a8a}
-.m-screen .caret{width:2px;height:1em;vertical-align:-3px;background:#c2501d;margin-left:3px}
-.m-screen .pr-done{color:#4a4a4a}.m-screen .pr-now{color:#fff;background:#c2501d;border-radius:2px;padding:0 4px}.m-screen .pr-todo{color:#c4c4c4}
+.m-screen .caret{width:2px;height:1em;vertical-align:-3px;background:#2456a4;margin-left:3px}
+.m-screen .pr-done{color:#4a4a4a}.m-screen .pr-now{color:#fff;background:#2456a4;border-radius:2px;padding:0 4px}.m-screen .pr-todo{color:#c4c4c4}
 .m-tick{background:none;border:0;border-radius:0;padding:0;font:400 10.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a;text-align:center}
-.m-bar{height:2px;background:#eeeeee;border-radius:1px;margin-top:10px}.m-bar b{top:-3px;height:8px;background:#c4c4c4}.m-bar i{background:#c2501d;border-radius:1px}
+.m-bar{height:2px;background:#eeeeee;border-radius:1px;margin-top:10px}.m-bar b{top:-3px;height:8px;background:#c4c4c4}.m-bar i{background:#2456a4;border-radius:1px}
 .m-legend{justify-content:center;gap:5px 20px;margin-top:13px;font:400 10.5px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:#8a8a8a}
 .m-legend i{width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .m-legend .m-lnote{letter-spacing:0;text-transform:none;font-size:12.5px;color:#b0b0b0;text-align:center}
 .m-tip{background:#141414;border:0;border-radius:3px;padding:7px 11px 8px;font:13px/1.45 var(--serif);color:rgba(255,255,255,.75)}.m-tip b{font-weight:400;font-size:15px;color:#fff}
 .m-top5{background:none;border:0;border-radius:0;padding:0;font:13px var(--serif);width:min(100%,420px);margin:0 auto}
-.m-top5 .tk{color:#8a8a8a}.m-top5 .tk i{height:6px;border-radius:2px;background:#a9c1df}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#c2501d}
+.m-top5 .tk{color:#8a8a8a}.m-top5 .tk i{height:6px;border-radius:2px;background:#ebb397}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#2456a4}
 .m-top5 code{font:13px var(--serif)}
 .m-top5::before{content:"Top 5 next tokens";font:400 10.5px var(--serif);letter-spacing:.08em;color:#8a8a8a;text-align:center;margin-bottom:8px}
 .gclose{background:#f3f3f3;color:#4a4a4a;border-radius:3px;font:16px/1 var(--serif)}
-.game :focus-visible,.machine :focus-visible{outline:1.5px solid #c2501d;outline-offset:2px}
+.game :focus-visible,.machine :focus-visible{outline:1.5px solid #2456a4;outline-offset:2px}
 @media (min-width:900px) and (min-height:560px){.m-bottom{top:92px}}
 @media (max-width:899px),(max-height:560px){.m-screen{font-size:19px;padding:0;min-height:30px}.m-tick{padding:0;font-size:10px}.machine button{padding:7px 10px}}
 
