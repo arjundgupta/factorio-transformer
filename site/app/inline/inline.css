@@ -367,7 +367,7 @@ html:not(.js) .hpause,html:not(.js) .howto,html:not(.js) .yours,html:not(.js) #t
 .fly-pin{background:#26241f}
 .fly-pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
 .flyover video{width:100%;height:100%;object-fit:cover;display:block}
-body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop{opacity:0!important;visibility:hidden!important}
+body.inflyover #toc,body.inflyover #tocpill,body.inflyover #totop,body.overhero #tocpill,body.overhero #totop{opacity:0!important;visibility:hidden!important}
 /* phones: a portrait screen can't hold the wide recording, so it runs full width at its own shape, edge to edge */
 @media (max-width:899px){.flyover{height:auto;margin:40px 0 40px calc(50% - 50vw)}.fly-pin{position:static;height:auto}.flyover video{height:auto;aspect-ratio:16/9;object-fit:cover}}
 

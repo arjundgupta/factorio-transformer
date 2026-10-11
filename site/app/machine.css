@@ -166,23 +166,26 @@ html.machine-open{overflow:hidden}
 @media (min-width:900px) and (min-height:560px){
  .m-legend,.machine.details .m-legend{top:calc(100vh - 92px - 22px);transform:translateY(-100%)}   /* (its foot 22 px off the window's foot: the readout box starts 92 px down) */
 }
-/* the live view: the build as the game draws it, over the page itself, blurred (so it stays part of the page); the
-   readouts on light glass in the page's serif, ink for what is current */
-.game.full:not(.explore){background:rgba(250,250,248,.5);-webkit-backdrop-filter:blur(22px) saturate(1.05);backdrop-filter:blur(22px) saturate(1.05)}
+/* the live view: the build as the game draws it, over the page itself, lightly blurred (so it stays part of the page);
+   the readouts on plain white cards in the page's serif, ink for what is current. The prompt and its progress share
+   one card */
+.game.full:not(.explore){background:rgba(250,250,248,.45);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
 .machine{color:#141414}
-.m-title,.m-top5,.m-screen,.m-ctl{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:0;box-shadow:none;border-radius:8px}
-.m-title span{color:#141414}.m-title small{color:#6b6b6b}
-.machine button,.machine .m-ctl button{color:#4a4a4a;background:none;border:0;border-radius:6px;outline:0}
+.m-title,.m-ctl,.m-bottom{background:#fff;border:0;box-shadow:0 1px 2px rgba(0,0,0,.06);border-radius:8px}
+.m-title{padding:12px 16px;gap:4px}.m-title span{color:#141414;font-size:15px}.m-title small{color:#6b6b6b}
+.machine button,.machine .m-ctl button{color:#4a4a4a;background:none;border:0;border-radius:5px;outline:0}
 .machine button:hover,.machine .m-ctl button:hover{color:#141414;background:rgba(0,0,0,.05)}
 .machine button.on,.machine .m-ctl button.on{color:#141414;background:rgba(0,0,0,.08)}
-.machine .m-title button{color:#141414;background:rgba(0,0,0,.07);border:0;padding:6px 12px;font:14px var(--serif)}
-.machine .m-title button:hover{background:rgba(0,0,0,.12);color:#141414}
+.machine .m-title button{color:#141414;background:rgba(0,0,0,.06);border:0;padding:6px 12px;margin-top:8px;font:14px var(--serif)}
+.machine .m-title button:hover{background:rgba(0,0,0,.11);color:#141414}
 .m-ctl{padding:4px;gap:2px}
 .machine :focus{outline:0}.machine :focus-visible,.game :focus-visible{outline:1.5px solid rgba(20,20,20,.5);outline-offset:2px}
-.m-screen{color:#141414;padding:6px 16px}.m-screen .pa{color:#6b6b6b}.m-screen .caret{background:#141414}
+.m-bottom{padding:14px 22px 12px;gap:10px}
+.m-top5,.m-screen,.m-tick{background:none;border:0;box-shadow:none;border-radius:0;padding:0}
+.m-screen{color:#141414}.m-screen .pa{color:#6b6b6b}.m-screen .caret{background:#141414}
 .m-screen .pr-done{color:#4a4a4a}.m-screen .pr-now{color:#fff;background:#141414}.m-screen .pr-todo{color:#b0b0b0}
-.m-tick{color:#6b6b6b;padding:8px 14px;background:rgba(255,255,255,.72);border:0;box-shadow:none;border-radius:8px}   /* (no blur here: it would hold the key, placed against the window, inside this card) */
+.m-tick{color:#6b6b6b}
 .m-bar{background:rgba(0,0,0,.1)}.m-bar b{background:rgba(0,0,0,.25)}.m-bar i{background:#141414}
 .m-legend{color:#4a4a4a}.m-legend .m-lnote{color:#6b6b6b}
-.m-top5{padding:10px 14px}.m-top5 .tk{color:#6b6b6b}.m-top5 .tk i{background:rgba(0,0,0,.18)}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#2e9e48}.m-top5::before{color:#6b6b6b}
+.m-top5 .tk{color:#6b6b6b}.m-top5 .tk i{background:rgba(0,0,0,.18)}.m-top5 .tk.win{color:#141414}.m-top5 .tk.win i{background:#2e9e48}.m-top5::before{color:#6b6b6b}
 .game.full:not(.explore) .ann{display:none}   /* (the explorer's labels and their wash belong to Explore, not the live view) */

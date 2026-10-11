@@ -941,6 +941,7 @@ function placeDot() {   // the dot beside the place (offsets summed up to the li
 let tocCur = -2;
 function contents() {
   document.body.classList.toggle('reading', scrollY > innerHeight * .6);   // the contents stay away until the opening is behind
+  { const h = document.querySelector('#hscreen'), r = h?.getBoundingClientRect(); document.body.classList.toggle('overhero', !!r && r.bottom > 70 && r.top < innerHeight); }   // (nor over the edge-to-edge opening picture)
   if (readbar) { const max = document.documentElement.scrollHeight - innerHeight; readbar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`; }
   let cur = -1;
   heads.forEach(({ h, w, i }, n) => {
