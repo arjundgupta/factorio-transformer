@@ -223,18 +223,18 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 ### Token and position
 <!-- scene: embed 0-1 -->
 
-Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**. In the build, the token and its position each arrive as a **one-hot**: one signal set to 1, every other signal absent.
+Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**. In the build, the token arrives as its own signal set to 1, and its position as another signal set to 1. Every other signal is 0, so it isn't on the wire. This is called a **one-hot**.
 
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
 
-Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. So 288 neurons give this token's embedding at this position.
+A lookup can be done by the same neuron as in section 3, a dot product: the one-hot is 1 at this token and 0 everywhere else, so multiplying it by a column of the table and adding up the products leaves that token's number. Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. So 288 neurons give this token's embedding at this position.
 
 ![An embedding lookup as one dot product](assets/drawings/embed-e1.svg)
 
 ![The embedding block: 288 neurons, each holding one column of the token and position tables](assets/shots/v3_embedding.jpg)
 
-### Deep dive: fixed point
+### Fractions as whole numbers
 <!-- scene: fixed 0-2 -->
 
 <details data-md>
@@ -255,7 +255,7 @@ Each layer has two blocks, attention and then the MLP. Each block reads a copy o
 ### The KV cache is memory
 <!-- scene: attn 3-5; world shot:v3_attention_kv -->
 
-Keys and values of earlier tokens dont change, so the model caches them. Every layer has a key cell and a value cell for each of the 256 positions. A cell is two deciders: one lets a value in while a write pulse is on, the other feeds its own output back to hold it. When this token's key and value have settled, a pulse writes them into its row, where they stay for the rest of the conversation.
+Keys and values of earlier tokens dont change, so the model caches them. Each layer has a table with one row per position, 256 in all, and each row stores one key and one value. A row is a memory cell made of two deciders: one copies in a new value while a write pulse is on, the other feeds the value back to itself so it is held. When this token's key and value are ready, a pulse writes them into this token's row, and they stay there for the rest of the conversation.
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
