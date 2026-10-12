@@ -349,7 +349,7 @@ function paint(s, g, a, step, now) {
 function ring(g, s, f) {
   g.setTransform(1, 0, 0, 1, 0, 0);
   for (const l of s.labs) {
-    if (!f.labels.has(l.s) || l.x1 < 0 || l.y1 < 0 || l.x0 > s.cv.width || l.y0 > s.cv.height) continue;
+    if (!(f.labels.has(l.s) || (f.re && f.re.test(l.s))) || l.x1 < 0 || l.y1 < 0 || l.x0 > s.cv.width || l.y0 > s.cv.height) continue;
     const p = 4 * s.dpr, x = Math.min(l.x0, l.x1) - p, y = Math.min(l.y0, l.y1) - p, w = Math.abs(l.x1 - l.x0) + 2 * p, h = Math.abs(l.y1 - l.y0) + 2 * p;
     g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 4 * s.dpr) : g.rect(x, y, w, h);
     g.fillStyle = f.hue; g.globalAlpha = .13; g.fill(); g.globalAlpha = 1; g.strokeStyle = f.hue; g.lineWidth = 2 * s.dpr; g.stroke(); g.restore();
@@ -358,7 +358,9 @@ function ring(g, s, f) {
 // The words of a run's passages linked to its drawing: every label the drawing shows once a passage has played (its
 // name, a symbol, a short phrase; not numbers or operators) is marked where the passage's words use it, and hovering
 // the word rings the label in the drawing. DRAW_ALIAS: words for a label that the passage uses instead of the label
-const DRAW_ALIAS = { dot: { 'its own signal': /^y[₀-₉]+$/, 'one output wire': /^y$/, 'new vector': /^y$/, 'same input wire': /^x$/ } };
+const DRAW_ALIAS = { dot: { 'its own signal': /^y[₀-₉]+$/, 'one output wire': /^y$/, 'new vector': /^y$/, 'same input wire': /^x$/ },
+  attn: { shift: [/^s − max \+ 2,048$|^MAX$|^>$|^40%$/i, '#2456a4'], staircase: [/deciders, one per step$|^eˣ$/, '#c2501d'], normalize: [/^Z = |^e ÷ Z$/, '#c2501d'] } };
+const DRAW_SKIP = { attn: new Set(['e']) };   // (labels whose words are not marked: "e" is everywhere in the softmax passage)
 const STOPW = new Set(['the', 'a', 'an', 'of', 'one', 'and', 'to', 'in', 'on', 'for', 'is', 'its', 'it', 'each', 'every', 'at', 'by', 'with', 'free', 'row', 'rows', 'new', 'all', 'up', 'out', 'down', 'then', 'so', 'or', 'as', 'no', 'not', 'this', 'that', 'here', 'there', 'right', 'left']);
 function drawnLabels(q, x) {
   const cv = document.createElement('canvas'); cv.width = VW; cv.height = 1600;
@@ -383,10 +385,14 @@ function linkRun(q) {
         const t = terms.get(p) || { labels: new Set(), hue: null }; t.labels.add(l.s); if (!grey(l.color) && !t.hue) t.hue = l.color; terms.set(p, t);
       }
     }
-    for (const [phrase, re] of Object.entries(DRAW_ALIAS[q.vis] || {})) { const ls = labs.filter((l) => re.test(l.s)).map((l) => l.s); if (ls.length) terms.set(phrase, { labels: new Set(ls), hue: labs.find((l) => re.test(l.s) && !grey(l.color))?.color || null, alias: true }); }
+    for (const k of DRAW_SKIP[q.vis] || []) terms.delete(k);
+    for (const [phrase, al] of Object.entries(DRAW_ALIAS[q.vis] || {})) {
+      if (Array.isArray(al)) { terms.set(phrase, { labels: new Set(), re: al[0], hue: al[1] }); continue; }   // (rung on whatever matches as it is drawn)
+      const ls = labs.filter((l) => al.test(l.s)).map((l) => l.s); if (ls.length) terms.set(phrase, { labels: new Set(ls), hue: labs.find((l) => al.test(l.s) && !grey(l.color))?.color || null, alias: true });
+    }
     const T = [...terms].map(([p, t]) => {
       const short = p.length <= 2, body = p.split(/\s+/).map(esc).join('\\s+');
-      return { re: new RegExp(`(?<![\\w₀-₉])${body}${short ? '' : 's?'}(?![\\w₀-₉])`, short ? 'g' : 'gi'), hue: t.hue || '#2456a4', d: { labels: t.labels, hue: t.hue || '#2456a4' } };
+      return { re: new RegExp(`(?<![\\w₀-₉])${body}${short ? '' : 's?'}(?![\\w₀-₉])`, short ? 'g' : 'gi'), hue: t.hue || '#2456a4', d: { labels: t.labels, re: t.re, hue: t.hue || '#2456a4' } };
     });
     markTerms(x.el, T);
     x.el.addEventListener('pointerover', (e) => { const sp = e.target.closest?.('.pk'); if (!sp?._d) return; q.focus = sp._d; q.dirty = true; kick(); });

@@ -315,7 +315,7 @@ Beside every cached value sit 8 combinators, one per head, that multiply it by t
 ### Attention in the build
 <!-- scene: attn 17-19 -->
 
-One layer in the build. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end.
+One attention layer in factorio. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end.
 
 ![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
 
@@ -328,7 +328,7 @@ The same head's attention weights for "TELL ME A JOKE". While the question is re
 
 <!-- widget:attention -->
 
-### Deep dive: integer attention, step by step
+### integer attention
 <!-- scene: iattn 0-5 -->
 
 <details data-md>
