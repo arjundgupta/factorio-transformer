@@ -166,7 +166,7 @@ Each neuron is that pair: a constant combinator holding one row of weights, and 
 ### prompt
 <!-- scene: world shot:v3_keyboard -->
 
-The prompt is typed into a row of 31 keys, one character per key. Each key is three combinators:
+The prompt is typed into a row of 31 keys, one char per key. Each key is three combinators:
 
 - a constant combinator that holds the character
 - a decider that counts the key toward the prompt's length, if it holds a character
@@ -182,7 +182,10 @@ A switch at the left end of the row, RESET, holds everything still while you typ
 A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**:
 
 - 40 characters for text: A–Z, 0–9, space and `.` `?` `!`
-- 2 tags: `<` starts a turn, `>` starts the reply, and `<` ends it, as in `<` HI `>` HELLO! `<`
+- 2 tags, as in `<` HI `>` HELLO! `<`:
+    - `<` starts a turn
+    - `>` starts the reply
+    - `<` ends the turn
 - 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space)
 
 No token crosses a word boundary or is longer than 8 characters.
