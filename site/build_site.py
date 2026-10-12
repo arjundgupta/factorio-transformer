@@ -216,7 +216,7 @@ for _a in VIEW_ANN["parts"]:
 # the render, captures/vec/panels.json)
 VIEW_PAN = {"screentop": 52}
 # a screenshot whose stop is about one part of it: the camera frames that (one row of the KV grid, [x, y, w, h] in tiles)
-FOCUS = {"v3_attention_kv": [-859.6, 785.6, 19, 6]}
+FOCUS = {"v3_attention_kv": [-860, 781.5, 38, 15]}   # (the labelled row with a few rows either side: it reads as a grid)
 # a stop that is not about wiring (a screenshot, or a view): its power cables are drawn at this strength, so they don't
 # cross the subject (where the page draws the wires as vectors: the photos' copies without them, the map zoomed in)
 TIGHT = {"trainer_full"}   # pictures shown cut to their labelled parts (the trainer's empty power grid left out)
