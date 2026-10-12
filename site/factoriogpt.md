@@ -172,7 +172,7 @@ A language model reads **tokens**: chunks of text from a fixed vocabulary. The v
 - `<` and `>`: `<` starts a question and ends a reply, and `>` starts the reply
 - 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space)
 
-No token crosses a word boundary or is longer than 8 characters. `␣BELT` takes four merges to become token 190.
+No token crosses a word boundary or is longer than 8 characters.
 
 ![BPE merging " BELT" into one token](assets/drawings/tokens-t1.svg)
 
@@ -209,7 +209,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 
 <!-- widget:tokenizer -->
 
-### Deep dive: the tokenizer
+### tokenizer
 <!-- scene: tokdd 0-3 -->
 
 <details data-md>
@@ -228,7 +228,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 ### Token and position
 <!-- scene: embed 0-1 -->
 
-Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**, so the same token in two places gives two different vectors. Their sum is the model's working vector, the **residual stream**. In the build, the token and its position each arrive as a **one-hot**: one signal set to 1, every other signal absent.
+Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**, so the same token in two places gives two different vectors.   Their sum is the model's working vector, the **residual stream**. In the build, the token and its position each arrive as a **one-hot**: one signal set to 1, every other signal absent.
 
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->

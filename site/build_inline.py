@@ -151,15 +151,15 @@ BEATS = {
     ],
     "tokens": [
         beat(0, 1, box=(150, 402), dur=(1.6, 2.8)),
-        beat(2, box=(130, 540), dur=(3.2,), on=(0, 1), h="One token, one signal", text="Token 190 is one of the 768 in the vocabulary. On the wire it is a single signal set to 1; every other token is absent."),
+        beat(2, box=(130, 540), dur=(3.2,), on=(0, 1), h="one token = one signal"),
         beat(3, box=(140, 410), dur=(3.2,)),
         beat(4, box=(118, 516), dur=(3.2,)),
     ],
     "tokdd": [
-        beat(0, box=(230, 350), dur=(2.4,), h="Chunks first", text="Text is first split into words and punctuation, and each space stays with the word after it."),
-        beat(1, box=(118, 532), dur=(3.4,), h="Merges stop at 8 characters", text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped. So ␣COMBINATORS ends as two tokens."),
-        beat(2, box=(118, 456), dur=(3.4,), h="One step per character, then one per token", text="A conversation is `<`, the prompt one character at a time, `>`, the reply in tokens, then `<`. The median dialogue is 90 characters but 51 tokens; the question stays one token per character, by design."),
-        beat(3, box=(140, 506), dur=(3.2,), h="Positions and tokens never collide", text="Positions take the first 256 signals the build has no other use for, and merged tokens take the next 726, so a token and a position can share a wire without clashing."),
+        beat(0, box=(230, 350), dur=(2.4,), text="Text is first split into words and punctuation + each space stays with the word after it."),
+        beat(1, box=(118, 532), dur=(3.4,), text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped.   So ␣COMBINATORS ends as two tokens."),
+        beat(2, box=(118, 456), dur=(3.4,), text="A conversation is `<`, the prompt one letter at a time, `>`, the reply in tokens, then `<`. The median dialogue is 90 characters but 51 tokens; the prompt half doesn't compress, by design."),
+        beat(3, box=(140, 506), dur=(3.2,), text="Positions take the first 256 signals the build has no other use for, and merged tokens take the next 726, so a token and a position can share a wire without clashing."),
     ],
     "embed": [
         beat(0, 1, box=(150, 494), dur=(2, 1.8)),
@@ -270,6 +270,9 @@ SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so the cont
              "v3_attention_kv": "All 8 layers are built alike: this is layer 1, and the drawings run layer 3's numbers."}
 
 
+NO_TITLE = {"toy_tokens"}   # (pictures shown without a title over them)
+
+
 def auto_walk_text(kind, name):
     """Words for a place that has none of its own: its name and its labelled parts."""
     if kind == "view":
@@ -285,7 +288,7 @@ def auto_walk_text(kind, name):
         rows.append(f'<li style="--hue:{hue}"><i>{n + 1}</i>{k}{t}</li>')
     note = ed(f"<p>{H.escape(SHOT_NOTE[name])}</p>", "build_inline.py", SHOT_NOTE[name]) if name in SHOT_NOTE else ""
     place = s.get('place') or name
-    h4 = ed(f"<h4>{H.escape(cap(place))}</h4>", "build_site.py", place, kind="quoted") if s.get('place') else f"<h4>{H.escape(cap(name))}</h4>"
+    h4 = "" if name in NO_TITLE else ed(f"<h4>{H.escape(cap(place))}</h4>", "build_site.py", place, kind="quoted") if s.get('place') else f"<h4>{H.escape(cap(name))}</h4>"
     return h4 + note + (f'<ul class="parts">{"".join(rows)}</ul>' if rows else "")
 
 

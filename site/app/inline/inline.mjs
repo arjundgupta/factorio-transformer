@@ -368,8 +368,9 @@ function drawnLabels(q, x) {
   LAB.on = false; const out = LAB.list; LAB.list = []; return out;
 }
 const grey = (c) => { const m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c || ''); if (!m) return true; const [r, gg, b] = m.slice(1).map((h) => parseInt(h, 16)); return Math.max(r, gg, b) - Math.min(r, gg, b) < 24; };
+const NO_LINK = new Set(['tokens', 'tokdd']);   // (runs whose words read better unmarked)
 function linkRun(q) {
-  if (q.linked) return; q.linked = true;
+  if (q.linked) return; q.linked = true; if (NO_LINK.has(q.vis)) return;
   for (const x of q.states) {
     const labs = drawnLabels(q, x), terms = new Map();
     for (const l of labs) {
@@ -803,7 +804,7 @@ function beatFit(w) {
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
     const th = s.el.offsetHeight;
-    s.T = Math.round(Math.max(72, Math.min(st + (sh - th) / 2, H * .42)));
+    s.T = SIDE ? Math.round(Math.max(72, st)) : Math.round(Math.max(72, Math.min(st + (sh - th) / 2, H * .42)));
     s.el.style.top = s.T + 'px';
     s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
   }
@@ -1178,16 +1179,28 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
     } catch (err) { fail(err); }
   });
 } catch (err) { console.warn('Run it is unavailable:', err); }
-// a picture held still mid-window lets the next block come into view below it before it lets go: each held stretch
-// gets room under it to the window's bottom edge, so what follows appears only as the held picture leaves
+// a picture held still mid-window would let the next block come into view below it before it lets go: the next
+// block stays hidden while the picture is held, and fades in over the first stretch of scroll after it lets go
+let peek = [];
 function noPeek() {
+  for (const p of peek) p.next.style.opacity = '';
+  peek = [];
   for (const el of document.querySelectorAll('.seq, .walk.beats')) {
-    el.style.marginBottom = '';
     const v = el.querySelector(':scope > .seq-vis, :scope .walk-stage'); if (!v || getComputedStyle(v).position !== 'sticky') continue;
-    const need = Math.round(innerHeight - (parseFloat(getComputedStyle(v).top) || 0) - v.offsetHeight), mb = parseFloat(getComputedStyle(el).marginBottom) || 0;
-    if (need > mb) el.style.marginBottom = need + 'px';
+    let next = el.nextElementSibling; while (next && !next.offsetHeight) next = next.nextElementSibling; if (!next) continue;
+    peek.push({ el, v, next, top: parseFloat(getComputedStyle(v).top) || 0 });
+  }
+  peekScroll();
+}
+function peekScroll() {
+  for (const p of peek) {
+    const nt = p.next.getBoundingClientRect().top; if (nt > innerHeight) { if (p.o !== '') p.next.style.opacity = p.o = ''; continue; }
+    const vt = p.v.getBoundingClientRect().top, held = Math.abs(vt - p.top) < 1.5 && p.el.getBoundingClientRect().top < p.top - 1;
+    const o = held ? 0 : Math.min(1, Math.max(0, (p.top - vt) / 160));
+    const os = o >= 1 ? '' : o.toFixed(3); if (p.o !== os) p.next.style.opacity = p.o = os;
   }
 }
+addEventListener('scroll', peekScroll, { passive: true });
 const resize = () => { figs.forEach(size); seqs.forEach(seqSize); place(); layout(); noPeek(); contents(); starts(); seqAim(); kick(); };
 addEventListener('resize', resize);
 // pinch-zoom: once it settles, redraw everything at the new zoom
