@@ -1,6 +1,5 @@
 """The front page, side by side: the whole article with the words on the left and what they describe on the right,
-site/index.html (with FG_EDIT=1, the edit page site/edit.html). The single-column edition, build_inline.py, is
-site/single.html.
+site/index.html (with FG_EDIT=1, the edit page site/edit.html). build_inline.py builds the article it lays out.
 
   .venv/bin/python site/build_side.py      (after build_site.py, which writes the data this page reads)
 
@@ -115,8 +114,8 @@ n_solo = sum('class="walk solo"' in o for o in out)
 part = lambda pat: re.search(pat, I.page, flags=re.S).group(0)
 hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>', r'<div id="hscreen">.*?</div>'))   # (Run it over the picture)
 lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
-TOPBAR = ('<div class="site-top"><a href="#top">FactorioGPT</a><nav aria-label="Editions"><a href="single.html">Single column</a>'
-          '<a href="scroll.html">Classic</a><a href="factoriogpt.md">Markdown</a></nav></div>')
+TOPBAR = ('<div class="site-top"><a href="#top">FactorioGPT</a><nav aria-label="Editions">'
+          '<a href="scroll.html">Classic</a></nav></div>')
 page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -148,7 +147,7 @@ page = f"""<!doctype html>
 {lede}
 {chr(10).join(out)}
 </article>
-{part(r'<footer class="end">.*?</footer>').replace('href="side.html">Side by side', 'href="single.html">Single column')}
+{part(r'<footer class="end">.*?</footer>')}
 <button id="totop" type="button" aria-label="Back to the top"><span>↑ Top</span></button>
 {I.MACHINE}
 <script type="application/json" id="host">{json.dumps(I.HOST, separators=(",", ":"))}</script>

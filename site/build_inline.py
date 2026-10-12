@@ -511,7 +511,7 @@ TITLE = "I built an 8.5-million-parameter GPT out of Factorio combinators"
 # the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
 END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
              '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>'
-             '<a href="side.html">Side by side</a><a href="factoriogpt.md">Markdown edition</a><a href="scroll.html">Classic edition</a>')
+             '<a href="scroll.html">Classic edition</a>')
 HEAD_JS = ("<script>document.documentElement.classList.add('js');window.fgDown=function(){var h=document.documentElement,e;"
            "if(!h.classList.contains('js'))return;h.classList.remove('js');e=document.getElementById('err');if(!e)return;"
            "e.innerHTML='<span>The drawings and the views of the build couldn’t load. All of the text is here; reload the page to try again.</span>"
@@ -570,7 +570,7 @@ if EDIT:   # the opening and the footer, which are written into the page above
     page = re.sub(r'<div class="hstats">.*?</div></div>', lambda h: re.sub(r'<b>([^<]*)</b>|<span>([^<]*)</span>', stat, h.group(0)), page, count=1)
     page = re.sub(r'(?<=</nav>\n)<p>(FactorioGPT.*?)</p>', one, page, count=1)
     page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
-OUT = None if EDIT else "single.html"
+OUT = None   # (the single-column edition is retired: build_side.py lays this article out as the front page)
 
 if __name__ == "__main__" and OUT:
     # (the article's closing line names the other edition: here that is the side-by-side front page)
