@@ -55,7 +55,7 @@ In this small factory, mining drills dig iron ore, belts carry it, inserters loa
 ### The circuit network
 <!-- scene: world toy:types -->
 
-To control a factory, the game has a **circuit network**: red and green wires that carry numbers between machines, and **combinators**, small blocks that compute with those numbers. There are four kinds:
+To control a factory, the game has a **circuit network**: red and green wires that carry numbers between machines, and **combinators**, small blocks that compute stuff with those numbers. There are four kinds:
 
 - **constant**: holds numbers
 - **arithmetic**: +, −, ×, ÷ and more
@@ -85,7 +85,7 @@ The GPT is:
 - 205,349 wires
 - 8,483,616 parameters
 
-Its parts, by region:
+Allocation of parts:
 
 - **Attention**: 67,296
 - **MLP**: 23,072
@@ -110,14 +110,14 @@ A red or green wire carries **signals**. Each signal has:
 - a name, like iron plate or the letter A
 - a whole number
 
-One wire carries many signals at once, each with its own number. So a wire can act as a vector, one dimension per signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector these models can have.
+One wire carries many signals at once, each with its own number. So a wire can act as a vector where one dimension is a signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit of available unique signals in Factorio sets the widest vector.
 
 ![One neuron: two wires into one combinator](assets/drawings/neuron-n1.svg)
 
 ### combinator = neuron
 <!-- scene: dot 2-4 -->
 
-A neuron in its simplest form (ignoring bias, activation function) multiplies each input by its weight and adds the products: a **dot product**. In Factorio:
+A neuron in its simplest form (ignoring bias, activation function) multiplies each input by its weight and adds the products. In Factorio:
 
 - **the inputs**: signals on the red wire
 - **the weights**: signals on the green wire, held in a constant combinator
@@ -133,7 +133,7 @@ One constant combinator holds the input x on the red wire, another holds the wei
 ### A layer is many neurons on one wire
 <!-- scene: dot 6-7 -->
 
-A layer is many of these side by side, all reading the same input wire. Each writes its result on its own signal, and one output wire collects them, so the results sit side by side as a new vector: y = W x, where W holds the weights.
+A layer is many of these neurons reading the same input wire. Each writes its result on its own signal, and one output wire collects them, so the result is a new vector: y = W x, where W holds the weights.
 
 ![A layer: neurons side by side on one wire](assets/drawings/neuron-n2.svg)
 
@@ -163,10 +163,16 @@ Each neuron is that pair: a constant combinator holding one row of weights, and 
 
 ## 4. Turning text into tokens
 
-### The keyboard
+### prompt
 <!-- scene: world shot:v3_keyboard -->
 
-To ask, you put one character in each of the 31 keys, left to right. Each key is a constant combinator and two deciders: one counts the key toward the question's length, the other lets its character through on its step. RESET, a constant combinator at the left end of the row, stays on while you type; switching it off starts the clock.
+The prompt is typed into a row of 31 keys, one character per key. Each key is three combinators:
+
+- a constant combinator that holds the character
+- a decider that counts the key toward the prompt's length, if it holds a character
+- a decider that sends the character into the model when its turn comes
+
+A switch at the left end of the row, RESET, holds everything still while you type. Switching it off starts the model.
 
 ![The keyboard row: 31 keys, each holding one character of the question](assets/shots/v3_keyboard.jpg)
 
@@ -176,7 +182,7 @@ To ask, you put one character in each of the 31 keys, left to right. Each key is
 A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**:
 
 - 40 characters for text: A–Z, 0–9, space and `.` `?` `!`
-- `<` and `>`: `<` starts a question and ends a reply, and `>` starts the reply
+- 2 tags: `<` starts a turn, `>` starts the reply, and `<` ends it, as in `<` HI `>` HELLO! `<`
 - 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space)
 
 No token crosses a word boundary or is longer than 8 characters.
