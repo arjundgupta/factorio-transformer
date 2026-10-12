@@ -65,7 +65,7 @@ To control a factory, the game has a **circuit network**: red and green wires th
 ### Building blocks for a GPT
 <!-- scene: world view:v3 -->
 
-A **GPT** is a model that writes text one small piece, a **token**, at a time: it scores every possible token for what comes next, takes the best and repeats. It needs a handful of operations, and the circuit network has each one:
+A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text one small piece, a **token**, at a time: it scores every possible token for what comes next, takes the best and repeats. It needs a handful of operations, and the circuit network has each one:
 
 - **a list of numbers** (a vector): one wire carries many numbers at once
 - **multiply and add**, the core of a neuron: an arithmetic combinator
@@ -75,8 +75,6 @@ A **GPT** is a model that writes text one small piece, a **token**, at a time: i
 - **the answer**: display panels
 
 100,093 of these parts, on 205,349 wires, make a GPT with 8,483,616 parameters. It answers as FACTO, a cheerful robot made of wires.
-
-1,418 tiles wide and 394 tall. Your question goes in on the left, a character at a time, and passes through eight identical layers. The next piece of the answer comes out on the right.
 
 ![The world: the GPT and the in-game trainer](assets/shots/world_context.jpg)
 
