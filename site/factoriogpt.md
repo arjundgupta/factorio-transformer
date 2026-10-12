@@ -349,7 +349,13 @@ The model answering "DO YOU LIKE IRON?" at normal game speed, from the moment th
 ### Waiting for the longest path
 <!-- scene: clock scrub 6 -->
 
-Every combinator updates every tick, and a signal moves one combinator per tick. So the clock waits until the longest path, from the input token through 8 layers to the choice of next token, has settled. The embedding is ready at tick 6. Each layer then takes 32 ticks, so the 8 layers use 256 ticks and end at tick 262; each writes its key and value on the tick they're ready. The output head picks the next token at tick 273, and the detokenizer spells it out by tick 277. After a margin of a few ticks, at tick 286, the chosen token becomes the next input and goes to the screen.
+A **tick** is one update of the game, which runs 60 ticks a second. On each tick, every combinator reads its inputs and writes its result, so a signal moves through one combinator per tick. One step of the model, reading one token and choosing the next, takes 287 ticks: 4.8 seconds. Counting from the start of a step:
+
+- **tick 6:** the embedding is ready.
+- **ticks 7 to 262:** the 8 layers, 32 ticks each. Each layer saves its key and value as soon as they're ready.
+- **tick 273:** the output head has picked the next token.
+- **tick 277:** the detokenizer has spelled it out.
+- **tick 286:** the token goes to the screen and becomes the next input. The next step starts.
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
