@@ -305,8 +305,7 @@ Factorio *unfortunately* has no exp so:
     - the curve e<sup>x</sup> is cut into 47 small steps, each with a start (a score) and a height (how much the curve rises there), as in the graph
     - each decider holds one step: if the score is past that step's start, it sends out the step's height
     - one wire adds up the heights sent, so a score collects every step it has passed, and the total is the height of the curve at that score: e<sup>score</sup>
-
-- that sum is the token's **e**: a whole number from 0 to 1,024 that  e<sup>score − largest score</sup>. best match gets 1,024, which means 1.0, and a worse score gets a smaller e
+    - that sum is the token's **e**: a whole number from 0 to 1,024 that  e<sup>score − largest score</sup>. best match gets 1,024, which means 1.0, and a worse score gets a smaller e
 
 - **normalize**: all the e values (how strongly each earlier token matches the query) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 
