@@ -223,7 +223,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 ### Token and position
 <!-- scene: embed 0-1 -->
 
-Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**, so the same token in two places gives two different vectors.   Their sum is the model's working vector, the **residual stream**. In the build, the token and its position each arrive as a **one-hot**: one signal set to 1, every other signal absent.
+Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**. In the build, the token and its position each arrive as a **one-hot**: one signal set to 1, every other signal absent.
 
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
@@ -250,12 +250,12 @@ Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables
 ### Query, key and value
 <!-- scene: attn 0-2 -->
 
-Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm, explained with the MLP below), and adds its result back into it. For the token being read, attention computes three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the question you ran.
+Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm, explained with the MLP below), and adds its result back into it.   For the token being read, attention computes three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the prompt/input you ran.
 
 ### The KV cache is memory
 <!-- scene: attn 3-5; world shot:v3_attention_kv -->
 
-Keys and values of earlier tokens never change, so the model keeps them. Every layer has a key cell and a value cell for each of the 256 positions. A cell is two deciders: one lets a value in while a write pulse is on, the other feeds its own output back to hold it. When this token's key and value have settled, a pulse writes them into its row, where they stay for the rest of the conversation.
+Keys and values of earlier tokens dont change, so the model caches them. Every layer has a key cell and a value cell for each of the 256 positions. A cell is two deciders: one lets a value in while a write pulse is on, the other feeds its own output back to hold it. When this token's key and value have settled, a pulse writes them into its row, where they stay for the rest of the conversation.
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
@@ -264,10 +264,10 @@ Keys and values of earlier tokens never change, so the model keeps them. Every l
 
 Each head's query runs down its own wire past every cached key. Beside each key, one `each × each` combinator per head computes query · key, the score, so a head's scores land on one wire in the same tick. A decider drops the positions that haven't been written, and a selector combinator finds the largest score.
 
-### Softmax from a staircase
+### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
-**Softmax** turns the scores into weights that are positive and add up to 1: each is e<sup>score</sup> divided by the sum of all of them. Factorio has no exp (`^` only raises to whole-number powers). Each score has the largest subtracted from it, then passes a bank of 47 decider combinators. Each decider adds its own step once the score passes its threshold, so together they trace e<sup>x</sup> as a staircase. Call each result e: their sum is Z, and e / Z are the attention weights.
+**Softmax** turns the scores into a distribution of numbers that are positive and add up to 1: each is e<sup>score</sup> divided by the sum of all of them.Factorio has no exp.   Each score has the largest subtracted from it, then passes a bank of 47 decider combinators. Each decider adds its own step once the score passes its threshold, so together they trace e<sup>x</sup>. each result e: their sum is Z, and thus e / Z are the attention weights.
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 

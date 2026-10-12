@@ -164,9 +164,9 @@ BEATS = {
         beat(2, 4, box=(150, 652), dur=(2, 2.6, 3.2), on=(0, 1)),
     ],
     "fixed": [
-        beat(0, box=(152, 508), dur=(3.2,), h="Q.8", text="Signals hold only whole numbers, so activations are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
-        beat(1, box=(130, 492), dur=(3.2,), start=.2, h="int8 weights, one scale per matrix", text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale per matrix. The embedding tables are stored directly in Q.8."),
-        beat(2, box=(130, 506), dur=(4.2,), h="A product, then one shift", text="A matrix product is `(each × each)` `>> s`: one combinator per neuron, then one shift per output vector, dividing by 2<sup>s</sup>."),
+        beat(0, box=(152, 508), dur=(3.2,), text="Signals hold only whole numbers, so activations are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
+        beat(1, box=(130, 492), dur=(3.2,), start=.2, text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale per matrix. The embedding tables are stored directly in Q.8."),
+        beat(2, box=(130, 506), dur=(4.2,), text="A matrix product is `(each × each)` `>> s`: one combinator per neuron + one shift per output vector, dividing by 2<sup>s</sup>."),
     ],
     "attn": [
         beat(0, 2, box=(92, 560), dur=(1.8, 2.4, 2.6)),
@@ -264,8 +264,7 @@ def chart(name):
 
 # The attention photos are of layer 1 (x = -840 and -769: layer 1's span, KV_X0 in build_site.py), while the
 # drawings beside them run layer 3's numbers. Every layer is built alike, so the stop says which is which.
-SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
-             "v3_attention_kv": "All 8 layers are built alike: this is layer 1, and the drawings run layer 3's numbers."}
+SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full."}
 
 
 NO_TITLE = {"toy_tokens"}   # (pictures shown without a title over them)
