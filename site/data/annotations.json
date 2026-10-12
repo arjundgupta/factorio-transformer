@@ -536,7 +536,7 @@
    ],
    "c": "key",
    "k": "Position register",
-   "t": "P + 1 on each commit pulse",
+   "t": "adds 1 to the position at tick 286",
    "side": "left",
    "terms": [
     "position counter"

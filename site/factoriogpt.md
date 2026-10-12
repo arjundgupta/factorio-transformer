@@ -375,7 +375,7 @@ To ask, you put one character in each of the 31 keys, left to right. Each key is
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 
-*The controller is 34 combinators. A selector combinator in clock mode reads the game tick; switching RESET off records the start tick, and PHASE = (tick − start) mod 287 counts through each step. A position register counts the steps, and a flag stops the clock when the model writes `<`.*
+*The controller is the small block beside the keyboard that runs the clock. Switching RESET off starts it. It counts the ticks of each step from 0 to 286. At tick 286 it saves the chosen token and moves on to the next position. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.*
 
 ---
 
