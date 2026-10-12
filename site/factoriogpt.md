@@ -290,7 +290,7 @@ Attention has to decide how much the current token should take from each earlier
 
 - **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes their scores
 
-- **the largest score**: a selector combinator set to select max picks the highest score, the best match. It is then subtracted from every score, which keeps the numbers small for the next step.
+- **the largest score**: a selector combinator set to select max picks the highest score, the best match.
 
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
