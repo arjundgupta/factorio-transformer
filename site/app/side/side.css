@@ -144,3 +144,11 @@ body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margi
 /* (a single-column break's words, centred over it) */
 .solo-video .sv-txt{text-align:center}
 .solo-video .sv-txt p{margin:0 auto}
+
+/* a stage with no words (build_inline.py beat center): its title centred over it, the picture centred on the screen */
+.wcen-h{padding:0 var(--padl);text-align:center}
+.wcen-h h3{margin:var(--rg) 0 0;font:400 21.25px/1.2 var(--serif);color:var(--ink)}
+@media (min-width:900px){
+  body.side .walk.wcen .walk-pin{grid-template-columns:0 minmax(0,860px);justify-content:center;column-gap:0;padding-left:var(--padl);padding-right:var(--padl)}
+  body.side .walk.wcen .walk-cap{overflow:hidden}
+}

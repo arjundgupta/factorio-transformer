@@ -315,8 +315,6 @@ The weights say how much of each earlier token to take; the values are what gets
 ### Attention in the build
 <!-- scene: attn 17-19 -->
 
-One attention layer in factorio. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end.
-
 ![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
 
 ![Layer 1's softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/shots/v3_softmax.jpg)

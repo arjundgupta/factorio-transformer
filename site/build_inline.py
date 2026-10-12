@@ -83,8 +83,8 @@ def prose(body):
 # ---- figures: which steps of a scene module make one figure (on the page, a module's consecutive figures and their
 # words make one run: see runs() below). on: the earlier steps this figure's state keeps (none given: everything the
 # run's state before it had). fig=False: the words only, where the drawing would repeat an earlier one
-def beat(a, b=None, box=None, dur=None, on=(), start=0, h=None, text=None, walk=False, html=None, fig=True):
-    return {"a": a, "b": a if b is None else b, "box": box, "dur": dur, "on": on, "start": start, "h": h, "text": text, "walk": walk, "html": html, "fig": fig}
+def beat(a, b=None, box=None, dur=None, on=(), start=0, h=None, text=None, walk=False, html=None, fig=True, center=False):
+    return {"a": a, "b": a if b is None else b, "box": box, "dur": dur, "on": on, "start": start, "h": h, "text": text, "walk": walk, "html": html, "fig": fig, "center": center}
 
 
 R = lambda a, b: tuple(range(a, b + 1))
@@ -118,8 +118,9 @@ def stage(steps):
     caps = "".join(f'<div class="walk-step"{a}>{body}</div>' for a, body in steps)
     # one stop that is a recording: no pinned full window, just the caption beside the recording at its own shape
     one = re.search(r'data-video="([^"]+)"', steps[0][0]) if len(steps) == 1 else None
+    cen = " wcen" if 'data-cen="1"' in steps[0][0] else ""
     cls, ar = ("walk short", f";--ar:{VIDEO_SIZE[one.group(1)][0]}/{VIDEO_SIZE[one.group(1)][1]}") if one and one.group(1) in VIDEO_SIZE else ("walk", "")
-    return f'<section class="{cls}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div><div class="walk-stage"></div></div></section>'
+    return f'<section class="{cls}{cen}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div><div class="walk-stage"></div></div></section>'
 
 
 def sigs(hue, *pairs):
@@ -174,9 +175,7 @@ BEATS = {
         beat(6, 9, box=(96, 604), dur=(2, 1.4, 1, 1.2)),
         beat(10, 13, box=(146, 604), dur=(1.6, 2.6, 1.4, 1.6)),
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
-        beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, text={
-            18: "<h4>The attention block</h4><p>Coloured with the drawings' numbers. All 256 rows are built; only the rows up to “&gt;” hold anything yet.</p>",
-            19: "<h4>All eight layers</h4><p>The same block is in every layer. Across the 8 layers, the KV cache and score grid take 45% of the build's entities.</p>"}),
+        beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, center=True),   # (no words: the picture centred, its title over it)
     ],
     "iattn": [
         beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),
@@ -460,9 +459,11 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                     if bt["html"]:                                # a hand-made walk, with its own heading and words
                         lead = ""; flush(); out.append(sec_h2 + edh(bt["html"])); sec_h2 = ""; n_walk += bt["html"].count("walk-step")
                     elif bt["walk"]:                              # the module's own in-game views, side by side
+                        if bt["center"]:                          # (or centred, with no words: the scene's title over the picture)
+                            flush(); out.append(sec_h2 + '<div class="wcen-h">' + ed(f"<h3>{H.escape(heading)}</h3>", "factoriogpt.md", f"### {heading}", heading) + "</div>"); lead = sec_h2 = ""
                         for k in range(bt["a"], bt["b"] + 1) if vis != "clock" else [0]:
-                            extra = edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", "factoriogpt.md", f"### {heading}", heading)
-                            step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None), extra)
+                            extra = "" if bt["center"] else edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", "factoriogpt.md", f"### {heading}", heading)
+                            step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None, cen=1 if bt["center"] else None), extra)
                     else:
                         say(); flush()
                         if bt["h"] or bt["text"]:
