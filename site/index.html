@@ -35,7 +35,7 @@
 <li><strong>arithmetic</strong>: +, −, ×, ÷ and more</li>
 <li><strong>decider</strong>: if this, then that</li>
 <li><strong>selector</strong>: picks the largest, sorts a list, or reads the game clock</li>
-</ul></div><div class="walk-step" data-world="2"><h3 id="1-factorio--building-blocks-for-a-gpt">Building blocks for a GPT</h3><p>A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text one small piece, a <strong>token</strong>, at a time: it scores every possible token for what comes next, takes the best and repeats. It needs a handful of operations, and the circuit network has each one:</p>
+</ul></div><div class="walk-step" data-world="2"><h3 id="1-factorio--building-blocks-for-a-gpt">Building blocks for a GPT</h3><p>A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text <strong>autoregressively</strong>: one small piece (a <strong>token</strong>) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. It needs a handful of operations, and the circuit network has each one:</p>
 <ul>
 <li><strong>a list of numbers</strong> (a vector): one wire carries many numbers at once</li>
 <li><strong>multiply and add</strong>, the core of a neuron: an arithmetic combinator</li>
