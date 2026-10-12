@@ -27,7 +27,7 @@ META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
 SHORT = {1: "Factorio", 2: "Overview", 3: "Neural network → Factorio", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
-         14: "Training in-game"}
+         14: "Learning in-game"}
 
 
 EDIT = os.environ.get("FG_EDIT") == "1"   # edit.html (edit_server.py): each piece of text carries where it comes from
@@ -159,7 +159,7 @@ BEATS = {
         beat(0, box=(230, 350), dur=(2.4,), text="Text is first split into words and punctuation + each space stays with the word after it."),
         beat(1, box=(118, 532), dur=(3.4,), text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped.   So ␣COMBINATORS ends as two tokens."),
         beat(2, box=(118, 456), dur=(3.4,), text="A conversation is `<`, the prompt one letter at a time, `>`, the reply in tokens, then `<`. The median dialogue is 90 characters but 51 tokens; the prompt half doesn't compress, by design."),
-        beat(3, box=(140, 506), dur=(3.2,), text="Positions take the first 256 signals the build has no other use for, and merged tokens take the next 726, so a token and a position can share a wire without clashing."),
+        beat(3, box=(140, 506), dur=(3.2,), text="Of the unused signals, the first 256 carry positions and merged tokens take the rest, so a token never collides with a position on one wire."),
     ],
     "embed": [
         beat(0, 1, box=(150, 494), dur=(2, 1.8)),
@@ -266,7 +266,7 @@ def chart(name):
 
 # The attention photos are of layer 1 (x = -840 and -769: layer 1's span, KV_X0 in build_site.py), while the
 # drawings beside them run layer 3's numbers. Every layer is built alike, so the stop says which is which.
-SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so the controller, the small block beside the keyboard, says when a step is done. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
+SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
              "v3_attention_kv": "All 8 layers are built alike: this is layer 1, and the drawings run layer 3's numbers."}
 
 

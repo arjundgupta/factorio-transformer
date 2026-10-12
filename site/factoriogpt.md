@@ -23,14 +23,14 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 4. [Turning text into tokens](#4-turning-text-into-tokens)
 5. [Turning tokens into vectors](#5-turning-tokens-into-vectors)
 6. [Looking back (attention)](#6-looking-back-attention)
-7. [The MLP, residuals and RMSNorm](#7-the-mlp-residuals-and-rmsnorm)
+7. [Processing each token (MLP, residuals, RMSNorm)](#7-processing-each-token-mlp-residuals-rmsnorm)
 8. [Choosing the next token](#8-choosing-the-next-token)
 9. [Spelling it out on the screen](#9-spelling-it-out-on-the-screen)
 10. [The clock: one token every 287 ticks](#10-the-clock-one-token-every-287-ticks)
 11. [Training the model](#11-training-the-model)
 12. [Verification](#12-verification)
 13. [Building 100,000 entities](#13-building-100000-entities)
-14. [Training inside the game](#14-training-inside-the-game)
+14. [It can learn inside the game, for a while](#14-it-can-learn-inside-the-game-for-a-while)
 
 ---
 
@@ -153,7 +153,7 @@ A layer is many of these side by side, all reading the same input wire. Each wri
 ### Neurons in the build
 <!-- scene: dot 8-9 -->
 
-Each neuron is a constant combinator holding one row of weights, beside the arithmetic combinator that reads it.
+Each neuron is that pair: a constant combinator holding one row of weights, and the arithmetic combinator beside it.
 
 ![One neuron: a constant combinator holds the weight row (red), an arithmetic combinator computes each × each (blue)](assets/shots/v3_neuron.jpg)
 
@@ -233,11 +233,7 @@ Each token picks a row from a learned table, the **token embedding**: 288 number
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
 
-An embedding lookup needs one row of each table. In Factorio it is a dot product:
-
-- **the tables**: neuron *i*'s constant combinator holds column *i* of both, 768 + 256 = 1,024 numbers
-- **the lookup**: `each × each` against the two one-hots; every product is zero except one from each table, so the sum is token value + position value
-- **the vector**: 288 such neurons give all 288 numbers
+Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. So 288 neurons give this token's embedding at this position.
 
 ![An embedding lookup as one dot product](assets/drawings/embed-e1.svg)
 
@@ -264,50 +260,31 @@ Each layer has two blocks, attention and then the MLP. Each block reads a copy o
 ### The KV cache is memory
 <!-- scene: attn 3-5; world shot:v3_attention_kv -->
 
-Attention needs the keys and values of every earlier token. They never change, so the model keeps them. In Factorio:
-
-- **one row per position**: every layer has a key cell and a value cell for each of the 256 positions
-- **a memory cell**: two deciders; one lets a value in while a write pulse is on, the other feeds its own output back to hold it
-- **writing**: when this token's key and value have settled, a pulse writes them into its row, where they stay for the rest of the conversation
+Keys and values of earlier tokens never change, so the model keeps them. Every layer has a key cell and a value cell for each of the 256 positions. A cell is two deciders: one lets a value in while a write pulse is on, the other feeds its own output back to hold it. When this token's key and value have settled, a pulse writes them into its row, where they stay for the rest of the conversation.
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
 ### All scores in one tick
 <!-- scene: attn 6-9 -->
 
-Attention needs query · key, the score, for every earlier position. In Factorio:
-
-- **query**: each head's query runs down its own wire past every cached key
-- **scores**: beside each key, one `each × each` combinator per head computes query · key, so a head's scores land on one wire in the same tick
-- **mask**: a decider drops the positions that haven't been written
-- **max**: a selector combinator finds the largest score
+Each head's query runs down its own wire past every cached key. Beside each key, one `each × each` combinator per head computes query · key, the score, so a head's scores land on one wire in the same tick. A decider drops the positions that haven't been written, and a selector combinator finds the largest score.
 
 ### Softmax from a staircase
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
-**Softmax** turns the scores into weights that are positive and add up to 1: each is e<sup>score</sup> divided by the sum of all of them. It needs exp, which Factorio doesn't have (`^` only raises to whole-number powers). Instead:
-
-- **subtract the largest**: from every score
-- **a staircase**: a bank of 47 decider combinators, each adding its own step once the score passes its threshold, so together they trace e<sup>x</sup>
-- **normalise**: call each result e; their sum is Z, and e / Z are the attention weights
+**Softmax** turns the scores into weights that are positive and add up to 1: each is e<sup>score</sup> divided by the sum of all of them. Factorio has no exp (`^` only raises to whole-number powers). Each score has the largest subtracted from it, then passes a bank of 47 decider combinators. Each decider adds its own step once the score passes its threshold, so together they trace e<sup>x</sup> as a staircase. Call each result e: their sum is Z, and e / Z are the attention weights.
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-Attention's output is the average of the values, weighted by e / Z. In Factorio:
-
-- **weight**: beside every cached value sit 8 combinators, one per head, that multiply it by that row's e
-- **sum**: the products land on one wire
-- **divide**: one division by Z finishes the average
-
-The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
+Beside every cached value sit 8 combinators, one per head, that multiply it by that row's e. The products land on one wire, and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
 
 ### Attention in the build
 <!-- scene: attn 17-19 -->
 
-The photo shows one layer's attention. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end.
+One layer in the build. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end.
 
 ![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
 
@@ -345,26 +322,17 @@ The scale 1/√36 (36 is the width of one head) is multiplied into the weights b
 
 ---
 
-## 7. The MLP, residuals and RMSNorm
+## 7. Processing each token (MLP, residuals, RMSNorm)
 
 ### The MLP
 <!-- scene: mlp 0-2 -->
 
-After attention, each layer runs an **MLP**:
-
-- **widen**: 1,152 neurons turn the 288 numbers into 1,152
-- **ReLU**: zeroes the negatives, one decider combinator, `each > 0 → each`
-- **narrow**: 288 neurons bring them back to 288
-
-1,152 is the widest vector in the model, and it fits on one wire. The model has no biases (numbers added after a matrix product), so there are no bias constants to wire in.
+After attention, each layer runs an **MLP**, two layers of neurons: 1,152 neurons widen the 288 numbers to 1,152, a ReLU zeroes the negatives, and 288 neurons narrow them back. The ReLU is one decider combinator, `each > 0 → each`. 1,152 is the widest vector in the model, and it fits on one wire. The model has no biases (numbers added after a matrix product), so there are no bias constants to wire in.
 
 ### The residual add is a wire
 <!-- scene: mlp 3; world toy:sum -->
 
-Attention and the MLP add their output to the residual stream instead of replacing it, which is what makes deep networks trainable. In Factorio the add is almost free:
-
-- **copy**: one combinator copies x, the residual stream, onto a fresh wire
-- **add**: the block writes its output f(x) onto the same wire, and the wire sums same-named signals
+Attention and the MLP add their output to the residual stream instead of replacing it, which is what makes deep networks trainable. In Factorio the add is almost free: a wire sums same-named signals. One combinator copies x, the residual stream, onto a fresh wire, the block writes its output f(x) onto it, and the game adds them.
 
 ![The residual add happens on the wire](assets/drawings/mlp-r1.svg)
 
@@ -435,12 +403,7 @@ A display panel shows one icon, and a token can be up to 8 characters. So the bu
 ### Onto the screen
 <!-- scene: detok 3-6; world shot:v3_detok -->
 
-- CUR, a memory cell, counts the characters on screen
-- each screen cell has its own signal; to send character *j* to cell CUR + *j*, the build sets that cell's signal to the letter's code, so one wire carries all 8 characters at once
-- CUR then grows by the token's length
-- each of the 768 cells is a memory cell and a display panel with 42 rules: "if my value is 5, show E"
-
-(768 cells give three characters to each of the 256 tokens it can hold.)
+A memory cell, CUR, counts the characters on screen. Each screen cell has its own signal. To send character *j* to cell CUR + *j*, the build sets that cell's signal to the letter's code, so one shared wire carries all 8 characters at once. Then CUR grows by the token's length. Each of the 768 screen cells is a memory cell and a display panel with 42 rules: "if my value is 5, show E". (768 cells give three characters to each of the 256 tokens it can hold.)
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
@@ -477,7 +440,7 @@ To ask, you put one character in each of the 31 keys, left to right. Each key is
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 
-*The combinators never stop computing, so the controller, the small block beside the keyboard, says when a step is done. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.*
+*The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.*
 
 ---
 
@@ -497,13 +460,7 @@ The game runs the model; the 8.5M weights were learned in PyTorch, then baked in
 ### Training through rounding
 <!-- scene: qat 0-3 -->
 
-Training uses three terms:
-
-- **loss** (cross-entropy, in nats): how little probability the model gives the right next token
-- **gradient**: for each weight, the direction that would raise the loss; each step moves every weight a little against it
-- **backpropagation**: works out the gradients layer by layer, from the output back
-
-Training starts in ordinary floating point. Run through the circuit's integer math instead (int8 weights, truncating division, shifts, the exp and 1/√x tables), that model loses little: loss on chats held out from training goes from 0.797 to 0.803 per token. Training then finishes in the circuit's integer math, as **quantization-aware training** (QAT): round() and floor() have no gradient, so gradients pass through them as if they weren't there. The loss ends at 0.782 per token. A question token is one character and a reply token about three, so per character it is 0.455.
+Training lowers the **loss** (cross-entropy, in nats), a measure of how little probability the model gives the right next token. Each step moves every weight a little against its **gradient**, the direction that would raise the loss. **Backpropagation** works out the gradients layer by layer, from the output back. Training starts in ordinary floating point. Run through the circuit's integer math instead (int8 weights, truncating division, shifts, the exp and 1/√x tables), that model loses little: loss on chats held out from training goes from 0.797 to 0.803 per token. Training then finishes in that same math, as **quantization-aware training** (QAT): round() and floor() have no gradient, so gradients pass through them as if they weren't there. The loss ends at 0.782 per token. A question token is one character and a reply token about three, so per character it is 0.455.
 
 ![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
 
@@ -576,19 +533,13 @@ The KV cache and score grid are 45% of the entities but hold no weights: they ar
 ### Speed
 <!-- scene: chart ups_bench -->
 
-The game normally runs at 60 updates per second (UPS). On an M5 MacBook:
-
-- **test blocks** whose inputs change every tick cost about **1.5 ns per signal-multiply per tick**
-- **at that rate**, the GPT's weights would allow about 79 UPS if every input changed every tick
-- **in practice**, most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step; with the speed limit lifted, the save runs at 144 to 168 UPS while the GPT answers
-
-So at the normal 60 it keeps up with room to spare.
+The game normally runs at 60 updates per second (UPS). The chart measures test blocks of neurons whose inputs change every tick: about **1.5 ns per signal-multiply per tick** on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. With the speed limit lifted, the save runs at 144 to 168 updates per second on the same Mac while the GPT answers, so at the normal 60 it keeps up with room to spare.
 
 ![Benchmark: game speed vs signal-multiplies per tick, with the GPT marked](assets/charts/ups_bench.svg)
 
 ---
 
-## 14. Training inside the game
+## 14. It can learn inside the game, for a while
 
 ### A model that trains itself
 <!-- scene: world shot:trainer_full -->
@@ -607,7 +558,7 @@ The weights live in memory cells so they can change. The forward pass runs over 
 ### Learning
 <!-- scene: video trainer_learning; chart trainer_accuracy -->
 
-In the video, the top row is the word being trained, the second row the model's guess for each next letter, and the lamps fill as it puts more probability on the right letters. From random weights it learns fast: **74% of letters correct by step 4,000**, the most any predictor can get. Of the 238 next-letter predictions (the end of each word counts as one), no predictor can get more than 177 right: a word's first letter can't be predicted, and STEEL, STONE and STEAM share their start.
+In the video, the top row is the word being trained, the second row the model's guess for each next letter, and the lamps fill as it puts more probability on the right letters. From random weights it learns fast: **74% of letters correct by step 4,000**. That is the ceiling. Of the 238 next-letter predictions (the end of each word counts as one), no predictor can get more than 177 right: a word's first letter can't be predicted, and STEEL, STONE and STEAM share their start.
 
 <video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
