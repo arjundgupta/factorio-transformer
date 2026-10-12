@@ -165,8 +165,8 @@ BEATS = {
     ],
     "fixed": [
         beat(0, box=(152, 508), dur=(3.2,), text="Signals hold only whole numbers, so activations are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
-        beat(1, box=(130, 492), dur=(3.2,), start=.2, text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale per matrix. The embedding tables are stored directly in Q.8."),
-        beat(2, box=(130, 506), dur=(4.2,), text="A matrix product is `(each × each)` `>> s`: one combinator per neuron + one shift per output vector, dividing by 2<sup>s</sup>."),
+        beat(1, box=(130, 492), dur=(3.2,), start=.2, text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale/matrix. The embedding tables are stored directly in Q.8."),
+        beat(2, box=(130, 506), dur=(4.2,), text="A matrix product is `(each × each)` `>> s`: one combinator per neuron + one shift per output vector, scaling by 2<sup>s</sup>."),
     ],
     "attn": [
         beat(0, 2, box=(92, 560), dur=(1.8, 2.4, 2.6)),

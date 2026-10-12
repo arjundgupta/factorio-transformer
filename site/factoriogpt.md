@@ -190,9 +190,6 @@ A language model reads **tokens**: chunks of text from a fixed vocabulary. The v
 
 - `<` ends the turn
 
-
-
-
 - 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space)
 
 No token is longer than 8 characters.
@@ -233,12 +230,12 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 ### Token and position
 <!-- scene: embed 0-1 -->
 
-Each token picks a row from a learned table, the **token embedding **(dimension 288). A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**. In the build, every token has its own signal, and so does every position. To say "token ␣BELT at position 5", the build sets ␣BELT's signal to 1 and position 5's signal to 1, and every other signal is 0, so it isn't on the wire. Marking one item out of many with a single 1 is called a **one-hot**.
+Each token picks a row from a learned table, the **token embedding **(dimension 288). A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**.   To say "token ␣BELT at position 5", the build sets ␣BELT's signal to 1 and position 5's signal to 1, and every other signal is 0. Marking one item out of many with a single 1 is called a **one-hot**.
 
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
 
-A lookup can be done by the same neuron as in section 2, a dot product: the one-hot is 1 at this token and 0 everywhere else, so multiplying it by a column of the table and adding up the products leaves that token's number. Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. So 288 neurons give this token's embedding at this position.
+A lookup can be done by the same neuron setup performing dot product: the one-hot is 1 at this token and 0 everywhere else, so multiplying it by a column of the table and adding up the products leaves that token's number.   Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. Thus, 288 neurons give this token's embedding at this position.
 
 ![An embedding lookup as one dot product](assets/drawings/embed-e1.svg)
 
@@ -255,12 +252,20 @@ Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables
 
 ---
 
-## 6. Looking back (attention)
+## 6. Attention
 
 ### Query, key and value
 <!-- scene: attn 0-2 -->
 
-Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm, explained with the MLP below), and adds its result back into it.   For the token being read, attention computes three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the prompt/input you ran.
+Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm), and adds its result back into it.  
+
+For the token being read, attention computes three vectors:
+
+- **query**: what am I looking for?
+- **key**: what do I contain?
+- **value**: what do I pass on?
+
+Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the prompt/input you ran.
 
 ### The KV cache is memory
 <!-- scene: attn 3-5; world shot:v3_attention_kv -->
