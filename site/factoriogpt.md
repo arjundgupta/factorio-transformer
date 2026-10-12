@@ -315,7 +315,7 @@ Factorio *unfortunately* has no exp so:
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-Attention's output is a weighted average of the earlier tokens' values. In Factorio:
+Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value, above). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
 
 - **multiply**: beside every cached value, 8 combinators (one per head) multiply it by its token's weight
 - **add**: the products land on one wire, which adds them up
