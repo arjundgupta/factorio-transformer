@@ -290,12 +290,18 @@ Attention has to decide how much the current token should take from each earlier
 
 - **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes their scores
 
-- **the largest score**: a selector combinator set to select max picks the highest score, the best match.
+- **the largest score**: a selector combinator set to select max picks the highest score (best match).
 
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
-**Softmax** turns the scores into a distribution of numbers that are positive and add up to 1: each is e<sup>score</sup> divided by the sum of all of them.Factorio has no exp.   Each score has the largest subtracted from it, then passes a bank of 47 decider combinators. Each decider adds its own step once the score passes its threshold, so together they trace e<sup>x</sup>. each result e: their sum is Z, and thus e / Z are the attention weights.
+**Softmax** turns the scores into a probability distribution: positive numbers, one per earlier token, that add up to 1. These are the **attention weights**: how much the current token takes from each earlier token. Each weight is e<sup>score</sup> divided by the sum of e<sup>score</sup> over all earlier tokens.
+
+Factorio has no exp, so the build approximates it:
+
+- **shift**: the largest score is subtracted from every score, so the best match becomes 0 and the rest are negative
+- **staircase**: each score passes a bank of 47 decider combinators; each decider adds one step once the score passes its threshold, so together they trace e<sup>x</sup>. Call each result e
+- **normalise**: the e values are added up into Z, and each e / Z is that token's attention weight
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 
