@@ -74,7 +74,18 @@ A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">
 - **picking the top-scoring token**: a selector combinator
 - **the answer**: display panels
 
-100,093 of these parts, on 205,349 wires, make a GPT with 8,483,616 parameters. It answers as FACTO, a cheerful robot made of wires.
+The GPT is 100,093 of these parts on 205,349 wires, holding 8,483,616 parameters:
+
+- **Attention**: 67,296 parts
+- **MLP**: 23,072
+- **Screen** and detokenizer: 3,115
+- **Output head**: 1,541
+- RMSNorm: 1,122
+- **Embedding**: 576
+- **Keyboard** and controller: 128
+- Power and wire relays: 3,243
+
+It answers as FACTO, a cheerful robot made of wires.
 
 ![The world: the GPT and the in-game trainer](assets/shots/world_context.jpg)
 
