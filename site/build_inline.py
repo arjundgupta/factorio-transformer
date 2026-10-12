@@ -131,7 +131,7 @@ WALK_BUILD = stage([
     (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 whole numbers from −127 to 127, with the zeros left out.</p>"),
     (' data-mark="1" data-label="each × each" data-zoom="1.25"', "<p>The arithmetic combinator beside it is set to <code>each × each</code> and writes one signal.</p>"),
     (' data-shot="v3_neurons_block" data-mark="0" data-label="64 neurons" data-zoom="1"', "<p>They are packed in blocks. This one is 64 neurons, all reading one input wire.</p>"),
-    (' data-mark="1" data-label="rescale" data-zoom="1.2"', "<p>Beside the block, one combinator per output wire scales the results back down.</p>"),
+    (' data-mark="1" data-label="rescale" data-zoom="1.2"', "<p>Weights are stored as whole numbers scaled up by a power of two, so beside the block one combinator per output wire shifts the results back down.</p>"),
 ])
 
 BEATS = {
@@ -159,7 +159,7 @@ BEATS = {
         beat(2, 4, box=(150, 652), dur=(2, 2.6, 3.2), on=(0, 1)),
     ],
     "fixed": [
-        beat(0, box=(152, 508), dur=(3.2,), h="Q.8", text="The model's values are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
+        beat(0, box=(152, 508), dur=(3.2,), h="Q.8", text="Signals hold only whole numbers, so activations are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
         beat(1, box=(130, 492), dur=(3.2,), start=.2, h="int8 weights, one scale per matrix", text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale per matrix. The embedding tables are stored directly in Q.8."),
         beat(2, box=(130, 506), dur=(4.2,), h="A product, then one shift", text="A matrix product is `(each × each)` [`>> s`](#rule-shift): one combinator per neuron, then one shift per output vector, dividing by 2<sup>s</sup>."),
     ],

@@ -182,6 +182,46 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
     return c.svg(name, title)
 
 
+def ups_chart(name, ub, answering, gpt):
+    """Game speed against signal-multiplies per tick: the test blocks (neurons x inputs, all changing every tick) on one
+    ~1.5 ns line, normal speed (60), and the GPT twice: what that rate allows, and what the save measures."""
+    c = Chart("Game speed vs multiplies per tick", "Test blocks whose inputs change every tick, M5 MacBook. About 1.5 ns per multiply.", mt=96)
+    x0, x1, y0, y1 = 2e5, 1.2e7, 30, 2000
+    lx = lambda v: math.log10(v)
+    px = lambda v: c.ml + (lx(v) - lx(x0)) / (lx(x1) - lx(x0)) * c.pw
+    py = lambda v: c.mt + c.ph - (lx(v) - lx(y0)) / (lx(y1) - lx(y0)) * c.ph
+    for t in (30, 60, 100, 300, 1000):
+        c.add(f'<line class="grid" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{py(t):.1f}" y2="{py(t):.1f}"/>')
+        c.add(f'<text class="mu" x="{c.ml - 9}" y="{py(t) + 4:.1f}" font-size="12" text-anchor="end">{t:,}</text>')
+    for t, lab in ((3e5, "300K"), (1e6, "1M"), (3e6, "3M"), (1e7, "10M")):
+        c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 19}" font-size="12" text-anchor="middle">{lab}</text>')
+    c.add(f'<line class="base" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{c.mt + c.ph}" y2="{c.mt + c.ph}"/>')
+    c.add(f'<text class="mu ax" x="{c.ml + c.pw}" y="{c.h - 8}" font-size="12" text-anchor="end">SIGNAL-MULTIPLIES PER TICK (LOG)</text>')
+    c.add(f'<text class="mu ax" x="{c.ml}" y="{c.mt - 12}" font-size="12">UPDATES PER SECOND (LOG)</text>')
+    c.add(f'<line x1="{c.ml}" x2="{c.ml + c.pw}" y1="{py(60):.1f}" y2="{py(60):.1f}" stroke="#141414" stroke-width="1.2" stroke-dasharray="5 4"/>')
+    c.add(f'<text class="t2" x="{c.ml + 8}" y="{py(60) - 7:.1f}" font-size="12.5">60 = normal game speed</text>')
+    k = 1 / 1.5e-9
+    c.add(f'<line x1="{px(k / y1):.1f}" y1="{py(y1):.1f}" x2="{px(1.15e7):.1f}" y2="{py(k / 1.15e7):.1f}" stroke="#8a8a8a" stroke-width="1" stroke-dasharray="1 3"/>')
+    series = (("D = 128 inputs", 128, SERIES["s1"]), ("D = 512 inputs", 512, SERIES["s2"]))
+    for lab, D, col in series:
+        for n, u in ub[f"D={D}"]:
+            c.add(f'<circle cx="{px(n * D):.1f}" cy="{py(u):.1f}" r="4" fill="{col}" '
+                  f'data-tip="{esc(lab)}|{fmt(n)} neurons, {fmt(n * D)} multiplies|{fmt(u)} UPS"/>')
+    X, lo, hi = px(gpt), min(answering), max(answering)
+    c.add(f'<line x1="{X:.1f}" x2="{X:.1f}" y1="{py(hi):.1f}" y2="{py(lo):.1f}" stroke="#2e7d3c" stroke-width="9" stroke-linecap="round" '
+          f'data-tip="The GPT, measured|{fmt(gpt)} multiplies|{lo:.0f} to {hi:.0f} UPS"/>')
+    c.add(f'<text x="{X - 12:.1f}" y="{py((lo * hi) ** .5) + 4:.1f}" font-size="13" text-anchor="end" fill="#2e7d3c">The GPT, measured: {lo:.0f}–{hi:.0f}</text>')
+    full = k / gpt
+    c.add(f'<circle cx="{X:.1f}" cy="{py(full):.1f}" r="5" fill="#fff" stroke="#141414" stroke-width="1.6" '
+          f'data-tip="The GPT, if every input changed|{fmt(gpt)} multiplies|{full:.0f} UPS"/>')
+    c.add(f'<text x="{X - 12:.1f}" y="{py(full) + 4:.1f}" font-size="13" text-anchor="end" fill="#141414">The GPT if every input changed: {full:.0f}</text>')
+    x = c.w - c.mr
+    for lab, _, col in reversed(series):
+        x -= 6.4 * len(lab) + 34
+        c.add(f'<circle cx="{x + 8}" cy="{c.mt - 30}" r="4" fill="{col}"/><text class="t2" x="{x + 18}" y="{c.mt - 26}" font-size="12.5">{esc(lab)}</text>')
+    return c.svg(name, "Game speed vs signal-multiplies per tick, with the GPT marked")
+
+
 def vocab_chart(name, title, sub, pts, chosen, room, wire):
     """Letters per token against vocabulary size, on the whole wire: the sizes past what is left after the position
     signals (room) are shaded, each point carries its value, and the chosen size is ringed."""
@@ -304,9 +344,7 @@ def charts():
                            [(k, v) for k, v in pp], cls="s4", ml=180))
     # 7. UPS benchmark
     ub = F["ups_bench"]
-    made.append(line_chart("ups_bench", "Game speed vs model size", "Busy neurons (each = constant + each×each combinator), M5 MacBook. 60 UPS = real time.",
-                           [("D = 128 inputs", "s1", ub["D=128"]), ("D = 512 inputs", "s2", ub["D=512"])],
-                           "neurons", "updates per second (log)", ylog=True, xlog=True, ylim=(60, 2000)))
+    made.append(ups_chart("ups_bench", ub, F["ups_v3"]["answering"], 8_483_616))   # (the GPT: one multiply per weight per tick, if every input changed)
     # 8. dataset
     ds = F["dataset"]
     made.append(hbar_chart("dataset_turns", f"{ds['dialogues']:,} dialogues, {ds['chars'] / 1e6:.1f}M characters",

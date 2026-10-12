@@ -20,12 +20,12 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 1. [Factorio](#1-factorio)
 2. [Walkthrough](#2-walkthrough)
 3. [Factorio is a computer made of numbered wires](#3-factorio-is-a-computer-made-of-numbered-wires)
-4. [Step 1: turning text into tokens](#4-step-1-turning-text-into-tokens)
-5. [Step 2: turning tokens into vectors](#5-step-2-turning-tokens-into-vectors)
-6. [Step 3: looking back (attention)](#6-step-3-looking-back-attention)
-7. [Step 4: processing each token (MLP, residuals, RMSNorm)](#7-step-4-processing-each-token-mlp-residuals-rmsnorm)
-8. [Step 5: choosing the next token](#8-step-5-choosing-the-next-token)
-9. [Step 6: spelling it out on the screen](#9-step-6-spelling-it-out-on-the-screen)
+4. [Turning text into tokens](#4-turning-text-into-tokens)
+5. [Turning tokens into vectors](#5-turning-tokens-into-vectors)
+6. [Looking back (attention)](#6-looking-back-attention)
+7. [Processing each token (MLP, residuals, RMSNorm)](#7-processing-each-token-mlp-residuals-rmsnorm)
+8. [Choosing the next token](#8-choosing-the-next-token)
+9. [Spelling it out on the screen](#9-spelling-it-out-on-the-screen)
 10. [The clock: one token every 287 ticks](#10-the-clock-one-token-every-287-ticks)
 11. [Training the model](#11-training-the-model)
 12. [Verification](#12-verification)
@@ -108,12 +108,12 @@ Each neuron is that pair: a constant combinator holding one row of weights, and 
 
 ---
 
-## 4. Step 1: turning text into tokens
+## 4. Turning text into tokens
 
 ### What a token is
 <!-- scene: tokens 0-2 -->
 
-A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**: 42 characters (40 for text, plus `<` and `>`, which mark where a question and a reply begin) and 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space). No token crosses a word boundary or is longer than 8 characters. `␣BELT` takes four merges to become token 190.
+A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**: 42 characters (40 for text, plus `<` and `>`: `<` starts a question and ends a reply, and `>` starts the reply) and 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space). No token crosses a word boundary or is longer than 8 characters. `␣BELT` takes four merges to become token 190.
 
 ![BPE merging " BELT" into one token](assets/drawings/tokens-t1.svg)
 
@@ -158,7 +158,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 
 ---
 
-## 5. Step 2: turning tokens into vectors
+## 5. Turning tokens into vectors
 
 ### Token and position
 <!-- scene: embed 0-1 -->
@@ -185,12 +185,12 @@ Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables
 
 ---
 
-## 6. Step 3: looking back (attention)
+## 6. Looking back (attention)
 
 ### Query, key and value
 <!-- scene: attn 0-2 -->
 
-Each layer has two blocks, attention and then the MLP. Each block reads a rescaled copy of the residual stream x, written norm(x), and adds its result back into it. For the token being read, attention computes three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the question you ran.
+Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm, explained with the MLP below), and adds its result back into it. For the token being read, attention computes three vectors: a **query** (what am I looking for?), a **key** (what do I contain?) and a **value** (what do I pass on?). Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the question you ran.
 
 ### The KV cache is memory
 <!-- scene: attn 3-5; world shot:v3_attention_kv -->
@@ -257,7 +257,7 @@ The scale 1/√36 (36 is the width of one head) is multiplied into the weights b
 
 ---
 
-## 7. Step 4: processing each token (MLP, residuals, RMSNorm)
+## 7. Processing each token (MLP, residuals, RMSNorm)
 
 ### The MLP
 <!-- scene: mlp 0-2 -->
@@ -274,7 +274,14 @@ Attention and the MLP add their output to the residual stream instead of replaci
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-Before each block, **RMSNorm** rescales the residual stream to a standard size. [`each ^ 2`](#rule-square) gives the sum of squares in one combinator, and one division gives the mean. Factorio has no square root, so a bank of 60 deciders finds INV ≈ 65,536 / √mean: each threshold the mean passes, 2<sup>¼</sup> apart, lowers INV a step. A final `each × INV` and a shift scale every number. RMSNorm's learned gains, one per number, are multiplied into the next weights before they go into the game, so they cost nothing.
+Before each block, **RMSNorm** rescales the residual stream to a standard size: it divides every number by the square root of the mean of the squares. In the game that takes four steps:
+
+- **Square and add.** A shift right by 4 makes the numbers 16 times smaller, so the sum of their squares stays under the game's limit of about 2.1 billion. Then [`each ^ 2`](#rule-square) squares them and adds them up.
+- **Divide by 288.** One division gives the mean square, ms.
+- **Look up 1/√ms.** Factorio has no square root, so a bank of 60 deciders finds INV ≈ 65,536 / √ms: each threshold ms passes, 2<sup>¼</sup> apart, lowers INV a step.
+- **Multiply.** `each × INV`, then a shift right by 12, scales every number. The result is back in Q.8, where 256 means 1.0.
+
+RMSNorm's learned gains, one per number, are multiplied into the next weights before they go into the game, so they cost nothing.
 
 ![RMSNorm without a square root: a bank of deciders](assets/drawings/mlp-r2.svg)
 
@@ -282,7 +289,7 @@ Before each block, **RMSNorm** rescales the residual stream to a standard size. 
 
 ---
 
-## 8. Step 5: choosing the next token
+## 8. Choosing the next token
 
 ### 768 scores
 <!-- scene: head 0-1 -->
@@ -319,7 +326,7 @@ Every value is now unique, and the max is the lowest-id token among the true max
 
 ---
 
-## 9. Step 6: spelling it out on the screen
+## 9. Spelling it out on the screen
 
 ### The detokenizer
 <!-- scene: detok 0-2 -->

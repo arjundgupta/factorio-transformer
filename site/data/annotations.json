@@ -237,7 +237,7 @@
    ],
    "c": "grey",
    "k": "Deciders",
-   "t": "rescale the numbers (Step 4)",
+   "t": "rescale the numbers (RMSNorm)",
    "side": "right",
    "faint": true
   }
