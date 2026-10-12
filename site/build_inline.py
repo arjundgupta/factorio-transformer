@@ -261,7 +261,7 @@ def chart(name):
 
 # The attention photos are of layer 1 (x = -840 and -769: layer 1's span, KV_X0 in build_site.py), while the
 # drawings beside them run layer 3's numbers. Every layer is built alike, so the stop says which is which.
-SHOT_NOTE = {"v3_controller": "The controller is the small block beside the keyboard that runs the clock. Switching RESET off starts it. It counts the ticks of each step from 0 to 286. At tick 286 it saves the chosen token and moves on to the next position. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
+SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
              "v3_attention_kv": "All 8 layers are built alike: this is layer 1, and the drawings run layer 3's numbers."}
 
 

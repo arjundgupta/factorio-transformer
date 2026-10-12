@@ -400,7 +400,7 @@ To ask, you put one character in each of the 31 keys, left to right. Each key is
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 
-*The controller is the small block beside the keyboard that runs the clock. Switching RESET off starts it. It counts the ticks of each step from 0 to 286. At tick 286 it saves the chosen token and moves on to the next position. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.*
+*The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.*
 
 ---
 
