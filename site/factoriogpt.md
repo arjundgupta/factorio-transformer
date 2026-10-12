@@ -179,7 +179,7 @@ No token crosses a word boundary or is longer than 8 characters.
 ### How big a vocabulary?
 <!-- scene: chart tokenizer_compression -->
 
-The model's input wire also carries 256 position signals, one per place in the conversation. A wire holds at most 1,210 signals, so at most 954 are left for tokens. More tokens means more characters per token, with diminishing returns:
+The model's input wire also carries 256 position signals, one per place in the conversation. A wire holds at most 1,210 signals, so at most 954 are left for tokens. More tokens means more characters per token (has diminishing returns):
 
 - 512 tokens: 2.71 characters per token
 - 768 tokens: **3.02**
@@ -188,11 +188,6 @@ The model's input wire also carries 256 position signals, one per place in the c
 Each token also adds 576 weights to the model. At 768, a reply needs about a third as many steps as one character per step would.
 
 ![More tokens means more characters per step, with diminishing returns](assets/charts/tokenizer_compression.svg)
-
-### 36 characters, 11 tokens
-<!-- scene: tokens 3 -->
-
-"WHY DID THE BELT STOP? IT WAS TIRED!" is 36 characters but **11 tokens**. Each character of your question is its own token, so the keyboard feeds one character per step and the game never runs the tokenizer. Only the bot's replies use merged tokens, and the model was trained on that mix.
 
 ### Every token is a signal
 <!-- scene: tokens 4; world toy:tokens; widget tokenizer -->

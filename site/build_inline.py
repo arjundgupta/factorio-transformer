@@ -151,7 +151,6 @@ BEATS = {
     ],
     "tokens": [
         beat(0, 2, box=(130, 540), dur=(1.6, 2.8, 3.2)),   # (the one-signal step plays under the words before it)
-        beat(3, box=(140, 410), dur=(3.2,)),
         beat(4, box=(118, 516), dur=(3.2,)),
     ],
     "tokdd": [
