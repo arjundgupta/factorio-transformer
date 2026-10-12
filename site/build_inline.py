@@ -113,14 +113,18 @@ STILL = {("after", "screentop", "Overview"): ("night", "<h3>The screen at night<
          ("before", "v3_layer0", "Generated, then pasted"): ("ghosts", "<h3>Pasted as ghosts</h3><p>A layer's blueprint pasted into an empty world: every entity first appears as a ghost, then is built.</p>")}
 
 
+WCEN_T = [""]   # the title of a stage with no words (beat center), set as its scene starts
+
+
 def stage(steps):
     """A stretch in the game: the view pinned to the window, one stop per caption (attributes, words)."""
     caps = "".join(f'<div class="walk-step"{a}>{body}</div>' for a, body in steps)
     # one stop that is a recording: no pinned full window, just the caption beside the recording at its own shape
     one = re.search(r'data-video="([^"]+)"', steps[0][0]) if len(steps) == 1 else None
     cen = " wcen" if 'data-cen="1"' in steps[0][0] else ""
+    stg = f'<div class="wcen-box">{WCEN_T[0]}<div class="walk-stage"></div></div>' if cen else '<div class="walk-stage"></div>'   # (its title held with the picture, over it)
     cls, ar = ("walk short", f";--ar:{VIDEO_SIZE[one.group(1)][0]}/{VIDEO_SIZE[one.group(1)][1]}") if one and one.group(1) in VIDEO_SIZE else ("walk", "")
-    return f'<section class="{cls}{cen}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div><div class="walk-stage"></div></div></section>'
+    return f'<section class="{cls}{cen}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div>{stg}</div></section>'
 
 
 def sigs(hue, *pairs):
@@ -460,7 +464,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                         lead = ""; flush(); out.append(sec_h2 + edh(bt["html"])); sec_h2 = ""; n_walk += bt["html"].count("walk-step")
                     elif bt["walk"]:                              # the module's own in-game views, side by side
                         if bt["center"]:                          # (or centred, with no words: the scene's title over the picture)
-                            flush(); out.append(sec_h2 + '<div class="wcen-h">' + ed(f"<h3>{H.escape(heading)}</h3>", "factoriogpt.md", f"### {heading}", heading) + "</div>"); lead = sec_h2 = ""
+                            flush(); out.append(sec_h2); WCEN_T[0] = ed(f'<h3 class="wcen-t">{H.escape(heading)}</h3>', "factoriogpt.md", f"### {heading}", heading); lead = sec_h2 = ""
                         for k in range(bt["a"], bt["b"] + 1) if vis != "clock" else [0]:
                             extra = "" if bt["center"] else edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", "factoriogpt.md", f"### {heading}", heading)
                             step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None, cen=1 if bt["center"] else None), extra)

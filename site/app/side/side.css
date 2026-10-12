@@ -145,10 +145,12 @@ body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margi
 .solo-video .sv-txt{text-align:center}
 .solo-video .sv-txt p{margin:0 auto}
 
-/* a stage with no words (build_inline.py beat center): its title centred over it, the picture centred on the screen */
-.wcen-h{padding:0 var(--padl);text-align:center}
-.wcen-h h3{margin:var(--rg) 0 0;font:400 21.25px/1.2 var(--serif);color:var(--ink)}
+/* a stage with no words (build_inline.py beat center): the picture centred on the screen, its title just over it; the
+   two are held still together while the stops go by, and let go together */
 @media (min-width:900px){
   body.side .walk.wcen .walk-pin{grid-template-columns:0 minmax(0,860px);justify-content:center;column-gap:0;padding-left:var(--padl);padding-right:var(--padl)}
   body.side .walk.wcen .walk-cap{overflow:hidden}
+  body.side .walk.wcen .wcen-box{grid-column:2;position:sticky;top:calc(var(--stage-top,24px) - 44px);align-self:start;min-width:0}
+  body.side .walk.wcen .walk-stage{position:relative;top:auto}
+  body.side .walk.wcen .wcen-t{height:44px;margin:0;text-align:center;font:400 21.25px/1.2 var(--serif);color:var(--ink)}
 }

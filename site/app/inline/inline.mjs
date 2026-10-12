@@ -807,6 +807,7 @@ function beatFit(w) {
   const H = innerHeight, SV = svh(); let sh, st, T;
   if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(Math.max(...w.steps.map((s) => (s.kind === 'world' && cam.fitH(s.world, w.stage.clientWidth)) || w.stage.clientWidth * (s.kind === 'world' ? .82 : .6))))); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
   else { sh = SV - 48; st = 24; T = Math.round(H * .3); }
+  if (SIDE && w.el.classList.contains('wcen')) { sh = Math.min(sh, H - 48 - 44); st = Math.max(24 + 44, (H - sh) / 2 + 22); }   // (room for its title, held 44px over the picture)
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
     const th = s.el.offsetHeight;
@@ -1186,7 +1187,7 @@ function noPeek() {
   for (const p of peek) p.next.style.opacity = '';
   peek = [];
   for (const el of document.querySelectorAll('.seq, .walk.beats')) {
-    const v = el.querySelector(':scope > .seq-vis, :scope .walk-stage'); if (!v || getComputedStyle(v).position !== 'sticky') continue;
+    const v = el.querySelector(':scope > .seq-vis, :scope .wcen-box, :scope .walk-stage'); if (!v || getComputedStyle(v).position !== 'sticky') continue;
     let next = el.nextElementSibling; while (next && !next.offsetHeight) next = next.nextElementSibling; if (!next) continue;
     peek.push({ el, v, next, top: parseFloat(getComputedStyle(v).top) || 0 });
   }
