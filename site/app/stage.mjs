@@ -343,6 +343,8 @@ export function initStage(META, { host = false } = {}){   // host: only the full
  addEventListener('popstate',()=>closeFull(true));
  game.querySelector('.gclose').onclick=()=>closeFull();
  addEventListener('keydown',e=>{ if(e.key==='Escape'&&fullItem) closeFull(); });
+ // 2. scroll drives the stage
+ let cur={game:null,diag:null,beat:null,sec:-1};
  function pick(list,beat,line){ if(list.length<2) return list[0]||null; const r=beat.el.getBoundingClientRect(); const f=Math.max(0,Math.min(.999,(line-r.top)/Math.max(1,r.height))); return list[Math.floor(f*list.length)]; }
  function showGame(it, newSection){
   if(cur.game===it) return; const prev=cur.game; cur.game=it; game.parentElement.classList.toggle('solo',!it);

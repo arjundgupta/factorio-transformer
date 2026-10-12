@@ -234,7 +234,7 @@ REPLACE = {"One step of gradient descent", "The reference"}
 
 # the walkthrough of the build had no text on the old page: a paragraph for each stop (world step index -> words)
 WALK_TEXT = {
-    3: "<h3>The keyboard</h3><p>31 keys, one character each. You type the question here, and the machine reads it one key per step.</p>",
+    3: "<h3>The keyboard</h3><p>A row of 31 keys: each holds one character of your question, left to right. The machine reads one key per step.</p>",
     4: "<h3>The controller</h3><p>The clock. The game updates 60 times a second, and every 287 updates (4.8 seconds) the controller moves the machine on by one step. It stops when the model writes its end-of-answer mark.</p>",
     5: "<h3>The embedding</h3><p>Turns the current character or word piece into a list of 288 numbers, the form the rest of the machine works on.</p>",
     6: "<h3>One of the 8 layers</h3><p>On the left, attention, which lets each new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the MLP, which works on one token at a time.</p>",

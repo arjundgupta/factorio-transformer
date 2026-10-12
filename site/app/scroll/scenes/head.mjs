@@ -87,7 +87,8 @@ function onehot(g, S, a, wx, top) {
     g.globalAlpha = base * s; sq(GX0 + c * PT, gy + r * PT, P.grey);
   }
   g.globalAlpha = base;
-  T(g, `${a.V} token signals`, GX0, gy - 8, { caps: true, color: P.ink2, alpha: clamp01(a4 * 3) });
+  const clash = ((hit / COLS) | 0) < 2 && (hit % COLS) * PT < 220;   // (the winner's label would sit on the title: the title moves to the right)
+  T(g, `${a.V} token signals`, clash ? GX0 + COLS * PT - 2 : GX0, gy - 8, { caps: true, color: P.ink2, align: clash ? 'right' : 'left', alpha: clamp01(a4 * 3) });
   // the score comes down off the wire and lands in its token's square, where it is a token (ember)
   const hx = GX0 + (hit % COLS) * PT, hy = gy + ((hit / COLS) | 0) * PT, mv = easeOut(clamp01((a4 - .25) / .4)), on = clamp01((a4 - .62) / .15);
   if (a4 > .25) { cell(g, lerp(wx - 1.5, hx, mv), lerp(top, hy, mv), lerp(3, SQ, mv), lerp(8, SQ, mv), P.blue, { alpha: 1 - mv, r: 1.5 }); cell(g, lerp(wx - 1.5, hx, mv), lerp(top, hy, mv), lerp(3, SQ, mv), lerp(8, SQ, mv), P.ember, { alpha: mv, r: 1.5 }); }

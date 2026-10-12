@@ -1096,9 +1096,12 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
       if (fly) flyInto(im, r);
       await opened;
       const M = mod.getModel?.();
-      if (M && data.attn) {
-        const { attnScene } = await import('../scroll/data/attn.mjs');
-        data.attn = attnScene(M, v, data.attn.l, data.attn.h);
+      if (M) {   // every drawing that follows the model's numbers switches to the reader's prompt
+        const [{ attnScene }, { mlpScene }, { headScene }, emb] = await Promise.all(['attn', 'mlp', 'head', 'embed'].map((n) => import(`../scroll/data/${n}.mjs`)));
+        if (data.embed) Object.assign(data, emb.default(M, { prompt: v }));
+        if (data.attn) data.attn = attnScene(M, v, data.attn.l, data.attn.h);
+        if (data.mlp) data.mlp = mlpScene(M, v, data.mlp.l);
+        if (data.head) data.head = headScene(M, v);
         redraw();
       }
     } catch (err) { fail(err); }

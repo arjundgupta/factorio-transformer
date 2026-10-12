@@ -76,7 +76,7 @@ Those four combinators, the wires, display panels for a screen and poles for pow
 ### A wire is a vector
 <!-- scene: dot 0-1 -->
 
-A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number. One wire carries many signals at once, each with its own number. So a wire is a vector, one dimension per signal name, up to [1,210](#rule-width) of them. That limit sets the widest vector the model can have.
+A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number. One wire carries many signals at once, each with its own number. So a wire is a vector, one dimension per signal name. The game has [1,210](#rule-width) signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector the model can have.
 
 ![One neuron: two wires into one combinator](assets/drawings/neuron-n1.svg)
 
@@ -113,7 +113,7 @@ Each neuron is that pair: a constant combinator holding one row of weights, and 
 ### What a token is
 <!-- scene: tokens 0-2 -->
 
-A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding**: start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**: 42 characters (40 for text, plus `<` and `>`, which mark where a question and a reply begin) and 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space). No token crosses a word boundary or is longer than 8 characters. `␣BELT` takes four merges to become token 190.
+A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**: 42 characters (40 for text, plus `<` and `>`, which mark where a question and a reply begin) and 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space). No token crosses a word boundary or is longer than 8 characters. `␣BELT` takes four merges to become token 190.
 
 ![BPE merging " BELT" into one token](assets/drawings/tokens-t1.svg)
 
@@ -292,14 +292,14 @@ A final RMSNorm, then the **output head**: 768 neurons, one per token, each writ
 ### One selector picks it
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
 
-Every score is first made unique, so ties go to the lower token id. A **selector combinator** set to select max then picks the winner (greedy decoding: always the top token) in one tick, and a decider turns it into a one-hot: the next input token.
+Every score is first made unique, so ties go to the lower token id. A **selector combinator** set to select max then picks the winner, the **argmax** (the token with the top score), in one tick, and a decider turns it into a one-hot: the next input token.
 
 ![The output head: 768 neurons, then a selector combinator that picks the top token](assets/shots/v3_head.jpg)
 
 ### Deep dive: making argmax deterministic
 <!-- scene: tieproof 0-2 -->
 
-Which of two exactly tied scores does a selector return? It depends on the signals' order in the game, which is hard to pin down across items, recipes and entities. So ties are made impossible: each score shifts up 10 bits, and 767 minus the token's id fills the gap. Among tied scores, the lowest id then wins.
+Which of two exactly tied scores does a selector return? It depends on the signals' order in the game, which is hard to pin down across items, recipes and entities. So ties are made impossible: each score shifts up 10 bits, and 767 minus the token's id fills the gap. 2<sup>29</sup> is added so every value stays above zero, since a signal at zero vanishes from the wire. Among tied scores, the lowest id then wins.
 
 <details data-md>
 <summary><b>Deep dive: making argmax deterministic</b></summary>
@@ -331,7 +331,7 @@ A display panel shows one icon, and a token can be up to 8 characters. So the bu
 ### Onto the screen
 <!-- scene: detok 3-6; world shot:v3_detok -->
 
-A memory cell, CUR, counts the characters on screen. Character *j* goes to cell CUR + *j*: one shared wire carries up to 8 (cell, letter) pairs at once, then CUR grows by the token's length. Each of the 768 screen cells is a memory cell and a display panel with 42 rules: "if my value is 5, show E". (768 cells give three characters to each of the 256 tokens it can hold.)
+A memory cell, CUR, counts the characters on screen. Each screen cell has its own signal. To send character *j* to cell CUR + *j*, the build sets that cell's signal to the letter's code, so one shared wire carries all 8 characters at once. Then CUR grows by the token's length. Each of the 768 screen cells is a memory cell and a display panel with 42 rules: "if my value is 5, show E". (768 cells give three characters to each of the 256 tokens it can hold.)
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
@@ -349,7 +349,7 @@ The model answering "DO YOU LIKE IRON?" at normal game speed, from the moment th
 ### Waiting for the longest path
 <!-- scene: clock scrub 6 -->
 
-Every combinator updates every tick, and a signal moves one combinator per tick. So the clock waits until the longest path, from the input token through 8 layers to the choice of next token, has settled. Each layer writes its key and value on the tick they're ready. At tick 286 the chosen token becomes the next input and goes to the screen.
+Every combinator updates every tick, and a signal moves one combinator per tick. So the clock waits until the longest path, from the input token through 8 layers to the choice of next token, has settled. The embedding is ready at tick 6. Each layer then takes 32 ticks, so the 8 layers use 256 ticks and end at tick 262; each writes its key and value on the tick they're ready. The output head picks the next token at tick 273, and the detokenizer spells it out by tick 277. After a margin of a few ticks, at tick 286, the chosen token becomes the next input and goes to the screen.
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
@@ -358,7 +358,7 @@ Every combinator updates every tick, and a signal moves one combinator per tick.
 
 To ask, you put one character in each of the 31 keys, left to right. Each key is a constant combinator and two deciders: one counts the key toward the question's length, the other lets its character through on its step. RESET, a constant combinator at the left end of the row, stays on while you type; switching it off starts the clock.
 
-![The keyboard row: 31 keys, one character each](assets/shots/v3_keyboard.jpg)
+![The keyboard row: 31 keys, each holding one character of the question](assets/shots/v3_keyboard.jpg)
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 
@@ -382,7 +382,7 @@ The game runs the model; the 8.5M weights were learned in PyTorch, then baked in
 ### Training through rounding
 <!-- scene: qat 0-3 -->
 
-Training lowers the **loss**, a measure of how little probability the model gives the right next token. Each step moves every weight a little against its **gradient**, the direction that would raise the loss. **Backpropagation** works out the gradients layer by layer, from the output back. Training starts in ordinary floating point. Run through the circuit's integer math instead (int8 weights, truncating division, shifts, the exp and 1/√x tables), that model loses little: loss on chats held out from training goes from 0.797 to 0.803 per token. Training then finishes in that same math, as **quantization-aware training** (QAT): round() and floor() have no gradient, so gradients pass through them as if they weren't there. The loss ends at 0.782 per token, 0.455 per character.
+Training lowers the **loss** (cross-entropy, in nats), a measure of how little probability the model gives the right next token. Each step moves every weight a little against its **gradient**, the direction that would raise the loss. **Backpropagation** works out the gradients layer by layer, from the output back. Training starts in ordinary floating point. Run through the circuit's integer math instead (int8 weights, truncating division, shifts, the exp and 1/√x tables), that model loses little: loss on chats held out from training goes from 0.797 to 0.803 per token. Training then finishes in that same math, as **quantization-aware training** (QAT): round() and floor() have no gradient, so gradients pass through them as if they weren't there. The loss ends at 0.782 per token. A question token is one character and a reply token about three, so per character it is 0.455.
 
 ![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
 
@@ -455,7 +455,7 @@ The KV cache and score grid are 45% of the entities but hold no weights: they ar
 ### Speed
 <!-- scene: chart ups_bench -->
 
-The game normally runs at 60 updates per second. The chart measures test blocks of neurons whose inputs change every tick: about [**1.5 ns per signal-multiply per tick**](#rule-cost) on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. Measured on the same Mac, the save runs at 144 to 168 updates per second while the GPT answers.
+The game normally runs at 60 updates per second (UPS). The chart measures test blocks of neurons whose inputs change every tick: about [**1.5 ns per signal-multiply per tick**](#rule-cost) on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. With the speed limit lifted, the save runs at 144 to 168 updates per second on the same Mac while the GPT answers, so at the normal 60 it keeps up with room to spare.
 
 ![Benchmark: game speed vs signal-multiplies per tick, with the GPT marked](assets/charts/ups_bench.svg)
 
@@ -491,7 +491,7 @@ In the video, the top row is the word being trained, the second row the model's 
 ### Then it breaks
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
-Between steps 9,000 and 9,250 the largest weight jumps from 36,049 to 38 million, and the model collapses to guessing. It keeps climbing, to 954 million by step 57,750. These curves come from the integer reference, so the cause is the training recipe: plain SGD in integers, with a fixed learning rate and no gradient clipping (a cap on gradient size). The trainer in the game, left running, diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
+The weights are stored as whole numbers, with 16,384 standing for 1.0. Between steps 9,000 and 9,250 the largest weight jumps from 36,049 (about 2.2) to 38 million (about 2,300), and the model collapses to guessing. It keeps climbing, to 954 million (about 58,000) by step 57,750. These curves come from the integer reference, so the cause is the training recipe: plain SGD in integers, with a fixed learning rate and no gradient clipping (a cap on gradient size). The trainer in the game, left running, diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
@@ -524,7 +524,7 @@ What the model relies on, measured in a test world (Factorio 2.1.24) before any 
 | `each × each` multiplies two wires signal by signal and adds the products | (3, −1, 2) · (2, 4, 1) = 4 | one combinator per neuron |
 | `each × R` multiplies every signal on a wire by one number | 2 × (3, −1, 2) = (6, −2, 4) | scaling a vector |
 | `each ^ 2` squares every signal and adds them | 3² + 1² + 2² = 14 | RMSNorm |
-| A wire holds at most 1,210 signals | the 1,152 MLP neurons fit on one wire | the widest vector |
+| A wire holds at most 1,210 signals, one per signal name in the game | the 1,152 MLP neurons fit on one wire | the widest vector |
 | Numbers are 32-bit whole numbers that wrap past the largest | 2,147,483,647 + 1 = −2,147,483,648 | fixed point everywhere |
 | `>>` shifts right and keeps the sign | −20 >> 2 = −5 | rescaling after a matrix product |
 | Division rounds toward zero, and dividing by zero gives zero | −7 / 2 = −3 | softmax |
@@ -552,5 +552,5 @@ What the model relies on, measured in a test world (Factorio 2.1.24) before any 
 | Data | 172,316 synthetic dialogues, 14.2M characters |
 | Loss per character (QAT, validation) | 0.455 |
 | Verification | bit-exact against the integer reference on bench, blueprint paste and live world |
-| Speed | 144–168 UPS while answering (the save, M5 MacBook); 139 s for “DO YOU LIKE IRON?” |
+| Speed | 144–168 UPS with the speed limit lifted, while answering (the save, M5 MacBook); 139 s for “DO YOU LIKE IRON?” |
 </details>
