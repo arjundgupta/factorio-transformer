@@ -304,7 +304,7 @@ Factorio *unfortunately* has no exp so:
 - **staircase**: Factorio has no e<sup>x</sup>, so its *done* with decider combinators:
     - the curve e<sup>x</sup> is cut into 47 small steps, each with a start (score) and a height. Each decider holds one step: if the score is past that step's start, it sends out the step's height
     - one wire adds up the heights sent, so the total is the height of the curve at that score: e<sup>score</sup>
-    - that sum is the token's **e**: a whole number from 0 to 1,024 that  e<sup>score − largest score</sup>. best match gets 1,024, which means 1.0, and a worse score gets a smaller e
+    - this total is called the token's **e**, a whole number from 0 to 1,024: the best match gets 1,024 (1.0), and a worse score gets a smaller e
 
 - **normalize**: all the e values (how strongly each earlier token matches the query) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 

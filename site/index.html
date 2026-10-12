@@ -171,7 +171,7 @@
 <li><strong>staircase</strong>: Factorio has no e<sup>x</sup>, so its <em>done</em> with decider combinators:<ul>
 <li>the curve e<sup>x</sup> is cut into 47 small steps, each with a start (score) and a height. Each decider holds one step: if the score is past that step's start, it sends out the step's height</li>
 <li>one wire adds up the heights sent, so the total is the height of the curve at that score: e<sup>score</sup></li>
-<li>that sum is the token's <strong>e</strong>: a whole number from 0 to 1,024 that  e<sup>score − largest score</sup>. best match gets 1,024, which means 1.0, and a worse score gets a smaller e</li>
+<li>this total is called the token's <strong>e</strong>, a whole number from 0 to 1,024: the best match gets 1,024 (1.0), and a worse score gets a smaller e</li>
 </ul>
 </li>
 </ul>
