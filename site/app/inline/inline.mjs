@@ -811,14 +811,6 @@ function beatFit(w) {
   // (the first stop's words start as far below the picture's top as they will sit once both hold still, so the two
   // come up together and stop together, the words beside the picture throughout)
   w.steps[0].beat.style.paddingTop = Math.max(0, w.steps[0].T - st) + 'px';
-  // (a recording centred in a tall stage leaves white above it: the stage comes up by that much, so the recording
-  // starts the usual distance under what is before it)
-  const s0 = w.steps[0], vb = s0.kind === 'video' && s0.L.el.classList.contains('titled') ? s0.L.el : null;
-  if (vb) {
-    const ch = [...vb.children].filter((c) => c.offsetHeight).reduce((a, c) => a + c.offsetHeight, 0) + 12 * (vb.children.length - 1);
-    const blank = Math.max(0, (sh - ch) / 2), off = s0.beat.getBoundingClientRect().top - w.el.getBoundingClientRect().top;
-    w.el.style.marginTop = Math.round(Math.min(64, 64 - off - blank)) + 'px';
-  }
   const lastS = w.steps[w.steps.length - 1]; w.T = lastS.T;
   // (the picture lets go as the last stop's words do, not before them: room under the words, inside what holds the
   // picture, since a pinned box never leaves its container's content)
