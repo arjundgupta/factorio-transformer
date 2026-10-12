@@ -12,7 +12,7 @@
 // narrower than 900 px the page isn't laid out (inline.css shows a note instead): wait until the window is wide enough, then
 // load the page afresh
 { const wide = matchMedia('(min-width:900px)'); if (!wide.matches) await new Promise(() => wide.addEventListener('change', (e) => { if (e.matches) location.reload(); })); }
-import { VW, VH, K, ease } from '../scroll/kit.mjs';
+import { VW, VH, K, ease, LAB } from '../scroll/kit.mjs';
 import { initStage } from '../stage.mjs';
 import { vectorsSVG } from '../vecdraw.mjs';
 import { makeWorld } from '../scroll/scenes/worldcam.mjs';
@@ -338,8 +338,59 @@ function paint(s, g, a, step, now) {
   g.setTransform(s.dpr, 0, 0, s.dpr, 0, 0); g.clearRect(0, 0, s.w, s.h + 1);
   K.boost = 1; K.min = MINPX() / k;
   g.setTransform(s.dpr * k, 0, 0, s.dpr * k, 0, -s.dpr * k * (q.c - q.tall / 2));
+  const main = g === s.g; if (main) { LAB.on = true; LAB.list = []; }
   try { q.m.draw(g, { step, a: A, e: (i) => ease(A(i)), p: 0, t: reduced ? 0 : now / 1000, W: s.w, H: s.h, dpr: s.dpr, data, img, kick: redraw, vk: k, seq: q.run }); } catch (err) { fail(err); }
   K.min = 0;
+  if (!main) return;
+  s.labs = LAB.list; LAB.on = false;
+  if (q.focus) ring(g, s, q.focus);
+}
+// a word of the passage hovered: its labels in the drawing ringed and tinted (in canvas pixels, over the frame)
+function ring(g, s, f) {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  for (const l of s.labs) {
+    if (!f.labels.has(l.s) || l.x1 < 0 || l.y1 < 0 || l.x0 > s.cv.width || l.y0 > s.cv.height) continue;
+    const p = 4 * s.dpr, x = Math.min(l.x0, l.x1) - p, y = Math.min(l.y0, l.y1) - p, w = Math.abs(l.x1 - l.x0) + 2 * p, h = Math.abs(l.y1 - l.y0) + 2 * p;
+    g.save(); g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, 4 * s.dpr) : g.rect(x, y, w, h);
+    g.fillStyle = f.hue; g.globalAlpha = .13; g.fill(); g.globalAlpha = 1; g.strokeStyle = f.hue; g.lineWidth = 2 * s.dpr; g.stroke(); g.restore();
+  }
+}
+// The words of a run's passages linked to its drawing: every label the drawing shows once a passage has played (its
+// name, a symbol, a short phrase; not numbers or operators) is marked where the passage's words use it, and hovering
+// the word rings the label in the drawing. DRAW_ALIAS: words for a label that the passage uses instead of the label
+const DRAW_ALIAS = { dot: { 'its own signal': /^y[₀-₉]+$/, 'one output wire': /^y$/, 'new vector': /^y$/, 'same input wire': /^x$/ } };
+const STOPW = new Set(['the', 'a', 'an', 'of', 'one', 'and', 'to', 'in', 'on', 'for', 'is', 'its', 'it', 'each', 'every', 'at', 'by', 'with', 'free', 'row', 'rows', 'new', 'all', 'up', 'out', 'down', 'then', 'so', 'or', 'as', 'no', 'not', 'this', 'that', 'here', 'there', 'right', 'left']);
+function drawnLabels(q, x) {
+  const cv = document.createElement('canvas'); cv.width = VW; cv.height = 1600;
+  const g = cv.getContext('2d'), a = new Float32Array(q.a.length); for (const i of x.set) a[i] = 1;
+  LAB.on = true; LAB.list = []; K.boost = 1; K.min = 0;
+  try { q.m.draw(g, { step: x.to, a: (i) => a[i] || 0, e: (i) => (a[i] ? 1 : 0), p: 0, t: 0, W: VW, H: 1600, dpr: 1, data, img, kick: () => {}, vk: 1, seq: q.run }); } catch { /* (a drawing that needs what is not loaded yet: no labels) */ }
+  LAB.on = false; const out = LAB.list; LAB.list = []; return out;
+}
+const grey = (c) => { const m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c || ''); if (!m) return true; const [r, gg, b] = m.slice(1).map((h) => parseInt(h, 16)); return Math.max(r, gg, b) - Math.min(r, gg, b) < 24; };
+function linkRun(q) {
+  if (q.linked) return; q.linked = true;
+  for (const x of q.states) {
+    const labs = drawnLabels(q, x), terms = new Map();
+    for (const l of labs) {
+      const s0 = l.s.trim(); if (!s0 || s0.length > 48) continue;
+      for (let p of [s0, ...s0.split(/[:;·]|,\s/)]) {
+        p = p.trim().replace(/^(the|a|an)\s+/i, '').trim(); if (!p.includes('(')) p = p.replace(/[)\]]+$/, '').trim();
+        if (!/[A-Za-z]/.test(p) && p !== '␣') continue;
+        if (!p || /^[\d\s.,−\-+×÷=%/≈~…<>≫≪|·]+$/.test(p) || p.split(/\s+/).length > 3 || STOPW.has(p.toLowerCase()) || (p.includes('=') && p.length > 12)) continue;
+        if (p.length === 1 && /[AI]/.test(p)) continue;
+        const t = terms.get(p) || { labels: new Set(), hue: null }; t.labels.add(l.s); if (!grey(l.color) && !t.hue) t.hue = l.color; terms.set(p, t);
+      }
+    }
+    for (const [phrase, re] of Object.entries(DRAW_ALIAS[q.vis] || {})) { const ls = labs.filter((l) => re.test(l.s)).map((l) => l.s); if (ls.length) terms.set(phrase, { labels: new Set(ls), hue: labs.find((l) => re.test(l.s) && !grey(l.color))?.color || null, alias: true }); }
+    const T = [...terms].map(([p, t]) => {
+      const short = p.length <= 2, body = p.split(/\s+/).map(esc).join('\\s+');
+      return { re: new RegExp(`(?<![\\w₀-₉])${body}${short ? '' : 's?'}(?![\\w₀-₉])`, short ? 'g' : 'gi'), hue: t.hue || '#2456a4', d: { labels: t.labels, hue: t.hue || '#2456a4' } };
+    });
+    markTerms(x.el, T);
+    x.el.addEventListener('pointerover', (e) => { const sp = e.target.closest?.('.pk'); if (!sp?._d) return; q.focus = sp._d; q.dirty = true; kick(); });
+    x.el.addEventListener('pointerout', (e) => { if (!e.target.closest?.('.pk') || !q.focus) return; q.focus = null; q.dirty = true; kick(); });
+  }
 }
 // where the passage is going, faint and grey under the drawing while it builds (so the frame is never an empty box)
 function ghost(s, now) {
@@ -412,6 +463,7 @@ function strip(s, k) {
 }
 function drawing(q, dt, now) {   // one frame of a drawing: its steps, its crop, then its canvases; true while it moves
   if (!q.near) return false;
+  if (!q.linked) linkRun(q);
   let busy = false;
   if (q.m.live && !reduced && !q.run) busy = q.dirty = true;   // (a run moves only with the scroll)
   if (q.dirty) { furniture(q); for (const s of q.segs) if (s.near && s.w) paint(s, s.g, q.a, Math.max(q.k, q.lo), now); q.dirty = false; }
@@ -566,7 +618,7 @@ function markTerms(root, T) {
       if (!hits.length) continue;
       hits.sort((a, b) => a[0] - b[0] || b[1] - a[1]);   // (the longest at a place: a part's own name before its kind's)
       const frag = document.createDocumentFragment(); let at = 0;
-      for (const [i0, i1, x] of hits) { if (i0 < at) continue; frag.append(t.slice(at, i0)); const sp = mk('span', 'pk'); sp.style.setProperty('--h', x.hue); if (x.f) sp.dataset.f = x.f; sp.textContent = t.slice(i0, i1); frag.append(sp); at = i1; }
+      for (const [i0, i1, x] of hits) { if (i0 < at) continue; frag.append(t.slice(at, i0)); const sp = mk('span', 'pk'); sp.style.setProperty('--h', x.hue); if (x.f) sp.dataset.f = x.f; if (x.d) { sp._d = x.d; sp.dataset.f = 'd'; } sp.textContent = t.slice(i0, i1); frag.append(sp); at = i1; }
       frag.append(t.slice(at)); node.replaceWith(frag);
     }
   }

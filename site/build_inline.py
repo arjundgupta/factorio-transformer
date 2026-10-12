@@ -122,12 +122,17 @@ def stage(steps):
     return f'<section class="{cls}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div><div class="walk-stage"></div></div></section>'
 
 
+def sigs(hue, *pairs):
+    """A wire's signals as a row of small cards: each name, in the wire's colour, and its value."""
+    return f'<div class="sigs" style="--h:{hue}">' + "".join(f"<span><b>{n}</b><i>=</i>{v}</span>" for n, v in pairs) + "</div>"
+
+
 WALK_TOY = stage([
     (' data-shot="toy_dot"', "<h3>circuit in the game</h3><p>That neuron in Factorio is four entities and three wires.</p>"),
-    (' data-mark="0" data-label="x"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire: <br><br>A is 3<br>B is −1<br>C is 2</p>"),
-    (' data-mark="1" data-label="w"' + inset("hover"), "<p>Another holds the weights w on the green wire: A is 2, B is 4, C is 1.</p>"),
-    (' data-mark="2" data-label="each × each"' + inset("arith"), "<p>The arithmetic combinator reads both wires. It is set to <code>each × each</code>, with one output signal, N.</p>"),
-    (' data-mark="3" data-label="N = 4"', "<p>The display panel shows the result: 4. A display panel shows a symbol for each value it has a rule for, here \"if N is 4, show the digit 4\". The model's screen works the same way, with one rule per letter.</p>"),
+    (' data-mark="0" data-label="x"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire:</p>" + sigs("#c0392b", ("A", "3"), ("B", "−1"), ("C", "2"))),
+    (' data-mark="1" data-label="w"' + inset("hover"), "<p>Another holds the weights w on the green wire:</p>" + sigs("#2e7d3c", ("A", "2"), ("B", "4"), ("C", "1"))),
+    (' data-mark="2" data-label="each × each"' + inset("arith"), "<p>The arithmetic combinator reads both wires and is set to <code>each × each</code> to output signal N.</p>"),
+    (' data-mark="3" data-label="N = 4"', "<p>A display panel shows a symbol for each value it has, here \"if N is 4 -&gt; display the digit 4\". The model's full display screen works the same way.</p>"),
 ])
 WALK_BUILD = stage([
     (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 whole numbers from −127 to 127, with the zeros left out.</p>"),

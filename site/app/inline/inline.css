@@ -392,3 +392,9 @@ header.top .ask{margin:22px auto 0}
 .expand{font-weight:700;white-space:nowrap;cursor:help}
 .expand .x{display:inline-block;max-width:0;overflow:hidden;vertical-align:bottom;white-space:pre;transition:max-width .4s ease}
 .expand:hover .x,.expand:focus .x{max-width:12em}
+
+/* a wire's signals named in the words (build_inline.py sigs): a row of small cards, the name in the wire's colour */
+.sigs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 17px}
+.sigs span{display:inline-flex;align-items:baseline;gap:7px;padding:3px 12px;border-radius:4px;background:#f4f4f4;font-variant-numeric:tabular-nums lining-nums}
+.sigs b{color:var(--h);font-weight:600}
+.sigs i{font-style:normal;color:var(--muted)}

@@ -130,13 +130,13 @@ One wire carries many signals at once, each with its own number. So a wire can a
 ### combinator = neuron
 <!-- scene: dot 2-4 -->
 
-A neuron multiplies each input by its weight and adds the products: a **dot product**. In Factorio:
+A neuron in its simplest form (ignoring bias, activation function) multiplies each input by its weight and adds the products: a **dot product**. In Factorio:
 
 - **the inputs**: signals on the red wire
 - **the weights**: signals on the green wire, held in a constant combinator
 - **multiply and add**: an arithmetic combinator set to `each × each`. It multiplies each pair of same-named signals and adds the products into one output signal.
 
-The result appears one tick (one game update; 60 per second) later. The build rests on this one fact, so it was the first thing I tested.
+The result appears one tick (one game update - 60 per second) later.
 
 ### The same circuit, in the game
 <!-- scene: dot 5 -->

@@ -68,7 +68,16 @@ export function T(g, s, x, y, o = {}) {
   if (caps && 'letterSpacing' in g) g.letterSpacing = '0.08em';
   const str = caps ? String(s).toUpperCase() : String(s);
   if (fit && z > s0) { const w0 = g.measureText(str).width; if (w0 > fit) { z = Math.max(s0, z * fit / w0); g.font = `${weight} ${z}px ${SERIF}`; } }
-  g.fillText(str, x, y); const w = g.measureText(str).width; g.restore(); return w;
+  g.fillText(str, x, y); const w = g.measureText(str).width; reg(g, str, x, y, w, z, align, base, color); g.restore(); return w;
+}
+// labels drawn while LAB.on are collected (text, box in canvas pixels, colour): the page links the words of a passage
+// to the labels of its drawing, and rings a label when its word is hovered
+export const LAB = { on: false, list: [] };
+function reg(g, str, x, y, w, z, align, base, color) {
+  if (!LAB.on || g.globalAlpha < .3) return;
+  const m = g.getTransform(), x0 = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  const y0 = base === 'middle' ? y - z * .55 : base === 'top' ? y : base === 'bottom' ? y - z : y - z * .8, y1 = y0 + z * 1.05;
+  LAB.list.push({ s: str, color, x0: m.a * x0 + m.c * y0 + m.e, y0: m.b * x0 + m.d * y0 + m.f, x1: m.a * (x0 + w) + m.c * y1 + m.e, y1: m.b * (x0 + w) + m.d * y1 + m.f });
 }
 // a symbol with a small index below the line: w with 3 -> w₃ (drawn, so it stays in the page's serif)
 export function Tsub(g, s, idx, x, y, o = {}) {
@@ -77,6 +86,7 @@ export function Tsub(g, s, idx, x, y, o = {}) {
   g.font = `400 ${z * .66}px ${SERIF}`; const wi = g.measureText(String(idx)).width; g.restore();
   const x0 = align === 'center' ? x - (w + wi + 1) / 2 : align === 'right' ? x - (w + wi + 1) : x;
   T(g, s, x0, y, { ...o, align: 'left', size: z, px: true }); T(g, idx, x0 + w + 1, y + z * .22, { ...o, align: 'left', size: z * .66, px: true });
+  if (LAB.on && (o.alpha ?? 1) > 0) { g.save(); g.globalAlpha *= (o.alpha ?? 1); reg(g, s + String(idx).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]), x0, y, w + wi + 1, z, 'left', o.base || 'alphabetic', o.color || P.ink); g.restore(); }
 }
 // one tinted cell, optionally with a value in it
 export function cell(g, x, y, w, h, fill, o = {}) {
