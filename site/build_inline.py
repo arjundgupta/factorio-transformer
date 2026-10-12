@@ -116,13 +116,30 @@ STILL = {("after", "screentop", "Overview"): ("night", "<h3>The screen at night<
 WCEN_T = [""]   # the title of a stage with no words (beat center), set as its scene starts
 
 
+# words in a stage's note marked in the colour of their label in the drawing
+NOTE_MARK = {"key cells": "#c2501d", "score combinators": "#2456a4"}
+
+
+def note_p(attrs):
+    """One stop's note under a centred stage's title: shown while its stop is the one drawn, editable in edit mode."""
+    m, k = re.search(r'data-note="([^"]*)"', attrs), re.search(r'data-step="(\d+)"', attrs)
+    if not m:
+        return ""
+    t = H.unescape(m.group(1))
+    body = H.escape(t)
+    for w, c in NOTE_MARK.items():
+        body = body.replace(w, f'<span class="pk" style="--h:{c}">{w}</span>')
+    return ed(f'<p class="wcen-c" data-n="{k.group(1)}" hidden>{body}</p>', "build_inline.py", t, kind="quoted")
+
+
 def stage(steps):
     """A stretch in the game: the view pinned to the window, one stop per caption (attributes, words)."""
     caps = "".join(f'<div class="walk-step"{a}>{body}</div>' for a, body in steps)
     # one stop that is a recording: no pinned full window, just the caption beside the recording at its own shape
     one = re.search(r'data-video="([^"]+)"', steps[0][0]) if len(steps) == 1 else None
     cen = " wcen" if 'data-cen="1"' in steps[0][0] else ""
-    stg = f'<div class="wcen-box"><div class="wcen-head">{WCEN_T[0]}<p class="wcen-c"></p></div><div class="walk-stage"></div></div>' if cen else '<div class="walk-stage"></div>'   # (its title held with the picture, over it)
+    notes = "".join(note_p(a) for a, _ in steps) if cen else ""
+    stg = f'<div class="wcen-box"><div class="wcen-head">{WCEN_T[0]}{notes}</div><div class="walk-stage"></div></div>' if cen else '<div class="walk-stage"></div>'   # (its title held with the picture, over it)
     cls, ar = ("walk short", f";--ar:{VIDEO_SIZE[one.group(1)][0]}/{VIDEO_SIZE[one.group(1)][1]}") if one and one.group(1) in VIDEO_SIZE else ("walk", "")
     return f'<section class="{cls}{cen}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div>{stg}</div></section>'
 
@@ -180,7 +197,7 @@ BEATS = {
         beat(10, 13, box=(146, 604), dur=(1.6, 2.6, 1.4, 1.6)),
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
         beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, center=True, text={   # (no words beside it: a note under its title for each stop)
-            17: "The <span class=\"pk\" style=\"--h:#c2501d\">key cells</span> and the <span class=\"pk\" style=\"--h:#2456a4\">score combinators</span> in Factorio. Head 3 is outlined.",
+            17: "The key cells and the score combinators in Factorio. Head 3 is outlined.",
             18: "One layer's whole attention block: q, k and v, the key and value cells, the scores, the weighted values and softmax. Only the rows up to \u201c>\u201d hold anything yet.",
             19: "The same block in all 8 layers. Layer 3 is outlined."}),
     ],

@@ -154,5 +154,5 @@ body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margi
   body.side .walk.wcen .walk-stage{position:relative;top:auto}
   body.side .walk.wcen .wcen-head{position:absolute;left:0;right:0;top:var(--tt,0px);height:96px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;z-index:2;transition:top .35s ease}
   body.side .walk.wcen .wcen-t{margin:0 0 6px;font:400 21.25px/1.2 var(--serif);color:var(--ink)}
-  body.side .walk.wcen .wcen-c{margin:0 0 10px;max-width:640px;font:15px/1.45 var(--serif);color:var(--ink2);min-height:22px}
+  body.side .walk.wcen .wcen-c[hidden]{display:none}body.side .walk.wcen .wcen-c{margin:0 0 10px;max-width:640px;font:15px/1.45 var(--serif);color:var(--ink2);min-height:22px}
 }
