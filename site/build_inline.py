@@ -25,8 +25,8 @@ import build_html as B
 ROOT = Path(__file__).resolve().parent
 META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
-SHORT = {1: "Factorio", 2: "Overview", 3: "Neural network → Factorio", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
-         8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
+SHORT = {1: "Factorio", 2: "Neural network → Factorio", 3: "Overview", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
+         8: "Next token", 9: "The screen", 10: "The clock", 11: "Building it", 12: "Training", 13: "Verification",
          14: "Learning in-game"}
 
 
@@ -409,7 +409,8 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             global lead, n_walk, sec_h2
             if key and not lead:
                 attr += ' data-nokey="1"'
-            walk.append((attr, sec_h2 + (lead or fallback))); lead = sec_h2 = ""; n_walk += 1
+            body = lead if (lead and text) else lead + fallback   # (a heading with no words of its own: the place's words under it)
+            walk.append((attr, sec_h2 + body)); lead = sec_h2 = ""; n_walk += 1
 
         for it in [s.strip() for s in marker.group(1).replace("; notext", "").split(";") if s.strip()]:
             parts = it.split()

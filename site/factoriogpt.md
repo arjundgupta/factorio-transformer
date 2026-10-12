@@ -18,8 +18,8 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 ## Contents
 
 1. [Factorio](#1-factorio)
-2. [Overview](#2-overview)
-3. [Neural network → Factorio](#3-neural-network-factorio)
+2. [Neural network → Factorio](#2-neural-network-factorio)
+3. [Overview](#3-overview)
 4. [Turning text into tokens](#4-turning-text-into-tokens)
 5. [Turning tokens into vectors](#5-turning-tokens-into-vectors)
 6. [Looking back (attention)](#6-looking-back-attention)
@@ -27,9 +27,9 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 8. [Choosing the next token](#8-choosing-the-next-token)
 9. [Spelling it out on the screen](#9-spelling-it-out-on-the-screen)
 10. [The clock: one token every 287 ticks](#10-the-clock-one-token-every-287-ticks)
-11. [Training the model](#11-training-the-model)
-12. [Verification](#12-verification)
-13. [Building 100,000 entities](#13-building-100000-entities)
+11. [Building 100,000 entities](#11-building-100000-entities)
+12. [Training the model](#12-training-the-model)
+13. [Verification](#13-verification)
 14. [It can learn inside the game, for a while](#14-it-can-learn-inside-the-game-for-a-while)
 
 ---
@@ -100,20 +100,7 @@ Its parts, by region:
 
 ---
 
-## 2. Highlevel Overview
-
-### Overview
-<!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok; video chat_hero; notext -->
-
-![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
-
-<video src="assets/video/flyover_v3.mp4" poster="assets/video/flyover_v3.jpg" autoplay muted loop playsinline width="100%"></video>
-
-*Fly-over: from the keyboard, across all 8 layers to the output head, then out over the build.*
-
----
-
-## 3. Neural network → Factorio
+## 2. Neural network → Factorio
 
 ### wire = vector
 <!-- scene: dot 0-1 -->
@@ -161,7 +148,27 @@ Each neuron is that pair: a constant combinator holding one row of weights, and 
 
 ---
 
+## 3. Highlevel Overview
+
+### Overview
+<!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok; video chat_hero; notext -->
+
+![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
+
+<video src="assets/video/flyover_v3.mp4" poster="assets/video/flyover_v3.jpg" autoplay muted loop playsinline width="100%"></video>
+
+*Fly-over: from the keyboard, across all 8 layers to the output head, then out over the build.*
+
+---
+
 ## 4. Turning text into tokens
+
+### The keyboard
+<!-- scene: world shot:v3_keyboard -->
+
+To ask, you put one character in each of the 31 keys, left to right. Each key is a constant combinator and two deciders: one counts the key toward the question's length, the other lets its character through on its step. RESET, a constant combinator at the left end of the row, stays on while you type; switching it off starts the clock.
+
+![The keyboard row: 31 keys, each holding one character of the question](assets/shots/v3_keyboard.jpg)
 
 ### What a token is
 <!-- scene: tokens 0-2 -->
@@ -228,7 +235,7 @@ Each token picks a row from a learned table, the **token embedding**: 288 number
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
 
-A lookup can be done by the same neuron as in section 3, a dot product: the one-hot is 1 at this token and 0 everywhere else, so multiplying it by a column of the table and adding up the products leaves that token's number. Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. So 288 neurons give this token's embedding at this position.
+A lookup can be done by the same neuron as in section 2, a dot product: the one-hot is 1 at this token and 0 everywhere else, so multiplying it by a column of the table and adding up the products leaves that token's number. Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. So 288 neurons give this token's embedding at this position.
 
 ![An embedding lookup as one dot product](assets/drawings/embed-e1.svg)
 
@@ -426,20 +433,51 @@ A **tick** is one update of the game, which runs 60 ticks a second. On each tick
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
-### The controller and the keyboard
-<!-- scene: world shot:v3_keyboard shot:v3_controller -->
+### The controller
+<!-- scene: world shot:v3_controller -->
 
-To ask, you put one character in each of the 31 keys, left to right. Each key is a constant combinator and two deciders: one counts the key toward the question's length, the other lets its character through on its step. RESET, a constant combinator at the left end of the row, stays on while you type; switching it off starts the clock.
-
-![The keyboard row: 31 keys, each holding one character of the question](assets/shots/v3_keyboard.jpg)
+The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
+---
 
-*The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.*
+## 11. Building 100,000 entities
+
+### Generated, then pasted
+<!-- scene: world shot:v3_layer0 -->
+
+The circuit is generated by a Python program, placed in a test world by a Lua script that only places entities and never computes, and exported as an ordinary blueprint.
+
+![One full transformer layer](assets/shots/v3_layer0.jpg)
+
+### Power and wires
+<!-- scene: world shot:v3_power_lanes -->
+
+The build is columns of blocks with 2-tile lanes between them. **1,807 substations** at the lane crossings power the 74,037 combinators that draw power, 1 kW each: about **74 MW**, the output of about 82 steam engines. (In the save, a map-editor power source supplies it.)
+
+A combinator wire reaches about 9 tiles, so each net (the entities on one wire) is joined by the shortest set of wires, and **1,436 big electric poles** in the lanes relay the nets that span too far. That's **205,349 wires** in all.
+
+![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/shots/v3_power_lanes.jpg)
+
+### Where it all goes
+<!-- scene: world shot:v3_section; chart v3_entities_by_part; chart v3_params_by_part -->
+
+The KV cache and score grid are 45% of the entities but hold no weights: they are memory and scoring, built once per position. The MLP is the reverse: 23% of the entities, 63% of the weights.
+
+![Where the 100,093 entities go](assets/charts/v3_entities_by_part.svg)
+
+![Where the 8,483,616 parameters go](assets/charts/v3_params_by_part.svg)
+
+### Speed
+<!-- scene: chart ups_bench -->
+
+The game normally runs at 60 updates per second (UPS). The chart measures test blocks of neurons whose inputs change every tick: about **1.5 ns per signal-multiply per tick** on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. With the speed limit lifted, the save runs at 144 to 168 updates per second on the same Mac while the GPT answers, so at the normal 60 it keeps up with room to spare.
+
+![Benchmark: game speed vs signal-multiplies per tick, with the GPT marked](assets/charts/ups_bench.svg)
 
 ---
 
-## 11. Training the model
+## 12. Training the model
 
 ### The data
 <!-- scene: chart dataset_turns -->
@@ -477,7 +515,7 @@ The quantization-aware forward pass is the circuit, written in PyTorch, step for
 
 ---
 
-## 12. Verification
+## 13. Verification
 
 ### Four checks
 <!-- scene: proof 0-3 -->
@@ -495,42 +533,6 @@ The model is checked against a bit-exact integer reference, a NumPy copy of the 
 <!-- scene: proof 4-5 -->
 
 Asked "DO YOU LIKE IRON?", the game's screen reads "YES! IRON PLATES ARE MY FAVORITE THING.", matching the reference letter for letter. The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: int32 wraparound, truncating division and arithmetic shifts, in the circuit's order.
-
----
-
-## 13. Building 100,000 entities
-
-### Generated, then pasted
-<!-- scene: world shot:v3_layer0 -->
-
-The circuit is generated by a Python program, placed in a test world by a Lua script that only places entities and never computes, and exported as an ordinary blueprint.
-
-![One full transformer layer](assets/shots/v3_layer0.jpg)
-
-### Power and wires
-<!-- scene: world shot:v3_power_lanes -->
-
-The build is columns of blocks with 2-tile lanes between them. **1,807 substations** at the lane crossings power the 74,037 combinators that draw power, 1 kW each: about **74 MW**, the output of about 82 steam engines. (In the save, a map-editor power source supplies it.)
-
-A combinator wire reaches about 9 tiles, so each net (the entities on one wire) is joined by the shortest set of wires, and **1,436 big electric poles** in the lanes relay the nets that span too far. That's **205,349 wires** in all.
-
-![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/shots/v3_power_lanes.jpg)
-
-### Where it all goes
-<!-- scene: world shot:v3_section; chart v3_entities_by_part; chart v3_params_by_part -->
-
-The KV cache and score grid are 45% of the entities but hold no weights: they are memory and scoring, built once per position. The MLP is the reverse: 23% of the entities, 63% of the weights.
-
-![Where the 100,093 entities go](assets/charts/v3_entities_by_part.svg)
-
-![Where the 8,483,616 parameters go](assets/charts/v3_params_by_part.svg)
-
-### Speed
-<!-- scene: chart ups_bench -->
-
-The game normally runs at 60 updates per second (UPS). The chart measures test blocks of neurons whose inputs change every tick: about **1.5 ns per signal-multiply per tick** on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. With the speed limit lifted, the save runs at 144 to 168 updates per second on the same Mac while the GPT answers, so at the normal 60 it keeps up with room to spare.
-
-![Benchmark: game speed vs signal-multiplies per tick, with the GPT marked](assets/charts/ups_bench.svg)
 
 ---
 
@@ -569,3 +571,6 @@ The weights are stored as whole numbers, with 16,384 standing for 1.0. Between s
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
 ![The diverged trainer: target STONE, prediction XLPNUYFZ](assets/shots/trainer_display.jpg)
+
+---
+
