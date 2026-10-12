@@ -295,13 +295,13 @@ Attention has to decide how much the current token should take from each earlier
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
-**Softmax** turns the scores into a probability distribution (∑ 1). These are the **attention weights**: how much the current token weighs previous token. Each weight is <span class="frac"><span>e<sup>score</sup></span><span>Σ e<sup>score</sup></span></span>, where Σ adds up over all earlier tokens.
+**Softmax** turns the scores into a probability distribution (∑ 1). These are the **attention weights**: how much the current token weighs previous token. Each weight is e<sup>score</sup>Σ e<sup>score</sup>, where Σ adds up over all **previous** tokens.
 
-Factorio unfortunately has no exp so:
+Factorio *unfortunately* has no exp so:
 
 - **shift**: the largest score is subtracted from every score, so the best match becomes 0 and the rest are negative
 
-- **staircase**: each score passes a bank of 47 decider combinators; each decider adds one step once the score passes its threshold, so together they trace e<sup>x</sup>. Call each result e
+- **staircase**: each score passes a bank of 47 decider combinators; each decider adds one step once the score passes its threshold, so together they trace e<sup>x</sup>. The output for each token is its **e**: a whole number from 0 to 1,024 that stands for e<sup>score − largest score</sup>. The best match gets 1,024, which means 1.0, and the worse a token's score, the smaller its e.
 
 - **normalize**: all the e values are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 
@@ -310,7 +310,7 @@ Factorio unfortunately has no exp so:
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-The weights say how much of each earlier token to take; the values are what gets taken. Each value is multiplied by its token's e, the products are added up, and the sum is divided by Z, which gives the weighted average. In the build, 8 combinators beside every cached value, one per head, do the multiplying. The products land on one wire, and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
+Attention's output is a weighted average of the earlier tokens' values. Each value is multiplied by its token's e, the results are added up, and the total is divided by Z. In the build, 8 combinators beside every cached value, one per head, do the multiplying; the products land on one wire, which adds them; and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
 
 ### attention overview
 <!-- scene: attn 17-19 -->
