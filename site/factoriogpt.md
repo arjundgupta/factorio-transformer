@@ -259,18 +259,23 @@ Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables
 
 Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm), and adds its result back into it.  
 
-For the token being read, attention computes three vectors:
+For the token being read, attention *essentially* computes three vectors:
 
 - **query**: what am I looking for?
 - **key**: what do I contain?
 - **value**: what do I pass on?
 
-Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply, for "TELL ME A JOKE" or the prompt/input you ran.
+Each is a 288-neuron matrix product. The 288 numbers split into **8 heads** of 36, each an attention of its own. The drawings show the model's numbers for layer 3, head 3, at ">", the token that starts the reply for the prompt you input.
 
-### The KV cache is memory
+### KV cache
 <!-- scene: attn 3-5; world shot:v3_attention_kv -->
 
-Keys and values of earlier tokens dont change, so the model caches them. Each layer has a table with one row per position, 256 in all, and each row stores one key and one value. A row is a memory cell made of two deciders: one copies in a new value while a write pulse is on, the other feeds the value back to itself so it is held. When this token's key and value are ready, a pulse writes them into this token's row, and they stay there for the rest of the conversation.
+The keys and values of earlier tokens never change, so the model stores them instead of recomputing them. This store is the **KV cache**. Each layer has 256 rows, one per position in the conversation, and each row holds one key and one value. Each row is a memory cell made of two deciders:
+
+- **write**: while a write pulse is on, it copies a new value in
+- **hold**: it feeds the value back to itself, so the value stays
+
+When the current token's key and value are ready, a write pulse stores them in that token's row. They stay there for the rest of the conversation.
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
