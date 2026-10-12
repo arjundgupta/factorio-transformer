@@ -434,11 +434,8 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
                            steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None, vtitle=VIDEO_TITLE.get(v)), edh(VIDEO_TEXT.get(parts[1], "")))
-            elif vis == "youtube":   # a stretch of a YouTube video (id, start s, end s), centred, with its credit under it
-                flush(); lead = ""
-                out.append(sec_h2 + f'<figure class="yt"><div class="yt-box"><iframe src="https://www.youtube-nocookie.com/embed/{parts[1]}?start={parts[2]}&amp;end={parts[3]}&amp;rel=0&amp;modestbranding=1&amp;playsinline=1" '
-                           f'title="Factorio’s official trailer" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'
-                           f'<figcaption>From <a href="https://www.youtube.com/watch?v={parts[1]}">Factorio’s official trailer</a></figcaption></figure>'); sec_h2 = ""
+            elif vis == "youtube":   # a stretch of a YouTube video (id, start s, end s): a stop of the stage, its words beside it
+                step(attrs(youtube=parts[1], ys=parts[2], ye=parts[3]), "")
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "widget":
