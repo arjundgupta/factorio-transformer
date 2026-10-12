@@ -25,7 +25,7 @@ import build_html as B
 ROOT = Path(__file__).resolve().parent
 META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
-SHORT = {1: "Factorio", 2: "Walkthrough", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
+SHORT = {1: "Factorio", 2: "Overview", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
          14: "Learning in-game"}
 
@@ -109,7 +109,7 @@ VIDEO_TITLE = {"trailer": "From Factorio’s official trailer", "chat_hero": "Th
 # are stops of their own (STILL: before or after which world step, in which scene: the picture, its words)
 MOMENTS = META.get("moments", {})
 inset = lambda n: f' data-inset="{n}"' if n in MOMENTS else ""
-STILL = {("after", "screentop", "Walkthrough"): ("night", "<h3>The screen at night</h3><p>The same screen in the game at night: each panel lights its own character.</p>"),
+STILL = {("after", "screentop", "Overview"): ("night", "<h3>The screen at night</h3><p>The same screen in the game at night: each panel lights its own character.</p>"),
          ("before", "v3_layer0", "Generated, then pasted"): ("ghosts", "<h3>Pasted as ghosts</h3><p>A layer's blueprint pasted into an empty world: every entity first appears as a ghost, then is built.</p>")}
 
 
@@ -236,12 +236,12 @@ REPLACE = {"One step of gradient descent", "The reference"}
 
 # the walkthrough of the build had no text on the old page: a paragraph for each stop (world step index -> words)
 WALK_TEXT = {
-    3: "<h3>The prompt</h3><p>A row of 31 keys: each holds one character of your question, left to right. The machine reads one key per step.</p>",
-    4: "<h3>The controller</h3><p>The combinators compute all the time, so something has to decide when an answer is ready. That is the controller: the game updates 60 times a second, each update a tick, and every 287 ticks (4.8 seconds) it takes the chosen token and starts the next step. It stops when the model writes its end-of-answer mark.</p>",
-    5: "<h3>The embedding</h3><p>Turns the current character or word piece into a list of 288 numbers, the form the rest of the machine works on.</p>",
-    6: "<h3>One of the 8 layers</h3><p>Each layer has two parts. On the left, <strong>attention</strong> lets the new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the <strong>MLP</strong> works on the new token alone.</p>",
-    7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for coming next. One selector combinator picks the highest, and that token is the next piece of the answer.</p>",
-    8: "<h3>The detokenizer</h3><p>Spells the chosen token out. Eight tables hold the characters of every token, up to 8 each, and a shared wire carries each one to its place on the screen.</p>",
+    3: "<h3>The prompt</h3><p>A row of 31 keys, one character of your question in each, so a question can be up to 31 characters long. The machine reads one key per step.</p>",
+    4: "<h3>The controller</h3><p>The clock. The game runs at 60 ticks a second, and every 287 ticks (4.8 seconds) the controller takes the token the model chose, sends it to the screen and feeds it back in as the next input. It stops when the model writes its end-of-answer mark.</p>",
+    5: "<h3>The embedding</h3><p>Turns the current character or word piece into a vector of 288 numbers, the form the rest of the machine works on.</p>",
+    6: "<h3>One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part, the <strong>MLP</strong>, works on the new token alone.</p>",
+    7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for how likely it is to come next. One selector combinator picks the highest, and that token is the next piece of the response.</p>",
+    8: "<h3>The detokenizer</h3><p>Turns the chosen token back into letters. A token is up to 8 characters long, so eight tables hold the 1st to 8th character of every token. The chosen token's characters are looked up and sent along one wire to their cells on the screen.</p>",
 }
 VIDEO_TEXT = {"chat_hero": "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>", "flyover_v3": "<h3>The fly-over</h3><p>From the keyboard, across all 8 layers to the output head, then out over the build.</p>"}
 

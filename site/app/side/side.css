@@ -140,3 +140,7 @@ body.side .walk.solo.cen .walk-step>p{order:2;margin:0 0 14px;font-size:15px;lin
 body.side .walk.solo.cen .walk-stage{order:3;width:min(860px,100%);margin-top:8px}
 body.side .walk.solo.cen .walk-step>ul.parts{order:4;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin:14px auto 0;padding:0;text-align:left}
 body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margin:0}
+
+/* (a single-column break's words, centred over it) */
+.solo-video .sv-txt{text-align:center}
+.solo-video .sv-txt p{margin:0 auto}

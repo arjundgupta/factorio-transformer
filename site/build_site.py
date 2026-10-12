@@ -268,7 +268,7 @@ md = re.sub(r"^---.*?---\s*", "", md, flags=re.S)
 _, rest = md.split("## Contents", 1)
 rest = rest.split("\n---\n", 1)[1]                                   # drop the markdown contents list
 
-SHORT = {1: "Factorio", 2: "Walkthrough", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
+SHORT = {1: "Factorio", 2: "Overview", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
          14: "Learning in-game", 15: "What's next"}
 CUSTOM = set()            # visuals drawn in code that the page imports

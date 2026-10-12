@@ -18,7 +18,7 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 ## Contents
 
 1. [Factorio](#1-factorio)
-2. [Walkthrough](#2-walkthrough)
+2. [Overview](#2-overview)
 3. [Factorio is a computer made of numbered wires](#3-factorio-is-a-computer-made-of-numbered-wires)
 4. [Turning text into tokens](#4-turning-text-into-tokens)
 5. [Turning tokens into vectors](#5-turning-tokens-into-vectors)
@@ -65,18 +65,24 @@ To control a factory, the game has a **circuit network**: red and green wires th
 ### Building blocks for a GPT
 <!-- scene: world view:v3 -->
 
-A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text **autoregressively**: one small piece (a **token**) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. It needs a handful of operations, and the circuit network has each one:
+A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text **autoregressively**: one small piece (a **token**) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. At a low level, it needs:
 
 - **a list of numbers** (a vector): one wire carries many numbers at once
-- **multiply and add**, the core of a neuron: an arithmetic combinator
-- **the learned numbers**, its **parameters**: constant combinators hold them
+- **multiply and add** (a neuron): an arithmetic combinator
+- **the learned numbers** (parameters): constant combinators
 - **memory and comparisons**: decider combinators
 - **picking the top-scoring token**: a selector combinator
 - **the answer**: display panels
 
-The GPT is 100,093 of these parts on 205,349 wires, holding 8,483,616 parameters:
+The GPT is:
 
-- **Attention**: 67,296 parts
+- 100,093 parts
+- 205,349 wires
+- 8,483,616 parameters
+
+Its parts, by region:
+
+- **Attention**: 67,296
 - **MLP**: 23,072
 - **Screen** and detokenizer: 3,115
 - **Output head**: 1,541
@@ -85,15 +91,13 @@ The GPT is 100,093 of these parts on 205,349 wires, holding 8,483,616 parameters
 - **Keyboard** and controller: 128
 - Power and wire relays: 3,243
 
-It answers as FACTO, a cheerful robot made of wires.
-
 ![The world: the GPT and the in-game trainer](assets/shots/world_context.jpg)
 
 ---
 
-## 2. Walkthrough
+## 2. Overview
 
-### Walkthrough
+### Overview
 <!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok; video chat_hero; notext -->
 
 ![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
