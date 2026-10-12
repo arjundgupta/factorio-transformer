@@ -282,12 +282,15 @@ When the current token's key and value are ready, a write pulse stores them in t
 ### Scoring earlier tokens
 <!-- scene: attn 6-9 -->
 
-Attention has to decide how much the current token should take from each earlier one. It does this with a **score** for each earlier token: the query ("what am I looking for?") times that token's key ("what do I contain?"). A high score means a good match, and that token gets more weight.
+Attention has to decide how much the current token should take from each earlier one. It does this with a **score** for each earlier token: the query ("what am I looking for?") times that token's key ("what do I contain?").
 
 - **the query goes past every row**: one wire carries the current token's query along all 256 rows of the KV cache
+
 - **each row computes its score**: beside each row sits an arithmetic combinator set to `each × each`. It reads the query from that wire and the row's key from its memory cell, multiplies them number by number, and adds the products into one number: that row's score
+
 - **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes their scores
-- **the largest score is found**: a selector combinator picks it out, because the next step (softmax) subtracts it from every score to keep the numbers small
+
+- **the largest score**: a selector combinator set to select max picks it out; softmax, the next step, needs it
 
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
