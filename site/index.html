@@ -171,7 +171,7 @@
 <li><strong>staircase</strong>: Factorio has no e<sup>x</sup>, so 47 decider combinators fake it:<ul>
 <li>each decider has a cutoff and a number, and sends out its number when the score is past its cutoff</li>
 <li>one wire adds up everything sent, so a bigger score collects a bigger sum, shaped like e<sup>x</sup></li>
-<li>that sum is the token's <strong>e</strong>, from 0 to 1,024: the best match gets 1,024 (1.0), and worse matches get less</li>
+<li>that sum is the token's <strong>e</strong>: a whole number from 0 to 1,024 that stands for e<sup>score − largest score</sup>. The best match gets 1,024, which means 1.0, and a worse score gets a smaller e</li>
 </ul>
 </li>
 </ul>
