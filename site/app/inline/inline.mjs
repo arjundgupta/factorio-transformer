@@ -804,7 +804,9 @@ function beatFit(w) {
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
     const th = s.el.offsetHeight;
-    s.T = SIDE ? Math.round(Math.max(72, st)) : Math.round(Math.max(72, Math.min(st + (sh - th) / 2, H * .42)));
+    // (the words start level with the top of what the stop shows: a small circuit sits centred in a taller frame)
+    const fh = s.kind === 'world' ? cam.fitH(s.world, w.stage.clientWidth) : null, ctop = fh && fh < sh ? (sh - fh) / 2 + 54 : 0;
+    s.T = SIDE ? Math.round(Math.max(72, st + ctop)) : Math.round(Math.max(72, Math.min(st + (sh - th) / 2, H * .42)));
     s.el.style.top = s.T + 'px';
     s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
   }
