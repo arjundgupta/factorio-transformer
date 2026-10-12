@@ -233,7 +233,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 ### Token and position
 <!-- scene: embed 0-1 -->
 
-Each token picks a row from a learned table, the **token embedding**: 288 numbers. A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**. In the build, the token arrives as its own signal set to 1, and its position as another signal set to 1. Every other signal is 0, so it isn't on the wire. This is called a **one-hot**.
+Each token picks a row from a learned table, the **token embedding **(dimension 288). A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**. In the build, every token has its own signal, and so does every position. To say "token ␣BELT at position 5", the build sets ␣BELT's signal to 1 and position 5's signal to 1, and every other signal is 0, so it isn't on the wire. Marking one item out of many with a single 1 is called a **one-hot**.
 
 ### A lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
