@@ -302,18 +302,20 @@ Factorio *unfortunately* has no exp so:
 - **shift**: the largest score is subtracted from every score, so the best match becomes 0 and the rest are negative
 
 - **staircase**: Factorio has no e<sup>x</sup>, so its *done* with decider combinators:
-    - the curve e<sup>x</sup> is cut into 47 small steps, each with a start (score) and a height. Each decider holds one step: if the score is past that step's start, it sends out the step's height
-    - one wire adds up the heights sent, so the total is the height of the curve at that score: e<sup>score</sup>
-    - this total is called the token's **e**, a whole number from 0 to 1,024: the best match gets 1,024 (1.0), and a worse score gets a smaller e
+- the curve e<sup>x</sup> is cut into 47 small steps, each with a start (score) and a height. Each decider holds one step: if the score is past that step's start, it sends out the step's height
 
-- **normalize**: all the e values (how strongly each earlier token matches the query) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
+- one wire adds up the heights sent, so the total is the height of the curve at that score: e<sup>score</sup>
+
+- this total is called the token's **e: **a whole number (0 - 1,024) where the best match gets 1,024 (1.0), and a worse score gets a smaller e
+
+- **normalize**: all the e values (how strongly each earlier token matches the query) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights sum to 1
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-Attention's output is a weighted average of the earlier tokens' values. Each value is multiplied by its token's weight from the staircase, the results are added up, and the total is divided by the sum of all the weights. In Factorio:
+Attention's output is a weighted average of the earlier tokens' values. In Factorio:
 
 - **multiply**: beside every cached value, 8 combinators (one per head) multiply it by its token's weight
 - **add**: the products land on one wire, which adds them up
