@@ -182,28 +182,22 @@ A switch at the left end of the row, RESET, holds everything still while you typ
 A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**:
 
 - 40 characters for text: A–Z, 0–9, space and `.` `?` `!`
-- 2 tags, as in `<` HI `>` HELLO! `<`:
-    - `<` starts a turn
-    - `>` starts the reply
-    - `<` ends the turn
+
+- 2 tags - response:`<` HI `>` HELLO! `<`
+- `<` starts a turn
+
+- `>` starts the reply
+
+- `<` ends the turn
+
+
+
+
 - 726 merged tokens learned on the bot's replies, like `␣THE`, `␣BELT` and `ING` (␣ is a space)
 
-No token crosses a word boundary or is longer than 8 characters.
+No token is longer than 8 characters.
 
 ![BPE merging " BELT" into one token](assets/drawings/tokens-t1.svg)
-
-### How big a vocabulary?
-<!-- scene: chart tokenizer_compression -->
-
-The model's input wire also carries 256 position signals, one per place in the conversation. A wire holds at most 1,210 signals, so at most 954 are left for tokens. More tokens means more characters per token (has diminishing returns):
-
-- 512 tokens: 2.71 characters per token
-- 768 tokens: **3.02**
-- 900 tokens: 3.13
-
-Each token also adds 576 weights to the model. At 768, a reply needs about a third as many steps as one character per step would.
-
-![More tokens means more characters per step, with diminishing returns](assets/charts/tokenizer_compression.svg)
 
 ### Every token is a signal
 <!-- scene: tokens 4; world toy:tokens; widget tokenizer -->
@@ -220,7 +214,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 
 <!-- widget:tokenizer -->
 
-### tokenizer
+### Tokenizer
 <!-- scene: tokdd 0-3 -->
 
 <details data-md>

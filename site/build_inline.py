@@ -155,8 +155,8 @@ BEATS = {
     ],
     "tokdd": [
         beat(0, box=(230, 350), dur=(2.4,), text="Text is first split into words and punctuation + each space stays with the word after it."),
-        beat(1, box=(118, 532), dur=(3.4,), text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped.   So ␣COMBINATORS ends as two tokens."),
-        beat(2, box=(118, 456), dur=(3.4,), text="Each turn is marked with tags: `<` starts the question, `>` starts the reply, and `<` ends it. The question goes in one letter at a time, the reply in tokens."),
+        beat(1, box=(118, 532), dur=(3.4,), text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped. Example: ␣COMBINATORS ends as two tokens."),
+        beat(2, box=(118, 456), dur=(3.4,), text="Each turn is marked with tags:\n\n- `<` starts the question\n- `>` starts the reply\n- `<` ends the turn"),
         beat(3, box=(140, 506), dur=(3.2,), text="The input wire carries both the token and its position, each as a signal, so they must use different signals: positions use 256 signals and merged tokens use 726 others."),
     ],
     "embed": [
