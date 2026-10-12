@@ -68,8 +68,8 @@ def prose(body):
     keep, skip_caption = [], False
     for line in body.split("\n"):
         s = line.strip()
-        if s.startswith(("![", "|", "<video", "<!--", "---")):
-            skip_caption = s.startswith(("![", "<video"))
+        if s.startswith(("![", "|", "<video", "<iframe", "<!--", "---")):
+            skip_caption = s.startswith(("![", "<video", "<iframe"))
             continue
         if skip_caption and re.fullmatch(r"\*[^*].*\*", s):
             skip_caption = False
@@ -100,6 +100,7 @@ FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across 
 # trainer's video has a frame every 14 SGD steps at 12 frames a second, 4,550 steps (harness/record_trainer.py)
 VIDEO_LEGEND = {}   # (labels over a recording: none on this page)
 VIDEO_STEPS = {}
+VIDEO_TITLE = {"chat_hero": "The screen answering “TELL ME A JOKE”, sped up 9 times"}   # (a line over a recording)
 # phones get a recording's smaller encode where there is one (VIDEO.sm.mp4)
 # Real-game moments (harness/capture_moments.py; they need a player in the game). Each is used once its picture
 # exists (meta.json "moments", build_site.py), and until then the page keeps the stops it has: the settings windows and
@@ -432,7 +433,12 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             elif vis == "video":
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
-                           steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None), HERO_TXT if v == "chat_hero" else edh(VIDEO_TEXT.get(parts[1], "")))
+                           steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None, vtitle=VIDEO_TITLE.get(v)), edh(VIDEO_TEXT.get(parts[1], "")))
+            elif vis == "youtube":   # a stretch of a YouTube video (id, start s, end s), centred, with its credit under it
+                flush(); lead = ""
+                out.append(sec_h2 + f'<figure class="yt"><div class="yt-box"><iframe src="https://www.youtube-nocookie.com/embed/{parts[1]}?start={parts[2]}&amp;end={parts[3]}&amp;rel=0&amp;modestbranding=1&amp;playsinline=1" '
+                           f'title="Factorio’s official trailer" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>'
+                           f'<figcaption>From <a href="https://www.youtube.com/watch?v={parts[1]}">Factorio’s official trailer</a></figcaption></figure>'); sec_h2 = ""
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "widget":
@@ -553,8 +559,8 @@ page = f"""<!doctype html>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<div id="hscreen"><img src="assets/video/hero_still.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="The GPT's layers from above in the game: rows of combinators on their red and green wires"></div>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
+<div id="hscreen"><img src="assets/video/hero_still.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="The GPT's layers from above in the game: rows of combinators on their red and green wires"></div>
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
 <nav id="toc" aria-label="Contents">{toc_html}</nav>

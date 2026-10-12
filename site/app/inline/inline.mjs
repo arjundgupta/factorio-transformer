@@ -555,8 +555,8 @@ function termsOf(ann, wires) {
 }
 function markTerms(root, T) {
   if (!T.length) return;
-  for (const p of root.querySelectorAll('p')) {
-    if (p.closest('.parts')) continue;
+  for (const p of root.querySelectorAll('p, li')) {
+    if (p.closest('.parts') || p.querySelector('p')) continue;
     const wire = /\bwires?\b/i.test(p.textContent);
     const walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement.closest('code,a,.pk') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
@@ -592,6 +592,7 @@ for (const el of document.querySelectorAll('.seq[data-vis="dot"] .seq-step')) ma
 function videoLayer(d) {
   const box = document.createElement('div'), v = document.createElement('video'), base = `assets/white/video/${d.video}${d.panel ? '.panel' : ''}`;
   box.className = 'vbox'; box.append(v);
+  if (d.vtitle) { const t = document.createElement('div'); t.className = 'vtitle'; t.textContent = d.vtitle; box.prepend(t); box.classList.add('titled'); }   // (a line over it, the recording centred under it)
   v.muted = true; v.loop = !ONCE.has(d.video); v.playsInline = true; v.preload = 'none';
   v.dataset.src = `${base}.mp4`;
   const L = { el: box, video: v, once: !v.loop, load: () => { if (!v.poster) v.poster = `${base}.jpg`; } };

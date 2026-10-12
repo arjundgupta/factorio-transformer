@@ -37,20 +37,45 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 
 ## 1. Factorio
 
+### The trailer
+<!-- scene: youtube oF1zCD7NwNY 24 48 -->
+
+<iframe src="https://www.youtube-nocookie.com/embed/oF1zCD7NwNY?start=24&end=48" width="100%" height="400" allowfullscreen></iframe>
+
+*From Factorio’s official trailer.*
+
 ### Factorio
 <!-- scene: world toy:factory -->
 
-Factorio is a game about building a factory on an alien planet. You mine ore, smelt it into plates and turn the plates into ever more complex parts, until the factory can launch a rocket. Machines are linked by conveyor belts and robotic arms called inserters, and the goal is a factory that runs itself, at a huge scale.
+> Factorio is a game in which you build and maintain factories. You will be mining resources, researching technologies, building infrastructure, automating production, and fighting enemies. Use your imagination to design your factory, combine simple elements into ingenious structures, apply management skills to keep it working, and protect it from the creatures who don't really like you.
+>
+> — [factorio.com](https://factorio.com)
+
+In this small factory, mining drills dig iron ore, belts carry it, inserters load the furnaces that smelt it into plates, and an assembling machine turns the plates into gears.
 
 ### The circuit network
 <!-- scene: world toy:types -->
 
-To control a factory, the game has a **circuit network**: red and green wires that carry numbers between machines, and **combinators**, small blocks that compute with those numbers. There are four kinds: **constant** (holds numbers), **arithmetic** (+, −, ×, ÷ and more), **decider** (if this, then that) and **selector** (picks the largest, sorts a list, or reads the game clock).
+To control a factory, the game has a **circuit network**: red and green wires that carry numbers between machines, and **combinators**, small blocks that compute with those numbers. There are four kinds:
+
+- **constant**: holds numbers
+- **arithmetic**: +, −, ×, ÷ and more
+- **decider**: if this, then that
+- **selector**: picks the largest, sorts a list, or reads the game clock
 
 ### Building blocks for a GPT
 <!-- scene: world view:v3 -->
 
-Those four combinators, the wires, display panels for a screen and poles for power are the only parts this build uses. 100,093 of them make a **GPT**: a model that writes text one small piece, a **token**, at a time. It scores every possible token for what should come next, takes the best and repeats. Its 8,483,616 **parameters** are the learned numbers behind those scores. It answers as FACTO, a cheerful robot made of wires.
+A **GPT** is a model that writes text one small piece, a **token**, at a time: it scores every possible token for what comes next, takes the best and repeats. It needs a handful of operations, and the circuit network has each one:
+
+- **a list of numbers** (a vector): one wire carries many numbers at once
+- **multiply and add**, the core of a neuron: an arithmetic combinator
+- **the learned numbers**, its **parameters**: constant combinators hold them
+- **memory and comparisons**: decider combinators
+- **picking the top-scoring token**: a selector combinator
+- **the answer**: display panels
+
+100,093 of these parts, on 205,349 wires, make a GPT with 8,483,616 parameters. It answers as FACTO, a cheerful robot made of wires.
 
 1,418 tiles wide and 394 tall. Your question goes in on the left, a character at a time, and passes through eight identical layers. The next piece of the answer comes out on the right.
 
