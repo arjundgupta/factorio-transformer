@@ -284,18 +284,18 @@ When the current token's key and value are ready, a write pulse stores them in t
 
 Attention has to decide how much the current token should take from each earlier one. It does this with a **score** for each earlier token: the query ("what am I looking for?") times that token's key ("what do I contain?").
 
-- **the query goes past every row**: one wire carries the current token's query along all 256 rows of the KV cache
+- **query**: one wire carries the current token's query along all 256 rows of the KV cache
 
 - **each row computes its score**: beside each row sits an arithmetic combinator set to `each × each`. It reads the query from that wire and the row's key from its memory cell, multiplies them number by number, and adds the products into one number: that row's score
 
-- **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes their scores
+- **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes it
 
-- **the largest score**: a selector combinator set to select max picks the highest score (best match).
+- **the largest score**: a selector combinator set to select max picks the highest score (best match)
 
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
-**Softmax** turns the scores into a probability distribution (add up to 1). These are the **attention weights**: how much the current token takes from each earlier token. Each weight is e<sup>score</sup> divided by the sum of e<sup>score</sup> over all earlier tokens.
+**Softmax** turns the scores into a probability distribution (∑ 1). These are the **attention weights**: how much the current token weighs previous token. Each weight is <span class="frac"><span>e<sup>score</sup></span><span>Σ e<sup>score</sup></span></span>, where Σ adds up over all earlier tokens.
 
 Factorio unfortunately has no exp so:
 
