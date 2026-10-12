@@ -174,7 +174,7 @@ BEATS = {
         beat(6, 9, box=(96, 604), dur=(2, 1.4, 1, 1.2)),
         beat(10, 13, box=(146, 604), dur=(1.6, 2.6, 1.4, 1.6)),
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
-        beat(18, 18, box=(92, 668), on=R(0, 16), walk=True),   # (the block as a labelled map: its words are the scene's)
+        beat(18, 18, box=(92, 668), on=R(0, 17), walk=True),   # (the block as a labelled map: its words are the scene's)
     ],
     "iattn": [
         beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),
