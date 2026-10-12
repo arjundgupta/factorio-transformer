@@ -317,11 +317,11 @@ Factorio *unfortunately* has no exp so:
 
 Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value, above). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
 
-- **multiply**: beside every cached value, 8 combinators (one per head) multiply it by its token's weight
-- **add**: the products land on one wire, which adds them up
-- **divide**: one division by the sum of the weights finishes the average
+- **multiply**: beside every cached value sit 8 combinators, one per head. Each multiplies the value by its token's weight, which leaves every earlier token's value scaled by how well that token matched
+- **add**: the scaled values all land on one wire, which adds them, leaving one sum per head
+- **divide**: one division by the sum of the weights turns that sum into a weighted average. Each head is left with 36 numbers: what it took from the earlier tokens
 
-Each of the 8 heads ends with 36 numbers, and side by side they make 288. One more 288-neuron matrix, the **output projection**, mixes the heads' results into one vector of 288. That vector is added to the residual stream, so x now carries what attention found in the earlier tokens.
+The 8 heads' 36 numbers sit side by side, 288 in all. The **output projection**, one more 288-neuron matrix, turns them into a single vector of 288 numbers. That vector is added onto x, the residual stream, so x now carries what the token took from the earlier tokens.
 
 ### attention overview
 <!-- scene: attn 17-19 -->
