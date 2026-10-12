@@ -510,8 +510,7 @@ TITLE = "I built an 8.5-million-parameter GPT out of Factorio combinators"
 # blocked, or failed) the class goes and the captions read as paragraphs (app/inline/inline.css), with a short note
 # the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
 END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
-             '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>'
-             '<a href="scroll.html">Classic edition</a>')
+             '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>')
 HEAD_JS = ("<script>document.documentElement.classList.add('js');window.fgDown=function(){var h=document.documentElement,e;"
            "if(!h.classList.contains('js'))return;h.classList.remove('js');e=document.getElementById('err');if(!e)return;"
            "e.innerHTML='<span>The drawings and the views of the build couldn’t load. All of the text is here; reload the page to try again.</span>"

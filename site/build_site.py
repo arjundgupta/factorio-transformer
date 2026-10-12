@@ -552,7 +552,7 @@ page = f"""<!doctype html>
 <script type="module" src="./app/scroll/main.mjs?v={ver['app/scroll/main.mjs']}"></script>{'<script type="module" src="./app/edit.mjs"></script>' if EDIT else ''}
 </body>
 </html>"""
-(ROOT / "scroll.html").write_text(page)
+# (the scroll edition itself is retired: the front page, build_side.py, is the only page; this writes the data it reads)
 n_scenes = page.count('class="scene')
-print(f"wrote {ROOT / 'scroll.html'} ({len(page) / 1e3:.0f} kB) · {n_scenes} scenes · world steps {len(WORLD_STEPS)} · "
+print(f"data for {n_scenes} scenes · world steps {len(WORLD_STEPS)} · "
       f"layers {len(DOMVIS)} · custom {sorted(CUSTOM)} · map tiles: {'yes' if pyr else 'no'}")

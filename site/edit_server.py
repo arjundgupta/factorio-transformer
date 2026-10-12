@@ -5,7 +5,7 @@
 edit.html is the front page built with FG_EDIT=1 (build_inline.py): every piece of text carries the file it comes
 from and its exact source, and there is no motion. Each edit is one replacement in one of the files below (the old text
 must be found exactly once; in a .py file, inside exactly one string literal), or one field of data/annotations.json.
-After each save every page is rebuilt: edit.html, scroll.html and index.html (the front page, build_side.py).
+After each save every page is rebuilt: edit.html and index.html (the front page, build_side.py).
 """
 from __future__ import annotations
 
