@@ -174,9 +174,7 @@ BEATS = {
         beat(6, 9, box=(96, 604), dur=(2, 1.4, 1, 1.2)),
         beat(10, 13, box=(146, 604), dur=(1.6, 2.6, 1.4, 1.6)),
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
-        beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, text={
-            18: "<h4>The attention block</h4><p>Coloured with the drawings' numbers. All 256 rows are built; only the rows up to “&gt;” hold anything yet.</p>",
-            19: "<h4>All eight layers</h4><p>The same block is in every layer. Across the 8 layers, the KV cache and score grid take 45% of the build's entities.</p>"}),
+        beat(18, 18, box=(92, 668), on=R(0, 16), walk=True),   # (the block as a labelled map: its words are the scene's)
     ],
     "iattn": [
         beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),

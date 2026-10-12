@@ -313,9 +313,16 @@ Factorio unfortunately has no exp so:
 The weights say how much of each earlier token to take; the values are what gets taken. Each value is multiplied by its token's e, the products are added up, and the sum is divided by Z, which gives the weighted average. In the build, 8 combinators beside every cached value, one per head, do the multiplying. The products land on one wire, and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
 
 ### Attention in the build
-<!-- scene: attn 17-19 -->
+<!-- scene: attn 18 -->
 
-One attention layer in factorio. Each row of the grid is one position: its key cells, a score combinator per head, its value cells and the weighted values, with the softmax deciders at the end.
+The whole attention block of one layer, coloured with the numbers above. Each row is one position, and each column is one step:
+
+- **key cells** and **value cells**: the KV cache
+- **scores**: query × key, one per head
+- **softmax**: the shift and the staircase
+- **weighted v**: value × e
+
+All 256 rows are built; only the rows up to ">" hold anything yet.
 
 ![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)
 
