@@ -31,7 +31,6 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 12. [Verification](#12-verification)
 13. [Building 100,000 entities](#13-building-100000-entities)
 14. [It can learn inside the game, for a while](#14-it-can-learn-inside-the-game-for-a-while)
-15. [What it can't do, and what's next](#15-what-it-cant-do-and-whats-next)
 
 ---
 
@@ -101,14 +100,14 @@ A **GPT** is a model that writes text one small piece, a **token**, at a time: i
 ### A wire is a vector
 <!-- scene: dot 0-1 -->
 
-A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number. One wire carries many signals at once, each with its own number. So a wire is a vector, one dimension per signal name. The game has [1,210](#rule-width) signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector the model can have.
+A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number. One wire carries many signals at once, each with its own number. So a wire is a vector, one dimension per signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector the model can have.
 
 ![One neuron: two wires into one combinator](assets/drawings/neuron-n1.svg)
 
 ### One combinator is one neuron
 <!-- scene: dot 2-4 -->
 
-Set an arithmetic combinator to [`each × each`](#rule-dot) with one output signal. It multiplies each pair of same-named signals on its two input wires and adds the products into one number. The result appears [one tick](#rule-tick) (one game update; 60 per second) later. That is a **dot product**, the core of a neuron, in one entity; its weights sit in a constant combinator next to it. The build rests on this one fact, so it was the first thing I tested.
+Set an arithmetic combinator to `each × each` with one output signal. It multiplies each pair of same-named signals on its two input wires and adds the products into one number. The result appears one tick (one game update; 60 per second) later. That is a **dot product**, the core of a neuron, in one entity; its weights sit in a constant combinator next to it. The build rests on this one fact, so it was the first thing I tested.
 
 ### The same circuit, in the game
 <!-- scene: dot 5 -->
@@ -205,7 +204,7 @@ Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,
 <details data-md>
 <summary><b>Deep dive: fixed point</b></summary>
 
-Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables are stored directly in Q.8. All other weights are **int8** (−127…127) with one power-of-two scale per matrix, so a matrix-vector product is `(each × each)` [`>> s`](#rule-shift): one neuron combinator, then one shift combinator for the whole output vector.
+Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables are stored directly in Q.8. All other weights are **int8** (−127…127) with one power-of-two scale per matrix, so a matrix-vector product is `(each × each)` `>> s`: one neuron combinator, then one shift combinator for the whole output vector.
 </details>
 
 ---
@@ -301,7 +300,7 @@ Attention and the MLP add their output to the residual stream instead of replaci
 
 Before each block, **RMSNorm** rescales the residual stream to a standard size: it divides every number by the square root of the mean of the squares. In the game that takes four steps:
 
-- **Square and add.** A shift right by 4 makes the numbers 16 times smaller, so the sum of their squares stays under the game's limit of about 2.1 billion. Then [`each ^ 2`](#rule-square) squares them and adds them up.
+- **Square and add.** A shift right by 4 makes the numbers 16 times smaller, so the sum of their squares stays under the game's limit of about 2.1 billion. Then `each ^ 2` squares them and adds them up.
 - **Divide by 288.** One division gives the mean square, ms.
 - **Look up 1/√ms.** Factorio has no square root, so a bank of 60 deciders finds INV ≈ 65,536 / √ms: each threshold ms passes, 2<sup>¼</sup> apart, lowers INV a step.
 - **Multiply.** `each × INV`, then a shift right by 12, scales every number. The result is back in Q.8, where 256 means 1.0.
@@ -459,7 +458,7 @@ The model is checked against a bit-exact integer reference, a NumPy copy of the 
 ### The reference
 <!-- scene: proof 4-5 -->
 
-Asked "DO YOU LIKE IRON?", the game's screen reads "YES! IRON PLATES ARE MY FAVORITE THING.", matching the reference letter for letter. The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: [int32 wraparound](#rule-int), [truncating division](#rule-div) and arithmetic shifts, in the circuit's order.
+Asked "DO YOU LIKE IRON?", the game's screen reads "YES! IRON PLATES ARE MY FAVORITE THING.", matching the reference letter for letter. The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: int32 wraparound, truncating division and arithmetic shifts, in the circuit's order.
 
 ---
 
@@ -477,7 +476,7 @@ The circuit is generated by a Python program, placed in a test world by a Lua sc
 
 The build is columns of blocks with 2-tile lanes between them. **1,807 substations** at the lane crossings power the 74,037 combinators that draw power, 1 kW each: about **74 MW**, the output of about 82 steam engines. (In the save, a map-editor power source supplies it.)
 
-A combinator wire reaches [about 9 tiles](#rule-reach), so each net (the entities on one wire) is joined by the shortest set of wires, and **1,436 big electric poles** in the lanes relay the nets that span too far. That's **205,349 wires** in all.
+A combinator wire reaches about 9 tiles, so each net (the entities on one wire) is joined by the shortest set of wires, and **1,436 big electric poles** in the lanes relay the nets that span too far. That's **205,349 wires** in all.
 
 ![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/shots/v3_power_lanes.jpg)
 
@@ -493,7 +492,7 @@ The KV cache and score grid are 45% of the entities but hold no weights: they ar
 ### Speed
 <!-- scene: chart ups_bench -->
 
-The game normally runs at 60 updates per second (UPS). The chart measures test blocks of neurons whose inputs change every tick: about [**1.5 ns per signal-multiply per tick**](#rule-cost) on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. With the speed limit lifted, the save runs at 144 to 168 updates per second on the same Mac while the GPT answers, so at the normal 60 it keeps up with room to spare.
+The game normally runs at 60 updates per second (UPS). The chart measures test blocks of neurons whose inputs change every tick: about **1.5 ns per signal-multiply per tick** on an M5 MacBook. At that rate the GPT's weights would allow about 79 updates per second if every input changed every tick. Most inputs sit still on most ticks, because the token's numbers sweep through the layers once per step. With the speed limit lifted, the save runs at 144 to 168 updates per second on the same Mac while the GPT answers, so at the normal 60 it keeps up with room to spare.
 
 ![Benchmark: game speed vs signal-multiplies per tick, with the GPT marked](assets/charts/ups_bench.svg)
 
@@ -536,40 +535,6 @@ The weights are stored as whole numbers, with 16,384 standing for 1.0. Between s
 ![The diverged trainer: target STONE, prediction XLPNUYFZ](assets/shots/trainer_display.jpg)
 
 ---
-
-## 15. What it can't do, and what's next
-
-### What it can't do, and what's next
-<!-- scene:  -->
-
-It plays FACTO well: asked “DO YOU LIKE BITERS?”, it says “NO! THEY SCARE MY LITTLE WIRES.” It is not reliable: “WHAT IS 7 TIMES 8?” gets “7 TIMES 9 IS 10.”, and “WHAT DO YOU THINK OF TRAINS?” gets “TRAINS AND TRAINS. CHOO CHOO!”
-
-It is small: an alphabet of 40 characters, questions of up to 31, a memory of 256 tokens and a screen of 768 characters. It answers one question per reset, so there are no follow-ups. It always takes the top-scoring token, so the same question always gets the same answer. And it is slow: each step takes 4.8 seconds and the question is read one character per step, so "DO YOU LIKE IRON?" takes 139 seconds from typing it in to the last letter of the reply.
-
-Two things are left: follow-up questions, which more than half the training dialogues include, though the circuit stops after one reply; and a trainer that doesn't blow up.
-
-The code is at [github.com/arjundgupta/factoriogpt](https://github.com/arjundgupta/factoriogpt), and the 85 MB blueprint and the save are in its [latest release](https://github.com/arjundgupta/factoriogpt/releases/latest). This post is also a [plain Markdown edition](factoriogpt.md) and a [single-column edition](single.html).
-
----
-
-<details>
-<summary><b>Appendix: the game's arithmetic</b></summary>
-
-What the model relies on, measured in a test world (Factorio 2.1.24) before any model code was written. There are no decimals: every number is a whole number.
-
-| Rule | Example | Used for |
-|---|---|---|
-| `each × each` multiplies two wires signal by signal and adds the products | (3, −1, 2) · (2, 4, 1) = 4 | one combinator per neuron |
-| `each × R` multiplies every signal on a wire by one number | 2 × (3, −1, 2) = (6, −2, 4) | scaling a vector |
-| `each ^ 2` squares every signal and adds them | 3² + 1² + 2² = 14 | RMSNorm |
-| A wire holds at most 1,210 signals, one per signal name in the game | the 1,152 MLP neurons fit on one wire | the widest vector |
-| Numbers are 32-bit whole numbers that wrap past the largest | 2,147,483,647 + 1 = −2,147,483,648 | fixed point everywhere |
-| `>>` shifts right and keeps the sign | −20 >> 2 = −5 | rescaling after a matrix product |
-| Division rounds toward zero, and dividing by zero gives zero | −7 / 2 = −3 | softmax |
-| Each combinator adds one tick of delay | three in a row: 3 ticks | the clock |
-| A wire reaches about 9 tiles | | layout and wiring |
-| Each multiply costs about 1.5 ns per tick (M5 MacBook) | | game speed |
-</details>
 
 <details>
 <summary><b>Appendix: at a glance</b></summary>

@@ -91,9 +91,11 @@ body.side .seq{margin:var(--rg) 0}
   body.side .walk.short .walk-pin{padding:0 var(--padr) 0 var(--padl)!important}
   /* one view of the game, with nothing to step through: a row. The page scrolls past it freely */
   body.side .walk.solo,body.side .walk.short{height:auto}
-  body.side .walk.solo .walk-pin{position:static;height:auto;padding:0 var(--padr) 0 var(--padl);align-items:center;opacity:1}
+  body.side .walk.solo .walk-pin{position:static;height:auto;padding:0 var(--padr) 0 var(--padl);align-items:start;opacity:1}   /* (the words start level with their picture, so the picture never shows up ahead of them) */
   body.side .walk.solo .walk-stage{height:var(--sh,clamp(420px,74vh,760px))}
   body.side .walk.solo .walk-step{position:static;transform:none;opacity:1;pointer-events:auto}
+  body.side .walk.solo .walk-step::before{display:none}
+  body.side .walk.solo .walk-step>:first-child{margin-top:0}
 /* a narrow window: one column, each picture under its words (the stages are the front page's) */
 
 /* the opening (every width): the title and byline centred, the hero and Run it under them; the summary is the first

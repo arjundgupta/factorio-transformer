@@ -27,7 +27,7 @@ META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
 SHORT = {1: "Factorio", 2: "Walkthrough", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
-         14: "Learning in-game", 15: "What's next"}
+         14: "Learning in-game"}
 
 
 EDIT = os.environ.get("FG_EDIT") == "1"   # edit.html (edit_server.py): each piece of text carries where it comes from
@@ -163,7 +163,7 @@ BEATS = {
     "fixed": [
         beat(0, box=(152, 508), dur=(3.2,), h="Q.8", text="Signals hold only whole numbers, so activations are Q.8 fixed point: the integer 256 means 1.0, and the low eight bits are the fraction."),
         beat(1, box=(130, 492), dur=(3.2,), start=.2, h="int8 weights, one scale per matrix", text="Weights are 8-bit integers (int8), from −127 to 127, with one power-of-two scale per matrix. The embedding tables are stored directly in Q.8."),
-        beat(2, box=(130, 506), dur=(4.2,), h="A product, then one shift", text="A matrix product is `(each × each)` [`>> s`](#rule-shift): one combinator per neuron, then one shift per output vector, dividing by 2<sup>s</sup>."),
+        beat(2, box=(130, 506), dur=(4.2,), h="A product, then one shift", text="A matrix product is `(each × each)` `>> s`: one combinator per neuron, then one shift per output vector, dividing by 2<sup>s</sup>."),
     ],
     "attn": [
         beat(0, 2, box=(92, 560), dur=(1.8, 2.4, 2.6)),
@@ -214,7 +214,7 @@ BEATS = {
         beat(2, box=(104, 440), dur=(2.4,), start=.25, h="Blueprint", text="The exported 85 MB blueprint (the game's copy-paste format), pasted into an empty world: 3 of 3 prompts."),
         beat(3, box=(104, 640), dur=(2.2,), start=.25, h="Main save", text="The model deployed in the normal save: 8 of 8 prompts, including every reply quoted in this post."),
         beat(4, box=(204, 366), dur=(3.2,), text="Asked \"DO YOU LIKE IRON?\", the game's screen reads “YES! IRON PLATES ARE MY FAVORITE THING.”, matching the reference letter for letter."),
-        beat(5, box=(100, 560), dur=(3.2,), h="One line per combinator", text="The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: [int32 wraparound](#rule-int), [truncating division](#rule-div) and arithmetic shifts, in the circuit's order."),
+        beat(5, box=(100, 560), dur=(3.2,), h="One line per combinator", text="The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: int32 wraparound, truncating division and arithmetic shifts, in the circuit's order."),
     ],
     "trainer": [
         beat(0, box=(130, 480), dur=(2.6,), text="The weights live in memory cells so they can change: 3,040 of them."),
@@ -468,18 +468,6 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
 flush()
 out, n_run = runs(out)
 
-# the appendix: the game's arithmetic, one plain table; each row has an id the article's first mention links to
-RULE_IDS = ["rule-dot", "rule-scale", "rule-square", "rule-width", "rule-int", "rule-shift", "rule-div", "rule-tick", "rule-reach", "rule-cost"]
-r = re.search(r"<details>\s*<summary><b>Appendix: the game's arithmetic</b></summary>(.*?)</details>", rest, flags=re.S)
-if r:
-    lead = next((p for p in re.split(r"\n\s*\n", r.group(1).strip()) if not p.startswith("|")), "")
-    rows = [(m.group(0), [c.strip() for c in re.split(r"\s*\|\s*", m.group(1))]) for m in re.finditer(r"^\| (?!---)(?!Rule \|)(.+?) \|$", r.group(1), flags=re.M)]
-    cell = lambda line, t: ed(md(t).removeprefix("<p>").removesuffix("</p>") if t else "", "factoriogpt.md", line, t) if t else ""
-    out.append('<h2 id="rules">The game\'s arithmetic</h2>' + (ed(md(lead), "factoriogpt.md", lead) if lead else "") +
-               '<table class="rules"><thead><tr><th>Rule</th><th>Example</th><th>Used for</th></tr></thead><tbody>' + "".join(
-                   f'<tr id="{RULE_IDS[n]}"><td>{cell(line, c[0])}</td><td class="ex">{cell(line, c[1])}</td><td class="use">{cell(line, c[2])}</td></tr>'
-                   for n, (line, c) in enumerate(rows) if n < len(RULE_IDS)) + "</tbody></table>")
-
 # the appendix: the key numbers as a grid
 g = re.search(r"<details>\s*<summary><b>Appendix: at a glance</b></summary>(.*?)</details>", rest, flags=re.S)
 if g:
@@ -492,7 +480,6 @@ if g:
 # one being read; a dot marks the place
 labels, tree = dict(toc), []
 labels["at-a-glance"] = "At a glance"
-labels["rules"] = "The game's arithmetic"
 
 
 def heading(m):

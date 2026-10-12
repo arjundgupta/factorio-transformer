@@ -882,6 +882,7 @@ function layout() {
       gh.width = camCv.width; gh.height = camCv.height; gh.getContext('2d').drawImage(camCv, 0, 0); camWalk.stage.append(gh); gh.classList.add('on');
     }
     cam.activate(false); camWalk = active; camStep = -1;
+    camPanel.style.opacity = '';   // (a stage in boxes fades it by hand; the next stage starts from its own rule)
     if (active) { active.ghost?.classList.remove('on'); active.stage.append(camPanel); cam.activate(true); active.pending = true; }
     camDirty = true;
   }
