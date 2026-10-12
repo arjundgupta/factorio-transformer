@@ -301,7 +301,10 @@ Factorio *unfortunately* has no exp so:
 
 - **shift**: the largest score is subtracted from every score, so the best match becomes 0 and the rest are negative
 
-- **staircase**: Factorio has no e<sup>x</sup>, so the build fakes it with 47 decider combinators. Each one has a cutoff and a number. When the score is past the cutoff, the decider sends out its number, and one wire adds up everything sent. A bigger score passes more cutoffs, so the sum grows. The numbers are picked so the sum matches e<sup>x</sup>. The output for each token is its **e**: a whole number from 0 to 1,024 that stands for e<sup>score − largest score</sup>. The best match gets 1,024, which means 1.0, and the worse a token's score, the smaller its e.
+- **staircase**: Factorio has no e<sup>x</sup>, so 47 decider combinators fake it:
+    - each decider has a cutoff and a number, and sends out its number when the score is past its cutoff
+    - one wire adds up everything sent, so a bigger score collects a bigger sum, shaped like e<sup>x</sup>
+    - that sum is the token's **e**, from 0 to 1,024: the best match gets 1,024 (1.0), and worse matches get less
 
 - **normalize**: all the e values are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 
