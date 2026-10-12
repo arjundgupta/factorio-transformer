@@ -312,7 +312,7 @@ Factorio unfortunately has no exp so:
 
 The weights say how much of each earlier token to take; the values are what gets taken. Each value is multiplied by its token's e, the products are added up, and the sum is divided by Z, which gives the weighted average. In the build, 8 combinators beside every cached value, one per head, do the multiplying. The products land on one wire, and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
 
-### Attention in the build
+### attention overview
 <!-- scene: attn 17-19 -->
 
 ![Layer 1's attention grid: one row per context position, KV-cache memory cells and score combinators](assets/shots/v3_attention_kv.jpg)

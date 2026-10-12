@@ -968,6 +968,15 @@ function drawCam(now) {   // true while the camera is still moving
 }
 
 // ---- one clock for everything that moves
+// a stage with no words keeps its title just over what its picture shows: the highest label the drawing draws (its
+// column names, its layer names), so the title follows the picture as it grows and shrinks between stops
+function inkTitle(c, labs) {
+  const box = c.el.closest('.wcen-box'); if (!box || !labs.length) return;
+  const dpr = c.cv.width / Math.max(1, c.el.clientWidth), H = c.el.clientHeight;
+  const ys = labs.map((l) => Math.min(l.y0, l.y1) / dpr).filter((y) => y > -4 && y < H);
+  if (!ys.length) return;
+  const px = Math.max(0, Math.round(Math.min(...ys) - 14)); if (box._tt !== px) { box._tt = px; box.style.setProperty('--tt', px + 'px'); }
+}
 function frame(now) {
   raf = 0; const dt = Math.min(.1, (now - last) / 1000); last = now; let busy = false;
   if (!ready) return;   // a redraw asked for while the page was still being set up: the first real frame comes at the end
@@ -983,7 +992,7 @@ function frame(now) {
     }
     if (c.scrub && c.p < 1 && !c.manual) { c.p = reduced ? 1 : Math.min(1, c.p + dt / c.scrub); c.dirty = true; busy = true; }
     if (c.m.live) { c.dirty = true; busy = true; }
-    if (c.dirty) { drawMod(c.g, c.m, c, now, W, H, dpr); c.dirty = false; }
+    if (c.dirty) { const wc = !!c.el.closest('.wcen-box'); if (wc) { LAB.on = true; LAB.list = []; } drawMod(c.g, c.m, c, now, W, H, dpr); c.dirty = false; if (wc) { LAB.on = false; inkTitle(c, LAB.list); LAB.list = []; } }
   }
   for (const q of seqs) if (drawing(q, dt, now)) busy = true;
   if (drawCam(now)) busy = true;
