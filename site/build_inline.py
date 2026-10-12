@@ -150,8 +150,7 @@ BEATS = {
         beat(8, 9, html=WALK_BUILD),
     ],
     "tokens": [
-        beat(0, 1, box=(150, 402), dur=(1.6, 2.8)),
-        beat(2, box=(130, 540), dur=(3.2,), on=(0, 1), h="one token = one signal"),
+        beat(0, 2, box=(130, 540), dur=(1.6, 2.8, 3.2)),   # (the one-signal step plays under the words before it)
         beat(3, box=(140, 410), dur=(3.2,)),
         beat(4, box=(118, 516), dur=(3.2,)),
     ],
