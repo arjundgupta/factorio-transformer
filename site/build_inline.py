@@ -238,9 +238,9 @@ REPLACE = {"One step of gradient descent", "The reference"}
 WALK_TEXT = {
     3: "<h3>The prompt</h3><p>A row of 31 keys, one character of your question in each, so a question can be up to 31 characters long. The machine reads one key per step.</p>",
     4: "<h3>The controller</h3><p>The clock. The game runs at 60 ticks a second, and every 287 ticks (4.8 seconds) the controller takes the token the model chose, sends it to the screen and feeds it back in as the next input. It stops when the model writes its end-of-answer mark.</p>",
-    5: "<h3>The embedding</h3><p>Turns the current character or word piece into a vector of 288 numbers, the form the rest of the machine works on.</p>",
-    6: "<h3>One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part, the <strong>MLP</strong>, works on the new token alone.</p>",
-    7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for how likely it is to come next. One selector combinator picks the highest, and that token is the next piece of the response.</p>",
+    5: "<h3>The embedding</h3><p>Turns the current character or word piece into a vector of dimension 288. This form is used by the rest of the machine.</p>",
+    6: "<h3>One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> essentially lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part is the <strong>MLP</strong>  - works on the new token.</p>",
+    7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a probabilistic score. One selector combinator picks the highest, and that token is the next piece of the response.</p>",
     8: "<h3>The detokenizer</h3><p>Turns the chosen token back into letters. A token is up to 8 characters long, so eight tables hold the 1st to 8th character of every token. The chosen token's characters are looked up and sent along one wire to their cells on the screen.</p>",
 }
 VIDEO_TEXT = {"chat_hero": "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>", "flyover_v3": "<h3>The fly-over</h3><p>From the keyboard, across all 8 layers to the output head, then out over the build.</p>"}

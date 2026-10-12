@@ -35,13 +35,23 @@
 <li><strong>arithmetic</strong>: +, −, ×, ÷ and more</li>
 <li><strong>decider</strong>: if this, then that</li>
 <li><strong>selector</strong>: picks the largest, sorts a list, or reads the game clock</li>
-</ul></div><div class="walk-step" data-world="2"><h3 id="1-factorio--building-blocks-for-a-gpt">Building blocks for a GPT</h3><p>A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text <strong>autoregressively</strong>: one small piece (a <strong>token</strong>) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. At a low level, it needs:</p>
+</ul></div><div class="walk-step" data-world="2"><h3 id="1-factorio--building-blocks-for-a-gpt">Building blocks for a GPT</h3><p>A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text <strong>autoregressively</strong>: one small piece (<strong>token</strong>) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. At a low level, it needs:</p>
 <ul>
-<li><strong>a list of numbers</strong> (a vector): one wire carries many numbers at once</li>
-<li><strong>multiply and add</strong> (a neuron): an arithmetic combinator</li>
+<li><strong>a list of numbers</strong> (vector): one wire - carries many numbers at once</li>
+</ul>
+<ul>
+<li><strong>multiply and add</strong> (neuron): arithmetic combinator</li>
+</ul>
+<ul>
 <li><strong>the learned numbers</strong> (parameters): constant combinators</li>
+</ul>
+<ul>
 <li><strong>memory and comparisons</strong>: decider combinators</li>
+</ul>
+<ul>
 <li><strong>picking the top-scoring token</strong>: a selector combinator</li>
+</ul>
+<ul>
 <li><strong>the answer</strong>: display panels</li>
 </ul>
 <p>The GPT is:</p>
@@ -61,7 +71,7 @@
 <li><strong>Keyboard</strong> and controller: 128</li>
 <li>Power and wire relays: 3,243</li>
 </ul></div></div><div class="walk-stage"></div></div></section>
-<section class="walk" style="--n:6"><div class="walk-pin"><div class="walk-cap"><div class="walk-step" data-world="3"><h2 id="2-overview">Overview</h2><h3 id="2-overview--the-prompt">The prompt</h3><p>A row of 31 keys, one character of your question in each, so a question can be up to 31 characters long. The machine reads one key per step.</p></div><div class="walk-step" data-world="4"><h3 id="2-overview--the-controller">The controller</h3><p>The clock. The game runs at 60 ticks a second, and every 287 ticks (4.8 seconds) the controller takes the token the model chose, sends it to the screen and feeds it back in as the next input. It stops when the model writes its end-of-answer mark.</p></div><div class="walk-step" data-world="5"><h3 id="2-overview--the-embedding">The embedding</h3><p>Turns the current character or word piece into a vector of 288 numbers, the form the rest of the machine works on.</p></div><div class="walk-step" data-world="6"><h3 id="2-overview--one-of-the-8-layers">One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part, the <strong>MLP</strong>, works on the new token alone.</p></div><div class="walk-step" data-world="7"><h3 id="2-overview--the-output-head">The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for how likely it is to come next. One selector combinator picks the highest, and that token is the next piece of the response.</p></div><div class="walk-step" data-world="8"><h3 id="2-overview--the-detokenizer">The detokenizer</h3><p>Turns the chosen token back into letters. A token is up to 8 characters long, so eight tables hold the 1st to 8th character of every token. The chosen token's characters are looked up and sent along one wire to their cells on the screen.</p></div></div><div class="walk-stage"></div></div></section>
+<section class="walk" style="--n:6"><div class="walk-pin"><div class="walk-cap"><div class="walk-step" data-world="3"><h2 id="2-overview">Overview</h2><h3 id="2-overview--the-prompt">The prompt</h3><p>A row of 31 keys, one character of your question in each, so a question can be up to 31 characters long. The machine reads one key per step.</p></div><div class="walk-step" data-world="4"><h3 id="2-overview--the-controller">The controller</h3><p>The clock. The game runs at 60 ticks a second, and every 287 ticks (4.8 seconds) the controller takes the token the model chose, sends it to the screen and feeds it back in as the next input. It stops when the model writes its end-of-answer mark.</p></div><div class="walk-step" data-world="5"><h3 id="2-overview--the-embedding">The embedding</h3><p>Turns the current character or word piece into a vector of dimension 288. This form is used by the rest of the machine.</p></div><div class="walk-step" data-world="6"><h3 id="2-overview--one-of-the-8-layers">One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> essentially lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part is the <strong>MLP</strong>  - works on the new token.</p></div><div class="walk-step" data-world="7"><h3 id="2-overview--the-output-head">The output head</h3><p>Gives each of the 768 tokens in the vocabulary a probabilistic score. One selector combinator picks the highest, and that token is the next piece of the response.</p></div><div class="walk-step" data-world="8"><h3 id="2-overview--the-detokenizer">The detokenizer</h3><p>Turns the chosen token back into letters. A token is up to 8 characters long, so eight tables hold the 1st to 8th character of every token. The chosen token's characters are looked up and sent along one wire to their cells on the screen.</p></div></div><div class="walk-stage"></div></div></section>
 <section class="solo-video"><div class="sv-txt"><h3 id="2-overview--the-screen">The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p></div><figure class="sv-fig"><video muted loop playsinline preload="none" width="1800" height="1064" data-src="assets/white/video/chat_hero.mp4" poster="assets/white/video/chat_hero.jpg"></video><figcaption>The screen answering “TELL ME A JOKE”, sped up 9 times</figcaption></figure></section>
 <header class="sec-head"><h2 id="3-factorio-is-a-computer-made-of-numbered-wires">Factorio is a computer made of numbered wires</h2></header>
 <section class="row bare"><div class="txt"></div></section>

@@ -65,13 +65,18 @@ To control a factory, the game has a **circuit network**: red and green wires th
 ### Building blocks for a GPT
 <!-- scene: world view:v3 -->
 
-A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text **autoregressively**: one small piece (a **token**) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. At a low level, it needs:
+A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text **autoregressively**: one small piece (**token**) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. At a low level, it needs:
 
-- **a list of numbers** (a vector): one wire carries many numbers at once
-- **multiply and add** (a neuron): an arithmetic combinator
+- **a list of numbers** (vector): one wire - carries many numbers at once
+
+- **multiply and add** (neuron): arithmetic combinator
+
 - **the learned numbers** (parameters): constant combinators
+
 - **memory and comparisons**: decider combinators
+
 - **picking the top-scoring token**: a selector combinator
+
 - **the answer**: display panels
 
 The GPT is:
