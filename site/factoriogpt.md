@@ -412,7 +412,7 @@ The quantization-aware forward pass is the circuit, written in PyTorch, step for
 - **Matmul:** `floor((x @ round(W·2^s).clamp(−127, 127)ᵀ) / 2^s)` and the backward pass treats round and floor as if they weren't there. Shifts `s` are frozen per matrix after the float phase, as `floor(log2(127 / max|W|))`.
 - **RMSNorm:** `x >> 4`, then `Σ x² / d`. The 1/√ value comes from the *same* decider-bank table the circuit uses (forward), with the gradient of the true 1/√.
 - **Attention:** the scores use the same `>> 8`; softmax uses the exp staircase; the division truncates (`trunc_ste`).
-- **Export:** int8 matrices plus shift amounts, Q.8 embeddings: the numbers the Python generator writes into the constant combinators.
+- **Export:** int8 matrices plus shift amounts, Q.8 embeddings: the numbers the Python generator writes into the combinators.
 </details>
 
 ---

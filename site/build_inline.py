@@ -204,7 +204,7 @@ BEATS = {
         beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="`floor((x @ round(W·2^s).clamp(−127, 127)ᵀ) / 2^s)`, and the backward pass treats round and floor as if they weren't there. The shifts are frozen per matrix after the float phase."),
         beat(1, box=(150, 426), dur=(3.2,), start=.25, h="RMSNorm", text="`x >> 4`, then Σ x² / d. The 1/√ value comes from the same decider-bank table the circuit uses, with the gradient of the true 1/√."),
         beat(2, box=(134, 376), dur=(3.2,), start=.25, h="Attention", text="The scores use the same `>> 8`, softmax uses the exp staircase, and the division truncates."),
-        beat(3, box=(130, 336), dur=(3,), start=.25, h="Export", text="int8 matrices plus shift amounts, and Q.8 embeddings: the numbers the Python generator writes into the constant combinators."),
+        beat(3, box=(130, 370), dur=(3,), start=.25, h="Export", text="int8 matrices plus shift amounts, and Q.8 embeddings: the numbers the Python generator writes into the combinators."),
     ],
     "proof": [
         beat(0, box=(104, 560), dur=(3.2,), h="Training", text="The QAT model against the integer reference, on every position of 40 validation chats: 1,962 of 1,962 tokens."),

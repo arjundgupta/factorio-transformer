@@ -6,10 +6,8 @@
 //             true curve (a straight line on these axes), with the case before layer 3's MLP marked;
 //   attention the score's 32 bits losing their low 8, and the one division dropping its fraction (">" in layer 3,
 //             head 3).
-// Then the export check: every prediction the integer reference and the QAT model make on the first 40 validation
-// chats, a square each.
+// Then the export: the numbers the generator writes into the game.
 import { K, fsize, P, GX0, GX1, T, cell, bracket, hair, tone, BITP, BITW, bitX, stag, ease, easeOut, lerp, clamp01, num } from '../kit.mjs';
-import { trainCheck } from './proof.mjs';
 const SUP = (n) => String(n).split('').map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
 
 const W = GX1 - GX0, RH = 30;
@@ -20,10 +18,10 @@ export default {
     { t: 'matmul: round, clamp, floor', c: 'ink', dur: 1.2 },
     { t: 'RMSNorm: >> 4, Σx²/d, the same 1/√ table', c: 'ink', dur: 1.2 },
     { t: 'attention: >> 8, the exp staircase, truncating division', c: 'ink', dur: 1.2 },
-    { t: 'export: int8 + shifts, 1,962 / 1,962', c: 'ink', dur: 1.2 },
+    { t: 'export: int8 rows, shifts, Q.8 embeddings', c: 'ink', dur: 1.2 },
   ],
   draw(g, S) {
-    const d = S.data, F = [matmul, rms, attn, exp], D = [d.qat, d.mlp, d.attn, d.proof], ST = S.seq ? 330 : 0;
+    const d = S.data, F = [matmul, rms, attn, exp], D = [d.qat, d.mlp, d.attn, d.qat], ST = S.seq ? 330 : 0;
     // (in a run on the front page, S.seq, the parts stand one under another, ST apart, and the frame moves down to each
     // as it builds: nothing clears, so each part grows below the one before; build_inline.py's STACK moves the crops)
     F.forEach((f, k) => {   // each part clears before the next one builds
@@ -130,6 +128,21 @@ function attn(g, a, d) {
   T(g, `out = ${num(d.out[0])}`, 300, ya + 56, { size: 15, color: P.blue, align: 'center', alpha: clamp01(mv * 3 - 2) });
 }
 
-// ---- 3: export, then the integer reference against the QAT model: the same drawing as the first of the four checks
-// (on the front page that check is drawn once, under "Verification"; this step is the scroll edition's)
-function exp(g, a, p, d) { if (p) trainCheck(g, a, p, d.head?.tokens, 150); }
+// ---- 3: export: what the Python generator writes into the game, with real numbers: a matrix row as int8 weights (one
+// constant combinator), its matrix's shift (one arithmetic combinator), and an embedding column in Q.8
+function exp(g, a, q, d) {
+  const e = d.embed; if (!q || !e) return;
+  const N = 12, gap = 4, cw = (W - 60 - gap * (N - 1)) / N, row = (k) => ease(clamp01(a * 3.2 - k * .9));
+  T(g, 'what the generator writes into the game', 300, 154, { size: 14, color: P.ink2, align: 'center', alpha: row(0) });
+  const strip = (y, vals, m, more, k) => {
+    const f = row(k); if (f <= 0) return;
+    vals.slice(0, N).forEach((v, j) => cell(g, GX0 + j * (cw + gap), y, cw, 24, tone(v, m, .22), { alpha: f * clamp01(f * 3 - j / N), label: num(v), size: 11, color: P.ink }));
+    T(g, more, GX1, y + 17, { size: 13, color: P.muted, align: 'right', alpha: f });
+  };
+  T(g, `layer ${q.layer + 1}, query row ${q.row}: int8 weights, one constant combinator`, GX0, 192, { size: 13, color: P.ember, alpha: row(0) });
+  strip(200, q.W, 127, `… ${q.W.length}`, 0);
+  T(g, 'its matrix’s shift, one arithmetic combinator', GX0, 254, { size: 13, color: P.blue, alpha: row(1) });
+  if (row(1) > 0) cell(g, GX0, 262, 120, 24, P.blue0, { alpha: row(1), label: `each ≫ ${q.s}`, size: 12, color: P.blue });
+  T(g, `embedding neuron ${e.i}: Q.8 numbers (256 = 1.0), one constant combinator`, GX0, 316, { size: 13, color: P.ember, alpha: row(2) });
+  strip(324, e.colE, Math.max(...e.colE.map(Math.abs)), `… ${num(e.V + e.T)}`, 2);
+}
