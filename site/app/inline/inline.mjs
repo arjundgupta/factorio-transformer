@@ -752,6 +752,9 @@ function beatFit(w) {
     s.el.style.top = s.T + 'px';
     s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
   }
+  // (the first stop's words start as far below the picture's top as they will sit once both hold still, so the two
+  // come up together and stop together, the words beside the picture throughout)
+  w.steps[0].beat.style.paddingTop = Math.max(0, w.steps[0].T - st) + 'px';
   const lastS = w.steps[w.steps.length - 1]; w.T = lastS.T;
   // (the picture lets go as the last stop's words do, not before them: room under the words, inside what holds the
   // picture, since a pinned box never leaves its container's content)
