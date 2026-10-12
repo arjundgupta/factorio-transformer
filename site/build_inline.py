@@ -433,7 +433,8 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             elif vis == "video":
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
-                           steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None, vtitle=VIDEO_TITLE.get(v)), edh(VIDEO_TEXT.get(parts[1], "")))
+                           steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None, vtitle=VIDEO_TITLE.get(v),
+                           vw=VIDEO_SIZE.get(v, (None,))[0], vh=VIDEO_SIZE.get(v, (None, None))[1]), edh(VIDEO_TEXT.get(parts[1], "")))
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "widget":
