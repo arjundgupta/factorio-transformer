@@ -807,7 +807,7 @@ function beatFit(w) {
   const H = innerHeight, SV = svh(); let sh, st, T;
   if (SIDE) { const ph = parseFloat(w.el.style.getPropertyValue('--ph')); sh = ph ? ph - 48 : Math.min(SV - 48, Math.round(Math.max(...w.steps.map((s) => (s.kind === 'world' && cam.fitH(s.world, w.stage.clientWidth)) || w.stage.clientWidth * (s.kind === 'world' ? .82 : .6))))); st = Math.max(0, (H - sh) / 2); T = Math.max(72, Math.min(st, H * .3)); }
   else { sh = SV - 48; st = 24; T = Math.round(H * .3); }
-  if (SIDE && w.el.classList.contains('wcen')) { sh = Math.min(sh, H - 48 - 44); st = Math.max(24 + 44, (H - sh) / 2 + 22); }   // (room for its title, held 44px over the picture)
+  if (SIDE && w.el.classList.contains('wcen')) { sh = Math.min(sh, H - 48 - 96); st = Math.max(24 + 96, (H - sh) / 2 + 48); }   // (room for its title and note, held over the picture)
   for (const [k, v] of [['--stage-top', st], ['--stage-h', sh]]) w.el.style.setProperty(k, Math.round(v) + 'px');
   for (const s of w.steps) {
     const th = s.el.offsetHeight;
@@ -815,7 +815,7 @@ function beatFit(w) {
     const fh = s.kind === 'world' ? cam.fitH(s.world, w.stage.clientWidth) : null, ctop = fh && fh < sh ? (sh - fh) / 2 + 54 : 0;
     s.T = SIDE ? Math.round(Math.max(72, st + ctop)) : Math.round(Math.max(72, Math.min(st + (sh - th) / 2, H * .42)));
     s.el.style.top = s.T + 'px';
-    s.beat.style.height = th + (reduced ? 0 : STOP_LEN()) + 'px';
+    s.beat.style.height = th + (reduced ? 0 : w.el.classList.contains('wcen') ? Math.round(innerHeight * .7) : STOP_LEN()) + 'px';   // (a stage with no words: each stop held for most of a window)
   }
   // (the first stop's words start as far below the picture's top as they will sit once both hold still, so the two
   // come up together and stop together, the words beside the picture throughout)
@@ -971,11 +971,16 @@ function drawCam(now) {   // true while the camera is still moving
 // a stage with no words keeps its title just over what its picture shows: the highest label the drawing draws (its
 // column names, its layer names), so the title follows the picture as it grows and shrinks between stops
 function inkTitle(c, labs) {
-  const box = c.el.closest('.wcen-box'); if (!box || !labs.length) return;
+  const box = c.el.closest('.wcen-box'); if (!box) return;
+  // (its note: the one for the step the picture is showing now, so the words change with the picture, not before it)
+  let k = c.lo; for (let s = c.lo; s <= c.hi; s++) if (c.a[s] >= .5) k = s;
+  const st = box.closest('.walk').querySelector(`.walk-step[data-step="${k}"]`), note = box.querySelector('.wcen-c');
+  if (st && note && note.textContent !== (st.dataset.note || '')) note.textContent = st.dataset.note || '';
+  if (!labs.length) return;
   const dpr = c.cv.width / Math.max(1, c.el.clientWidth), H = c.el.clientHeight;
   const ys = labs.map((l) => Math.min(l.y0, l.y1) / dpr).filter((y) => y > -4 && y < H);
   if (!ys.length) return;
-  const px = Math.max(0, Math.round(Math.min(...ys) - 14)); if (box._tt !== px) { box._tt = px; box.style.setProperty('--tt', px + 'px'); }
+  const px = Math.max(0, Math.round(Math.min(...ys) - 10)); if (box._tt !== px) { box._tt = px; box.style.setProperty('--tt', px + 'px'); }
 }
 function frame(now) {
   raf = 0; const dt = Math.min(.1, (now - last) / 1000); last = now; let busy = false;

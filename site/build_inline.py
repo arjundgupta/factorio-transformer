@@ -122,7 +122,7 @@ def stage(steps):
     # one stop that is a recording: no pinned full window, just the caption beside the recording at its own shape
     one = re.search(r'data-video="([^"]+)"', steps[0][0]) if len(steps) == 1 else None
     cen = " wcen" if 'data-cen="1"' in steps[0][0] else ""
-    stg = f'<div class="wcen-box">{WCEN_T[0]}<div class="walk-stage"></div></div>' if cen else '<div class="walk-stage"></div>'   # (its title held with the picture, over it)
+    stg = f'<div class="wcen-box"><div class="wcen-head">{WCEN_T[0]}<p class="wcen-c"></p></div><div class="walk-stage"></div></div>' if cen else '<div class="walk-stage"></div>'   # (its title held with the picture, over it)
     cls, ar = ("walk short", f";--ar:{VIDEO_SIZE[one.group(1)][0]}/{VIDEO_SIZE[one.group(1)][1]}") if one and one.group(1) in VIDEO_SIZE else ("walk", "")
     return f'<section class="{cls}{cen}" style="--n:{len(steps)}{ar}"><div class="walk-pin"><div class="walk-cap">{caps}</div>{stg}</div></section>'
 
@@ -179,7 +179,10 @@ BEATS = {
         beat(6, 9, box=(96, 604), dur=(2, 1.4, 1, 1.2)),
         beat(10, 13, box=(146, 604), dur=(1.6, 2.6, 1.4, 1.6)),
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
-        beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, center=True),   # (no words: the picture centred, its title over it)
+        beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, center=True, text={   # (no words beside it: a note under its title for each stop)
+            17: "The key cells (red) and the score combinators (blue) in the game, coloured with the drawings' numbers. Head 3 is outlined.",
+            18: "One layer's whole attention block: q, k and v, the key and value cells, the scores, the weighted values and softmax. Only the rows up to \u201c>\u201d hold anything yet.",
+            19: "The same block in all 8 layers. Layer 3 is outlined."}),
     ],
     "iattn": [
         beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),
@@ -467,7 +470,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                             flush(); out.append(sec_h2); WCEN_T[0] = ed(f'<h3 class="wcen-t">{H.escape(heading)}</h3>', "factoriogpt.md", f"### {heading}", heading); lead = sec_h2 = ""
                         for k in range(bt["a"], bt["b"] + 1) if vis != "clock" else [0]:
                             extra = "" if bt["center"] else edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", "factoriogpt.md", f"### {heading}", heading)
-                            step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None, cen=1 if bt["center"] else None), extra)
+                            step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None, cen=1 if bt["center"] else None, note=(bt["text"] or {}).get(k) if bt["center"] else None), extra)
                     else:
                         say(); flush()
                         if bt["h"] or bt["text"]:

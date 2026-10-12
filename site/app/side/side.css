@@ -145,12 +145,14 @@ body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margi
 .solo-video .sv-txt{text-align:center}
 .solo-video .sv-txt p{margin:0 auto}
 
-/* a stage with no words (build_inline.py beat center): the picture centred on the screen, its title just over it; the
-   two are held still together while the stops go by, and let go together */
+/* a stage with no words (build_inline.py beat center): the picture centred on the screen, its title and a one-line note
+   for the stop just over it (--tt: the top of what the picture shows); all held still together while the stops go by */
 @media (min-width:900px){
   body.side .walk.wcen .walk-pin{grid-template-columns:0 minmax(0,860px);justify-content:center;column-gap:0;padding-left:var(--padl);padding-right:var(--padl)}
   body.side .walk.wcen .walk-cap{overflow:hidden}
-  body.side .walk.wcen .wcen-box{grid-column:2;position:sticky;top:calc(var(--stage-top,24px) - 44px);align-self:start;min-width:0;padding-top:44px}
+  body.side .walk.wcen .wcen-box{grid-column:2;position:sticky;top:calc(var(--stage-top,24px) - 96px);align-self:start;min-width:0;padding-top:96px}
   body.side .walk.wcen .walk-stage{position:relative;top:auto}
-  body.side .walk.wcen .wcen-t{position:absolute;left:0;right:0;top:var(--tt,0px);height:44px;margin:0;text-align:center;font:400 21.25px/1.2 var(--serif);color:var(--ink);z-index:2;transition:top .35s ease}   /* (just over the picture's first inked row: --tt) */
+  body.side .walk.wcen .wcen-head{position:absolute;left:0;right:0;top:var(--tt,0px);height:96px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;z-index:2;transition:top .35s ease}
+  body.side .walk.wcen .wcen-t{margin:0 0 6px;font:400 21.25px/1.2 var(--serif);color:var(--ink)}
+  body.side .walk.wcen .wcen-c{margin:0 0 10px;max-width:640px;font:15px/1.45 var(--serif);color:var(--ink2);min-height:22px}
 }
