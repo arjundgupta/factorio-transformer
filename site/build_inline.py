@@ -198,8 +198,8 @@ BEATS = {
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
         beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, center=True, text={   # (no words beside it: a note under its title for each stop)
             17: "The key cells and the score combinators in Factorio. Head 3 is outlined.",
-            18: "One layer's whole attention block: q, k and v, the key and value cells, the scores, the weighted values and softmax. Only the rows up to \u201c>\u201d hold anything yet.",
-            19: "The same block in all 8 layers. Layer 3 is outlined."}),
+            18: "attention block: q, k and v, the key and value cells, the scores, the weighted values and softmax",
+            19: "The same block in all 8 layers"}),
     ],
     "iattn": [
         beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),

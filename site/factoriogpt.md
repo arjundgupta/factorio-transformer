@@ -332,14 +332,13 @@ Each head gives 36 numbers (x8 heads for 288). The **output projection**, anothe
 
 ![Layer 1's softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/shots/v3_softmax.jpg)
 
-### What it looks at
+### Attention weights on a real prompt
 <!-- scene: widget attention -->
 
-The explorer shows head 3 of layer 3 for "TELL ME A JOKE". Each row is a token, each column an earlier token it can look at, and darker means more weight.
+These are the weights softmax gives for "TELL ME A JOKE", in head 3 of layer 3. Each row is a token, each column an earlier token, and darker means more weight.
 
-- **reading the question**: every token looks almost only at "<", the solid column on the left
-- **at ">"**, where the reply starts: 40% on ">", about a quarter on TELL and a quarter on JOKE
-- **in the reply**: each token looks mostly at one recent token: ">" for WHY and DID, then DID, then STOP, then WAS
+- **reading the question**: each token puts almost all its weight on "<", the start of the turn
+- **at ">"**, where the reply starts: about half the weight goes to TELL and JOKE
 
 <!-- widget:attention -->
 
