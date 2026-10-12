@@ -533,27 +533,3 @@ The weights are stored as whole numbers, with 16,384 standing for 1.0. Between s
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
 ![The diverged trainer: target STONE, prediction XLPNUYFZ](assets/shots/trainer_display.jpg)
-
----
-
-<details>
-<summary><b>Appendix: at a glance</b></summary>
-
-| | |
-|---|---|
-| Parameters | 8,483,616 |
-| Layers / width / heads / MLP | 8 / 288 / 8 × 36 / 1,152 |
-| Context | 256 tokens |
-| Vocabulary | 768 BPE tokens (42 characters + 726 merges, ≤ 8 characters) |
-| Number formats | int8 weights with per-matrix power-of-two scales; Q.8 activations; int32 accumulators |
-| Entities | 100,093 (55,186 arithmetic, 22,045 constant, 18,785 decider, 1,807 substations, 1,436 big poles, 768 display panels, 66 selector) |
-| Wires | 205,349 |
-| Footprint | 1,418 × 394 tiles |
-| Step | 287 ticks per token (4.8 s at 60 UPS) |
-| Power | ~74 MW |
-| Training | 12,000 float + 3,000 QAT steps, one H100, 6.3 min |
-| Data | 172,316 synthetic dialogues, 14.2M characters |
-| Loss per character (QAT, validation) | 0.455 |
-| Verification | bit-exact against the integer reference on bench, blueprint paste and live world |
-| Speed | 144–168 UPS with the speed limit lifted, while answering (the save, M5 MacBook); 139 s for “DO YOU LIKE IRON?” |
-</details>

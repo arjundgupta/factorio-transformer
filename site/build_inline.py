@@ -468,18 +468,9 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
 flush()
 out, n_run = runs(out)
 
-# the appendix: the key numbers as a grid
-g = re.search(r"<details>\s*<summary><b>Appendix: at a glance</b></summary>(.*?)</details>", rest, flags=re.S)
-if g:
-    rows = [(m.group(0), m.group(1), m.group(2)) for m in re.finditer(r"^\| (?!---)([^|]+?) \| ([^|]+?) \|$", g.group(1), flags=re.M)]
-    out.append('<h2 id="at-a-glance">At a glance</h2><div class="glance">' + "".join(
-        f'<div>{ed(f"""<div class="k">{H.escape(k)}</div>""", "factoriogpt.md", line, k)}{ed(f"""<div class="v">{md(v).removeprefix("<p>").removesuffix("</p>")}</div>""", "factoriogpt.md", line, v)}</div>'
-        for line, k, v in rows if k.strip()) + "</div>")
-
 # ---- contents: the sections, each opening to its parts (the h3 headings under it, which get ids here) while it is the
 # one being read; a dot marks the place
 labels, tree = dict(toc), []
-labels["at-a-glance"] = "At a glance"
 
 
 def heading(m):

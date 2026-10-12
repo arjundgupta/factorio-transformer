@@ -1126,7 +1126,17 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
     } catch (err) { fail(err); }
   });
 } catch (err) { console.warn('Run it is unavailable:', err); }
-const resize = () => { figs.forEach(size); seqs.forEach(seqSize); place(); layout(); contents(); starts(); seqAim(); kick(); };
+// a picture held still mid-window lets the next block come into view below it before it lets go: each held stretch
+// gets room under it to the window's bottom edge, so what follows appears only as the held picture leaves
+function noPeek() {
+  for (const el of document.querySelectorAll('.seq, .walk.beats')) {
+    el.style.marginBottom = '';
+    const v = el.querySelector(':scope > .seq-vis, :scope .walk-stage'); if (!v || getComputedStyle(v).position !== 'sticky') continue;
+    const need = Math.round(innerHeight - (parseFloat(getComputedStyle(v).top) || 0) - v.offsetHeight), mb = parseFloat(getComputedStyle(el).marginBottom) || 0;
+    if (need > mb) el.style.marginBottom = need + 'px';
+  }
+}
+const resize = () => { figs.forEach(size); seqs.forEach(seqSize); place(); layout(); noPeek(); contents(); starts(); seqAim(); kick(); };
 addEventListener('resize', resize);
 // pinch-zoom: once it settles, redraw everything at the new zoom
 { let zt = 0, zs = visualViewport?.scale || 1; visualViewport?.addEventListener('resize', () => { clearTimeout(zt); zt = setTimeout(() => { const z = visualViewport.scale; if (Math.abs(z - zs) < .05) return; zs = z; figs.forEach(size); seqs.forEach(seqSize); document.querySelectorAll('.shot').forEach((b) => b._hd?.()); camDirty = true; kick(); }, 180); }); }
