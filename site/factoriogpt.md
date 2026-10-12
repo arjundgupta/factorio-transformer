@@ -279,15 +279,17 @@ When the current token's key and value are ready, a write pulse stores them in t
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
-### Scoring every earlier token
+### Scoring earlier tokens
 <!-- scene: attn 6-9 -->
 
-To decide which earlier tokens matter, the model gives each one a **score**: its key times the current token's query (a dot product). In the build:
+Attention has to decide how much the current token should take from each earlier one. It does this with a **score** for each earlier token: the query ("what am I looking for?") times that token's key ("what do I contain?"). A high score means a good match, and that token gets more weight.
 
-- **query**: each head's query runs along one wire, past every row of the KV cache
-- **scores**: beside each row, one `each × each` combinator per head multiplies the query by that row's key, so all of a head's scores are ready in the same tick
-- **empty rows**: a decider drops the rows that haven't been written yet
-- **largest score**: a selector combinator finds it
+In the build, every score is computed at once:
+
+- **the query travels** along one wire that runs past all 256 rows of the KV cache
+- **each row scores itself**: beside each row, a combinator multiplies the query by that row's key (`each × each`), so all 256 scores appear in the same tick
+- **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes their scores
+- **the largest score is found**: a selector combinator picks it out, because the next step (softmax) subtracts it from every score to keep the numbers small
 
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
