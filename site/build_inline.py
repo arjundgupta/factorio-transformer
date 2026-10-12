@@ -128,17 +128,17 @@ def sigs(hue, *pairs):
 
 
 WALK_TOY = stage([
-    (' data-shot="toy_dot"', "<h3>circuit in the game</h3><p>In the game, one neuron is four entities and three wires.</p>"),
+    (' data-shot="toy_dot"', "<h3>circuit in the game</h3><p>In Factorio, one neuron can be represented with four entities and three wires:</p>"),
     (' data-mark="0" data-label="x"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire:</p>" + sigs("#c0392b", ("A", "3"), ("B", "−1"), ("C", "2"))),
     (' data-mark="1" data-label="w"' + inset("hover"), "<p>Another holds the weights w on the green wire:</p>" + sigs("#2e7d3c", ("A", "2"), ("B", "4"), ("C", "1"))),
     (' data-mark="2" data-label="each × each"' + inset("arith"), "<p>The arithmetic combinator reads both wires and is set to <code>each × each</code> to output signal N.</p>"),
-    (' data-mark="3" data-label="N = 4"', "<p>A display panel shows a symbol for each value it has, here \"if N is 4 -&gt; display the digit 4\". The model's full display screen works the same way.</p>"),
+    (' data-mark="3" data-label="N = 4"', "<p>A display panel shows a symbol for each value it has, here \"if N is 4 -&gt; display the digit 4\".</p>"),
 ])
 WALK_BUILD = stage([
     (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>In the build, each neuron is a constant combinator holding one row of weights, beside an arithmetic combinator set to <code>each × each</code>. Here the row is 278 whole numbers from −127 to 127, with the zeros left out.</p>"),
     (' data-mark="1" data-label="each × each" data-zoom="1.25"', "<p>The arithmetic combinator beside it is set to <code>each × each</code> and writes one signal.</p>"),
     (' data-shot="v3_neurons_block" data-mark="0" data-label="64 neurons" data-zoom="1"', "<p>They are packed in blocks. This one is 64 neurons, all reading one input wire.</p>"),
-    (' data-mark="1" data-label="rescale" data-zoom="1.2"', "<p>Signals hold only whole numbers, so each weight is multiplied by a power of two and rounded: with 2⁸ = 256, a weight of 0.37 is stored as 95. Every product then comes out 256 times too big. A power of two means one right shift (<code>&gt;&gt; 8</code>) undoes it, so beside the block one combinator per output wire shifts the results back down.</p>"),
+    (' data-mark="1" data-label="rescale" data-zoom="1.2"', "<p>Signals in the game can only hold whole numbers, so each weight is multiplied by a power of two and rounded: with 2⁸ = 256, a weight of 0.37 is stored as 95. Every product then comes out 256 times too big. A power of two means one right shift (<code>&gt;&gt; 8</code>) undoes it, so one combinator per output wire shifts the results back down.</p>"),
 ])
 
 BEATS = {
@@ -239,10 +239,10 @@ REPLACE = {"One step of gradient descent", "The reference"}
 
 # the walkthrough of the build had no text on the old page: a paragraph for each stop (world step index -> words)
 WALK_TEXT = {
-    3: "<h3>The prompt</h3><p>A row of 31 keys, one character of your question in each, so a question can be up to 31 chars long.</p>",
-    4: "<h3>The controller</h3><p>The clock. The game runs at 60 ticks a second, and every 287 ticks (4.8 seconds) the controller takes the token the model chose, sends it to the screen and feeds it back in as the next input.</p>",
+    3: "<h3>The prompt</h3><p>A row of 31 keys, one char of your input prompt in each, so a prompt can be up to 31 chars long.</p>",
+    4: "<h3>The controller</h3><p>The clock. The game runs at 60 ticks/second, and every 287 ticks (4.8 seconds) the controller takes the token the model chose and feeds it back in as the next input.</p>",
     5: "<h3>The embedding</h3><p>Turns the current character or word piece (token) into a vector of dimension 288. vector form is used by the rest of the machine.</p>",
-    6: "<h3>One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> essentially lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part is the <strong>MLP</strong>  - works on the new token.</p>",
+    6: "<h3>One of the 8 layers</h3><p>Each transformer layer has two parts. <strong>Attention</strong> essentially lets the new token look back at earlier ones (most of it is memory, one row for each of the 256 tokens the model can hold). The second part is the <strong>MLP</strong>  - processes/works on the new token.</p>",
     7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a probabilistic score. One selector combinator picks the highest, and that token is the next piece of the response.</p>",
     8: "<h3>The detokenizer</h3><p>Turns the chosen token back into letters. A token is up to 8 characters long, so eight tables hold the 1st to 8th character of every token. The chosen token's characters are looked up and sent along one wire to their cells on the screen.</p>",
 }
