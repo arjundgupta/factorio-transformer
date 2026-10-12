@@ -310,7 +310,7 @@ Factorio unfortunately has no exp so:
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-Beside every cached value sit 8 combinators, one per head, that multiply it by that row's e. The products land on one wire, and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
+The weights say how much of each earlier token to take; the values are what gets taken. Each value is multiplied by its token's e, the products are added up, and the sum is divided by Z, which gives the weighted average. In the build, 8 combinators beside every cached value, one per head, do the multiplying. The products land on one wire, and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
 
 ### Attention in the build
 <!-- scene: attn 17-19 -->
@@ -324,7 +324,11 @@ One attention layer in factorio. Each row of the grid is one position: its key c
 ### What it looks at
 <!-- scene: widget attention -->
 
-The same head's attention weights for "TELL ME A JOKE". While the question is read, every row puts its weight on "<": the solid column on the left. At ">" the weight spreads: 40% on ">", about a quarter on TELL and a quarter on JOKE. In the reply, each row puts most weight on one earlier token: ">" for WHY and DID, then DID, then STOP, then WAS.
+The explorer shows head 3 of layer 3 for "TELL ME A JOKE". Each row is a token, each column an earlier token it can look at, and darker means more weight.
+
+- **reading the question**: every token looks almost only at "<", the solid column on the left
+- **at ">"**, where the reply starts: 40% on ">", about a quarter on TELL and a quarter on JOKE
+- **in the reply**: each token looks mostly at one recent token: ">" for WHY and DID, then DID, then STOP, then WAS
 
 <!-- widget:attention -->
 

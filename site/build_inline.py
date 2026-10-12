@@ -179,12 +179,12 @@ BEATS = {
             19: "<h4>All eight layers</h4><p>The same block is in every layer. Across the 8 layers, the KV cache and score grid take 45% of the build's entities.</p>"}),
     ],
     "iattn": [
-        beat(0, box=(96, 668), dur=(2.4,), h="raw = q · k", text="One `each × each` combinator per position and head gives the raw score."),
-        beat(1, box=(96, 668), dur=(3.2,), h="s = (raw + 2²⁸) >> 8", text="2²⁸ is added before the shift so every valid score is non-zero: a zero signal can't be told apart from no signal. The scale 1/√36 (36 is the width of one head) is multiplied into the weights before they go into the game."),
-        beat(2, box=(96, 668), dur=(2.8,), h="m = max s", text="A selector combinator finds the largest score."),
-        beat(3, box=(96, 668), dur=(2.4,), h="e = EXP[(m − s) >> 5]", text="A 64-level table: level k holds round(1024 · exp(−k/8)), a step of 0.125 per level, and 0 past 8.0. Only the 47 levels that change e need a decider."),
-        beat(4, box=(96, 668), dur=(3,), h="out = Σ e·v / Z", text="Z is the sum of e. One division finishes the weighted average, truncating toward zero."),
-        beat(5, box=(96, 668), dur=(3,), h="Masking", text="Unwritten positions get the 2²⁸ offset too, so their scores aren't zero either. One decider per head passes only positions up to the current one, listed on a mask wire."),
+        beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),
+        beat(1, box=(96, 668), dur=(3.2,), text="q and k are both Q.8, so their product is 256 times too big; a shift right by 8 brings it back. First 2²⁸ is added, so no real score is 0, since a signal at 0 vanishes from the wire. The scale 1/√36 (36 is the width of one head) is already folded into the weights."),
+        beat(2, box=(96, 668), dur=(2.8,), text="A selector combinator finds the largest score, m."),
+        beat(3, box=(96, 668), dur=(2.4,), text="e comes from a table of 64 levels. The gap between m and the score picks the level, and level k holds 1,024 · e<sup>−k/8</sup>. Past a gap of 8.0, e is 0. Only 47 levels change e, so 47 deciders are enough."),
+        beat(4, box=(96, 668), dur=(3,), text="Z is the sum of all e. One division by Z finishes the weighted average, rounding toward zero."),
+        beat(5, box=(96, 668), dur=(3,), text="Unwritten positions get the 2²⁸ too, so their scores aren't 0 either. One decider per head passes only the positions up to the current one, listed on a mask wire."),
     ],
     "mlp": [
         beat(0, 2, box=(96, 532), dur=(2, 2.2, 2)),
