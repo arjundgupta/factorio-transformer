@@ -284,8 +284,6 @@ When the current token's key and value are ready, a write pulse stores them in t
 
 Attention has to decide how much the current token should take from each earlier one. It does this with a **score** for each earlier token: the query ("what am I looking for?") times that token's key ("what do I contain?"). A high score means a good match, and that token gets more weight.
 
-In the build, every score is computed at once:
-
 - **the query travels** along one wire that runs past all 256 rows of the KV cache
 - **each row scores itself**: beside each row, a combinator multiplies the query by that row's key (`each × each`), so all 256 scores appear in the same tick
 - **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes their scores
