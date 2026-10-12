@@ -180,7 +180,7 @@ BEATS = {
         beat(10, 13, box=(146, 604), dur=(1.6, 2.6, 1.4, 1.6)),
         beat(14, 16, box=(146, 604), dur=(2.6, 2, 2.8)),
         beat(17, 19, box=(92, 668), on=R(0, 16), walk=True, center=True, text={   # (no words beside it: a note under its title for each stop)
-            17: "The key cells (red) and the score combinators (blue) in the game, coloured with the drawings' numbers. Head 3 is outlined.",
+            17: "The <span class=\"pk\" style=\"--h:#c2501d\">key cells</span> and the <span class=\"pk\" style=\"--h:#2456a4\">score combinators</span> in the game, coloured with the drawings' numbers. Head 3 is outlined.",
             18: "One layer's whole attention block: q, k and v, the key and value cells, the scores, the weighted values and softmax. Only the rows up to \u201c>\u201d hold anything yet.",
             19: "The same block in all 8 layers. Layer 3 is outlined."}),
     ],

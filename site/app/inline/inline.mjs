@@ -975,7 +975,7 @@ function inkTitle(c, labs) {
   // (its note: the one for the step the picture is showing now, so the words change with the picture, not before it)
   let k = c.lo; for (let s = c.lo; s <= c.hi; s++) if (c.a[s] >= .5) k = s;
   const st = box.closest('.walk').querySelector(`.walk-step[data-step="${k}"]`), note = box.querySelector('.wcen-c');
-  if (st && note && note.textContent !== (st.dataset.note || '')) note.textContent = st.dataset.note || '';
+  if (st && note && note._k !== k) { note._k = k; note.innerHTML = st.dataset.note || ''; }
   if (!labs.length) return;
   const dpr = c.cv.width / Math.max(1, c.el.clientWidth), H = c.el.clientHeight;
   const ys = labs.map((l) => Math.min(l.y0, l.y1) / dpr).filter((y) => y > -4 && y < H);

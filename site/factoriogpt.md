@@ -323,7 +323,7 @@ Softmax gives each earlier token a weight, but a weight alone carries no informa
 
 - **divide**: division by the sum of the weights turns the sum into a weighted average.
 
-Each head gives 36 numbers (x8 heads for 288). The **output projection**, another 288-neuron matrix, mixes these 288 numbers into one new vector. That vector is added to the residual stream, so it now carries what the token took from the earlier tokens.
+Each head gives 36 numbers (x8 heads for 288). The **output projection**, another 288-neuron matrix, mixes these 288 numbers into one new vector. That vector is added to the residual stream, so it now carries what the token took from the earlier tokens (attention stuff).
 
 ### attention overview
 <!-- scene: attn 17-19 -->
