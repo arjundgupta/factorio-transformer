@@ -286,7 +286,7 @@ Attention has to decide how much the current token should take from each earlier
 
 - **query**: one wire carries the current token's query along all 256 rows of the KV cache
 
-- **each row computes its score**: beside each row sits an arithmetic combinator set to `each × each`. It reads the query from that wire and the row's key from its memory cell, multiplies them number by number, and adds the products into one number: that row's score
+- **each row computes its score**: each row has an arithmetic combinator beside it, set to `each × each`. It reads the query from that wire and the row's key from its memory cell, multiplies them number by number, and adds the products into one number: that row's score
 
 - **empty rows are dropped**: rows for tokens that haven't been read yet hold nothing, so a decider removes it
 
@@ -315,13 +315,15 @@ Factorio *unfortunately* has no exp so:
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value, above). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
+Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
 
-- **multiply**: beside every cached value sit 8 combinators, one per head. Each multiplies the value by its token's weight, which leaves every earlier token's value scaled by how well that token matched
-- **add**: the scaled values all land on one wire, which adds them, leaving one sum per head
-- **divide**: one division by the sum of the weights turns that sum into a weighted average. Each head is left with 36 numbers: what it took from the earlier tokens
+- **multiply**: beside every cached value are 8 combinators. Each multiplies the value by its token's weight scaling earlier token's values by how well that token matched
 
-The 8 heads' 36 numbers sit side by side, 288 in all. The **output projection**, one more 288-neuron matrix, turns them into a single vector of 288 numbers. That vector is added onto x, the residual stream, so x now carries what the token took from the earlier tokens.
+- **add**: the scaled values all go onto one wire, which adds them into one sum per head
+
+- **divide**: division by the sum of the weights turns the sum into a weighted average.
+
+Each head ends with 36 numbers, 288 across the 8 heads. The **output projection**, one more 288-neuron matrix, turns them into a single vector of 288 numbers. That vector is added onto x, the residual stream, so x now carries what the token took from the earlier tokens.
 
 ### attention overview
 <!-- scene: attn 17-19 -->
@@ -403,7 +405,7 @@ RMSNorm's learned gains, one per number, are multiplied into the next weights be
 ### 768 scores
 <!-- scene: head 0-1 -->
 
-A final RMSNorm, then the **output head**: 768 neurons, one per token, each writing its score (its **logit**) onto that token's own signal. All 768 scores land on one wire.
+A final RMSNorm, then the **output head**: 768 neurons, one per token, each writing its score (its **logit**) onto that token's own signal. All 768 scores go onto one wire.
 
 ### One selector picks it
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
@@ -454,7 +456,7 @@ A memory cell, CUR, counts the characters on screen. Each screen cell has its ow
 ### At real speed
 <!-- scene: video chat_v3_realtime -->
 
-The model answering "DO YOU LIKE IRON?" at normal game speed, from the moment the prompt is in. A token lands about every 4.8 seconds, often a full word.
+The model answering "DO YOU LIKE IRON?" at normal game speed, from the moment the prompt is in. A new token appears about every 4.8 seconds, often a full word.
 
 <video src="assets/video/chat_v3_realtime.mp4" poster="assets/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video>
 
@@ -588,7 +590,7 @@ A second, much smaller build also does its own training: forward pass, loss, bac
 ### One step of gradient descent
 <!-- scene: trainer 0-4 -->
 
-The weights live in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse adds −gradient / 2<sup>k</sup> to every weight. After 100 steps, all 3,040 weights equal the integer reference exactly.
+The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse adds −gradient / 2<sup>k</sup> to every weight. After 100 steps, all 3,040 weights equal the integer reference exactly.
 
 ![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
 
