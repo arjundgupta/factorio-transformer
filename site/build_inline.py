@@ -25,7 +25,7 @@ import build_html as B
 ROOT = Path(__file__).resolve().parent
 META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
-SHORT = {1: "Factorio", 2: "Overview", 3: "Numbered wires", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
+SHORT = {1: "Factorio", 2: "Overview", 3: "Neural network → Factorio", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
          14: "Learning in-game"}
 
@@ -127,7 +127,7 @@ WALK_TOY = stage([
     (' data-mark="0" data-label="x"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire: <br><br>A is 3<br>B is −1<br>C is 2</p>"),
     (' data-mark="1" data-label="w"' + inset("hover"), "<p>Another holds the weights w on the green wire: A is 2, B is 4, C is 1.</p>"),
     (' data-mark="2" data-label="each × each"' + inset("arith"), "<p>The arithmetic combinator reads both wires. It is set to <code>each × each</code>, with one output signal, N.</p>"),
-    (' data-mark="3" data-label="N = 4"', "<p>The display panel shows the result, 4. It is set up like the model's screen: one rule per value, \"if N is 4, show 4\".</p>"),
+    (' data-mark="3" data-label="N = 4"', "<p>The display panel shows the result: 4. A display panel shows a symbol for each value it has a rule for, here \"if N is 4, show the digit 4\". The model's screen works the same way, with one rule per letter.</p>"),
 ])
 WALK_BUILD = stage([
     (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 whole numbers from −127 to 127, with the zeros left out.</p>"),

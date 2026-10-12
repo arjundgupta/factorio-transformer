@@ -19,7 +19,7 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 
 1. [Factorio](#1-factorio)
 2. [Overview](#2-overview)
-3. [Factorio is a computer made of numbered wires](#3-factorio-is-a-computer-made-of-numbered-wires)
+3. [Neural network → Factorio](#3-neural-network-factorio)
 4. [Turning text into tokens](#4-turning-text-into-tokens)
 5. [Turning tokens into vectors](#5-turning-tokens-into-vectors)
 6. [Looking back (attention)](#6-looking-back-attention)
@@ -113,19 +113,30 @@ Its parts, by region:
 
 ---
 
-## 3. Factorio is a computer made of numbered wires
+## 3. Neural network → Factorio
 
 ### wire = vector
 <!-- scene: dot 0-1 -->
 
-A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number.   One wire carries many signals at once, each with its own number. So a wire can act as a vector, one dimension per signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector these models can have.
+A red or green wire carries **signals**. Each signal has:
+
+- a name, like iron plate or the letter A
+- a whole number
+
+One wire carries many signals at once, each with its own number. So a wire can act as a vector, one dimension per signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector these models can have.
 
 ![One neuron: two wires into one combinator](assets/drawings/neuron-n1.svg)
 
 ### combinator = neuron
 <!-- scene: dot 2-4 -->
 
-Set an arithmetic combinator to `each × each` with one output signal. It multiplies each pair of same-named signals on its two input wires and adds the products into one number. The result appears one tick (one game update; 60 per second) later. That is a **dot product**, the core of a neuron, in one entity; its weights sit in a constant combinator next to it. The build rests on this one fact, so it was the first thing I tested.
+A neuron multiplies each input by its weight and adds the products: a **dot product**. In Factorio:
+
+- **the inputs**: signals on the red wire
+- **the weights**: signals on the green wire, held in a constant combinator
+- **multiply and add**: an arithmetic combinator set to `each × each`. It multiplies each pair of same-named signals and adds the products into one output signal.
+
+The result appears one tick (one game update; 60 per second) later. The build rests on this one fact, so it was the first thing I tested.
 
 ### The same circuit, in the game
 <!-- scene: dot 5 -->
