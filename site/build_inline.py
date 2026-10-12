@@ -404,7 +404,9 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             global lead, n_walk, sec_h2
             if key and not lead:
                 attr += ' data-nokey="1"'
-            walk.append((attr, sec_h2 + (lead or fallback))); lead = sec_h2 = ""; n_walk += 1
+            if sec_h2:   # (a section's heading scrolls with the page, above its stage, not held with the stop's words)
+                flush(); out.append(sec_h2); sec_h2 = ""
+            walk.append((attr, lead or fallback)); lead = ""; n_walk += 1
 
         for it in [s.strip() for s in marker.group(1).replace("; notext", "").split(";") if s.strip()]:
             parts = it.split()

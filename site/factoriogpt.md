@@ -44,7 +44,9 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 
 *From Factorio’s official trailer.*
 
-As [factorio.com](https://factorio.com) puts it: “Factorio is a game in which you build and maintain factories. You will be mining resources, researching technologies, building infrastructure, automating production, and fighting enemies. Use your imagination to design your factory, combine simple elements into ingenious structures, apply management skills to keep it working, and protect it from the creatures who don’t really like you.”
+> Factorio is a game in which you build and maintain factories. You will be mining resources, researching technologies, building infrastructure, automating production, and fighting enemies. Use your imagination to design your factory, combine simple elements into ingenious structures, apply management skills to keep it working, and protect it from the creatures who don’t really like you.
+>
+> — [factorio.com](https://factorio.com)
 
 ### A small factory
 <!-- scene: world toy:factory -->
