@@ -376,3 +376,5 @@ header.top .ask{margin:22px auto 0}
 .walk-step blockquote{margin:0 0 17px}
 .walk-step ul{margin:0 0 17px;padding-left:20px}
 .walk-step li{margin:0 0 4px}
+
+.solo-video{margin:72px auto 0}.solo-video .sv-txt{max-width:620px;margin:0 auto 24px}.solo-video video{display:block;width:100%;height:auto}.solo-video figcaption{margin-top:10px;text-align:center;font:14px var(--serif);color:var(--muted)}

@@ -100,6 +100,7 @@ FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across 
 # trainer's video has a frame every 14 SGD steps at 12 frames a second, 4,550 steps (harness/record_trainer.py)
 VIDEO_LEGEND = {}   # (labels over a recording: none on this page)
 VIDEO_STEPS = {}
+SOLO_VIDEO = {"chat_hero"}   # recordings shown in one column, words on top, rather than as a stop of a stage
 VIDEO_TITLE = {"trailer": "From Factorio’s official trailer", "chat_hero": "The screen answering “TELL ME A JOKE”, sped up 9 times"}   # (a line over a recording)
 # phones get a recording's smaller encode where there is one (VIDEO.sm.mp4)
 # Real-game moments (harness/capture_moments.py; they need a player in the game). Each is used once its picture
@@ -429,6 +430,12 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 flush(); lead = ""
                 out.append(f'<section class="flyover" aria-label="{H.escape(FULL_VIDEO[parts[1]])}"><div class="fly-pin"><video muted playsinline preload="none" '
                            f'data-src="assets/video/{parts[1]}.mp4" poster="assets/video/{parts[1]}.jpg"></video></div></section>')
+            elif vis == "video" and parts[1] in SOLO_VIDEO:
+                # (a recording in one column after the stage before it: its words on top, the recording wide under them)
+                v = parts[1]; flush(); lead = ""; w, h = VIDEO_SIZE[v]
+                out.append(f'<section class="solo-video"><div class="sv-txt">{edh(VIDEO_TEXT.get(v, ""))}</div>'
+                           f'<figure class="sv-fig"><video muted loop playsinline preload="none" width="{w}" height="{h}" data-src="assets/white/video/{v}.mp4" poster="assets/white/video/{v}.jpg"></video>'
+                           f'<figcaption>{H.escape(VIDEO_TITLE.get(v, ""))}</figcaption></figure></section>')
             elif vis == "video":
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,

@@ -120,3 +120,14 @@ body.side .walk .walk-step blockquote{margin:0 0 17px;padding:0;border:0;font-st
 body.side .walk .walk-step blockquote::before{content:"“";display:block;height:30px;font:64px/1 var(--serif);color:#c9c4b8}
 body.side .walk .walk-step blockquote p{font-size:19px;line-height:1.55;margin:0 0 12px}
 body.side .walk .walk-step blockquote p:last-child{font-size:14px;line-height:1.4;color:var(--muted);margin:0}
+
+/* a recording in one column (build_inline.py SOLO_VIDEO): its words on top, the recording under them, as wide as fits
+   the window, the words lined up with its left edge */
+.solo-video{--svw:min(1040px,calc(100% - var(--padl,0px) - var(--padr,0px)),calc((100vh - 330px) * 1.69));margin:96px auto 0;box-sizing:border-box}
+.solo-video .sv-txt,.solo-video .sv-fig{width:var(--svw);margin-left:auto;margin-right:auto}
+.solo-video .sv-txt{margin-bottom:24px;max-width:none}
+.solo-video .sv-txt h3{margin:0 0 14px;font-size:21.25px;font-weight:400;line-height:25.5px}
+.solo-video .sv-txt p{margin:0;max-width:632px;font-size:17px;line-height:27.2px;color:var(--ink)}
+.solo-video .sv-fig{margin-top:0;margin-bottom:0}
+.solo-video video{display:block;width:100%;height:auto;background:#fff}
+.solo-video figcaption{margin-top:10px;text-align:center;font:14px var(--serif);color:var(--muted)}

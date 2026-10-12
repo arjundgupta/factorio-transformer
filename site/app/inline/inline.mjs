@@ -1052,6 +1052,9 @@ for (const v of document.querySelectorAll('.flyover video')) {
   let was = false;
   new IntersectionObserver((es) => { for (const e of es) { const on = e.intersectionRatio >= .6; document.body.classList.toggle('inflyover', on); if (on && !was) { if (!v.src) v.src = v.dataset.src; v.currentTime = 0; v.play().catch(() => {}); } else if (!on && was) v.pause(); was = on; } }, { threshold: [0, .6] }).observe(v);
 }
+// ---- a recording in one column (build_inline.py SOLO_VIDEO): loads as it comes near, plays while in view
+{ const io = new IntersectionObserver((es) => { for (const e of es) { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); } }, { threshold: .25 });
+  document.querySelectorAll('.solo-video video').forEach((v) => io.observe(v)); }
 // ---- charts are simply there (nothing on the page plays on its own as it comes into view)
 // ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
