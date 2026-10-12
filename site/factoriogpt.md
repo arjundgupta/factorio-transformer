@@ -321,7 +321,7 @@ Softmax gives each earlier token a weight, but a weight alone carries no informa
 - **add**: the products land on one wire, which adds them up
 - **divide**: one division by the sum of the weights finishes the average
 
-The 8 heads' outputs together make 288 numbers. They pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
+Each of the 8 heads ends with 36 numbers, and side by side they make 288. One more 288-neuron matrix, the **output projection**, mixes the heads' results into one vector of 288. That vector is added to the residual stream, so x now carries what attention found in the earlier tokens.
 
 ### attention overview
 <!-- scene: attn 17-19 -->
