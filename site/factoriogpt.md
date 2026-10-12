@@ -100,7 +100,7 @@ Its parts, by region:
 
 ---
 
-## 2. Overview
+## 2. Highlevel Overview
 
 ### Overview
 <!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok; video chat_hero; notext -->
@@ -115,14 +115,14 @@ Its parts, by region:
 
 ## 3. Factorio is a computer made of numbered wires
 
-### A wire is a vector
+### wire = vector
 <!-- scene: dot 0-1 -->
 
-A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number. One wire carries many signals at once, each with its own number. So a wire is a vector, one dimension per signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector the model can have.
+A red or green wire carries **signals**: a name, like iron plate or the letter A, plus a whole number.   One wire carries many signals at once, each with its own number. So a wire can act as a vector, one dimension per signal name. The game has 1,210 signal names: every item, fluid, recipe and entity, plus letters, digits and symbols. That limit sets the widest vector these models can have.
 
 ![One neuron: two wires into one combinator](assets/drawings/neuron-n1.svg)
 
-### One combinator is one neuron
+### combinator = neuron
 <!-- scene: dot 2-4 -->
 
 Set an arithmetic combinator to `each × each` with one output signal. It multiplies each pair of same-named signals on its two input wires and adds the products into one number. The result appears one tick (one game update; 60 per second) later. That is a **dot product**, the core of a neuron, in one entity; its weights sit in a constant combinator next to it. The build rests on this one fact, so it was the first thing I tested.
