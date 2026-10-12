@@ -295,13 +295,15 @@ Attention has to decide how much the current token should take from each earlier
 ### Softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
-**Softmax** turns the scores into a probability distribution: positive numbers, one per earlier token, that add up to 1. These are the **attention weights**: how much the current token takes from each earlier token. Each weight is e<sup>score</sup> divided by the sum of e<sup>score</sup> over all earlier tokens.
+**Softmax** turns the scores into a probability distribution (add up to 1). These are the **attention weights**: how much the current token takes from each earlier token. Each weight is e<sup>score</sup> divided by the sum of e<sup>score</sup> over all earlier tokens.
 
-Factorio has no exp, so the build approximates it:
+Factorio unfortunately has no exp so:
 
 - **shift**: the largest score is subtracted from every score, so the best match becomes 0 and the rest are negative
+
 - **staircase**: each score passes a bank of 47 decider combinators; each decider adds one step once the score passes its threshold, so together they trace e<sup>x</sup>. Call each result e
-- **normalise**: the e values are added up into Z, and each e / Z is that token's attention weight
+
+- **normalize**: all the e values are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 
