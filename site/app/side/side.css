@@ -133,3 +133,14 @@ body.side .walk .walk-step blockquote p:last-child{font-size:14px;line-height:1.
 .solo-video .sv-fig{margin-top:0;margin-bottom:0}
 .solo-video video{display:block;width:100%;height:auto;background:#fff}
 .solo-video figcaption{margin-top:10px;text-align:center;font:14px var(--serif);color:var(--muted)}
+
+/* a picture with no words of its own (build_side.py: cen): one centred figure, smaller than a row's picture, its title
+   (and note) over it, its numbered parts in a row under it */
+body.side .walk.solo.cen .walk-pin{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:0;align-items:start}
+body.side .walk.solo.cen .walk-cap,body.side .walk.solo.cen .walk-step{display:contents}
+body.side .walk.solo.cen .walk-step>*{width:min(860px,100%);max-width:none;margin:0 auto;text-align:center}
+body.side .walk.solo.cen .walk-step>h4{order:1;margin:0 0 6px;font-size:17px}
+body.side .walk.solo.cen .walk-step>p{order:2;margin:0 0 14px;font-size:15px;line-height:1.5;color:var(--ink2);max-width:640px}
+body.side .walk.solo.cen .walk-stage{order:3;width:min(860px,100%);margin-top:8px}
+body.side .walk.solo.cen .walk-step>ul.parts{order:4;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin:14px auto 0;padding:0;text-align:left}
+body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margin:0}

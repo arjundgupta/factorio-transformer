@@ -724,7 +724,9 @@ function fit(w) {
   if (!SIDE) return;
   if (w.short) {   // a single view that is a small circuit: its row is as tall as the circuit, not most of a window
     const s = w.steps.length === 1 && w.steps[0].kind === 'world' ? w.steps[0] : null, cw = w.stage.clientWidth, h = s && cw ? cam.fitH(s.world, cw) : null;
-    if (h) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * .8, h)) + 'px');
+    const r = s && w.el.classList.contains('cen') && meta.shots?.[meta.worldSteps[s.world]?.name]?.rect;   // (a centred figure: its photo's own shape)
+    if (h) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * (w.el.classList.contains('cen') ? .5 : .8), h)) + 'px');
+    else if (r && cw) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * .62, cw * r[3] / r[2])) + 'px');
     else if (s && cw) w.el.style.setProperty('--sh', Math.round(Math.min(innerHeight * .74, cw * .72)) + 'px'); else w.el.style.removeProperty('--sh');
     return;
   }

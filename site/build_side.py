@@ -59,7 +59,9 @@ def stage(b):
         b = re.sub(r'(<div class="walk-step"[^>]*>)', lambda k: k.group(1) + m.group(1), m.group(2), count=1)
     # (the small circuits are a few entities on white: their pictures are framed on the parts, not on the empty margins)
     b = re.sub(r'data-shot="(toy_[^"]+)"', r'data-shot="\1" data-tight="1"', b)
-    return b.replace('<section class="walk" style="--n:1">', '<section class="walk solo" style="--n:1">', 1)
+    solo = 'walk solo cen' if b.count('class="walk-step"') == 1 and 'class="parts"' in b and not re.search(r'<h[23]\b', b) else 'walk solo'
+    # (cen: a picture with no words of its own, only its parts: one centred figure, its title over it, its key under it)
+    return b.replace('<section class="walk" style="--n:1">', f'<section class="{solo}" style="--n:1">', 1)
 
 
 items, row = [], None                                # the page in order: ("raw", html) or ("row", {txt, vis})
