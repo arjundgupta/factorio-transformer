@@ -306,7 +306,7 @@ Factorio *unfortunately* has no exp so:
     - one wire adds up everything sent, so a bigger score collects a bigger sum, shaped like e<sup>x</sup>
     - that sum is the token's **e**: a whole number from 0 to 1,024 that  e<sup>score − largest score</sup>. best match gets 1,024, which means 1.0, and a worse score gets a smaller e
 
-- **normalize**: all the e values (each token's e<sup>score − largest score</sup> from the staircase) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
+- **normalize**: all the e values (how strongly each earlier token matches the query) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 

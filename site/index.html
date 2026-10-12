@@ -176,7 +176,7 @@
 </li>
 </ul>
 <ul>
-<li><strong>normalize</strong>: all the e values (each token's e<sup>score − largest score</sup> from the staircase) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1</li>
+<li><strong>normalize</strong>: all the e values (how strongly each earlier token matches the query) are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1</li>
 </ul></div></div></section>
 <section class="walk solo cen" style="--n:1"><div class="walk-pin"><div class="walk-cap"><div class="walk-step" data-world="13" data-nokey="1"><h4>Layer 1 · softmax</h4><ul class="parts"><li style="--hue:#2e7d3c"><i>1</i><b>Selector · max</b><span>one per head, select max</span></li><li style="--hue:#a5770f"><i>2</i><b>exp staircase</b><span>one column per head</span></li><li style="--hue:#a5770f"><i>3</i><b>Decider</b><span>each &gt; 1792 → +50</span></li></ul></div></div><div class="walk-stage"></div></div></section>
 <section class="seq" data-vis="attn" data-run="attn-7" style="--bh:512"><div class="seq-vis"><figure class="seqfig"></figure></div><div class="seq-txt"><div class="seq-step txt" data-from="14" data-to="16" data-box="146,604" data-dur="2.6,2,2.8"><h3 id="6-attention--weighted-values">Weighted values</h3><p>Attention's output is a weighted average of the earlier tokens' values. Each value is multiplied by its token's weight from the staircase, the results are added up, and the total is divided by the sum of all the weights. In Factorio:</p>
