@@ -538,7 +538,7 @@ page = f"""<!doctype html>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it</button></form>
+<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit" aria-label="Run it" title="Run it"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
 <div id="hscreen"><img src="assets/video/hero_still.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="The GPT's layers from above in the game: rows of combinators on their red and green wires"></div>
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>

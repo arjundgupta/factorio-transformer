@@ -16,10 +16,6 @@ body.side{--serif:Palatino,"FG Palatino","Palatino Linotype","Book Antiqua",P052
 @media (min-width:1200px){body.side{--lane:196px}}
 body.side a{color:var(--link);text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px}
 body.side a:hover{color:var(--ink)}
-/* the bar along the top (as on nathan.rs): the post's name on the left, the other editions on the right */
-.site-top{display:flex;justify-content:space-between;align-items:center;height:53px;padding:0 34px;font:17px/1.15 var(--serif)}
-.site-top a{color:var(--ink)!important;text-decoration:none!important}
-.site-top nav{display:flex;gap:24px;font-size:14.875px}
 /* the contents: the sections, nothing else, from the reading's start, held in the middle of the window's height */
 @media (min-width:1200px){
   body.side #toc{top:50%;transform:translateY(-50%);left:30px;width:146px;max-height:calc(100vh - 110px);font:12.75px/20.4px var(--serif);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
@@ -105,7 +101,7 @@ body.side header.top h1{font:400 34px/1.08 var(--serif);letter-spacing:0;color:v
 body.side header.top .byline{display:flex;justify-content:center;gap:17px;margin:25.5px 0 0;font:14.875px/23.8px var(--serif);color:var(--ink)}
 body.side #hscreen{margin:30px 0 0 calc(50% - 50vw)}
 body.side header.top #hscreen img{margin:0;max-width:none}
-body.side header.top .ask{width:min(100%,400px);margin:30px auto 0}
+body.side header.top .ask{width:min(100%,560px);margin:30px auto 0}
 body.side section.lede .txt p{font-size:17px;line-height:27.2px}
 body.side section.lede{margin-top:72px}
 body.side .hcap{margin:12px auto 0;text-align:center;font:14px/1.5 var(--serif);color:var(--muted)}

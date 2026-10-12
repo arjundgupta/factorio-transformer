@@ -114,7 +114,6 @@ n_solo = sum('class="walk solo"' in o for o in out)
 part = lambda pat: re.search(pat, I.page, flags=re.S).group(0)
 hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>', r'<div id="hscreen">.*?</div>'))   # (Run it over the picture)
 lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
-TOPBAR = '<div class="site-top"><a href="#top">FactorioGPT</a></div>'
 page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -136,7 +135,6 @@ page = f"""<!doctype html>
 <div id="narrow" role="note"><p>FactorioGPT is made for a wider screen. Open it on a computer, or widen this window.</p></div>
 <div id="err" hidden></div>
 <div id="readbar" aria-hidden="true"></div>
-{TOPBAR}
 <header class="top" id="top">
 {hero}
 </header>
