@@ -86,7 +86,7 @@ A **GPT** is a model that writes text one small piece, a **token**, at a time: i
 ## 2. Walkthrough
 
 ### Walkthrough
-<!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok view:screen; video chat_hero; notext -->
+<!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok; video chat_hero; notext -->
 
 ![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
 

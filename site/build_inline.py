@@ -241,9 +241,8 @@ WALK_TEXT = {
     6: "<h3>One of the 8 layers</h3><p>On the left, attention, which lets each new token look back at earlier ones; most of it is memory, one row for each of the 256 tokens the model can hold. On the right, the MLP, which works on one token at a time.</p>",
     7: "<h3>The output head</h3><p>Gives each of the 768 tokens in the vocabulary a score for coming next. One selector combinator picks the highest, and that token is the next piece of the answer.</p>",
     8: "<h3>The detokenizer</h3><p>Spells the chosen token out. Eight tables hold the characters of every token, up to 8 each, and a shared wire carries each one to its place on the screen.</p>",
-    9: "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>",
 }
-VIDEO_TEXT = {"flyover_v3": "<h3>The fly-over</h3><p>From the keyboard, across all 8 layers to the output head, then out over the build.</p>"}
+VIDEO_TEXT = {"chat_hero": "<h3>The screen</h3><p>768 display panels in 12 rows of 64, one character each.</p>", "flyover_v3": "<h3>The fly-over</h3><p>From the keyboard, across all 8 layers to the output head, then out over the build.</p>"}
 
 
 cap = lambda t: t[:1].upper() + t[1:]
