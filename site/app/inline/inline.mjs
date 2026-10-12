@@ -466,17 +466,6 @@ const walks = [...document.querySelectorAll('.walk')].map((el) => {
       const L = layer('video:' + d.video, () => videoLayer(d));
       steps.push({ el: st, kind: 'video', L }); continue;
     }
-    if (d.youtube) {   // a stretch of a YouTube video, the stage's size: it plays when clicked, and pauses once its stop is left
-      const L = layer('yt:' + d.youtube, () => {
-        const box = mk('div', 'ytl'), fr = mk('div', 'ytl-box'), f = document.createElement('iframe'), cap = mk('div', 'ytl-cap');
-        f.title = 'Factorio’s official trailer'; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
-        cap.innerHTML = `From <a href="https://www.youtube.com/watch?v=${d.youtube}">Factorio’s official trailer</a>`;
-        fr.append(f); box.append(fr, cap);
-        const src = `https://www.youtube-nocookie.com/embed/${d.youtube}?start=${d.ys}&end=${d.ye}&rel=0&modestbranding=1&playsinline=1&enablejsapi=1`;
-        return { el: box, yt: f, load: () => { if (!f.src) f.src = src; } };
-      });
-      steps.push({ el: st, kind: 'still', L }); continue;
-    }
     if (d.still) {   // a real-game moment (harness/capture_moments.py): one picture, whole
       const L = layer('still:' + d.still, () => { const box = mk('div', 'still'), im = new Image(); im.alt = ''; im.decoding = 'async'; box.append(im);
         return { el: box, load: () => { if (!im.src) im.src = `assets/white/moments/${d.still}.webp`; } };
@@ -797,7 +786,6 @@ function show(w) {
       else if (!play && L.playing) v.pause();
       L.playing = play;
     }
-    if (L.yt && L.el !== up) L.yt.contentWindow?.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
     if (L.cv) { const was = L.active; L.active = w.seen && L.el === up; if (L.active && !was && L.scrub) L.p = 0; L.dirty = true; }
   }
   if (s.kind === 'canvas') s.L.k = s.step;

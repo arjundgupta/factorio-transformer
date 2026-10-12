@@ -298,8 +298,6 @@ def parse_items(marker):
                     assert key in CAPTURE, f"unknown shot {key}"
                 WORLD_STEPS.append({"kind": kind, "name": key})
             items.append({"vis": "world", "from": start, "n": len(parts) - 1})
-        elif vis == "youtube":   # (the front page embeds it; the scroll edition leaves it out)
-            continue
         elif vis in ("chart", "widget", "video"):
             key = f"{vis}:{parts[1]}"
             DOMVIS.setdefault(key, parts[1])

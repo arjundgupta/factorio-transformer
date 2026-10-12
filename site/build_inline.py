@@ -68,8 +68,8 @@ def prose(body):
     keep, skip_caption = [], False
     for line in body.split("\n"):
         s = line.strip()
-        if s.startswith(("![", "|", "<video", "<iframe", "<!--", "---")):
-            skip_caption = s.startswith(("![", "<video", "<iframe"))
+        if s.startswith(("![", "|", "<video", "<!--", "---")):
+            skip_caption = s.startswith(("![", "<video"))
             continue
         if skip_caption and re.fullmatch(r"\*[^*].*\*", s):
             skip_caption = False
@@ -92,7 +92,7 @@ R = lambda a, b: tuple(range(a, b + 1))
 # the neuron built in the game, and the neurons in the build: photographs, gone through part by part
 # (the real-time screen is shown as its panel copy: the screen's two 32-cell rows cut in halves and stacked, 4 x 16 cells,
 # so its letters are four times the size of the full-width strip's)
-VIDEO_SIZE = {"flyover_v3": (1600, 900), "chat_hero": (1800, 1064), "chat_v3_realtime": (960, 568), "trainer_learning": (1600, 476)}   # px, measured
+VIDEO_SIZE = {"trailer": (1280, 720), "flyover_v3": (1600, 900), "chat_hero": (1800, 1064), "chat_v3_realtime": (960, 568), "trainer_learning": (1600, 476)}   # px, measured
 PANEL_VIDEO = {"chat_v3_realtime"}   # (the real-time screen as 4 rows of 16, so its letters can be read)
 # recordings shown across the whole window, with the game's ground (assets/video): name -> what it shows (for screen readers)
 FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across all 8 layers to the output head, then out over the whole build"}
@@ -100,7 +100,7 @@ FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across 
 # trainer's video has a frame every 14 SGD steps at 12 frames a second, 4,550 steps (harness/record_trainer.py)
 VIDEO_LEGEND = {}   # (labels over a recording: none on this page)
 VIDEO_STEPS = {}
-VIDEO_TITLE = {"chat_hero": "The screen answering “TELL ME A JOKE”, sped up 9 times"}   # (a line over a recording)
+VIDEO_TITLE = {"trailer": "From Factorio’s official trailer", "chat_hero": "The screen answering “TELL ME A JOKE”, sped up 9 times"}   # (a line over a recording)
 # phones get a recording's smaller encode where there is one (VIDEO.sm.mp4)
 # Real-game moments (harness/capture_moments.py; they need a player in the game). Each is used once its picture
 # exists (meta.json "moments", build_site.py), and until then the page keeps the stops it has: the settings windows and
@@ -434,8 +434,6 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
                            steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None, vtitle=VIDEO_TITLE.get(v)), edh(VIDEO_TEXT.get(parts[1], "")))
-            elif vis == "youtube":   # a stretch of a YouTube video (id, start s, end s): a stop of the stage, its words beside it
-                step(attrs(youtube=parts[1], ys=parts[2], ye=parts[3]), "")
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "widget":
