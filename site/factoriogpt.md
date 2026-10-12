@@ -460,11 +460,9 @@ A combinator wire reaches about 9 tiles, so each net (the entities on one wire) 
 ![Power and relays: substations at the lane crossings, big poles carrying long wires](assets/shots/v3_power_lanes.jpg)
 
 ### Where it all goes
-<!-- scene: world shot:v3_section; chart v3_entities_by_part; chart v3_params_by_part -->
+<!-- scene: world shot:v3_section; chart v3_params_by_part -->
 
 The KV cache and score grid are 45% of the entities but hold no weights: they are memory and scoring, built once per position. The MLP is the reverse: 23% of the entities, 63% of the weights.
-
-![Where the 100,093 entities go](assets/charts/v3_entities_by_part.svg)
 
 ![Where the 8,483,616 parameters go](assets/charts/v3_params_by_part.svg)
 
