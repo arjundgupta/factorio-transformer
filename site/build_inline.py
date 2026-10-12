@@ -27,7 +27,7 @@ META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
 SHORT = {1: "Factorio", 2: "Overview", 3: "Neural network → Factorio", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
-         14: "Learning in-game"}
+         14: "Training in-game"}
 
 
 EDIT = os.environ.get("FG_EDIT") == "1"   # edit.html (edit_server.py): each piece of text carries where it comes from
@@ -128,17 +128,17 @@ def sigs(hue, *pairs):
 
 
 WALK_TOY = stage([
-    (' data-shot="toy_dot"', "<h3>circuit in the game</h3><p>That neuron in Factorio is four entities and three wires.</p>"),
+    (' data-shot="toy_dot"', "<h3>circuit in the game</h3><p>In the game, one neuron is four entities and three wires.</p>"),
     (' data-mark="0" data-label="x"' + inset("constant"), "<p>One constant combinator holds the input x on the red wire:</p>" + sigs("#c0392b", ("A", "3"), ("B", "−1"), ("C", "2"))),
     (' data-mark="1" data-label="w"' + inset("hover"), "<p>Another holds the weights w on the green wire:</p>" + sigs("#2e7d3c", ("A", "2"), ("B", "4"), ("C", "1"))),
     (' data-mark="2" data-label="each × each"' + inset("arith"), "<p>The arithmetic combinator reads both wires and is set to <code>each × each</code> to output signal N.</p>"),
     (' data-mark="3" data-label="N = 4"', "<p>A display panel shows a symbol for each value it has, here \"if N is 4 -&gt; display the digit 4\". The model's full display screen works the same way.</p>"),
 ])
 WALK_BUILD = stage([
-    (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>Each neuron in the build is that same pair. The constant combinator holds one row of weights: here 278 whole numbers from −127 to 127, with the zeros left out.</p>"),
+    (' data-shot="v3_neuron" data-cap="64" data-mark="0" data-label="one row of weights" data-zoom="1.25"', "<h3>Neurons in the build</h3><p>In the build, each neuron is a constant combinator holding one row of weights, beside an arithmetic combinator set to <code>each × each</code>. Here the row is 278 whole numbers from −127 to 127, with the zeros left out.</p>"),
     (' data-mark="1" data-label="each × each" data-zoom="1.25"', "<p>The arithmetic combinator beside it is set to <code>each × each</code> and writes one signal.</p>"),
     (' data-shot="v3_neurons_block" data-mark="0" data-label="64 neurons" data-zoom="1"', "<p>They are packed in blocks. This one is 64 neurons, all reading one input wire.</p>"),
-    (' data-mark="1" data-label="rescale" data-zoom="1.2"', "<p>Weights are stored as whole numbers scaled up by a power of two, so beside the block one combinator per output wire shifts the results back down.</p>"),
+    (' data-mark="1" data-label="rescale" data-zoom="1.2"', "<p>Signals hold only whole numbers, so each weight is multiplied by a power of two and rounded: with 2⁸ = 256, a weight of 0.37 is stored as 95. Every product then comes out 256 times too big. A power of two means one right shift (<code>&gt;&gt; 8</code>) undoes it, so beside the block one combinator per output wire shifts the results back down.</p>"),
 ])
 
 BEATS = {
@@ -157,9 +157,9 @@ BEATS = {
     ],
     "tokdd": [
         beat(0, box=(230, 350), dur=(2.4,), h="Chunks first", text="Text is first split into words and punctuation, and each space stays with the word after it."),
-        beat(1, box=(118, 532), dur=(3.4,), h="Merges stop at 8 characters", text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped. That is why ␣COMBINATORS ends as two tokens."),
+        beat(1, box=(118, 532), dur=(3.4,), h="Merges stop at 8 characters", text="Merges are learned on those chunks over all the bot's replies, and any merge that would make a token longer than 8 characters is skipped. So ␣COMBINATORS ends as two tokens."),
         beat(2, box=(118, 456), dur=(3.4,), h="One step per character, then one per token", text="A conversation is `<`, the prompt one character at a time, `>`, the reply in tokens, then `<`. The median dialogue is 90 characters but 51 tokens; the question stays one token per character, by design."),
-        beat(3, box=(140, 506), dur=(3.2,), h="Positions and tokens never collide", text="Of the unused signals, the first 256 carry positions and merged tokens take the rest, so a token never collides with a position on one wire."),
+        beat(3, box=(140, 506), dur=(3.2,), h="Positions and tokens never collide", text="Positions take the first 256 signals the build has no other use for, and merged tokens take the next 726, so a token and a position can share a wire without clashing."),
     ],
     "embed": [
         beat(0, 1, box=(150, 494), dur=(2, 1.8)),
@@ -266,7 +266,7 @@ def chart(name):
 
 # The attention photos are of layer 1 (x = -840 and -769: layer 1's span, KV_X0 in build_site.py), while the
 # drawings beside them run layer 3's numbers. Every layer is built alike, so the stop says which is which.
-SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
+SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so the controller, the small block beside the keyboard, says when a step is done. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full.",
              "v3_attention_kv": "All 8 layers are built alike: this is layer 1, and the drawings run layer 3's numbers."}
 
 

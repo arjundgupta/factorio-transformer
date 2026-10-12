@@ -270,7 +270,7 @@ rest = rest.split("\n---\n", 1)[1]                                   # drop the 
 
 SHORT = {1: "Factorio", 2: "Overview", 3: "Neural network → Factorio", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training", 12: "Verification", 13: "Building it",
-         14: "Learning in-game", 15: "What's next"}
+         14: "Training in-game", 15: "What's next"}
 CUSTOM = set()            # visuals drawn in code that the page imports
 DOMVIS = {}               # chart:/widget:/video: layers, in order of first use
 WORLD_STEPS = []
