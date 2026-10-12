@@ -301,10 +301,12 @@ Factorio *unfortunately* has no exp so:
 
 - **shift**: the largest score is subtracted from every score, so the best match becomes 0 and the rest are negative
 
-- **staircase**: Factorio has no e<sup>x</sup>, so 47 decider combinators fake it:
-    - each decider has a cutoff and a number, and sends out its number when the score is past its cutoff
-    - one wire adds up everything sent, so a bigger score collects a bigger sum, shaped like e<sup>x</sup>
-    - that sum is the token's **e**: a whole number from 0 to 1,024 that stands for e<sup>score − largest score</sup>. The best match gets 1,024, which means 1.0, and a worse score gets a smaller e
+- **staircase**: Factorio has no e<sup>x</sup>, so its *done* with 47 decider combinators:
+- each decider has a cutoff and a number, and sends out its number when the score is past its cutoff
+
+- one wire adds up everything sent, so a bigger score collects a bigger sum, shaped like e<sup>x</sup>
+
+- that sum is the token's **e**: a whole number from 0 to 1,024 that stands for e<sup>score − largest score</sup>. The best match gets 1,024, which means 1.0, and a worse score gets a smaller e
 
 - **normalize**: all the e values are added up into one total, Z. Dividing each e by Z gives that token's attention weight, and since every e is divided by the same total, the weights add up to 1
 
@@ -313,7 +315,7 @@ Factorio *unfortunately* has no exp so:
 ### Weighted values
 <!-- scene: attn 14-16 -->
 
-Attention's output is a weighted average of the earlier tokens' values. Each value is multiplied by its token's e, the results are added up, and the total is divided by Z. In the build, 8 combinators beside every cached value, one per head, do the multiplying; the products land on one wire, which adds them; and one division by Z finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
+Attention's output is a weighted average of the earlier tokens' values. Each value is multiplied by its token's weight from the staircase, the results are added up, and the total is divided by the sum of all the weights. In the build, 8 combinators beside every cached value, one per head, do the multiplying; the products land on one wire, which adds them; and one division by that sum finishes the average. The 8 heads' outputs, 288 numbers in all, then pass through one more 288-neuron matrix, the output projection, and the result is added back into the residual stream.
 
 ### attention overview
 <!-- scene: attn 17-19 -->
