@@ -312,6 +312,19 @@ Factorio *unfortunately* has no exp so:
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 
+### Weighted values
+<!-- scene: attn 14-16 -->
+
+Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
+
+- **multiply**: beside every cached value are 8 combinators. Each multiplies the value by its token's weight scaling earlier token's values by how well that token matched
+
+- **add**: the scaled values all go onto one wire, which adds them into one sum per head
+
+- **divide**: division by the sum of the weights turns the sum into a weighted average.
+
+Each head gives 36 numbers (x8 heads for 288). The **output projection**, another 288-neuron matrix, mixes these 288 numbers into one new vector. That vector is added to the residual stream, so it now carries what the token took from the earlier tokens (attention stuff).
+
 ### Attention weights example
 <!-- scene: widget attention -->
 
@@ -326,19 +339,6 @@ These are the weights softmax gives for "TELL ME A JOKE", in head 3 of layer 3. 
 Because each row must add up to 1, a head always puts its weight somewhere. While reading the question, this head has nothing to take, so it puts its weight on "<".
 
 <!-- widget:attention -->
-
-### Weighted values
-<!-- scene: attn 14-16 -->
-
-Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
-
-- **multiply**: beside every cached value are 8 combinators. Each multiplies the value by its token's weight scaling earlier token's values by how well that token matched
-
-- **add**: the scaled values all go onto one wire, which adds them into one sum per head
-
-- **divide**: division by the sum of the weights turns the sum into a weighted average.
-
-Each head gives 36 numbers (x8 heads for 288). The **output projection**, another 288-neuron matrix, mixes these 288 numbers into one new vector. That vector is added to the residual stream, so it now carries what the token took from the earlier tokens (attention stuff).
 
 ### attention overview
 <!-- scene: attn 17-19 -->
