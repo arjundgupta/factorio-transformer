@@ -202,12 +202,12 @@ BEATS = {
             19: "The same block in all 8 layers"}),
     ],
     "iattn": [
-        beat(0, box=(96, 668), dur=(2.4,), text="The raw score is q · k, from one `each × each` combinator per position and head."),
-        beat(1, box=(96, 668), dur=(3.2,), text="q and k are both Q.8, so their product is 256 times too big; a shift right by 8 brings it back. First 2²⁸ is added, so no real score is 0, since a signal at 0 vanishes from the wire. The scale 1/√36 (36 is the width of one head) is already folded into the weights."),
+        beat(0, box=(96, 668), dur=(2.4,), text="Signals hold only whole numbers, which causes problems that attention on real numbers doesn't have: products come out too big, a score of 0 vanishes from the wire, and division drops the fraction. The raw score is q · k, from one `each × each` combinator per position and head."),
+        beat(1, box=(96, 668), dur=(3.2,), text="q and k are both Q.8 (256 means 1.0), so their product is 256 times too big. A shift right by 8 brings it back. Before the shift, 2²⁸ is added so that no real score is 0. The scale 1/√36 (36 is the width of one head) is folded into the weights, so it needs no combinator."),
         beat(2, box=(96, 668), dur=(2.8,), text="A selector combinator finds the largest score, m."),
-        beat(3, box=(96, 668), dur=(2.4,), text="e comes from a table of 64 levels. The gap between m and the score picks the level, and level k holds 1,024 · e<sup>−k/8</sup>. Past a gap of 8.0, e is 0. Only 47 levels change e, so 47 deciders are enough."),
-        beat(4, box=(96, 668), dur=(3,), text="Z is the sum of all e. One division by Z finishes the weighted average, rounding toward zero."),
-        beat(5, box=(96, 668), dur=(3,), text="Unwritten positions get the 2²⁸ too, so their scores aren't 0 either. One decider per head passes only the positions up to the current one, listed on a mask wire."),
+        beat(3, box=(96, 668), dur=(2.4,), text="e<sup>x</sup> is rarely a whole number, so e is scaled by 1,024, rounded, and read from a table of 64 levels. The gap between m and the score picks the level: level k holds 1,024 · e<sup>−k/8</sup>. Past a gap of 8.0, e is 0. Only 47 levels change e, so 47 deciders are enough."),
+        beat(4, box=(96, 668), dur=(3,), text="Z is the sum of all e. One division by Z finishes the weighted average. Factorio's division drops the fraction, rounding toward zero."),
+        beat(5, box=(96, 668), dur=(3,), text="The 2²⁸ has a side effect: positions not written yet get it too, so their scores aren't 0 either and would be counted. One decider per head passes only the positions up to the current one, listed on a mask wire."),
     ],
     "mlp": [
         beat(0, 2, box=(96, 532), dur=(2, 2.2, 2)),
