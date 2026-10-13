@@ -202,7 +202,7 @@ BEATS = {
             19: "The same block in all 8 layers"}),
     ],
     "iattn": [
-        beat(0, box=(96, 668), dur=(2.4,), text="Normally attention works with floats. A Factorio wire can only take whole numbers. To combat this, every decimal is stored scaled up (x256). 1.0 is written as 256, and 0.37 as 95. Adding still works, but three things break:"),
+        beat(0, box=(96, 668), dur=(2.4,), text="Normally attention works with floats. A Factorio wire can only take whole numbers. To combat this, every decimal is stored scaled up (x256) and rounded. 1.0 is written as 256, and 0.37 as 95 (from 94.72). This causes three problems:\n\n- multiplying two scaled numbers scales the result twice\n- a score of exactly 0 disappears from the wire\n- dividing drops the fraction\n\nThe raw score is q · k, from one `each × each` combinator per position and head."),
         beat(1, box=(96, 668), dur=(3.2,), text="q and k are both scaled by 256, so their product is scaled twice: 0.5 × 0.5 should be 0.25 (64), but 128 × 128 = 16,384, which is 256 times too big. A shift right by 8 (dividing by 256) brings it back. Before the shift, 2²⁸ is added so that no real score is 0. The scale 1/√36 (36 is the width of one head) is folded into the weights, so it needs no combinator."),
         beat(2, box=(96, 668), dur=(2.8,), text="A selector combinator finds the largest score, m."),
         beat(3, box=(96, 668), dur=(2.4,), text="e<sup>x</sup> is rarely a whole number, so e is scaled by 1,024, rounded, and read from a table of 64 levels. The gap between m and the score picks the level: level k holds 1,024 · e<sup>−k/8</sup>. Past a gap of 8.0, e is 0. Only 47 levels change e, so 47 deciders are enough."),
