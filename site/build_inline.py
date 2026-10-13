@@ -44,6 +44,11 @@ def ed(html, file, old, val=None, kind=None, **more):
     return re.sub(r"^(\s*<[a-z0-9]+[^>]*?)(/?>)", lambda m: m.group(1) + a + m.group(2), html, count=1)
 
 
+def edblk(html):
+    """Edit mode: words of several blocks (paragraphs, a list) in one wrapper, so they are edited and saved as one."""
+    return f'<div class="edblk">{html}</div>' if EDIT and html.count("<p") + html.count("<ul") + html.count("<ol") > 1 else html
+
+
 def edh(frag, file="build_inline.py"):
     """Edit mode, for words written as HTML in this file: each heading and paragraph is tagged with its own source."""
     if not EDIT:
@@ -492,7 +497,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                         say(); flush()
                         if bt["h"] or bt["text"]:
                             out.append((ed(f"<h4>{md(bt['h']).removeprefix('<p>').removesuffix('</p>')}</h4>", "build_inline.py", bt["h"], x="h=") if bt["h"] else "")
-                                       + (ed(md(bt["text"]), "build_inline.py", bt["text"], x="text=") if bt["text"] else ""))
+                                       + (ed(edblk(md(bt["text"])), "build_inline.py", bt["text"], x="text=") if bt["text"] else ""))
                         if bt["fig"]:
                             out.append(figure(vis, bt)); n_fig += 1
         say()                                                     # a scene none of whose items used its words

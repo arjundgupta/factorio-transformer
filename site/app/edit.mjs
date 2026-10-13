@@ -55,11 +55,13 @@ function md(el) {
     else if (t === 'SUP' || t === 'SUB') { out += `<${t.toLowerCase()}>`; kids(); out += `</${t.toLowerCase()}>`; }
     else if (t === 'A') { out += '['; kids(); out += `](${n.getAttribute('href')})`; }
     else if (t === 'BR') { out += ' '; }
+    else if (t === 'P' && n !== el) { kids(); out += '\n\n'; }
+    else if ((t === 'UL' || t === 'OL') && n !== el) { [...n.children].forEach(walk); out += '\n'; }
     else if (t === 'LI') { out += (n.parentElement.tagName === 'OL' ? `${[...n.parentElement.children].indexOf(n) + 1}. ` : '- '); kids(); out += '\n'; }
     else kids();
   };
   walk(el);
-  return out.replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').trim();
+  return out.replace(/ /g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 // the page shows a quoted prompt in curly quotes; the source has straight ones
 const unquote = (v, src) => v.replace(/“([^“”]+)”/g, (m, q) => (src.includes(`"${q}"`) ? `"${q}"` : m));
