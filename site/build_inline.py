@@ -45,8 +45,14 @@ def ed(html, file, old, val=None, kind=None, **more):
 
 
 def edblk(html):
-    """Edit mode: words of several blocks (paragraphs, a list) in one wrapper, so they are edited and saved as one."""
-    return f'<div class="edblk">{html}</div>' if EDIT and html.count("<p") + html.count("<ul") + html.count("<ol") > 1 else html
+    """Edit mode: words of several blocks (paragraphs, a list): the blocks after the first are edited and saved with it."""
+    if not EDIT:
+        return html
+    n = [0]
+    def sib(m):   # every block after the first: edited with it, saved through it
+        n[0] += 1
+        return m.group(0) if n[0] == 1 else f'<{m.group(1)} class="edsib">'
+    return re.sub(r"(?m)^<(p|ul|ol)>", sib, html)
 
 
 def edh(frag, file="build_inline.py"):

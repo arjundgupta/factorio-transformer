@@ -67,8 +67,11 @@ function md(el) {
 const unquote = (v, src) => v.replace(/“([^“”]+)”/g, (m, q) => (src.includes(`"${q}"`) ? `"${q}"` : m));
 const cap = (t) => t.slice(0, 1).toUpperCase() + t.slice(1);
 
+// a passage of several blocks: the first carries the source, the rest (.edsib) are saved with it
+const mdBlock = (x) => (x.tagName === 'UL' || x.tagName === 'OL' ? [...x.children].map((li) => md(li)).join('\n') : md(x));
 function valueOf(el) {
   const k = el.dataset.ek;
+  if (!k && el._sibs?.length) return unquote([el, ...el._sibs].map(mdBlock).join('\n\n'), el.dataset.ev);
   if (k === 'html') { const c = el.cloneNode(true); c.querySelectorAll('.pk').forEach((m) => m.replaceWith(m.textContent)); return c.innerHTML.replace(/&nbsp;/g, ' ').replace(/<br>$/, '').trim(); }   // (the page's own marks on part names are not in the source)
   if (k === 'ann' || k === 'quoted') return el.textContent.replace(/\s+/g, ' ').trim();
   return unquote(md(el), el.dataset.ev);
@@ -98,20 +101,28 @@ async function save(el) {
 
 // ---- in place
 for (const el of document.querySelectorAll('[data-ef]')) {
-  el.contentEditable = 'true'; el.spellcheck = true;
+  const sibs = [];
+  for (let x = el.nextElementSibling; x && x.classList.contains('edsib'); x = x.nextElementSibling) sibs.push(x);
+  el._sibs = sibs;
+  const all = [el, ...sibs], snap = () => all.map((x) => x.innerHTML);
   let start = null;
-  el.addEventListener('focus', () => { start = el.innerHTML; });
-  el.addEventListener('keydown', (e) => {
-    e.stopPropagation();   // (the page's own keys, e.g. arrows that step through the game, stay out of the way)
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
-    if (e.key === 'Escape') { el.innerHTML = start; el.blur(); }
-    if ((e.metaKey || e.ctrlKey) && (e.key === 'b' || e.key === 'i')) { e.preventDefault(); document.execCommand(e.key === 'b' ? 'bold' : 'italic'); }
-  });
-  el.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
-  el.addEventListener('blur', async () => {
-    if (el.innerHTML === start) return;
-    if (!(await save(el)) && !valueOf(el)) el.innerHTML = start;
-  });
+  for (const x of all) {
+    x.contentEditable = 'true'; x.spellcheck = true;
+    x.addEventListener('focus', () => { if (!start) start = snap(); });
+    x.addEventListener('keydown', (e) => {
+      e.stopPropagation();   // (the page's own keys, e.g. arrows that step through the game, stay out of the way)
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); x.blur(); }
+      if (e.key === 'Escape' && start) { all.forEach((y, i) => { y.innerHTML = start[i]; }); x.blur(); }
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'b' || e.key === 'i')) { e.preventDefault(); document.execCommand(e.key === 'b' ? 'bold' : 'italic'); }
+    });
+    x.addEventListener('paste', (e) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); });
+    x.addEventListener('blur', () => setTimeout(async () => {
+      if (all.includes(document.activeElement) || !start) return;   // (still in the same passage)
+      const was = start; start = null;
+      if (snap().join('') === was.join('')) return;
+      if (!(await save(el)) && !valueOf(el)) all.forEach((y, i) => { y.innerHTML = was[i]; });
+    }, 0));
+  }
 }
 // links inside text don't navigate while editing
 document.addEventListener('click', (e) => { if (e.target.closest('[data-ef]') && e.target.closest('a')) e.preventDefault(); }, true);
