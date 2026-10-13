@@ -58,6 +58,9 @@ selL.set(best[0]);selH.set(best[1]);
 const BLUE=[36,86,164];
 function lerpRamp(v){if(v<0.02)return null;const t=0.14+0.86*Math.min(1,v/0.6)**0.6;return 'rgb('+BLUE.map(c=>Math.round(255+(c-255)*t)).join(',')+')'}
 let hov=null;   // the cell under the pointer: [row, column]
+let foc=null;   // the part named by the words being hovered: 'row', 'column' or 'darker'
+const FR=Math.max(0,toks.indexOf('>'));   // the row shown for 'row': the token where the reply starts
+const inFoc=(p,j,v)=>foc==='row'?p===FR:foc==='column'?j===0:foc==='darker'?v>=.5:true;
 let cell=18,labL=70,labT=70;
 function mat(){const l=+selL.value;if(selH.value!=='avg')return A.attn[l][+selH.value];const n=A.attn[l][0].length;return A.attn[l][0].map((row,p)=>row.map((_,j)=>A.attn[l].reduce((s,hm)=>s+hm[p][j],0)/Hn))}
 // room for the heatmap: the wrapper's width and, inside the panel, the layer's height minus the widget's other parts
@@ -79,13 +82,20 @@ function drawAtt(){const M=mat(),n=M.length,dpr=Math.min((devicePixelRatio||1)*(
   if(colLab){g.fillStyle=hov&&hov[1]===p?'#2456a4':'#4a4a4a';g.save();g.translate(labL+cell*p+cell*.52,labT-8);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(labs[p],0,0);g.restore();}}
  // one rounded square per pair a token can look back at: pale where there is next to no attention
  const gap=cell>=8?1:.5,r=Math.min(2,cell*.12),sq=(p,j)=>{g.beginPath();g.roundRect?g.roundRect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap,r):g.rect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap)};
- for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.fillStyle=lerpRamp(M[p][j])||'#f4f4f4';sq(p,j);g.fill()}
+ for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.globalAlpha=inFoc(p,j,M[p][j])?1:.18;g.fillStyle=lerpRamp(M[p][j])||'#f4f4f4';sq(p,j);g.fill()}
+ g.globalAlpha=1;
+ if(foc==='row'||foc==='column'){g.strokeStyle='#2456a4';g.lineWidth=2;g.beginPath();foc==='row'?g.rect(labL+1,labT+cell*FR+1,cell*(FR+1)-2,cell-2):g.rect(labL+1,labT+1,cell-2,cell*n-2);g.stroke()}
  if(hov){sq(hov[0],hov[1]);g.strokeStyle='#141414';g.lineWidth=1.5;g.stroke()}}
 const setHov=h=>{if(String(h)!==String(hov)){hov=h;drawAtt()}};
 const attTip=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-labL,y=e.clientY-r.top-labT;const j=Math.floor(x/cell),p=Math.floor(y/cell);const M=mat();
  if(p>=0&&p<M.length&&j>=0&&j<=p){setHov([p,j]);showTip(e,[['b',(M[p][j]*100).toFixed(1)+'%'],['s','"'+toks[p]+'" attends to "'+toks[j]+'"'],['s','layer '+(+selL.value+1)+', head '+(selH.value==='avg'?'average':(+selH.value+1))]])}else{setHov(null);hideTip()}};
 cv.addEventListener('pointermove',attTip);cv.addEventListener('pointerdown',attTip);
 cv.addEventListener('pointerleave',()=>{setHov(null);hideTip()});drawAtt();
+// the words beside the heatmap: **row**, **column** and **darker** are marked and show their part when hovered
+const txt=cv.closest('.row')?.querySelector('.txt');
+if(txt)for(const b of txt.querySelectorAll('strong,b')){const k=b.textContent.trim().toLowerCase();if(!['row','column','darker'].includes(k))continue;
+ const m=document.createElement('span');m.className='pk';m.dataset.f='att';m.style.setProperty('--h','#2456a4');b.replaceWith(m);m.appendChild(b);
+ m.addEventListener('pointerenter',()=>{foc=k;drawAtt()});m.addEventListener('pointerleave',()=>{foc=null;drawAtt()});}
 let attZ=0; visualViewport?.addEventListener('resize',()=>{clearTimeout(attZ);attZ=setTimeout(drawAtt,180)});   // pinch-zoom: redraw sharp
 let aw=0,ah=0;const ro=()=>{const [w,h]=room();if(w&&(w!==aw||h!==ah)){aw=w;ah=h;drawAtt()}};new ResizeObserver(ro).observe(cv.parentElement);const lay=cv.closest('.vlayer');if(lay)new ResizeObserver(ro).observe(lay);
 }

@@ -192,7 +192,13 @@
 <li><strong>divide</strong>: division by the sum of the weights turns the sum into a weighted average.</li>
 </ul>
 <p>Each head gives 36 numbers (x8 heads for 288). The <strong>output projection</strong>, another 288-neuron matrix, mixes these 288 numbers into one new vector. That vector is added to the residual stream, so it now carries what the token took from the earlier tokens (attention stuff).</p></div></div></section>
-<section class="row"><div class="txt"><h3 id="6-attention--attention-weights-example">Attention weights example</h3><p>These are the weights softmax gives for “TELL ME A JOKE”, in head 3 of layer 3. Each row is a token, each column an earlier token, and darker = more weight. Each row adds up to 1.</p>
+<section class="row"><div class="txt"><h3 id="6-attention--attention-weights-example">Attention weights example</h3><p>These are the weights softmax gives for “TELL ME A JOKE”:</p>
+<ul>
+<li><strong>row</strong>: a token being read</li>
+<li><strong>column</strong>: an earlier token</li>
+<li><strong>darker</strong>: more weight. Each row adds up to 1</li>
+</ul>
+<p>In this head:</p>
 <ul>
 <li>each token puts almost all its weight on "&lt;", the start of the turn</li>
 </ul>
@@ -201,8 +207,7 @@
 </ul>
 <ul>
 <li><strong>in the reply</strong>: each word looks mostly at one earlier word of the reply. THE and BELT look at DID; TI, RED and ! look at WAS</li>
-</ul>
-<p>Because each row must add up to 1, a head always puts its weight somewhere. While reading the question, this head has nothing to take, so it puts its weight on "&lt;".</p></div><div class="vis"><div class="widget" id="attw">
+</ul></div><div class="vis"><div class="widget" id="attw">
   <div class="wh"><b>Attention inside the model</b></div>
   <div class="ctrls"><div class="pills" id="attL" role="group" aria-label="Layer"><span class="k">Layer</span></div><div class="pills" id="attH" role="group" aria-label="Head"><span class="k">Head</span></div></div>
   <div class="attwrap"><canvas id="attc" role="img" aria-label="Attention heatmap"></canvas></div>

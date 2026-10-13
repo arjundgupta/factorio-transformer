@@ -328,15 +328,19 @@ Each head gives 36 numbers (x8 heads for 288). The **output projection**, anothe
 ### Attention weights example
 <!-- scene: widget attention -->
 
-These are the weights softmax gives for "TELL ME A JOKE", in head 3 of layer 3. Each row is a token, each column an earlier token, and darker = more weight. Each row adds up to 1.
+These are the weights softmax gives for "TELL ME A JOKE":
+
+- **row**: a token being read
+- **column**: an earlier token
+- **darker**: more weight. Each row adds up to 1
+
+In this head:
 
 - each token puts almost all its weight on "<", the start of the turn
 
 - **at ">"**, where the reply starts: about half the weight goes to TELL and JOKE
 
 - **in the reply**: each word looks mostly at one earlier word of the reply. THE and BELT look at DID; TI, RED and ! look at WAS
-
-Because each row must add up to 1, a head always puts its weight somewhere. While reading the question, this head has nothing to take, so it puts its weight on "<".
 
 <!-- widget:attention -->
 
