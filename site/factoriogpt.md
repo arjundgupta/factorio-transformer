@@ -362,7 +362,7 @@ After attention, each token's vector *should* have absorbed information from the
 
 - **widen**: each of the 1,152 neurons asks one question about the token's vector (its 288 numbers). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer. This gives 1,152 answers.
 - **ReLU**: the activation function, applied with one decider combinator, `each > 0 → each`. A negative answer means "no", and ReLU sets every "no" to 0, so only the "yes" answers go on.
-- **narrow**: every "yes" adds its own set of 288 numbers to the result, scaled by how strong the yes was. 288 neurons do this sum, one for each of the vector's 288 numbers.
+- **narrow**: the second layer shrinks the 1,152 answers back down to a vector the same size as the token's, so the two can be added together. Each number in the new vector is the sum of all the answers, each multiplied by its own weight.
 
 ### The residual add is a wire
 <!-- scene: mlp 3; world toy:sum -->
