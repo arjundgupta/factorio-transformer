@@ -360,9 +360,9 @@ In this head:
 
 After attention, each token's vector *should* have absorbed information from the other tokens. Next, each layer runs an **MLP** (multi-layer perceptron) on each token. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next. The MLP *essentially *turns what the token has absorbed, into new features for the next layer to use.
 
-- **widen**: 1,152 neurons each look at all 288 numbers, and each checks for a different pattern in them. The result is 1,152 numbers, one per pattern.
-- **ReLU**: a pattern that isn't there gives a negative number. One decider combinator, `each > 0 → each`, sets all of those to 0.
-- **narrow**: 288 neurons combine the patterns that were found back into 288 numbers, the same size as the token's vector.
+- **widen**: each of the 1,152 neurons asks one question about the token's vector (its 288 numbers). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer. This gives 1,152 answers.
+- **ReLU**: a negative answer means "no". One decider combinator, `each > 0 → each`, sets every "no" to 0, so only the "yes" answers go on.
+- **narrow**: every "yes" adds its own set of 288 numbers to the result, scaled by how strong the yes was. 288 neurons do this sum, one for each of the vector's 288 numbers.
 
 ### The residual add is a wire
 <!-- scene: mlp 3; world toy:sum -->
