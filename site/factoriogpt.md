@@ -353,12 +353,12 @@ In this head:
 
 ---
 
-## 7. Processing each token (MLP, residuals, RMSNorm)
+## 7. Processing tokens
 
 ### The MLP
 <!-- scene: mlp 0-2 -->
 
-After attention, each layer runs an **MLP**, two layers of neurons: 1,152 neurons widen the 288 numbers to 1,152, a ReLU zeroes the negatives, and 288 neurons narrow them back. The ReLU is one decider combinator, `each > 0 → each`. 1,152 is the widest vector in the model, and it fits on one wire. The model has no biases (numbers added after a matrix product), so there are no bias constants to wire in.
+Attention brings in what each token needs from the earlier ones. Next, each layer runs an **MLP** (multi-layer perceptron) on each token by itself. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next, with a ReLU between them. This one has two layers: 1,152 neurons widen the 288 numbers to 1,152, a ReLU zeroes the negatives, and 288 neurons narrow them back. The ReLU is one decider combinator, `each > 0 → each`. 1,152 is the widest vector in the model, and it fits on one wire. The model has no biases (numbers added after a matrix product), so there are no bias constants to wire in.
 
 ### The residual add is a wire
 <!-- scene: mlp 3; world toy:sum -->
