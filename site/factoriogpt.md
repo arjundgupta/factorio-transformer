@@ -358,10 +358,10 @@ In this head:
 ### The MLP
 <!-- scene: mlp 0-2 -->
 
-After attention, each token's vector *should* have absorbed information from the other tokens. Next, each layer runs an **MLP** (multi-layer perceptron) on each token. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next. The MLP *essentially *turns what the token has absorbed, into new features for the next layer to use.
+After attention, each token's vector *should* have absorbed information from the other tokens. Next, each layer runs an **MLP** (multi-layer perceptron) on each token. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
 
 - **widen**: each of the 1,152 neurons asks one question about the token's vector (its 288 numbers). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer. This gives 1,152 answers.
-- **ReLU**: a negative answer means "no". One decider combinator, `each > 0 → each`, sets every "no" to 0, so only the "yes" answers go on.
+- **ReLU**: the activation function, applied with one decider combinator, `each > 0 → each`. A negative answer means "no", and ReLU sets every "no" to 0, so only the "yes" answers go on.
 - **narrow**: every "yes" adds its own set of 288 numbers to the result, scaled by how strong the yes was. 288 neurons do this sum, one for each of the vector's 288 numbers.
 
 ### The residual add is a wire
