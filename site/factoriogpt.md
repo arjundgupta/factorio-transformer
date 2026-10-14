@@ -358,7 +358,7 @@ In this head:
 ### The MLP
 <!-- scene: mlp 0-2 -->
 
-After attention, each token's vector has absorbed information from the earlier tokens it matched. In the attention example's head, the ">" that starts the reply takes about half of it from TELL and JOKE. Next, each layer runs an **MLP** (multi-layer perceptron) on each token by itself. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next.
+After attention, each token's vector has absorbed information from the earlier tokens it matched. Next, each layer runs an **MLP** (multi-layer perceptron) on each token by itself. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next.
 
 - **widen**: 1,152 neurons turn the 288 numbers into 1,152
 - **ReLU**: one decider combinator, `each > 0 → each`, zeroes the negatives
