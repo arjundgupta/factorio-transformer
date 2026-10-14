@@ -213,12 +213,9 @@ BEATS = {
             19: "The same block in all 8 layers"}),
     ],
     "iattn": [
-        beat(0, box=(96, 668), dur=(2.4,), text="Attention normally uses decimals, but a Factorio wire carries only whole numbers. So every decimal is multiplied by 256 and rounded: 1.0 is stored as 256, and 0.37 as 95. Each step of attention has to work with these scaled numbers.\n\nThe first step scores every earlier token: one `each × each` combinator per earlier token and head computes q · k."),
-        beat(1, box=(96, 668), dur=(3.2,), text="Multiplying two scaled numbers scales the result twice: 0.5 × 0.5 should give 0.25, stored as 64, but 128 × 128 = 16,384. A shift right by 8 divides by 256 and brings it back to one scale.\n\nBefore the shift, 2²⁸ is added. A signal of exactly 0 disappears from the wire, so a score of 0 would look like no score. The 2²⁸ keeps every score above 0."),
-        beat(2, box=(96, 668), dur=(2.8,), text="Softmax needs e to the power of each score. Only the differences between scores matter to softmax, so the circuit uses the gap between each score and the largest score, m, which a selector combinator finds. No gap is below 0, so one table covers all of them."),
-        beat(3, box=(96, 668), dur=(2.4,), text="e<sup>−gap</sup> is rarely a whole number, so it is scaled by 1,024 and read from that table: 1,024 at a gap of 0, a step smaller for every 1/8 of gap, and 0 past a gap of 8. The table is 47 deciders, one for each step where e changes."),
-        beat(4, box=(96, 668), dur=(3,), text="Each value is multiplied by its e, and the results are added up. Dividing by Z, the sum of all e, turns that sum into a weighted average. Factorio's division drops the fraction: 45.65 becomes 45."),
-        beat(5, box=(96, 668), dur=(3,), text="The 2²⁸ added to every score has a side effect: positions not written yet get it too, so their scores aren't 0 and would be counted. One decider per head lets through only the positions up to the current one, listed on a mask wire."),
+        beat(0, box=(96, 668), dur=(2.4,), text="The attention above is described with floats, but a Factorio wire carries only whole numbers, so every float is scaled (x256) + rounded (section 5). Most steps work the same on these numbers. Scoring is the exception, because it multiplies two of them: q and k are each x256, so the score comes out x256 twice. 0.5 × 0.5 should give 64 (0.25), but 128 × 128 gives 16,384."),
+        beat(1, box=(96, 668), dur=(3.2,), text="So the score is fixed before it is used. A shift right by 8 divides by 256 and brings it back to x256. Before the shift, 2²⁸ is added to every score, because a wire drops any signal that is exactly 0, and a real score of 0 would disappear."),
+        beat(5, box=(96, 668), dur=(3,), on=R(0, 4), text="That fix has a side effect. The 2²⁸ also goes onto positions that have no token yet, so they would be counted too. One decider per head lets through only the positions up to the current one."),
     ],
     "mlp": [
         beat(0, 2, box=(96, 532), dur=(2, 2.2, 2)),

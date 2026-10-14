@@ -351,7 +351,7 @@ In this head:
 
 ![Layer 1's softmax: a selector for the max, then a staircase of deciders that approximates exp](assets/shots/v3_softmax.jpg)
 
-### integer attention
+### Scores as whole numbers
 <!-- scene: iattn 0-5 -->
 
 <details data-md>
