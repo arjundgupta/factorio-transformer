@@ -361,15 +361,10 @@ In this head:
 After attention, each token's vector *should* have absorbed information from the other tokens. Next, each layer runs an **MLP** (multi-layer perceptron) on each token. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
 
 - **widen**: each of the 1,152 neurons asks one question about the token's vector (its 288 numbers). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer. This gives 1,152 answers.
+
 - **ReLU**: the activation function, applied with one decider combinator, `each > 0 → each`. A negative answer means "no", and ReLU sets every "no" to 0, so only the "yes" answers go on.
-- **narrow**: the second layer shrinks the 1,152 answers back down to a vector the same size as the token's, so the two can be added together. Each number in the new vector is the sum of all the answers, each multiplied by its own weight.
 
-### The residual add is a wire
-<!-- scene: mlp 3; world toy:sum -->
-
-Attention and the MLP add their output to the residual stream instead of replacing it, which is what makes deep networks trainable. In Factorio the add is almost free: a wire sums same-named signals. One combinator copies x, the residual stream, onto a fresh wire, the block writes its output f(x) onto it, and the game adds them.
-
-![The residual add happens on the wire](assets/drawings/mlp-r1.svg)
+- **narrow**: the second layer shrinks the 1,152 answers back down to a vector (same dimension as the token's), so the two can be added together. Each number in the new vector is the sum of all the answers, each multiplied by its own weight.
 
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
