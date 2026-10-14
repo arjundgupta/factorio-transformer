@@ -24,7 +24,7 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent
 REPO = SITE.parent
 PY = REPO / ".venv" / "bin" / "python"
-FILES = {"factoriogpt.md", "build_site.py", "build_html.py", "build_inline.py", "build_side.py", "charts.py"} | {
+FILES = {"factoriogpt.md", "details.md", "build_site.py", "build_html.py", "build_inline.py", "build_side.py", "charts.py"} | {
     f"app/scroll/scenes/{p.name}" for p in (SITE / "app" / "scroll" / "scenes").glob("*.mjs")}
 
 CHANGED = set()

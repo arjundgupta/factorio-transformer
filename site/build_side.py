@@ -20,7 +20,10 @@ Both columns are in the same place all the way down the page, the opening includ
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import build_inline as I
@@ -111,7 +114,7 @@ n_seq, n_states = len(set(re.findall(r'<section class="seq"[^>]*data-run="([^"]+
 n_solo = sum('class="walk solo"' in o for o in out)
 
 # the opening, the closing note and the live view are the front page's own
-part = lambda pat: re.search(pat, I.page, flags=re.S).group(0)
+part = lambda pat: (re.search(pat, I.page, flags=re.S) or re.match("", "")).group(0)   # (the details page has no prompt box or picture)
 hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>', r'<div id="hscreen">.*?</div>'))   # (Run it over the picture)
 lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
 page = f"""<!doctype html>
@@ -155,9 +158,11 @@ page = f"""<!doctype html>
 """
 if I.EDIT:   # the edit page: the front page with its text editable (edit_server.py, app/edit.mjs)
     page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
-OUT = "edit.html" if I.EDIT else "index.html"
+OUT = ("details-edit.html" if I.EDIT else "details.html") if I.DETAILS else "edit.html" if I.EDIT else "index.html"
 
 if __name__ == "__main__":
     (ROOT / OUT).write_text(page)
     n_stage = sum(1 for o in out if o.startswith("<section class=\"walk"))
     print(f"wrote {ROOT / OUT} ({len(page) / 1e3:.0f} kB) · {n_rows} rows · {n_seq} drawings with {n_states} states between them · {n_stage - n_solo} stages · {n_solo} single views as rows")
+    if not I.DETAILS:   # then the "Random technical details" page, from site/details.md
+        subprocess.run([sys.executable, __file__], env=dict(os.environ, FG_SRC="details.md"), check=True)

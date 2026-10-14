@@ -30,7 +30,10 @@ SHORT = {1: "Factorio", 2: "Neural network → Factorio", 3: "Overview", 4: "Tok
          14: "Learning in-game"}
 
 
-EDIT = os.environ.get("FG_EDIT") == "1"   # edit.html (edit_server.py): each piece of text carries where it comes from
+EDIT = os.environ.get("FG_EDIT") == "1"
+# FG_SRC=details.md: the "Random technical details" page (build_side.py builds it after the front page), from its own Markdown
+SRC = os.environ.get("FG_SRC", "factoriogpt.md")
+DETAILS = SRC != "factoriogpt.md"   # edit.html (edit_server.py): each piece of text carries where it comes from
 
 
 def ed(html, file, old, val=None, kind=None, **more):
@@ -88,7 +91,7 @@ def prose(body):
         if s:
             skip_caption = False
         keep.append(line)
-    return "\n".join(ed(md(b.strip()), "factoriogpt.md", b.strip()) for b in re.split(r"\n\s*\n", "\n".join(keep)) if b.strip())
+    return "\n".join(ed(md(b.strip()), SRC, b.strip()) for b in re.split(r"\n\s*\n", "\n".join(keep)) if b.strip())
 
 
 # ---- figures: which steps of a scene module make one figure (on the page, a module's consecutive figures and their
@@ -213,7 +216,7 @@ BEATS = {
             19: "The same block in all 8 layers"}),
     ],
     "iattn": [
-        beat(0, box=(96, 668), dur=(2.4,), text="The attention above is described with floats, but a Factorio wire carries only whole numbers, so every float is scaled (x256) + rounded (section 5). Most steps work the same on these numbers. Scoring is the exception, because it multiplies two of them: q and k are each x256, so the score comes out x256 twice. 0.5 × 0.5 should give 64 (0.25), but 128 × 128 gives 16,384."),
+        beat(0, box=(96, 668), dur=(2.4,), text="The main post describes attention with floats, but a Factorio wire carries only whole numbers, so every float is scaled (x256) + rounded. Most steps work the same on these numbers. Scoring is the exception, because it multiplies two of them: q and k are each x256, so the score comes out x256 twice. 0.5 × 0.5 should give 64 (0.25), but 128 × 128 gives 16,384."),
         beat(1, box=(96, 668), dur=(3.2,), text="So the score is fixed before it is used. A shift right by 8 divides by 256 and brings it back to x256. Before the shift, 2²⁸ is added to every score, because a wire drops any signal that is exactly 0, and a real score of 0 would disappear."),
         beat(5, box=(96, 668), dur=(3,), on=R(0, 4), text="That fix has a side effect. The 2²⁸ also goes onto positions that have no token yet, so they would be counted too. One decider per head lets through only the positions up to the current one."),
     ],
@@ -321,7 +324,7 @@ def auto_walk_text(kind, name):
 
 
 # ---- the article
-src = (ROOT / "factoriogpt.md").read_text()
+src = (ROOT / SRC).read_text()
 src = re.sub(r"^---.*?---\s*", "", src, flags=re.S)
 opening, rest = src.split("## Contents", 1)
 # the opening's own paragraph ("No mods. ...": the article's first) and the line under the hero, as the Markdown edition
@@ -329,9 +332,9 @@ opening, rest = src.split("## Contents", 1)
 _paras = [p.strip() for p in re.split(r"\n\s*\n", opening) if p.strip()]
 INTRO_MD = next((p for p in _paras if p.startswith("**No mods")), "")
 HERO_CAP_MD = next((p for p in _paras if p.startswith("*“")), "")
-INTRO = ed(md(INTRO_MD).replace("<p>", '<p class="lede">', 1), "factoriogpt.md", INTRO_MD) if INTRO_MD else ""
+INTRO = ed(md(INTRO_MD).replace("<p>", '<p class="lede">', 1), SRC, INTRO_MD) if INTRO_MD else ""
 # (the chat clip's line, under it where it plays: the Walkthrough's last stop; the opening is the fly-over)
-HERO_TXT = ed(md(HERO_CAP_MD.strip("*")), "factoriogpt.md", HERO_CAP_MD, HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
+HERO_TXT = ed(md(HERO_CAP_MD.strip("*")), SRC, HERO_CAP_MD, HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
 rest = rest.split("\n---\n", 1)[1]
 
 out, toc, world_i = [], [], 0
@@ -415,9 +418,9 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
         continue
     num, stitle = int(m.group(1)), m.group(2)
     sid = slug(f"{num}-{stitle}")
-    toc.append((sid, SHORT.get(num, stitle)))
+    toc.append((sid, stitle if DETAILS else SHORT.get(num, stitle)))
     flush()                                                       # a stage never runs on into the next section
-    sec_h2 = ed(f'<h2 id="{sid}">{H.escape(stitle)}</h2>', "factoriogpt.md", f"## {num}. {stitle}", stitle)           # goes with whatever comes first: text, or a walk's first paragraph
+    sec_h2 = ed(f'<h2 id="{sid}">{H.escape(stitle)}</h2>', SRC, f"## {num}. {stitle}", stitle)           # goes with whatever comes first: text, or a walk's first paragraph
     for sc in re.split(r"^### ", body, flags=re.M)[1:]:
         heading, _, sbody = sc.partition("\n")
         heading = heading.strip()
@@ -426,7 +429,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             continue
         text = "" if heading in REPLACE else prose(sbody)
         # the scene's own words, until something uses them (no heading of its own when it only repeats the section's)
-        lead = ("" if heading.lower() == stitle.lower() else ed(f"<h3>{H.escape(heading)}</h3>", "factoriogpt.md", f"### {heading}", heading)) + text
+        lead = ("" if heading.lower() == stitle.lower() else ed(f"<h3>{H.escape(heading)}</h3>", SRC, f"### {heading}", heading)) + text
 
         def say():
             """Put the scene's words in the column (once)."""
@@ -492,9 +495,9 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                         lead = ""; flush(); out.append(sec_h2 + edh(bt["html"])); sec_h2 = ""; n_walk += bt["html"].count("walk-step")
                     elif bt["walk"]:                              # the module's own in-game views, side by side
                         if bt["center"]:                          # (or centred, with no words: the scene's title over the picture)
-                            flush(); out.append(sec_h2); WCEN_T[0] = ed(f'<h3 class="wcen-t">{H.escape(heading)}</h3>', "factoriogpt.md", f"### {heading}", heading); lead = sec_h2 = ""
+                            flush(); out.append(sec_h2); WCEN_T[0] = ed(f'<h3 class="wcen-t">{H.escape(heading)}</h3>', SRC, f"### {heading}", heading); lead = sec_h2 = ""
                         for k in range(bt["a"], bt["b"] + 1) if vis != "clock" else [0]:
-                            extra = "" if bt["center"] else edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", "factoriogpt.md", f"### {heading}", heading)
+                            extra = "" if bt["center"] else edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", SRC, f"### {heading}", heading)
                             step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None, cen=1 if bt["center"] else None, note=(bt["text"] or {}).get(k) if bt["center"] else None), extra)
                     else:
                         say(); flush()
@@ -544,16 +547,20 @@ HOST = {"_data": "assets/app/data.json", "_v3": META["V3"], "_world": META["WORL
         "_builds": META["builds"], "world_context": {"rect": META["shots"]["world_context"]["rect"]},
         "_hd": [n for n, v in META["shots"].items() if v.get("hd")], "_vec": [n for n, v in META["shots"].items() if v.get("vec")]}
 
-TITLE = "I built an 8.5-million-parameter GPT out of Factorio combinators"
+TITLE = "Random technical details" if DETAILS else "I built an 8.5-million-parameter GPT out of Factorio combinators"
 # html.js: the page code runs, so the stages may hide their captions until each one's stop. If it never starts (off,
 # blocked, or failed) the class goes and the captions read as paragraphs (app/inline/inline.css), with a short note
 # the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
 END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
              '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>')
+END_LINKS = '<a href="index.html">← Back to the post</a>' if DETAILS else END_LINKS + '<a href="details.html">Random technical details</a>'
+toc_html += ('<div class="toc-sec"><a class="toc-top" href="index.html">← Back to the post</a></div>' if DETAILS
+             else '<div class="toc-sec"><a class="toc-top" href="details.html">Random technical details</a></div>')
 HEAD_JS = ("<script>document.documentElement.classList.add('js');window.fgDown=function(){var h=document.documentElement,e;"
            "if(!h.classList.contains('js'))return;h.classList.remove('js');e=document.getElementById('err');if(!e)return;"
            "e.innerHTML='<span>The drawings and the views of the build couldn’t load. All of the text is here; reload the page to try again.</span>"
            "<button type=\"button\" aria-label=\"Dismiss\">✕</button>';e.lastChild.onclick=function(){e.hidden=true};e.hidden=false}</script>")
+HERO = "" if DETAILS else '<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit" aria-label="Run it" title="Run it"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>\n<div id="hscreen"><img src="assets/video/hero_still.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="The GPT\'s layers from above in the game: rows of combinators on their red and green wires"></div>'
 page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -577,8 +584,7 @@ page = f"""<!doctype html>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
 <div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
-<form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="Type a prompt" data-default="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit" aria-label="Run it" title="Run it"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></form>
-<div id="hscreen"><img src="assets/video/hero_still.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="The GPT's layers from above in the game: rows of combinators on their red and green wires"></div>
+{HERO}
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
 <nav id="toc" aria-label="Contents">{toc_html}</nav>

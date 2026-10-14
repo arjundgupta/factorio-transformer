@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Random technical details</title>
+<script>document.documentElement.classList.add('js');window.fgDown=function(){var h=document.documentElement,e;if(!h.classList.contains('js'))return;h.classList.remove('js');e=document.getElementById('err');if(!e)return;e.innerHTML='<span>The drawings and the views of the build couldn’t load. All of the text is here; reload the page to try again.</span><button type="button" aria-label="Dismiss">✕</button>';e.lastChild.onclick=function(){e.hidden=true};e.hidden=false}</script>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="modulepreload" href="app/inline/inline.mjs">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..500&display=swap">
+<link rel="stylesheet" href="app/base.css">
+<link rel="stylesheet" href="app/machine.css">
+<link rel="stylesheet" href="app/inline/inline.css">
+<link rel="stylesheet" href="app/side/side.css">
+</head>
+<body class="side">
+<div id="narrow" role="note"><p>FactorioGPT is made for a wider screen. Open it on a computer, or widen this window.</p></div>
+<div id="err" hidden></div>
+<div id="readbar" aria-hidden="true"></div>
+<header class="top" id="top">
+<h1>Random technical details</h1><div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
+</header>
+<button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
+<nav id="toc" aria-label="Contents"><i class="toc-dot" aria-hidden="true"></i><div class="toc-sec has"><a class="toc-top" href="#1-attention">Attention</a><div class="toc-sub"><a href="#1-attention--scores-as-whole-numbers">Scores as whole numbers</a></div></div><div class="toc-sec"><a class="toc-top" href="index.html">← Back to the post</a></div></nav>
+<article class="spreads">
+
+<header class="sec-head"><h2 id="1-attention">Attention</h2></header>
+<section class="row bare"><div class="txt"></div></section>
+<section class="seq" data-vis="iattn" data-run="iattn-1" style="--bh:572"><div class="seq-vis"><figure class="seqfig"></figure></div><div class="seq-txt"><div class="seq-step txt" data-from="0" data-to="0" data-box="96,668" data-dur="2.4"><h3 id="1-attention--scores-as-whole-numbers">Scores as whole numbers</h3><p>The main post describes attention with floats, but a Factorio wire carries only whole numbers, so every float is scaled (x256) + rounded. Most steps work the same on these numbers. Scoring is the exception, because it multiplies two of them: q and k are each x256, so the score comes out x256 twice. 0.5 × 0.5 should give 64 (0.25), but 128 × 128 gives 16,384.</p></div><div class="seq-step txt" data-from="1" data-to="1" data-box="96,668" data-dur="3.2"><p>So the score is fixed before it is used. A shift right by 8 divides by 256 and brings it back to x256. Before the shift, 2²⁸ is added to every score, because a wire drops any signal that is exactly 0, and a real score of 0 would disappear.</p></div><div class="seq-step txt" data-from="5" data-to="5" data-on="0,1,2,3,4" data-box="96,668" data-dur="3"><p>That fix has a side effect. The 2²⁸ also goes onto positions that have no token yet, so they would be counted too. One decider per head lets through only the positions up to the current one.</p></div></div></section>
+</article>
+<footer class="end">
+<nav class="end-links" aria-label="More"><a href="index.html">← Back to the post</a></nav>
+<p class="by">By Arjun Gupta · November 2026</p>
+<div class="end-map"><img src="assets/white/shots/md/v3_full.avif" alt="The machine, layer after layer" loading="lazy" decoding="async"></div>
+</footer>
+<button id="totop" type="button" aria-label="Back to the top"><span>↑ Top</span></button>
+<div class="game" id="game">
+  <canvas id="cam" role="img" aria-label="The Factorio world"></canvas>
+  <div class="ann" id="ann"></div>
+  <div class="ctl"><button class="back" type="button" title="Back to this part">↺ back</button><button class="zout" type="button" aria-label="Zoom out">−</button><button class="zin" type="button" aria-label="Zoom in">+</button><a id="gopen" href="#" target="_blank" rel="noopener" title="Open the screenshot full size" aria-label="Open the screenshot full size">↗</a></div>
+  <button class="gclose" type="button" aria-label="Close">✕</button>
+  <div class="diag empty" id="diag" hidden></div>
+</div>
+<div class="machine" id="machine" role="dialog" aria-label="The model, running your prompt">
+  <div class="m-top"><div class="m-title"><span id="m-status" aria-live="polite"></span><small id="m-sub"></small><button id="m-skip" type="button" hidden>Fast-forward to the reply</button></div>
+  <div class="m-ctl"><div class="m-seg" role="group" aria-label="Speed"><button type="button" data-s="1">1×</button><button type="button" data-s="4">4×</button><button type="button" data-s="16">16×</button></div><button type="button" id="m-pause" aria-label="Pause">❚❚</button><button type="button" id="m-follow">Follow</button><button type="button" id="m-details">Details</button><button type="button" id="m-close" aria-label="Close">✕</button></div></div>
+  <div class="m-bottom"><div class="m-top5" id="m-top"></div><div class="m-screen" id="m-screen"></div><div class="m-tick"><span id="m-tick"></span><div class="m-bar"><i id="m-play"></i></div><div class="m-legend" id="m-legend"><span><i style="background:#ff5caa"></i>RMSNorm</span><span><i style="background:#ff5252"></i>q, k, v</span><span><i style="background:#ffcc28"></i>KV write</span><span><i style="background:#ff9628"></i>scores</span><span><i style="background:#4896ff"></i>softmax</span><span><i style="background:#b07cff"></i>weighted v</span><span><i style="background:#28d6cc"></i>MLP</span><span><i style="background:#60e276"></i>head</span><span><i style="background:#c4beb2"></i>screen</span></div></div></div>
+  <div class="m-tip" id="m-tip" hidden></div>
+</div>
+<script type="application/json" id="host">{"_data":"assets/app/data.json","_v3":[-895.1111111111111,765.3472222222222,1422.2222222222222,399.30555555555554],"_world":[-954,-62,1536,1280],"_regions":[["Embed",-880],["L1",-794.5],["L2",-623.5],["L3",-452.5],["L4",-279.5],["L5",-108.5],["L6",62.5],["L7",233.5],["L8",406.5],["Head",503]],"_bounds":[-880,-709,-538,-365,-194,-23,148,321,494],"_builds":[["prototype",112,-24],["1M version",-48,116],["trainer",-176,372],["the GPT",-184,752]],"world_context":{"rect":[-906.1538461538461,-25.961538461538453,1442.3076923076922,1201.923076923077]},"_hd":["v3_neurons_block","v3_embedding","v3_norm","v3_attention_kv","v3_softmax","v3_head","v3_detok","v3_controller","v3_keyboard","trainer_display"],"_vec":["v3_neuron","v3_neurons_block","v3_embedding","v3_norm","v3_attention_kv","v3_softmax","v3_head","v3_detok","v3_controller","v3_keyboard","trainer_display"]}</script>
+<div id="tip" role="tooltip"></div>
+<script type="module" src="app/inline/inline.mjs" onerror="fgDown()"></script>
+</body>
+</html>

@@ -454,6 +454,9 @@ for n, ((pw, ph), boxes) in REDRAWN.items():
     for a_, (x0, y0, x1, y1) in zip(shots[n]["ann"], boxes):
         m_ = pw * .006                            # a little air around each part
         a_["box"] = [round(v, 3) for v in (rx + (x0 - m_) * t, ry + (y0 - m_) * t, (x1 - x0 + 2 * m_) * t, (y1 - y0 + 2 * m_) * t)]
+# the "Random technical details" page (details.md) draws scenes of its own: they load with the rest
+for _v in re.findall(r"<!-- scene: (\w+) \d", (ROOT / "details.md").read_text()):
+    CUSTOM.add(_v)
 meta = {"shots": shots, "V3": V3, "WORLD": WORLD, "regions": REGIONS, "bounds": BOUNDS, "builds": BUILDS,
         "views": VIEWS, "viewTitles": VIEW_TITLE, "viewAnn": VIEW_ANN, "viewPan": VIEW_PAN, "copper": COPPER, "moments": MOMENTS, "alias": ALIAS, "worldSteps": WORLD_STEPS, "custom": sorted(CUSTOM),
         "hero": {"video": video_tag("chat_v3_joke")}}
