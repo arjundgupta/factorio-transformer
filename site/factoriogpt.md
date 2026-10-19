@@ -411,7 +411,7 @@ The **detokenizer** splits the token into characters. A token can be up to 8 cha
 ![The detokenizer: token to letter codes to screen cells](assets/drawings/detok-k1.svg)
 
 ### display in factorio
-<!-- scene: detok 3-6; world shot:v3_detok -->
+<!-- scene: detok 3-6 -->
 
 Next, the characters are written to the screen (768 cells). A memory cell, **CUR**, keeps the number of cells filled so far. For each token:
 
@@ -420,8 +420,6 @@ Next, the characters are written to the screen (768 cells). A memory cell, **CUR
 - CUR grows by the token's length.
 
 Each screen cell is a memory cell and a display panel with rules like "if my value is 5, show E".
-
-![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
 ### “DO YOU LIKE IRON?” at normal game speed: a new token about every 4.8 seconds
 <!-- scene: video chat_v3_realtime -->
