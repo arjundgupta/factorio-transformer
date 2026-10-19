@@ -430,7 +430,7 @@ Each screen cell is a memory cell and a display panel with rules like "if my val
 
 ## 10. The clock
 
-### Waiting for the longest path
+### The clock
 <!-- scene: clock scrub 6 -->
 
 A **tick** is one update of the game, 60 a second. A signal moves through one combinator per tick, so one step of the model, reading one token and choosing the next, takes as long as its longest path: **287 ticks**, or 4.8 seconds.
