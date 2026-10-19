@@ -421,14 +421,14 @@ Next, the characters are written to the screen (768 cells). A memory cell, **CUR
 
 Each screen cell is a memory cell and a display panel with rules like "if my value is 5, show E".
 
-### “DO YOU LIKE IRON?” at normal game speed: a new token about every 4.8 seconds
+### “DO YOU LIKE IRON?” at normal game speed ~ a new token/4.8 seconds
 <!-- scene: video chat_v3_realtime -->
 
 <video src="assets/video/chat_v3_realtime.mp4" poster="assets/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video>
 
 ---
 
-## 10. The clock: one token every 287 ticks
+## 10. The clock
 
 ### Waiting for the longest path
 <!-- scene: clock scrub 6 -->
