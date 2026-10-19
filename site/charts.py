@@ -358,9 +358,9 @@ def charts():
                            "SGD step", "% letters predicted correctly", ylim=(0, 80), notes=[(9250, "weights blow up", "point")],
                            yfmt=lambda v: f"{v:.0f}"))
     made.append(line_chart("trainer_weights", "In-game trainer: largest weight",
-                           "Fixed learning rate, no clipping: weights stay near 36K, then jump to 38M by step 9,250",
-                           [("max |weight|", "s4", [(p["step"], max(p["max_abs_weight"], 1)) for p in tcur])],
-                           "SGD step", "largest |weight| (log)", ylog=True, ylim=(1e4, 1e9)))
+                           "Fixed learning rate, no clipping: weights stay near 2.2, then jump to 2,300 by step 9,250",
+                           [("max |weight|", "s4", [(p["step"], max(p["max_abs_weight"], 1) / 16384) for p in tcur])],
+                           "SGD step", "largest |weight| (log)", ylog=True, ylim=(1, 1e5)))
     return made
 
 
