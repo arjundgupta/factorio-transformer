@@ -552,7 +552,7 @@ TITLE = "Random technical details" if DETAILS else "I built an 8.5-million-param
 # blocked, or failed) the class goes and the captions read as paragraphs (app/inline/inline.css), with a short note
 # the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
 END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
-             '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>')
+             '<a href="https://github.com/arjundgupta/factoriogpt/tree/main/game">Blueprint and save</a>')
 END_LINKS = '<a href="index.html">← Back to the post</a>' if DETAILS else END_LINKS + '<a href="details.html">Random technical details</a>'
 if DETAILS:   # (the post's own contents list leaves it out: its footer links to the details page)
     toc_html += '<div class="toc-sec"><a class="toc-top" href="index.html">← Back to the post</a></div>'
