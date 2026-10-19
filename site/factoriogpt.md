@@ -454,7 +454,7 @@ The combinators never stop computing, so something has to say when a step is don
 ### The data
 <!-- scene: chart dataset_turns -->
 
-The game runs the model; the 8.5M weights were learned in PyTorch, then baked into the constant combinators. There's no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** (14.2M characters), most with one or two question-and-answer turns, in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. It cost **$174.76**. Three of them:
+The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** (14.2M characters) in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. It cost **$174.76**. Three of them:
 
 - WHAT DO GEARS DO? → GEARS HELP MAKE BELTS AND MACHINES. SPIN SPIN!
 - I HAD PASTA TODAY. → NICE! PASTA LOOKS LIKE LITTLE WIRES. YUM.
@@ -465,25 +465,13 @@ The game runs the model; the 8.5M weights were learned in PyTorch, then baked in
 ### Training through rounding
 <!-- scene: qat 0-3 -->
 
-Training lowers the **loss** (cross-entropy, in nats), a measure of how little probability the model gives the right next token. Each step moves every weight a little against its **gradient**, the direction that would raise the loss. **Backpropagation** works out the gradients layer by layer, from the output back. Training starts in ordinary floating point. Run through the circuit's integer math instead (int8 weights, truncating division, shifts, the exp and 1/√x tables), that model loses little: loss on chats held out from training goes from 0.797 to 0.803 per token. Training then finishes in that same math, as **quantization-aware training** (QAT): round() and floor() have no gradient, so gradients pass through them as if they weren't there. The loss ends at 0.782 per token. A question token is one character and a reply token about three, so per character it is 0.455.
+Training lowers the **loss**: how little probability the model gives the right next token. **Backpropagation** finds each weight's **gradient**, and each step moves every weight a little against it.
+
+Training starts with ordinary decimals. The circuit has only whole numbers, so training finishes in the circuit's own integer math: **quantization-aware training** (QAT). Rounding has no gradient, so the gradient passes through it as if it weren't there.
+
+The integer math costs little. On held-out chats, the loss goes from 0.797 to 0.803 per token after the switch, and QAT brings it down to 0.782.
 
 ![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
-
-*The schedule: 12,000 steps in float, then 3,000 quantization-aware steps. On one rented H100 GPU it took 6.3 minutes.*
-
-### Deep dive: how training mirrors the circuit
-<!-- scene: qatdd 0-3 -->
-
-The quantization-aware forward pass is the circuit, written in PyTorch, step for step.
-
-<details data-md>
-<summary><b>Deep dive: how the QAT forward mirrors the circuit</b></summary>
-
-- **Matmul:** `floor((x @ round(W·2^s).clamp(−127, 127)ᵀ) / 2^s)` and the backward pass treats round and floor as if they weren't there. Shifts `s` are frozen per matrix after the float phase, as `floor(log2(127 / max|W|))`.
-- **RMSNorm:** `x >> 4`, then `Σ x² / d`. The 1/√ value comes from the *same* decider-bank table the circuit uses (forward), with the gradient of the true 1/√.
-- **Attention:** the scores use the same `>> 8`; softmax uses the exp staircase; the division truncates (`trunc_ste`).
-- **Export:** int8 matrices plus shift amounts, Q.8 embeddings: the numbers the Python generator writes into the combinators.
-</details>
 
 ---
 
@@ -492,7 +480,7 @@ The quantization-aware forward pass is the circuit, written in PyTorch, step for
 ### A model that trains itself
 <!-- scene: world shot:trainer_full -->
 
-A second, much smaller build also does its own training: forward pass, loss, backpropagation and gradient descent, all in combinators. It uses plain SGD (stochastic gradient descent): after each word, every weight takes one small step against its gradient. A bank of constant combinators holds 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…). A one-layer version of the GPT, with **3,040 parameters**, trains on one word per step to predict each next letter.
+A second, much smaller build trains itself, all in combinators: forward pass, loss, backpropagation and gradient descent. It is a one-layer version of the GPT with **3,040 parameters**. A bank of constant combinators holds 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…). Each step, it trains on one word to predict each next letter, and every weight takes one small step against its gradient (plain SGD, stochastic gradient descent).
 
 ![The trainer: weight memory, forward and backward passes, and a display row](assets/shots/trainer_full.jpg)
 
@@ -506,7 +494,7 @@ The weights are stored in memory cells so they can change. The forward pass runs
 ### Learning
 <!-- scene: video trainer_learning; chart trainer_accuracy -->
 
-In the video, the top row is the word being trained, the second row the model's guess for each next letter, and the lamps fill as it puts more probability on the right letters. From random weights it learns fast: **74% of letters correct by step 4,000**. That is the ceiling. Of the 238 next-letter predictions (the end of each word counts as one), no predictor can get more than 177 right: a word's first letter can't be predicted, and STEEL, STONE and STEAM share their start.
+In the video, the top row is the word being trained, and the second row is the model's guess for each next letter. The lamps fill as it puts more probability on the right letters. From random weights it learns fast: **74% of letters correct by step 4,000**. That is the ceiling: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 predictions can be right.
 
 <video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
@@ -517,7 +505,7 @@ In the video, the top row is the word being trained, the second row the model's 
 ### Then it breaks
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
-The weights are stored as whole numbers, with 16,384 standing for 1.0. Between steps 9,000 and 9,250 the largest weight jumps from 36,049 (about 2.2) to 38 million (about 2,300), and the model collapses to guessing. It keeps climbing, to 954 million (about 58,000) by step 57,750. These curves come from the integer reference, so the cause is the training recipe: plain SGD in integers, with a fixed learning rate and no gradient clipping (a cap on gradient size). The trainer in the game, left running, diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
+The weights are whole numbers, with 16,384 meaning 1.0. Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. By step 57,750 it reaches about 58,000. The curves come from the integer reference, so the cause is the training recipe: plain SGD with a fixed learning rate and no gradient clipping (a cap on gradient size). Left running, the trainer in the game diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 

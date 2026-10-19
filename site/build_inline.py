@@ -237,13 +237,13 @@ BEATS = {
     "clock": [beat(0, 5, walk=True)],
     "qat": [
         beat(0, 2, box=(108, 544), dur=(2.8, 2, 2)),
-        beat(3, box=(130, 430), dur=(3.2,), h="The schedule", text="12,000 steps in float, then 3,000 quantization-aware steps with the circuit's integer forward pass. On one rented H100 GPU it took 6.3 minutes."),
+        beat(3, box=(130, 430), dur=(3.2,), h="The schedule", text="12,000 steps with decimals, then 3,000 in the circuit's integer math. On one rented H100 GPU it took 6.3 minutes."),
     ],
     "qatdd": [
-        beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="`floor((x @ round(W·2^s).clamp(−127, 127)ᵀ) / 2^s)`, and the backward pass treats round and floor as if they weren't there. The shifts are frozen per matrix after the float phase."),
-        beat(1, box=(150, 426), dur=(3.2,), start=.25, h="RMSNorm", text="`x >> 4`, then Σ x² / d. The 1/√ value comes from the same decider-bank table the circuit uses, with the gradient of the true 1/√."),
-        beat(2, box=(134, 376), dur=(3.2,), start=.25, h="Attention", text="The scores use the same `>> 8`, softmax uses the exp staircase, and the division truncates."),
-        beat(3, box=(130, 370), dur=(3,), start=.25, h="Export", text="int8 matrices plus shift amounts, and Q.8 embeddings: the numbers the Python generator writes into the combinators."),
+        beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="The weights are rounded to 8-bit integers and the result is shifted back, as in the circuit. The backward pass treats the rounding as if it weren't there."),
+        beat(1, box=(150, 426), dur=(3.2,), start=.25, h="RMSNorm", text="The same shift by 4, and 1/√ from the circuit's own table. The backward pass uses the gradient of the real 1/√."),
+        beat(2, box=(134, 376), dur=(3.2,), start=.25, h="Attention", text="The same score shift, the same exp table and the same truncating division."),
+        beat(3, box=(130, 370), dur=(3,), start=.25, h="Export", text="Training ends with 8-bit weights and their shifts: the exact numbers written into the combinators."),
     ],
     "proof": [
         beat(0, box=(104, 560), dur=(3.2,), h="Training", text="The QAT model against the integer reference, on every position of 40 validation chats: 1,962 of 1,962 tokens."),
@@ -254,7 +254,7 @@ BEATS = {
         beat(5, box=(100, 560), dur=(3.2,), h="One line per combinator", text="The integer reference (`intsim.py`) is 167 lines of NumPy, and each operation mirrors one combinator: int32 wraparound, truncating division and arithmetic shifts, in the circuit's order."),
     ],
     "trainer": [
-        beat(0, box=(130, 480), dur=(2.6,), text="The weights live in memory cells so they can change: 3,040 of them."),
+        beat(0, box=(130, 480), dur=(2.6,), text="The weights are stored in memory cells so they can change: 3,040 of them."),
         beat(1, box=(140, 492), dur=(2.8,), text="The forward pass runs over all 8 letter positions at once."),
         beat(2, box=(140, 572), dur=(3.2,), text="The error is the predicted probabilities minus the one-hot of the right letter."),
         beat(3, box=(136, 592), dur=(3.2,), text="Backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row."),
@@ -551,7 +551,7 @@ TITLE = "Random technical details" if DETAILS else "I built an 8.5-million-param
 # html.js: the page code runs, so the stages may hide their captions until each one's stop. If it never starts (off,
 # blocked, or failed) the class goes and the captions read as paragraphs (app/inline/inline.css), with a short note
 # the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
-END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
+END_LINKS = ('<a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
              '<a href="https://github.com/arjundgupta/factoriogpt/tree/main/game">Blueprint and save</a>')
 END_LINKS = '<a href="index.html">← Back to the post</a>' if DETAILS else END_LINKS + '<a href="details.html">Random technical details</a>'
 if DETAILS:   # (the post's own contents list leaves it out: its footer links to the details page)
