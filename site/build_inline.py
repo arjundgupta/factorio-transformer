@@ -115,8 +115,7 @@ FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across 
 VIDEO_LEGEND = {}   # (labels over a recording: none on this page)
 VIDEO_STEPS = {}
 SOLO_VIDEO = {"chat_hero", "chat_v3_realtime"}   # recordings shown in one column, words on top, rather than as a stop of a stage
-VIDEO_TITLE = {"trailer": "From Factorio’s official trailer", "chat_hero": "The screen answering “TELL ME A JOKE”, sped up 9 times",
-               "chat_v3_realtime": "“DO YOU LIKE IRON?” at normal game speed: a new token about every 4.8 seconds"}   # (a line over a recording)
+VIDEO_TITLE = {"trailer": "From Factorio’s official trailer", "chat_hero": "The screen answering “TELL ME A JOKE”, sped up 9 times"}   # (a line over a recording)
 # phones get a recording's smaller encode where there is one (VIDEO.sm.mp4)
 # Real-game moments (harness/capture_moments.py; they need a player in the game). Each is used once its picture
 # exists (meta.json "moments", build_site.py), and until then the page keeps the stops it has: the settings windows and
@@ -477,7 +476,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 src = f"assets/white/video/{v}{'.panel' if v in PANEL_VIDEO else ''}"   # (its words: its own, or the scene's heading and words)
                 out.append(f'<section class="solo-video"><div class="sv-txt">{edh(VIDEO_TEXT[v]) if v in VIDEO_TEXT else lead}</div>'
                            f'<figure class="sv-fig"><video muted loop playsinline preload="none" width="{w}" height="{h}" data-src="{src}.mp4" poster="{src}.jpg"></video>'
-                           f'<figcaption>{H.escape(VIDEO_TITLE.get(v, ""))}</figcaption></figure></section>')
+                           (f'<figcaption>{H.escape(VIDEO_TITLE[v])}</figcaption>' if v in VIDEO_TITLE else '') + '</figure></section>')
                 lead = ""
             elif vis == "video":
                 v = parts[1]

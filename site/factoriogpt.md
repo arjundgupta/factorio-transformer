@@ -423,7 +423,7 @@ Each screen cell is a memory cell and a display panel with rules like "if my val
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
-### At real speed
+### “DO YOU LIKE IRON?” at normal game speed: a new token about every 4.8 seconds
 <!-- scene: video chat_v3_realtime -->
 
 <video src="assets/video/chat_v3_realtime.mp4" poster="assets/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video>
