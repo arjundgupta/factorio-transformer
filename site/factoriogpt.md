@@ -397,30 +397,9 @@ After the last of the 8 layers (attention + MLP), the model predicts the next to
 ### One selector picks it
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
 
-A **selector combinator** set to select max picks the token with the highest score, the **argmax**. Every score is first made unique, so a tie always goes to the lower token id. A decider then turns the winner into a one-hot, which becomes the next input token.
+A **selector combinator** set to select max picks the token with the highest score, the **argmax**. A decider sets the winner's signal to 1 (a one-hot), and that token is fed back in as the next input.
 
 ![The output head: 768 neurons, then a selector combinator that picks the top token](assets/shots/v3_head.jpg)
-
-### Deep dive: making argmax deterministic
-<!-- scene: tieproof 0-2 -->
-
-Which of two exactly tied scores does a selector return? It depends on the signals' order in the game, which is hard to pin down across items, recipes and entities. So ties are made impossible: each score shifts up 10 bits, and 767 minus the token's id fills the gap. 2<sup>29</sup> is added so every value stays above zero, since a signal at zero vanishes from the wire. Among tied scores, the lowest id then wins.
-
-<details data-md>
-<summary><b>Deep dive: making argmax deterministic</b></summary>
-
-When two logits tie exactly, which one does the selector return? With 42 letter signals that's easy to check. With 768 tokens spread over items, recipes and entities, the tie-break order is impractical to pin down. So ties are made impossible:
-
-```
-u[t] = (logit[t] << 10) + 2^29 + (767 − t)
-```
-
-Every value is now unique, and the max is the lowest-id token among the true maxima. The 2<sup>29</sup> offset keeps every value positive and non-zero (a zero signal would vanish from the wire).
-
-![The tie-proof argmax value of a token](assets/drawings/argmax-h1.svg)
-
-*Both tokens have logit 12; only the low 10 bits differ, and the lower id wins.*
-</details>
 
 ---
 
