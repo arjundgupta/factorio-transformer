@@ -369,15 +369,15 @@ After attention, each token's vector *should* have absorbed information from the
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-A block works best when the vector processed is ~ the same size. **RMSNorm** (root mean square normalization) is the step that rescales it to that size: before each block, it divides a copy of the residual stream by its root mean square, to get a vector of the same size.
+A block works best when the vector processed is ~ the same size. **RMSNorm** (root mean square normalization) is the step that rescales it: before each block, it divides a copy of the residual stream by its root mean square, to get a vector of the same size.
 
-- **shrink**: every number is first divided by 16 (a shift right by 4), so that the sum of their squares fits in a Factorio signal.
+- **shrink**: every number is first divided by 16.
 
 - **square and add**: combinator (`each ^ 2)`squares and sums all 288.
 
 - **average**: dividing by 288 gives the mean of the squares.
 
-- **1 / square root**: Factorio has no square root, so 60 deciders look up 1/√ of the mean in a table.
+- **1 / square root**: Factorio has no square root, so 60 deciders look up 1/√ of the mean from a table.
 
 - **scale**: one combinator multiplies every original number by that answer. Each number is now divided by the square root of the mean, and the block reads this rescaled copy.
 
@@ -392,12 +392,12 @@ A block works best when the vector processed is ~ the same size. **RMSNorm** (ro
 ### logits
 <!-- scene: head 0-1 -->
 
-After the last of the 8 layers (each one attention, then an MLP), the model predicts the next token from the vector of the newest token (the last one it read or wrote). One last RMSNorm rescales it, and the **output head** gives every token a score, its **logit**. It has 768 neurons, one per token, and the higher a token's score, the more likely it comes next.
+After the last of the 8 layers (attention + MLP), the model predicts the next token from the vector of the newest token it read/wrote. The **output head** gives every token a score, its **logit**. It has 768 neurons, one per token, and the higher a token's score, the more likely it comes next.
 
 ### One selector picks it
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
 
-Every score is first made unique, so ties go to the lower token id. A **selector combinator** set to select max then picks the winner, the **argmax** (the token with the top score), in one tick, and a decider turns it into a one-hot: the next input token.
+A **selector combinator** set to select max picks the token with the highest score, the **argmax**. Every score is first made unique, so a tie always goes to the lower token id. A decider then turns the winner into a one-hot, which becomes the next input token.
 
 ![The output head: 768 neurons, then a selector combinator that picks the top token](assets/shots/v3_head.jpg)
 
