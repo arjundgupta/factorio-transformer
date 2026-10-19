@@ -431,20 +431,18 @@ The model answering "DO YOU LIKE IRON?" at normal game speed, from the moment th
 ### Waiting for the longest path
 <!-- scene: clock scrub 6 -->
 
-A **tick** is one update of the game, which runs 60 ticks a second. On each tick, every combinator reads its inputs and writes its result, so a signal moves through one combinator per tick. One step of the model, reading one token and choosing the next, takes 287 ticks: 4.8 seconds. Counting from the start of a step:
+A **tick** is one update of the game, 60 a second. A signal moves through one combinator per tick, so one step of the model, reading one token and choosing the next, takes as long as its longest path: **287 ticks**, or 4.8 seconds.
 
-- **tick 6:** the embedding is ready.
-- **ticks 7 to 262:** the 8 layers, 32 ticks each. Each layer saves its key and value as soon as they're ready.
-- **tick 273:** the output head has picked the next token.
-- **tick 277:** the detokenizer has spelled it out.
-- **tick 286:** the token goes to the screen and becomes the next input. The next step starts.
+- **ticks 0 to 6:** the embedding.
+- **ticks 7 to 262:** the 8 layers, 32 ticks each.
+- **ticks 263 to 286:** the output head picks the token, and the detokenizer spells it out.
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
 ### The controller
 <!-- scene: world shot:v3_controller -->
 
-The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes `<`, the end of its answer, or when the screen is nearly full.
+The combinators never stop computing, so a small **controller** beside the keyboard counts the ticks. At tick 286 it locks in the chosen token, and the next step begins. Switching RESET off starts it, and it stops when the model writes `<`, the end of its answer, or when the screen is nearly full.
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 ---
