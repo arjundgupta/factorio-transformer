@@ -392,35 +392,39 @@ A block works best when the vector processed is ~ the same size. **RMSNorm** (ro
 
 After the last of the 8 layers (attention + MLP), the model predicts the next token from the vector of the newest token it read/wrote. The **output head** gives every token a score, its **logit**. It has 768 neurons, one per token, and the higher a token's score, the more likely it comes next.
 
-### One selector picks it
+### argmax
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
 
-A **selector combinator** set to select max picks the token with the highest score, the **argmax**. A decider sets the winner's signal to 1 (a one-hot), and that token is fed back in as the next input.
+A **selector combinator** set to select max picks the token with the highest score, the **argmax**. A decider sets the winner's signal to 1 (one-hot), and that token is fed back in as the next input.
 
 ![The output head: 768 neurons, then a selector combinator that picks the top token](assets/shots/v3_head.jpg)
 
 ---
 
-## 9. Spelling it out on the screen
+## 9. Displaying output
 
 ### The detokenizer
 <!-- scene: detok 0-2 -->
 
-A display panel shows one icon, and a token can be up to 8 characters. So the build has a **detokenizer**: eight constant-combinator tables hold, for every token, the code of its first, second … eighth character, and a ninth holds its length. Multiplying the token's one-hot with each table picks out its characters.
+A token can be up to 8 characters, but a display panel shows one. The **detokenizer** splits the token into characters. Table 1 holds the first character of every token, table 2 the second, and so on up to table 8. A ninth table holds each token's length. Multiplying the token's one-hot by each table picks out its characters.
 
 ![The detokenizer: token to letter codes to screen cells](assets/drawings/detok-k1.svg)
 
 ### Onto the screen
 <!-- scene: detok 3-6; world shot:v3_detok -->
 
-A memory cell, CUR, counts the characters on screen. Each screen cell has its own signal. To send character *j* to cell CUR + *j*, the build sets that cell's signal to the letter's code, so one shared wire carries all 8 characters at once. Then CUR grows by the token's length. Each of the 768 screen cells is a memory cell and a display panel with 42 rules: "if my value is 5, show E". (768 cells give three characters to each of the 256 tokens it can hold.)
+A memory cell, **CUR**, counts the characters on screen so far. For each token:
+
+- **send**: character *j* goes to screen cell CUR + *j*. Each cell has its own signal, so one shared wire carries all 8 characters at once.
+
+- **move on**: CUR grows by the token's length.
+
+Each of the 768 screen cells is a memory cell and a display panel with 42 rules, like "if my value is 5, show E". 768 cells give three characters to each of the 256 tokens the screen can hold.
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
 ### At real speed
 <!-- scene: video chat_v3_realtime -->
-
-The model answering "DO YOU LIKE IRON?" at normal game speed, from the moment the prompt is in. A new token appears about every 4.8 seconds, often a full word.
 
 <video src="assets/video/chat_v3_realtime.mp4" poster="assets/video/chat_v3_realtime.jpg" autoplay muted loop playsinline width="100%"></video>
 
