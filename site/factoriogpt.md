@@ -371,10 +371,11 @@ After attention, each token's vector *should* have absorbed information from the
 
 A block works best when the vector it reads is always about the same size. **RMSNorm** (root mean square normalization) is the standard step that rescales it to that size: before each block, it divides every number in the residual stream by the square root of the mean of their squares.
 
-- **square**: `each ^ 2` squares all 288 numbers and adds them up. Each number is first shifted right by 4 (16 times smaller), so the sum stays under a signal's limit of about 2.1 billion.
-- **average**: dividing the sum by 288 gives the mean of the squares.
-- **square root**: Factorio has no square root, so 60 deciders look up 1/√ of the mean. Each threshold the mean passes lowers the answer one step.
-- **scale**: one combinator multiplies every number by that answer. A shift right by 12 returns them to the usual scale, where 256 means 1.0.
+- **shrink**: every number is shifted right by 4, which divides it by 2⁴ = 16. Without this, the sum of the squares would reach about 5.9 billion, past the 2.1 billion a signal can hold. Shrunk, the squares are 256 times smaller and the largest sum is about 23 million.
+- **square and add**: one combinator, `each ^ 2`, squares all 288 numbers and adds them into one sum.
+- **average**: dividing by 288 gives the mean of the squares.
+- **1 / square root**: Factorio has no square root, so 60 deciders read 1/√ of the mean from a table. Each threshold the mean passes changes the answer by one step. The table allows for the shrink in the first step.
+- **scale**: one combinator multiplies every original number by that answer. A shift right by 12 puts the result back on the usual scale, where 256 means 1.0.
 
 RMSNorm also has one learned gain per number. These are multiplied into the next block's weights before they go into the game, so they need no combinators.
 

@@ -228,10 +228,11 @@
 <li><strong>narrow</strong>: the second layer shrinks the 1,152 answers back down to a vector (same dimension as the token's), so the two can be added together. Each number in the new vector is the sum of all the answers, each multiplied by its own weight.</li>
 </ul></div><div class="seq-step txt" data-from="4" data-to="7" data-box="100,548" data-dur="1.6,1,3.2,1.6"><h3 id="7-processing-tokens--rmsnorm-without-a-square-root">RMSNorm without a square root</h3><p>A block works best when the vector it reads is always about the same size. <strong>RMSNorm</strong> (root mean square normalization) is the standard step that rescales it to that size: before each block, it divides every number in the residual stream by the square root of the mean of their squares.</p>
 <ul>
-<li><strong>square</strong>: <code>each ^ 2</code> squares all 288 numbers and adds them up. Each number is first shifted right by 4 (16 times smaller), so the sum stays under a signal's limit of about 2.1 billion.</li>
-<li><strong>average</strong>: dividing the sum by 288 gives the mean of the squares.</li>
-<li><strong>square root</strong>: Factorio has no square root, so 60 deciders look up 1/√ of the mean. Each threshold the mean passes lowers the answer one step.</li>
-<li><strong>scale</strong>: one combinator multiplies every number by that answer. A shift right by 12 returns them to the usual scale, where 256 means 1.0.</li>
+<li><strong>shrink</strong>: every number is shifted right by 4, which divides it by 2⁴ = 16. Without this, the sum of the squares would reach about 5.9 billion, past the 2.1 billion a signal can hold. Shrunk, the squares are 256 times smaller and the largest sum is about 23 million.</li>
+<li><strong>square and add</strong>: one combinator, <code>each ^ 2</code>, squares all 288 numbers and adds them into one sum.</li>
+<li><strong>average</strong>: dividing by 288 gives the mean of the squares.</li>
+<li><strong>1 / square root</strong>: Factorio has no square root, so 60 deciders read 1/√ of the mean from a table. Each threshold the mean passes changes the answer by one step. The table allows for the shrink in the first step.</li>
+<li><strong>scale</strong>: one combinator multiplies every original number by that answer. A shift right by 12 puts the result back on the usual scale, where 256 means 1.0.</li>
 </ul>
 <p>RMSNorm also has one learned gain per number. These are multiplied into the next block's weights before they go into the game, so they need no combinators.</p></div></div></section>
 <section class="walk solo cen" style="--n:1"><div class="walk-pin"><div class="walk-cap"><div class="walk-step" data-world="14" data-nokey="1"><h4>RMSNorm</h4><ul class="parts"><li style="--hue:#2456a4"><i>1</i><b>Sum of squares</b><span>each &gt;&gt; 4, then each ^ 2 → S</span></li><li style="--hue:#2456a4"><i>2</i><b>Mean square</b><span>S / 288 → M</span></li><li style="--hue:#a5770f"><i>3</i><b>1/√x decider bank</b><span>60 deciders, M ≥ 1 … 65536</span></li><li style="--hue:#a5770f"><i>4</i><b>Decider</b><span>M ≥ 12 → I = −1689</span></li></ul></div></div><div class="walk-stage"></div></div></section>
