@@ -156,3 +156,10 @@ body.side .walk.solo.cen .walk-step>ul.parts li{width:auto;max-width:260px;margi
   body.side .walk.wcen .wcen-t{margin:0 0 6px;font:400 21.25px/1.2 var(--serif);color:var(--ink)}
   body.side .walk.wcen .wcen-c[hidden]{display:none}body.side .walk.wcen .wcen-c{margin:0 0 10px;max-width:640px;font:15px/1.45 var(--serif);color:var(--ink2);min-height:22px}
 }
+
+/* a recording with only a title (no words of its own): spaced and sized like the centred figures */
+body.side .solo-video:not(:has(.sv-txt p)){--svw:min(860px,100%);margin-top:64px}
+body.side .solo-video:not(:has(.sv-txt p)) .sv-txt{margin-bottom:14px}
+body.side .solo-video:not(:has(.sv-txt p)) .sv-txt h3{margin:0;font-size:17px;font-style:italic;line-height:27.2px}
+.solo-video .sv-fig{position:relative}
+.solo-video .sv-frame{left:0;top:0;width:100%;height:100%}

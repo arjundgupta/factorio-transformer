@@ -647,6 +647,24 @@ for (const el of document.querySelectorAll('.seq[data-vis="dot"] .seq-step')) ma
 { const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { const w = walks.find((x) => x.el === e.target); if (w && !w.near) { w.near = true; for (const L of Object.values(w.layers)) L.load?.(); } } }, { rootMargin: '200% 0px' });
   walks.forEach((w) => io.observe(w.el)); }
 
+// the newest token: a ring round the panels it has just written (one per run of panels), moved on as the next lands,
+// by the video's own clock
+function tokenRings(v, fr, marks) {
+  let on = -2;
+  const upd = () => {
+    const t = v.currentTime; let i = -1; for (let j = 0; j < marks.ev.length; j++) if (marks.ev[j][0] <= t + .05) i = j;
+    if (i === on) return; on = i; fr.querySelectorAll('.vtok').forEach((e) => e.remove()); if (i < 0) return;
+    const runs = []; for (const [r, c] of marks.ev[i][1]) { const R = runs[runs.length - 1]; if (R && R.r === r && R.c1 === c - 1 && c !== 8) R.c1 = c; else runs.push({ r, c0: c, c1: c }); }
+    for (const R of runs) {
+      const e = document.createElement('span'), x0 = marks.xs[R.c0] - marks.cw / 2, x1 = marks.xs[R.c1] + marks.cw / 2, y = marks.ys[R.r]; e.className = 'vtok';
+      Object.assign(e.style, { left: x0 / marks.w * 100 + '%', width: (x1 - x0) / marks.w * 100 + '%', top: (y - marks.ch / 2) / marks.h * 100 + '%', height: marks.ch / marks.h * 100 + '%' });
+      fr.append(e);
+    }
+  };
+  const loop = () => { upd(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); };
+  if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); else v.addEventListener('timeupdate', upd);
+  v.addEventListener('seeked', upd);
+}
 // a recording: the real-time screen its 4 x 16 panel copy. A
 // recording with a legend (the trainer's) gets the legend over it, and its step counter
 function videoLayer(d) {
@@ -660,24 +678,7 @@ function videoLayer(d) {
   const marks = TOKENS[d.video];
   if (d.legend || d.steps || marks) {
     const fr = document.createElement('div'); fr.className = 'vframe'; box.append(fr);
-    if (marks) {
-      // the newest token: a ring round the panels it has just written (one per run of panels), moved on as the next
-      // lands, by the video's own clock
-      let on = -2;
-      const upd = () => {
-        const t = v.currentTime; let i = -1; for (let j = 0; j < marks.ev.length; j++) if (marks.ev[j][0] <= t + .05) i = j;
-        if (i === on) return; on = i; fr.querySelectorAll('.vtok').forEach((e) => e.remove()); if (i < 0) return;
-        const runs = []; for (const [r, c] of marks.ev[i][1]) { const R = runs[runs.length - 1]; if (R && R.r === r && R.c1 === c - 1 && c !== 8) R.c1 = c; else runs.push({ r, c0: c, c1: c }); }
-        for (const R of runs) {
-          const e = document.createElement('span'), x0 = marks.xs[R.c0] - marks.cw / 2, x1 = marks.xs[R.c1] + marks.cw / 2, y = marks.ys[R.r]; e.className = 'vtok';
-          Object.assign(e.style, { left: x0 / marks.w * 100 + '%', width: (x1 - x0) / marks.w * 100 + '%', top: (y - marks.ch / 2) / marks.h * 100 + '%', height: marks.ch / marks.h * 100 + '%' });
-          fr.append(e);
-        }
-      };
-      const loop = () => { upd(); if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); };
-      if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(loop); else v.addEventListener('timeupdate', upd);
-      v.addEventListener('seeked', upd);
-    }
+    if (marks) tokenRings(v, fr, marks);
     for (const [t, x, y] of d.legend ? JSON.parse(d.legend) : []) { const s = document.createElement('span'); s.className = 'vlab'; s.textContent = t; s.style.left = x + '%'; s.style.top = y + '%'; fr.append(s); }
     if (d.steps) {
       // the step on screen: one frame every `per` SGD steps at `fps` frames a second, up to `of` (harness/record_trainer.py)
@@ -1125,7 +1126,11 @@ for (const v of document.querySelectorAll('.flyover video')) {
 }
 // ---- a recording in one column (build_inline.py SOLO_VIDEO): loads as it comes near, plays while in view
 { const io = new IntersectionObserver((es) => { for (const e of es) { const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause(); } }, { threshold: .25 });
-  document.querySelectorAll('.solo-video video').forEach((v) => io.observe(v)); }
+  document.querySelectorAll('.solo-video video').forEach((v) => {
+    io.observe(v);
+    const marks = TOKENS[(v.dataset.src.match(/([^/.]+)(?:\.panel)?\.mp4$/) || [])[1]];   // (the real-time screen: its newest token ringed)
+    if (marks) { const fr = document.createElement('div'); fr.className = 'vframe sv-frame'; v.parentElement.append(fr); tokenRings(v, fr, marks); }
+  }); }
 // ---- charts are simply there (nothing on the page plays on its own as it comes into view)
 // ---- "Run it": the opening's prompt box runs the real model in the browser and shows it live on the build (the scroll
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
