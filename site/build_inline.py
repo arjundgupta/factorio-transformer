@@ -476,7 +476,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 src = f"assets/white/video/{v}{'.panel' if v in PANEL_VIDEO else ''}"   # (its words: its own, or the scene's heading and words)
                 out.append(f'<section class="solo-video"><div class="sv-txt">{edh(VIDEO_TEXT[v]) if v in VIDEO_TEXT else lead}</div>'
                            f'<figure class="sv-fig"><video muted loop playsinline preload="none" width="{w}" height="{h}" data-src="{src}.mp4" poster="{src}.jpg"></video>'
-                           (f'<figcaption>{H.escape(VIDEO_TITLE[v])}</figcaption>' if v in VIDEO_TITLE else '') + '</figure></section>')
+                           + (f'<figcaption>{H.escape(VIDEO_TITLE[v])}</figcaption>' if v in VIDEO_TITLE else '') + '</figure></section>')
                 lead = ""
             elif vis == "video":
                 v = parts[1]
