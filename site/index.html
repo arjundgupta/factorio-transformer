@@ -258,11 +258,11 @@
 </ul>
 <p>Each screen cell is a memory cell and a display panel with rules like "if my value is 5, show E".</p></div></div></section>
 <section class="solo-video"><div class="sv-txt"><h3 id="9-displaying-output--do-you-like-iron-at-normal-game-speed-a-new-token-4-8-seconds">“DO YOU LIKE IRON?” at normal game speed ~ a new token/4.8 seconds</h3></div><figure class="sv-fig"><video muted loop playsinline preload="none" width="1720" height="1104" data-src="assets/white/video/chat_v3_realtime.panel.mp4" poster="assets/white/video/chat_v3_realtime.panel.jpg"></video></figure></section>
-<section class="walk" style="--n:2"><div class="walk-pin"><div class="walk-cap"><div class="walk-step" data-vis="clock" data-step="0" data-scrub="16"><h2 id="10-the-clock">The clock</h2><p>A <strong>tick</strong> is one update of the game, 60 a second. A signal moves through one combinator per tick, so one step of the model, reading one token and choosing the next, takes as long as its longest path: <strong>287 ticks</strong>, or 4.8 seconds.</p>
+<section class="walk" style="--n:2"><div class="walk-pin"><div class="walk-cap"><div class="walk-step" data-vis="clock" data-step="0" data-scrub="16"><h2 id="10-the-clock">The clock</h2><p>A <strong>tick</strong> is one update of the game (60/second). It takes one tick for a signal to move through one combinator. One full forward pass goes through 287 combinators, taking <strong>287 ticks</strong> (4.8 seconds):</p>
 <ul>
-<li><strong>ticks 0 to 6:</strong> the embedding.</li>
-<li><strong>ticks 7 to 262:</strong> the 8 layers, 32 ticks each.</li>
-<li><strong>ticks 263 to 286:</strong> the output head picks the token, and the detokenizer spells it out.</li>
+<li><strong>embedding:</strong> 7 ticks (0 to 6)</li>
+<li><strong>8 layers:</strong> 32 ticks each (7 to 262)</li>
+<li><strong>output head and detokenizer:</strong> 24 ticks (263 to 286)</li>
 </ul></div><div class="walk-step" data-world="17"><h3 id="10-the-clock--the-controller">The controller</h3><p>The combinators never stop computing, so a small <strong>controller</strong> beside the keyboard counts the ticks. At tick 286 it locks in the chosen token, and the next step begins. Switching RESET off starts it, and it stops when the model writes <code>&lt;</code>, the end of its answer, or when the screen is nearly full.</p></div></div><div class="walk-stage"></div></div></section>
 <header class="sec-head"><h2 id="11-training-the-model">Training the model</h2></header>
 <section class="row"><div class="txt"><h3 id="11-training-the-model--the-data">The data</h3><p>The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play <strong>FACTO</strong> and write <strong>172,316 short dialogues</strong> (14.2M characters) in the model's 40 characters: A–Z, 0–9, space and <code>.</code> <code>?</code> <code>!</code>. It cost <strong>$174.76</strong>. Three of them:</p>

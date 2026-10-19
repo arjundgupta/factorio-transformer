@@ -433,11 +433,11 @@ Each screen cell is a memory cell and a display panel with rules like "if my val
 ### The clock
 <!-- scene: clock scrub 6 -->
 
-A **tick** is one update of the game, 60 a second. A signal moves through one combinator per tick, so one step of the model, reading one token and choosing the next, takes as long as its longest path: **287 ticks**, or 4.8 seconds.
+A **tick** is one update of the game (60/second). It takes one tick for a signal to move through one combinator. One full forward pass goes through 287 combinators, taking **287 ticks** (4.8 seconds):
 
-- **ticks 0 to 6:** the embedding.
-- **ticks 7 to 262:** the 8 layers, 32 ticks each.
-- **ticks 263 to 286:** the output head picks the token, and the detokenizer spells it out.
+- **embedding:** 7 ticks (0 to 6)
+- **8 layers:** 32 ticks each (7 to 262)
+- **output head and detokenizer:** 24 ticks (263 to 286)
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
