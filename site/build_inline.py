@@ -106,7 +106,7 @@ R = lambda a, b: tuple(range(a, b + 1))
 # the neuron built in the game, and the neurons in the build: photographs, gone through part by part
 # (the real-time screen is shown as its panel copy: the screen's two 32-cell rows cut in halves and stacked, 4 x 16 cells,
 # so its letters are four times the size of the full-width strip's)
-VIDEO_SIZE = {"trailer": (1280, 720), "flyover_v3": (1600, 900), "chat_hero": (1800, 1064), "chat_v3_realtime": (960, 568), "trainer_learning": (1600, 476)}   # px, measured
+VIDEO_SIZE = {"trailer": (1280, 720), "flyover_v3": (1600, 900), "chat_hero": (1800, 1064), "chat_v3_realtime": (1720, 1104), "trainer_learning": (1600, 476)}   # px, measured
 PANEL_VIDEO = {"chat_v3_realtime"}   # (the real-time screen as 4 rows of 16, so its letters can be read)
 # recordings shown across the whole window, with the game's ground (assets/video): name -> what it shows (for screen readers)
 FULL_VIDEO = {"flyover_v3": "A flight over the build: from the keyboard, across all 8 layers to the output head, then out over the whole build"}

@@ -20,8 +20,8 @@ import { loadLayout } from '../scroll/layout.mjs';
 
 // the real-time screen's tokens: when each lands (s) and the panels it writes [row, column], read off the recording
 // (4 rows of 16 panels, 960 x 568), for the ring on the newest one
-const TOKENS = { chat_v3_realtime: { w: 960, h: 568, cw: 50, ch: 44, xs: [35, 87, 140, 192, 245, 297, 350, 402, 557, 610, 662, 715, 767, 820, 872, 925], ys: [20, 162, 304, 446],
-  ev: [[0.0,[[1,2],[1,3],[1,4]]],[4.8,[[1,5]]],[9.6,[[1,6],[1,7],[1,8],[1,9],[1,10]]],[14.3,[[1,11],[1,12],[1,13],[1,14],[1,15],[2,0],[2,1]]],[19.1,[[2,2],[2,3],[2,4],[2,5]]],[23.8,[[2,6],[2,7],[2,8]]],[28.6,[[2,9],[2,10],[2,11],[2,12],[2,13],[2,14]]],[33.4,[[2,15],[3,0],[3,1]]],[38.1,[[3,2],[3,3],[3,4],[3,5],[3,6],[3,7]]],[42.9,[[3,8]]],[47.7,[[3,9]]]] } };
+const TOKENS = { chat_v3_realtime: { w: 1720, h: 1104, cw: 90, ch: 79, xs: [63,156,251,344,439,532,627,720,998,1093,1186,1281,1374,1469,1562,1657], ys: [36,319,603,886],
+  ev: [[0.0,[[1,2],[1,3],[1,4]]],[4.8,[[1,5]]],[9.5,[[1,6],[1,7],[1,8],[1,9],[1,10]]],[14.3,[[1,11],[1,12],[1,13],[1,14],[1,15],[2,0],[2,1]]],[19.1,[[2,2],[2,3],[2,4],[2,5]]],[23.8,[[2,6],[2,7],[2,8]]],[28.6,[[2,9],[2,10],[2,11],[2,12],[2,13],[2,14]]],[33.4,[[2,15],[3,0],[3,1]]],[38.1,[[3,2],[3,3],[3,4],[3,5],[3,6],[3,7]]],[42.9,[[3,8]]],[47.7,[[3,9]]]] } };
 const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');   // (calm: the edit page with ?calm, no motion)
 const SIDE = document.body.classList.contains('side');   // (SIDE: this is the side-by-side front page, index.html)
 // Errors are for the console, never for the reader ("ResizeObserver loop…", which a phone turning sets off, is
