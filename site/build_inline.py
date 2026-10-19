@@ -237,7 +237,7 @@ BEATS = {
     "clock": [beat(0, 5, walk=True)],
     "qat": [
         beat(0, 2, box=(108, 544), dur=(2.8, 2, 2)),
-        beat(3, box=(130, 430), dur=(3.2,), h="The schedule", text="12,000 steps with decimals, then 3,000 in the circuit's integer math. On one rented H100 GPU it took 6.3 minutes."),
+        beat(3, box=(130, 430), dur=(3.2,), h="The schedule", text="12,000 steps with decimals, then 3,000 in the circuit's integer math."),
     ],
     "qatdd": [
         beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="The weights are rounded to 8-bit integers and the result is shifted back, as in the circuit. The backward pass treats the rounding as if it weren't there."),

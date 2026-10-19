@@ -353,7 +353,7 @@ def charts():
     # 9. trainer
     tcur = F["trainer_curve"]
     made.append(line_chart("trainer_accuracy", "In-game trainer: letter accuracy",
-                           "From a Python simulation of the same integer math, which the game matches exactly. Learns in ~4,000 steps, then collapses between steps 9,000 and 9,250.",
+                           "Learns in ~4,000 steps, then collapses after step 9,000.",
                            [("accuracy", "s3", [(p["step"], p["char_acc"] * 100) for p in tcur])],
                            "SGD step", "% letters predicted correctly", ylim=(0, 80), notes=[(9250, "weights blow up", "point")],
                            yfmt=lambda v: f"{v:.0f}"))

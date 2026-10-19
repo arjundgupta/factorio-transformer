@@ -433,11 +433,13 @@ Each screen cell is a memory cell and a display panel with rules like "if my val
 ### The clock
 <!-- scene: clock scrub 6 -->
 
-A **tick** is one update of the game (60/second). It takes one tick for a signal to move through one combinator. One full forward pass goes through 287 combinators, taking **287 ticks** (4.8 seconds):
+A **tick** is one update of the game (60/second). It takes one tick for a signal to move through (be processed) one combinator. One full forward pass goes through 287 combinators, taking **287 ticks** (~4.8 seconds):
 
-- **embedding:** 7 ticks (0 to 6)
-- **8 layers:** 32 ticks each (7 to 262)
-- **output head and detokenizer:** 24 ticks (263 to 286)
+- **embedding:** 7 ticks (0 -> 6)
+
+- **8 layers (attention + MLP):** 32 ticks (7 -> 262)
+
+- **output head and detokenizer:** 24 ticks (263 -> 286)
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
@@ -454,7 +456,7 @@ The combinators never stop computing, so a small **controller** beside the keybo
 ### The data
 <!-- scene: chart dataset_turns -->
 
-The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** (14.2M characters) in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. It cost **$174.76**. Three of them:
+The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** (14.2M characters) in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. Three of them:
 
 - WHAT DO GEARS DO? → GEARS HELP MAKE BELTS AND MACHINES. SPIN SPIN!
 - I HAD PASTA TODAY. → NICE! PASTA LOOKS LIKE LITTLE WIRES. YUM.
