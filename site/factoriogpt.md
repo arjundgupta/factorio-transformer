@@ -369,7 +369,7 @@ After attention, each token's vector *should* have absorbed information from the
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-A block works best when the vector it reads is always about the same size. So before each block, **RMSNorm** divides every number in the residual stream by the square root of the mean of their squares.
+A block works best when the vector it reads is always about the same size. **RMSNorm** (root mean square normalization) is the standard step that rescales it to that size: before each block, it divides every number in the residual stream by the square root of the mean of their squares.
 
 - **square and add**: `each ^ 2` squares all 288 numbers and adds them up. Before that, a shift right by 4 makes every number 16 times smaller. Without it, the sum of the squares could go past the largest number a signal can hold, about 2.1 billion.
 - **average**: one division by 288 gives the mean of the squares.
