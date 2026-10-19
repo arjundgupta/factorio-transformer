@@ -356,7 +356,7 @@ In this head:
 ### The MLP
 <!-- scene: mlp 0-2 -->
 
-After attention, each token's vector *should* have absorbed information from the other tokens. Each layer then runs an **MLP** (multi-layer perceptron) on each token. An MLP (simplest kind of NN): layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
+After attention, each token's vector *should* have absorbed information from the earlier tokens. Each layer then runs an **MLP** (multi-layer perceptron) on each token. An MLP (simplest kind of NN): layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
 
 - **widen**: each of the 1,152 neurons asks one question about the token's vector (dimension 288). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer.
 
@@ -485,7 +485,7 @@ A second, much smaller build trains itself, all in combinators: forward pass, lo
 ### One step of gradient descent
 <!-- scene: trainer 0-4 -->
 
-The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse adds −gradient / 2<sup>k</sup> to every weight. After 100 steps, all 3,040 weights equal the integer reference exactly.
+The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse adds −gradient / 2<sup>k</sup> to every weight. After 100 steps, all 3,040 weights match a Python simulation of the same integer math exactly.
 
 ![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
 
@@ -503,7 +503,7 @@ In the video, the top row is the word being trained, and the second row is the m
 ### Then it breaks
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
-The weights are whole numbers, with 16,384 meaning 1.0. Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. By step 57,750 it reaches about 58,000. The curves come from the integer reference, so the cause is the training recipe: plain SGD with a fixed learning rate and no gradient clipping (a cap on gradient size). Left running, the trainer in the game diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
+The weights are whole numbers, with 16,384 meaning 1.0. Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. By step 57,750 it reaches about 58,000. The curves come from that simulation, so the cause is the training recipe: plain SGD with a fixed learning rate and no gradient clipping (a cap on gradient size). Left running, the trainer in the game diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
