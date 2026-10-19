@@ -226,7 +226,7 @@
 </ul>
 <ul>
 <li><strong>narrow</strong>: the second layer shrinks the 1,152 answers back down to a vector (same dimension as the token's), so the two can be added together. Each number in the new vector is the sum of all the answers, each multiplied by its own weight.</li>
-</ul></div><div class="seq-step txt" data-from="4" data-to="7" data-box="100,548" data-dur="1.6,1,3.2,1.6"><h3 id="7-processing-tokens--rmsnorm-without-a-square-root">RMSNorm without a square root</h3><p>Every block adds to the residual stream, so its numbers can grow from layer to layer. Before each block reads it, <strong>RMSNorm</strong> rescales it to a standard size: it divides every number by the vector's typical size, the square root of the mean of the squares. In Factorio that takes four steps:</p>
+</ul></div><div class="seq-step txt" data-from="4" data-to="7" data-box="100,548" data-dur="1.6,1,3.2,1.6"><h3 id="7-processing-tokens--rmsnorm-without-a-square-root">RMSNorm without a square root</h3><p>A block works best when the vector it reads is always about the same size. So before each block, <strong>RMSNorm</strong> divides every number in the residual stream by the square root of the mean of their squares.</p>
 <ul>
 <li><strong>square and add</strong>: <code>each ^ 2</code> squares all 288 numbers and adds them up. Before that, a shift right by 4 makes every number 16 times smaller. Without it, the sum of the squares could go past the largest number a signal can hold, about 2.1 billion.</li>
 <li><strong>average</strong>: one division by 288 gives the mean of the squares.</li>

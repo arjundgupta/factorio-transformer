@@ -369,7 +369,7 @@ After attention, each token's vector *should* have absorbed information from the
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-Every block adds to the residual stream, so its numbers can grow from layer to layer. Before each block reads it, **RMSNorm** rescales it to a standard size: it divides every number by the vector's typical size, the square root of the mean of the squares. In Factorio that takes four steps:
+A block works best when the vector it reads is always about the same size. So before each block, **RMSNorm** divides every number in the residual stream by the square root of the mean of their squares.
 
 - **square and add**: `each ^ 2` squares all 288 numbers and adds them up. Before that, a shift right by 4 makes every number 16 times smaller. Without it, the sum of the squares could go past the largest number a signal can hold, about 2.1 billion.
 - **average**: one division by 288 gives the mean of the squares.
