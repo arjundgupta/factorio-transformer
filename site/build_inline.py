@@ -26,8 +26,8 @@ ROOT = Path(__file__).resolve().parent
 META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
 SHORT = {1: "Factorio", 2: "Neural network → Factorio", 3: "Overview", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
-         8: "Next token", 9: "The screen", 10: "The clock", 11: "Building it", 12: "Training", 13: "Verification",
-         14: "Learning in-game"}
+         8: "Next token", 9: "The screen", 10: "The clock", 11: "Training",
+         12: "Learning in-game"}
 
 
 EDIT = os.environ.get("FG_EDIT") == "1"
