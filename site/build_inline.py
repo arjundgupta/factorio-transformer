@@ -237,7 +237,6 @@ BEATS = {
     "clock": [beat(0, 5, walk=True)],
     "qat": [
         beat(0, 2, box=(108, 544), dur=(2.8, 2, 2)),
-        beat(3, box=(130, 430), dur=(3.2,), h="The schedule", text="12,000 steps with decimals, then 3,000 in the circuit's integer math."),
     ],
     "qatdd": [
         beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="The weights are rounded to 8-bit integers and the result is shifted back, as in the circuit. The backward pass treats the rounding as if it weren't there."),
@@ -258,7 +257,7 @@ BEATS = {
         beat(1, box=(140, 492), dur=(2.8,), text="The forward pass runs over all 8 letter positions at once."),
         beat(2, box=(140, 572), dur=(3.2,), text="The error is the predicted probabilities minus the one-hot of the right letter."),
         beat(3, box=(136, 592), dur=(3.2,), text="Backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row."),
-        beat(4, box=(150, 484), dur=(3.2,), text="Every 63 ticks, an update pulse adds −gradient / 2<sup>k</sup> to every weight. After 100 steps, all 3,040 weights match a Python simulation of the same integer math exactly."),
+        beat(4, box=(150, 484), dur=(3.2,), text="Every 63 ticks, an update pulse moves every weight a small step against its gradient."),
     ],
 }
 # runs whose parts stand one under another (the scene draws part k ST * k further down when S.seq): each passage's crop
@@ -485,6 +484,8 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                            vw=VIDEO_SIZE.get(v, (None,))[0], vh=VIDEO_SIZE.get(v, (None, None))[1]), edh(VIDEO_TEXT.get(parts[1], "")))
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
+            elif vis == "text":                             # (a scene of words only: they stand on their own, not with the next figure)
+                say(); flush(); out.append("<!-- words only -->")
             elif vis == "widget":
                 say(); flush(); out.append({"tokenizer": B.TOKW, "attention": B.ATTW}[parts[1]])
             else:
