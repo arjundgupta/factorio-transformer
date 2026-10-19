@@ -392,7 +392,7 @@ A block works best when the vector processed is ~ the same size. **RMSNorm** (ro
 ### 768 scores
 <!-- scene: head 0-1 -->
 
-A final RMSNorm, then the **output head**: 768 neurons, one per token, each writing its score (its **logit**) onto that token's own signal. All 768 scores go onto one wire.
+After the last of the 8 layers (each one attention, then an MLP), the model turns the newest token's vector into a guess for the next token. One last RMSNorm rescales it, and the **output head** gives every token a score: 768 neurons, one per token, each writing its score (its **logit**) onto that token's own signal.
 
 ### One selector picks it
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
