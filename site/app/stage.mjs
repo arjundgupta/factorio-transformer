@@ -381,10 +381,19 @@ export function initStage(META, { host = false } = {}){   // host: only the full
  const api={ game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, setGround:on=>{ground=!!on; if(on){ groundPat(); gameMap(); } draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
   // (ctx: what the view may pan over, the picture's build or, off the map, the picture itself)
   explore:(st)=>openFull(st.shot?{name:st.shot, src:`assets/white/shots/${st.shot}.avif`, onMap:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[], ctx:st.ctx}}:{name:'rect', src:'', onMap:true, free:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[], ctx:st.ctx}}),
-  flyToRect:(R)=>{ from=null; flyTo({name:'rect', src:'', onMap:true, free:true, meta:{place:'v3', rect:R, ann:[]}}, false); },
-  pause:b=>{ paused=b; if(!b){ cur.game=null; cur.sec=-1; sync(); } }, isMoved:()=>game.classList.contains('moved') };
+  // (the camera may range over the whole build on the way, not only the band the rectangle marks: a flight that starts
+  // above or below that band starts where it is, without a jump)
+  // (centred on the rectangle, so where the flight ends is unchanged)
+  flyToRect:(R)=>{ from=null; const cx=R[0]+R[2]/2, cy=R[1]+R[3]/2, hw=Math.max(R[2]/2,cx-V3[0],V3[0]+V3[2]-cx), hh=Math.max(R[3]/2,cy-V3[1],V3[1]+V3[3]-cy);
+   flyTo({name:'rect', src:'', onMap:true, free:true, meta:{place:'v3', rect:R, ann:[], ctx:[cx-hw,cy-hh,2*hw,2*hh]}}, false); },
+  pause:b=>{ paused=b; if(!b){ cur.game=null; cur.sec=-1; sync(); } }, isMoved:()=>game.classList.contains('moved'),
+  resize:()=>size(),
+  // the opening's picture is the live view's first frame (app/inline/inline.mjs): its tiles (and the floor's) are asked
+  // for ahead of time, for a w x h window; resolves once they are decoded, so the picture can hand over without a change
+  prefetch:(v,w,h,d=devicePixelRatio||1)=>openMap().then(()=>{ groundPat(); const s=[W,H,dpr]; W=w; H=h; dpr=d; const ts=want(v); [W,H,dpr]=s;
+   return Promise.all([...ts.filter(Boolean).map(t=>t._ok?0:t.decode().catch(()=>0)), gimg?.decode().catch(()=>0)]); }) };
 
- window.__fg={state:()=>({view, target:target?.name, anim:!!anim, W, H, tiles:tiles.size}), focusPart, zoomAt:(f)=>zoomAt(f,W/2,H/2), pan:(dx,dy)=>{ const k=W/view[2]; setView([view[0]+dx/k,view[1]+dy/k,view[2]]); }, flyOverview:()=>{ anim={legs:[zoomPath(view,overview())],leg:0,t0:performance.now(),hold:0,stay:true}; game.classList.add('flying'); annEl.classList.remove('on'); kick(); }};
+ window.__fg={api, state:()=>({view, target:target?.name, anim:!!anim, W, H, tiles:tiles.size}), focusPart, zoomAt:(f)=>zoomAt(f,W/2,H/2), pan:(dx,dy)=>{ const k=W/view[2]; setView([view[0]+dx/k,view[1]+dy/k,view[2]]); }, flyOverview:()=>{ anim={legs:[zoomPath(view,overview())],leg:0,t0:performance.now(),hold:0,stay:true}; game.classList.add('flying'); annEl.classList.remove('on'); kick(); }};
  const qb=new URLSearchParams(location.search).get('beat'); if(qb!==null){ const b=beats[+qb]; if(b){ scrollTo(0, b.el.getBoundingClientRect().top+scrollY-innerHeight*.45+10); sync(); } }
  return api;
 }

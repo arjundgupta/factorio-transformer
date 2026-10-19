@@ -1142,24 +1142,43 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
     }
     return [y0, y1];
   };
-  // the opening's picture opens into the live map: the camera starts exactly where the picture was taken (frame 120 of
-  // the fly-over, harness/flyover.py: centred on x -510.25, y 800, 110 tiles across a 1920 x 1080 frame), lined up with
-  // the picture where it is on the page; the picture then dissolves into the map (the same build, on the same floor)
-  // and the camera pulls back to the whole build
-  const HERO = { cx: -510.25, cy: 800, tiles: 110, w: 1920, h: 1080 };
-  const flyInto = (im, r) => {
-    const W = innerWidth, H = innerHeight, s = Math.max(r.width / HERO.w, r.height / HERO.h), k = s * HERO.w / HERO.tiles;   // px per tile on the page
-    stage.setView([HERO.cx + (W / 2 - (r.left + r.width / 2)) / k, HERO.cy + (H / 2 - (r.top + r.height / 2)) / k, W / k]);
+  // the opening's picture opens into the live map: the camera starts exactly where the picture was taken (the live
+  // view's own frame, harness/hero_live.cjs: centred on x -510.25, y 965, 110 tiles across a 1920 x 1080 frame), lined
+  // up with the picture where it is on the page, and then pulls back to the whole build. (y 965 is the build's middle
+  // row: the window around the picture is then the build too, and the pull-back starts where the picture left off)
+  const HERO = { cx: -510.25, cy: 965, tiles: 110, w: 1920, h: 1080 };
+  // the camera's view that lines the build up with the picture where it is on the page (r: the picture's rectangle)
+  const heroView = (r) => { const W = innerWidth, H = innerHeight, s = Math.max(r.width / HERO.w, r.height / HERO.h), k = s * HERO.w / HERO.tiles;   // px per tile on the page
+    return [HERO.cx + (W / 2 - (r.left + r.width / 2)) / k, HERO.cy + (H / 2 - (r.top + r.height / 2)) / k, W / k]; };
+  // the picture is the live view's own first frame (the same tiles, drawn the same way: harness/hero_live.cjs), so the
+  // hand-over changes nothing: the live view is drawn under it, the picture goes, and the view opens out of the
+  // picture's rectangle (its rounded corners too) to fill the window
+  const flyInto = (im, r, v) => {
+    const W = innerWidth, H = innerHeight, g = stage.game, ease = 'cubic-bezier(.65,0,.35,1)', rad = getComputedStyle(im).borderTopLeftRadius;
+    stage.resize?.(); stage.setView(v);
     const c = im.cloneNode(); c.removeAttribute('id'); c.className = 'hfly';
-    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', objectFit: 'cover', margin: 0 });
-    document.body.append(c); c.getBoundingClientRect();
-    // the live view opens out of the picture's own rectangle to fill the window
-    const g = stage.game, ease = 'cubic-bezier(.65,0,.35,1)';
-    g.style.transition = 'none'; g.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px)`; g.getBoundingClientRect();
-    g.style.transition = `clip-path .9s ${ease} .2s`; g.style.clipPath = 'inset(0px 0px 0px 0px)';
-    setTimeout(() => { c.style.opacity = '0'; }, 150);
-    setTimeout(() => { c.remove(); g.style.transition = ''; g.style.clipPath = ''; }, 1300);
+    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', objectFit: 'cover', margin: 0, borderRadius: rad, transition: 'none' });
+    document.body.append(c);
+    g.style.transition = 'none'; g.style.opacity = '1';
+    g.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round ${rad})`; g.getBoundingClientRect();
+    // (two frames: the live view has drawn under the picture before the picture goes)
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      c.remove();
+      g.style.transition = `clip-path 1s ${ease}`; g.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+      setTimeout(() => { g.style.transition = ''; g.style.clipPath = ''; g.style.opacity = ''; }, 1050);
+    }));
   };
+  // the tiles that hand-over and the pull-back after it need, asked for once the page has loaded
+  const ahead = () => {
+    const im = document.querySelector('#hscreen img'); if (!im) return;
+    const b = im.getBoundingClientRect(), r = { left: b.left, width: b.width, height: b.height, top: b.top + scrollY };
+    const v = heroView(r), [vx, vy, vw, vh] = stage.V3, mid = [vx + vw / 2, vy + vh / 2, vw * 1.06];
+    stage.prefetch?.(v, innerWidth, innerHeight);
+    stage.prefetch?.(mid, innerWidth, innerHeight);
+    stage.prefetch?.([(v[0] + mid[0]) / 2, (v[1] + mid[1]) / 2, Math.sqrt(v[2] * mid[2])], innerWidth, innerHeight);   // (half-way out)
+  };
+  const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(ahead, { timeout: 2500 });
+  if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
   askIn.addEventListener('input', () => { askIn.value = askIn.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g, ''); });
   let machine = null, mod = null;
   askForm.addEventListener('submit', async (e) => {
@@ -1175,11 +1194,14 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
           pauseBtn: $('m-pause'), legend: $('m-legend'), speedBtns: [...document.querySelectorAll('#machine [data-s]')],
         });
       }
-      const im = document.querySelector('#hscreen img, #hscreen video'), r = im?.getBoundingClientRect();
-      const fly = !!(r && r.bottom > 0 && r.top < innerHeight) && !document.documentElement.classList.contains('machine-open');
+      const im = document.querySelector('#hscreen img, #hscreen video'), r0 = im?.getBoundingClientRect();
+      const fly = !!(r0 && r0.bottom > 0 && r0.top < innerHeight) && !document.documentElement.classList.contains('machine-open');
+      // (a reader quicker than the tiles: the picture waits for them, at most 0.8 s)
+      if (fly) await Promise.race([stage.prefetch?.(heroView(r0), innerWidth, innerHeight), new Promise((res) => setTimeout(res, 800))]);
+      const r = im?.getBoundingClientRect();
       ['--ft', '--fr', '--fb', '--fl'].forEach((k) => $('game').style.setProperty(k, '0px'));
       const opened = machine.open(v, { hold: fly ? 1150 : 0 });
-      if (fly) flyInto(im, r);
+      if (fly) flyInto(im, r, heroView(r));
       await opened;
       const M = mod.getModel?.();
       if (M) {   // every drawing that follows the model's numbers switches to the reader's prompt
