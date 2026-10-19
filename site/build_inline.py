@@ -302,7 +302,7 @@ def chart(name):
 SHOT_NOTE = {"v3_controller": "The combinators never stop computing, so something has to say when a step is done. That is the controller, the small block beside the keyboard. Switching RESET off starts it. It counts the ticks of each step from 0 to 286, and at tick 286 it locks in the chosen token: the token goes to the screen, becomes the next input, and the next step begins. It stops when the model writes <, the end of its answer, or when the screen is nearly full."}
 
 
-NO_TITLE = {"toy_tokens"}   # (pictures shown without a title over them)
+NO_TITLE = {"toy_tokens", "v3_detok"}   # (pictures shown without a title over them)
 
 
 def auto_walk_text(kind, name):

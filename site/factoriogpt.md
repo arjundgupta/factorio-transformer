@@ -413,13 +413,13 @@ The **detokenizer** splits the token into characters. A token can be up to 8 cha
 ### display in factorio
 <!-- scene: detok 3-6; world shot:v3_detok -->
 
-Next, the characters are written to the screen, 768 cells filled in order. A memory cell, **CUR**, keeps the number of cells filled so far. For each token:
+Next, the characters are written to the screen (768 cells). A memory cell, **CUR**, keeps the number of cells filled so far. For each token:
 
-- **send**: the token's 1st character goes to cell CUR + 1, its 2nd to CUR + 2, and so on. Each cell reads only its own signal, so all 8 characters can travel on one shared wire, each on its cell's signal.
+- **send**: the token's 1st character goes to cell CUR + 1, its 2nd to CUR + 2, and so on. Each cell reads only its own signal, so all 8 characters can travel on one shared wire.
 
-- **move on**: CUR grows by the token's length.
+- CUR grows by the token's length.
 
-Each screen cell is a memory cell and a display panel with 42 rules, like "if my value is 5, show E". 768 cells give three characters to each of the 256 tokens the screen can hold.
+Each screen cell is a memory cell and a display panel with rules like "if my value is 5, show E".
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
