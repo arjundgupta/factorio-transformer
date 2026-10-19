@@ -263,11 +263,16 @@
 <li><strong>embedding:</strong> 7 ticks (0 -&gt; 6)</li>
 </ul>
 <ul>
-<li><strong>8 layers (attention + MLP):</strong> 32 ticks (7 -&gt; 262)</li>
+<li><strong>8 layers (attention + MLP):</strong> 32 ticks each (7 -&gt; 262)</li>
 </ul>
 <ul>
 <li><strong>output head and detokenizer:</strong> 24 ticks (263 -&gt; 286)</li>
-</ul></div><div class="walk-step" data-world="17"><h3 id="10-the-clock--the-controller">The controller</h3><p>The combinators never stop computing, so a small <strong>controller</strong> beside the keyboard counts the ticks. At tick 286 it locks in the chosen token, and the next step begins. Switching RESET off starts it, and it stops when the model writes <code>&lt;</code>, the end of its answer, or when the screen is nearly full.</p></div></div><div class="walk-stage"></div></div></section>
+</ul></div><div class="walk-step" data-world="17"><h3 id="10-the-clock--the-controller">The controller</h3><p>The combinators compute on every tick and never stop, so something has to mark when a forward pass is done. That is the <strong>controller</strong>, beside the keyboard. It counts the ticks:</p>
+<ul>
+<li><strong>tick 286:</strong> it locks in the chosen token and feeds it back in, and the next forward pass begins.</li>
+<li><strong>start:</strong> switching RESET off.</li>
+<li><strong>stop:</strong> the model writes <code>&lt;</code> (the end of its answer), or the screen is nearly full.</li>
+</ul></div></div><div class="walk-stage"></div></div></section>
 <header class="sec-head"><h2 id="11-training-the-model">Training the model</h2></header>
 <section class="row bare"><div class="txt"><h3 id="11-training-the-model--the-data">The data</h3><p>The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play <strong>FACTO</strong> and write <strong>172,316 short dialogues</strong> in the model's 40 characters: A–Z, 0–9, space and <code>.</code> <code>?</code> <code>!</code>. Three of them:</p>
 <ul>

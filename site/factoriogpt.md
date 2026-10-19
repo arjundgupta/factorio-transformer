@@ -437,7 +437,7 @@ A **tick** is one update of the game (60/second). It takes one tick for a signal
 
 - **embedding:** 7 ticks (0 -> 6)
 
-- **8 layers (attention + MLP):** 32 ticks (7 -> 262)
+- **8 layers (attention + MLP):** 32 ticks each (7 -> 262)
 
 - **output head and detokenizer:** 24 ticks (263 -> 286)
 
@@ -446,7 +446,11 @@ A **tick** is one update of the game (60/second). It takes one tick for a signal
 ### The controller
 <!-- scene: world shot:v3_controller -->
 
-The combinators never stop computing, so a small **controller** beside the keyboard counts the ticks. At tick 286 it locks in the chosen token, and the next step begins. Switching RESET off starts it, and it stops when the model writes `<`, the end of its answer, or when the screen is nearly full.
+The combinators compute on every tick and never stop, so something has to mark when a forward pass is done. That is the **controller**, beside the keyboard. It counts the ticks:
+
+- **tick 286:** it locks in the chosen token and feeds it back in, and the next forward pass begins.
+- **start:** switching RESET off.
+- **stop:** the model writes `<` (the end of its answer), or the screen is nearly full.
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)
 ---
