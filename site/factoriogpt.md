@@ -406,20 +406,20 @@ A **selector combinator** set to select max picks the token with the highest sco
 ### The detokenizer
 <!-- scene: detok 0-2 -->
 
-The **detokenizer** splits the token into characters. A token can be up to 8 characters, so there are 8 tables: table 1 holds the first character of every token, table 2 the second, and so on up to table 8. Multiplying the token's one-hot by each table outputs its characters. A ninth table holds each token's length.
+The **detokenizer** splits the token into characters. A token can be up to 8 characters, so there are 8 tables: table 1 holds the first character of every token, table 2 the second, and so on up to table 8. Multiplying the token's one-hot by each table outputs its characters. A ninth table also holds each token's length.
 
 ![The detokenizer: token to letter codes to screen cells](assets/drawings/detok-k1.svg)
 
-### Onto the screen
+### display in factorio
 <!-- scene: detok 3-6; world shot:v3_detok -->
 
-A memory cell, **CUR**, counts the characters on screen so far. For each token:
+Next, the characters are written to the screen, 768 cells filled in order. A memory cell, **CUR**, keeps the number of cells filled so far. For each token:
 
-- **send**: character *j* goes to screen cell CUR + *j*. Each cell has its own signal, so one shared wire carries all 8 characters at once.
+- **send**: the token's 1st character goes to cell CUR + 1, its 2nd to CUR + 2, and so on. Each cell reads only its own signal, so all 8 characters can travel on one shared wire, each on its cell's signal.
 
 - **move on**: CUR grows by the token's length.
 
-Each of the 768 screen cells is a memory cell and a display panel with 42 rules, like "if my value is 5, show E". 768 cells give three characters to each of the 256 tokens the screen can hold.
+Each screen cell is a memory cell and a display panel with 42 rules, like "if my value is 5, show E". 768 cells give three characters to each of the 256 tokens the screen can hold.
 
 ![The detokenizer: eight letter tables, the length table, and the bus that addresses the screen](assets/shots/v3_detok.jpg)
 
