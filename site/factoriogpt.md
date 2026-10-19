@@ -369,7 +369,7 @@ After attention, each token's vector *should* have absorbed information from the
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-A block works best when the vector processed is ~ the same size. **RMSNorm** (root mean square normalization) is the step that rescales it to that size: before each block, it makes a copy of the residual stream with every number divided by the square root of the mean of their squares.
+A block works best when the vector processed is ~ the same size. **RMSNorm** (root mean square normalization) is the step that rescales it to that size: before each block, it divides a copy of the residual stream by its root mean square, to get a vector of the same size.
 
 - **shrink**: every number is first divided by 16 (a shift right by 4), so that the sum of their squares fits in a Factorio signal.
 
