@@ -163,3 +163,11 @@ body.side .solo-video:not(:has(.sv-txt p)) .sv-txt{margin-bottom:14px}
 body.side .solo-video:not(:has(.sv-txt p)) .sv-txt h3{margin:0;font-size:17px;font-style:italic;line-height:27.2px}
 .solo-video .sv-fig{position:relative}
 .solo-video .sv-frame{left:0;top:0;width:100%;height:100%}
+
+/* the training data's example dialogues (build_inline.py: widget dialogues), as a chat beside the words */
+body.side .widget[data-w="dialogues"]{max-width:440px;margin:0 auto}
+.widget[data-w="dialogues"] .dl{display:flex;flex-direction:column;gap:6px;margin:0 0 22px}
+.widget[data-w="dialogues"] .dl:last-child{margin-bottom:0}
+.widget[data-w="dialogues"] .dl p{margin:0;max-width:82%;padding:8px 13px;border-radius:12px;font:14.5px/1.45 var(--serif);letter-spacing:.03em}
+.widget[data-w="dialogues"] .dl .q{align-self:flex-start;background:#f0eee9;color:var(--ink);border-bottom-left-radius:4px}
+.widget[data-w="dialogues"] .dl .a{align-self:flex-end;background:#e4ecf7;color:#1d3f73;border-bottom-right-radius:4px}

@@ -446,7 +446,7 @@ A **tick** is one update of the game (60/second). It takes one tick for a signal
 ### The controller
 <!-- scene: world shot:v3_controller -->
 
-The combinators compute on every tick and never stop, so something has to mark when a forward pass is done. That is the **controller**, beside the keyboard. It counts the ticks:
+The combinators compute on every tick and never stop, so something has to mark when a forward pass is done. The **controller **achieves this by counting the ticks:
 
 - **tick 286:** it locks in the chosen token and feeds it back in, and the next forward pass begins.
 - **start:** switching RESET off.
@@ -458,7 +458,7 @@ The combinators compute on every tick and never stop, so something has to mark w
 ## 11. Training the model
 
 ### The data
-<!-- scene: text -->
+<!-- scene: widget dialogues -->
 
 The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. Three of them:
 

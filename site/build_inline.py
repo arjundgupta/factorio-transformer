@@ -486,6 +486,14 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "text":                             # (a scene of words only: they stand on their own, not with the next figure)
                 say(); flush(); out.append("<!-- words only -->")
+            elif vis == "widget" and parts[1] == "dialogues":   # (the scene's example dialogues, as a chat beside its words)
+                m = re.search(r"<ul\b[^>]*>(.*?)</ul>", lead, flags=re.S); assert m, "dialogues: no list in the scene's words"
+                lead = lead[:m.start()] + lead[m.end():]
+                chats = []
+                for li in re.findall(r"<li\b[^>]*>(.*?)</li>", m.group(1), flags=re.S):
+                    turns = [t.split("→") for t in re.split(r"\s*Then:\s*", li.strip())]
+                    chats.append('<div class="dl">' + "".join(f'<p class="q">{q.strip()}</p><p class="a">{a.strip()}</p>' for q, a in turns) + "</div>")
+                say(); flush(); out.append('<div class="widget" data-w="dialogues">' + "".join(chats) + "</div>")
             elif vis == "widget":
                 say(); flush(); out.append({"tokenizer": B.TOKW, "attention": B.ATTW}[parts[1]])
             else:
