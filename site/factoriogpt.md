@@ -406,7 +406,7 @@ A **selector combinator** set to select max picks the token with the highest sco
 ### The detokenizer
 <!-- scene: detok 0-2 -->
 
-A token can be up to 8 characters, but a display panel shows one. The **detokenizer** splits the token into characters. Table 1 holds the first character of every token, table 2 the second, and so on up to table 8. A ninth table holds each token's length. Multiplying the token's one-hot by each table picks out its characters.
+The **detokenizer** splits the token into characters. A token can be up to 8 characters. Table 1 holds the first character of every token, table 2 the second, and so on up to table 8. A ninth table holds each token's length. Multiplying the token's one-hot by each table outputs its characters.
 
 ![The detokenizer: token to letter codes to screen cells](assets/drawings/detok-k1.svg)
 

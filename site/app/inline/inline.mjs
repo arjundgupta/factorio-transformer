@@ -359,7 +359,8 @@ function ring(g, s, f) {
 // name, a symbol, a short phrase; not numbers or operators) is marked where the passage's words use it, and hovering
 // the word rings the label in the drawing. DRAW_ALIAS: words for a label that the passage uses instead of the label
 const DRAW_ALIAS = { dot: { 'its own signal': /^y[₀-₉]+$/, 'one output wire': /^y$/, 'new vector': /^y$/, 'same input wire': /^x$/ },
-  attn: { shift: [/^s − max \+ 2,048$|^MAX$|^>$|^40%$/i, '#2456a4'], staircase: [/deciders, one per step$|^eˣ$/, '#c2501d'], normalize: [/^Z = |^e ÷ Z$/, '#c2501d'] } };
+  attn: { shift: [/^s − max \+ 2,048$|^MAX$|^>$|^40%$/i, '#2456a4'], staircase: [/deciders, one per step$|^eˣ$/, '#c2501d'], normalize: [/^Z = |^e ÷ Z$/, '#c2501d'] },
+  detok: { 'table 1': /^rom 1$/i, 'table 2': /^rom 2$/i, 'table 8': /^rom 8$/i, 'ninth table': /^len$/i, 'one-hot': / = 1$/ } };
 const DRAW_SKIP = { attn: new Set(['e']) };   // (labels whose words are not marked: "e" is everywhere in the softmax passage)
 const STOPW = new Set(['the', 'a', 'an', 'of', 'one', 'and', 'to', 'in', 'on', 'for', 'is', 'its', 'it', 'each', 'every', 'at', 'by', 'with', 'free', 'row', 'rows', 'new', 'all', 'up', 'out', 'down', 'then', 'so', 'or', 'as', 'no', 'not', 'this', 'that', 'here', 'there', 'right', 'left']);
 function drawnLabels(q, x) {
