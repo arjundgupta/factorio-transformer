@@ -583,7 +583,7 @@ page = f"""<!doctype html>
 <div id="readbar" aria-hidden="true"></div>
 <header class="top" id="top">
 <h1>{TITLE}</h1>
-<div class="byline"><span>Arjun Gupta</span><span>November 2026</span></div>
+<div class="byline"><span>Arjun Gupta</span>{"" if DETAILS else "<span>November 2026</span>"}</div>
 {HERO}
 </header>
 <button id="tocpill" type="button" aria-controls="toc" aria-expanded="false"><span>☰ <b>Contents</b></span></button>
