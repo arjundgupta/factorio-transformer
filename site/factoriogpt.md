@@ -371,7 +371,7 @@ After attention, each token's vector *should* have absorbed information from the
 
 A block works best when the vector it reads is always about the same size. **RMSNorm** (root mean square normalization) is the standard step that rescales it to that size: before each block, it divides every number in the residual stream by the square root of the mean of their squares.
 
-- **shrink**: every number is shifted right by 4, which divides it by 2⁴ = 16. Without this, the sum of the squares would reach about 5.9 billion, past the 2.1 billion a signal can hold. Shrunk, the squares are 256 times smaller and the largest sum is about 23 million.
+- **shrink**: every number is first divided by 16 (a shift right by 4), so that the sum of their squares fits in a signal.
 - **square and add**: one combinator, `each ^ 2`, squares all 288 numbers and adds them into one sum.
 - **average**: dividing by 288 gives the mean of the squares.
 - **1 / square root**: Factorio has no square root, so 60 deciders read 1/√ of the mean from a table. Each threshold the mean passes changes the answer by one step. The table allows for the shrink in the first step.
