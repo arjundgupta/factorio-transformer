@@ -369,7 +369,7 @@ After attention, each token's vector *should* have absorbed information from the
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-A block works best when the vector it reads is always about the same size. **RMSNorm** (root mean square normalization) is the standard step that rescales it to that size: before each block, it makes a copy of the residual stream with every number divided by the square root of the mean of their squares.
+A block works best when the vector processed is ~ the same size. **RMSNorm** (root mean square normalization) is the step that rescales it to that size: before each block, it makes a copy of the residual stream with every number divided by the square root of the mean of their squares.
 
 - **shrink**: every number is first divided by 16 (a shift right by 4), so that the sum of their squares fits in a Factorio signal.
 
@@ -379,7 +379,7 @@ A block works best when the vector it reads is always about the same size. **RMS
 
 - **1 / square root**: Factorio has no square root, so 60 deciders look up 1/√ of the mean in a table.
 
-- **scale**: one combinator multiplies every original number by that answer. A shift right by 12 puts the result back on the usual scale, where 256 means 1.0.
+- **scale**: one combinator multiplies every original number by that answer. Each number is now divided by the square root of the mean, and the block reads this rescaled copy.
 
 ![RMSNorm without a square root: a bank of deciders](assets/drawings/mlp-r2.svg)
 
