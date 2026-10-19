@@ -389,10 +389,10 @@ A block works best when the vector processed is ~ the same size. **RMSNorm** (ro
 
 ## 8. Choosing the next token
 
-### 768 scores
+### logits
 <!-- scene: head 0-1 -->
 
-After the last of the 8 layers (each one attention, then an MLP), the model predicts the next token from the vector of the newest token (the last one it read or wrote). One last RMSNorm rescales it, and the **output head** gives every token a score: 768 neurons, one per token, each writing its score (its **logit**) onto that token's own signal.
+After the last of the 8 layers (each one attention, then an MLP), the model predicts the next token from the vector of the newest token (the last one it read or wrote). One last RMSNorm rescales it, and the **output head** gives every token a score, its **logit**. It has 768 neurons, one per token, and the higher a token's score, the more likely it comes next.
 
 ### One selector picks it
 <!-- scene: head 2-4; world toy:max shot:v3_head -->
