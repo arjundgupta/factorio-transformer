@@ -554,8 +554,8 @@ TITLE = "Random technical details" if DETAILS else "I built an 8.5-million-param
 END_LINKS = ('<a class="js-only" href="#askin" data-again>Try it again ↑</a><a href="https://github.com/arjundgupta/factoriogpt">The code</a>'
              '<a href="https://github.com/arjundgupta/factoriogpt/releases/latest">Blueprint and save</a>')
 END_LINKS = '<a href="index.html">← Back to the post</a>' if DETAILS else END_LINKS + '<a href="details.html">Random technical details</a>'
-toc_html += ('<div class="toc-sec"><a class="toc-top" href="index.html">← Back to the post</a></div>' if DETAILS
-             else '<div class="toc-sec"><a class="toc-top" href="details.html">Random technical details</a></div>')
+if DETAILS:   # (the post's own contents list leaves it out: its footer links to the details page)
+    toc_html += '<div class="toc-sec"><a class="toc-top" href="index.html">← Back to the post</a></div>'
 HEAD_JS = ("<script>document.documentElement.classList.add('js');window.fgDown=function(){var h=document.documentElement,e;"
            "if(!h.classList.contains('js'))return;h.classList.remove('js');e=document.getElementById('err');if(!e)return;"
            "e.innerHTML='<span>The drawings and the views of the build couldn’t load. All of the text is here; reload the page to try again.</span>"
