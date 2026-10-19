@@ -358,9 +358,9 @@ In this head:
 ### The MLP
 <!-- scene: mlp 0-2 -->
 
-After attention, each token's vector *should* have absorbed information from the other tokens. Next, each layer runs an **MLP** (multi-layer perceptron) on each token. An MLP is the simplest kind of neural network: layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
+After attention, each token's vector *should* have absorbed information from the other tokens. Each layer then runs an **MLP** (multi-layer perceptron) on each token. An MLP (simplest kind of NN): layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
 
-- **widen**: each of the 1,152 neurons asks one question about the token's vector (its 288 numbers). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer. This gives 1,152 answers.
+- **widen**: each of the 1,152 neurons asks one question about the token's vector (dimension 288). It answers with a dot product between the vector and its own 288 weights: the more closely the vector matches the weights, the bigger the answer.
 
 - **ReLU**: the activation function, applied with one decider combinator, `each > 0 → each`. A negative answer means "no", and ReLU sets every "no" to 0, so only the "yes" answers go on.
 
@@ -369,14 +369,14 @@ After attention, each token's vector *should* have absorbed information from the
 ### RMSNorm without a square root
 <!-- scene: mlp 4-7; world shot:v3_norm -->
 
-Before each block, **RMSNorm** rescales the residual stream to a standard size: it divides every number by the square root of the mean of the squares. In the game that takes four steps:
+Every block adds to the residual stream, so its numbers can grow from layer to layer. Before each block reads it, **RMSNorm** rescales it to a standard size: it divides every number by the vector's typical size, the square root of the mean of the squares. In Factorio that takes four steps:
 
-- **Square and add.** A shift right by 4 makes the numbers 16 times smaller, so the sum of their squares stays under the game's limit of about 2.1 billion. Then `each ^ 2` squares them and adds them up.
-- **Divide by 288.** One division gives the mean square, ms.
-- **Look up 1/√ms.** Factorio has no square root, so a bank of 60 deciders finds INV ≈ 65,536 / √ms: each threshold ms passes, 2<sup>¼</sup> apart, lowers INV a step.
-- **Multiply.** `each × INV`, then a shift right by 12, scales every number. The result is back in Q.8, where 256 means 1.0.
+- **square and add**: `each ^ 2` squares all 288 numbers and adds them up. Before that, a shift right by 4 makes every number 16 times smaller. Without it, the sum of the squares could go past the largest number a signal can hold, about 2.1 billion.
+- **average**: one division by 288 gives the mean of the squares.
+- **1 / square root**: Factorio has no square root, so a bank of 60 deciders works out 1/√ of the mean. Each decider checks one threshold, and every threshold the mean passes lowers the answer by one step.
+- **multiply**: one combinator multiplies every number by that answer. A shift right by 12 then brings them back to the usual scale, where 256 means 1.0.
 
-RMSNorm's learned gains, one per number, are multiplied into the next weights before they go into the game, so they cost nothing.
+RMSNorm also has one learned gain per number. These are multiplied into the next block's weights before they go into the game, so they need no combinators.
 
 ![RMSNorm without a square root: a bank of deciders](assets/drawings/mlp-r2.svg)
 
