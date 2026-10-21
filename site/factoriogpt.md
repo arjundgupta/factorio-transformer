@@ -460,7 +460,7 @@ The combinators compute on every tick but dont know when to stop. So something h
 ### the data
 <!-- scene: widget dialogues -->
 
-The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. Three of them:
+The 8.5M weights were trained outside the game, on **172,316 short dialogues** written by Claude Opus 5.5. The model plays **FACTO**, a cheerful little factory robot. Three of them:
 
 - WHAT DO GEARS DO? → GEARS HELP MAKE BELTS AND MACHINES. SPIN SPIN!
 - I HAD PASTA TODAY. → NICE! PASTA LOOKS LIKE LITTLE WIRES. YUM.
