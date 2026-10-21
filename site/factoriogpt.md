@@ -403,7 +403,7 @@ A **selector combinator** set to select max picks the token with the highest sco
 
 ## 9. Displaying output
 
-### The detokenizer
+### detokenizer
 <!-- scene: detok 0-2 -->
 
 The **detokenizer** splits the token into characters. A token can be up to 8 characters, so there are 8 tables: table 1 holds the first character of every token, table 2 the second, and so on up to table 8. Multiplying the token's one-hot by each table outputs its characters. A ninth table also holds each token's length.
@@ -446,9 +446,9 @@ A **tick** is one update of the game (60/second). It takes one tick for a signal
 ### The controller
 <!-- scene: world shot:v3_controller -->
 
-The combinators compute on every tick and never stop, so something has to mark when a forward pass is done. The **controller **achieves this by counting the ticks:
+The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:
 
-- **tick 286:** it locks in the chosen token and feeds it back in, and the next forward pass begins.
+- **tick 286:** a forward pass takes 287 ticks (0 to 286), so at tick 286 it locks in the chosen token, feeds it back in, and the next pass begins.
 - **start:** switching RESET off.
 - **stop:** the model writes `<` (the end of its answer), or the screen is nearly full.
 
