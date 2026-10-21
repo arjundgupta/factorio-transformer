@@ -460,7 +460,7 @@ The combinators compute on every tick but dont know when to stop. So something h
 ### the data
 <!-- scene: widget dialogues -->
 
-The 8.5M weights were trained outside the game, on **172,316 short dialogues** written by Claude Opus 5.5. The model plays **FACTO**, a cheerful little factory robot. Three of them:
+The 8.5M weights were trained outside the game, on **172,316 short dialogues** written by Claude Opus 5.5. The model plays **FACTO**, a cheerful little factory robot. Three of the dialogues:
 
 - WHAT DO GEARS DO? → GEARS HELP MAKE BELTS AND MACHINES. SPIN SPIN!
 - I HAD PASTA TODAY. → NICE! PASTA LOOKS LIKE LITTLE WIRES. YUM.
