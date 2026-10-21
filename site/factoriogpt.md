@@ -34,7 +34,7 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 
 ## 1. Factorio
 
-### Factorio
+### factorio
 <!-- scene: video trailer -->
 
 <video src="assets/white/video/trailer.mp4" poster="assets/white/video/trailer.jpg" autoplay muted loop playsinline width="100%"></video>
@@ -45,12 +45,12 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 >
 > — [factorio.com](https://factorio.com)
 
-### A small factory
+### a small factory
 <!-- scene: world toy:factory -->
 
 In this small factory, mining drills dig iron ore, belts carry it, inserters load the furnaces that smelt it into plates, and an assembling machine turns the plates into gears.
 
-### The circuit network
+### the circuit network
 <!-- scene: world toy:types -->
 
 To control a factory, the game has a **circuit network**: red and green wires that carry numbers between machines, and **combinators**, small blocks that compute stuff with those numbers. There are four kinds:
@@ -60,7 +60,7 @@ To control a factory, the game has a **circuit network**: red and green wires th
 - **decider**: if this, then that
 - **selector**: picks the largest, sorts a list, or reads the game clock
 
-### Building blocks for a GPT
+### building blocks for a GPT
 <!-- scene: world view:v3 -->
 
 A <b class="expand" title="Generative Pre-trained Transformer">G<span class="x">enerative </span>P<span class="x">re-trained </span>T<span class="x">ransformer</span></b> is a model that writes text **autoregressively**: one small piece (**token**) at a time, each new token fed back in to pick the next. At each step it scores every possible token for what comes next and takes the best. At a low level, it needs:
@@ -123,19 +123,19 @@ A neuron in its simplest form (ignoring bias, activation function) multiplies ea
 
 The result appears one tick (one game update - 60 per second) later.
 
-### The same circuit, in the game
+### the same circuit, in the game
 <!-- scene: dot 5 -->
 
 One constant combinator holds the input x on the red wire, another holds the weights w on the green, and the arithmetic combinator reads both. The display panel shows the result, 4. It is set up like the model's screen: one rule per value, "if N is 4, show 4".
 
-### A layer is many neurons on one wire
+### a layer is many neurons on one wire
 <!-- scene: dot 6-7 -->
 
 A layer is many of these neurons reading the same input wire. Each writes its result on its own signal, and one output wire collects them, so the result is a new vector: y = W x, where W holds the weights.
 
 ![A layer: neurons side by side on one wire](assets/drawings/neuron-n2.svg)
 
-### Neurons in the build
+### neurons in the build
 <!-- scene: dot 8-9 -->
 
 Each neuron is that pair: a constant combinator holding one row of weights, and the arithmetic combinator beside it.
@@ -148,7 +148,7 @@ Each neuron is that pair: a constant combinator holding one row of weights, and 
 
 ## 3. Highlevel Overview
 
-### Overview
+### overview
 <!-- scene: world shot:v3_keyboard shot:v3_controller shot:v3_embedding shot:v3_layer0 shot:v3_head shot:v3_detok; video chat_hero; notext -->
 
 ![The GPT from above: 1,418 × 394 tiles](assets/shots/v3_full.jpg)
@@ -174,7 +174,7 @@ A switch at the left end of the row, RESET, holds everything still while you typ
 
 ![The keyboard row: 31 keys, each holding one character of the question](assets/shots/v3_keyboard.jpg)
 
-### What a token is
+### what a token is
 <!-- scene: tokens 0-2 -->
 
 A language model reads **tokens**: chunks of text from a fixed vocabulary. The vocabulary comes from **byte-pair encoding** (BPE): start from single characters, merge the most common adjacent pair into a new token, and repeat. The model has **768 tokens**:
@@ -194,7 +194,7 @@ No token is longer than 8 characters.
 
 ![BPE merging " BELT" into one token](assets/drawings/tokens-t1.svg)
 
-### Every token is a signal
+### every token is a signal
 <!-- scene: tokens 4; world toy:tokens; widget tokenizer -->
 
 The characters travel on the game's letter, digit and symbol signals, so they can be typed straight into the keyboard.
@@ -209,7 +209,7 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 
 <!-- widget:tokenizer -->
 
-### Tokenizer
+### tokenizer
 <!-- scene: tokdd 0-3 -->
 
 <details data-md>
@@ -225,12 +225,12 @@ The characters travel on the game's letter, digit and symbol signals, so they ca
 
 ## 5. Turning tokens into vectors
 
-### Token and position
+### token and position
 <!-- scene: embed 0-1 -->
 
 Each token picks a row from a learned table, the **token embedding **(dimension 288). A second table adds a vector for the token's **position**.   Their sum is the model's working vector, the **residual stream**.   To say "token ␣BELT at position 5", the build sets ␣BELT's signal to 1 and position 5's signal to 1, and every other signal is 0. Marking one item out of many with a single 1 is called a **one-hot**.
 
-### A lookup is a dot product
+### a lookup is a dot product
 <!-- scene: embed 2-4; world shot:v3_embedding -->
 
 A lookup can be done by the same neuron setup performing dot product: the one-hot is 1 at this token and 0 everywhere else, so multiplying it by a column of the table and adding up the products leaves that token's number.   Neuron *i*'s constant combinator holds column *i* of both tables: 768 + 256 = 1,024 numbers. Times the two one-hots, all but two products are zero, so it adds one number from each table. Thus, 288 neurons give this token's embedding at this position.
@@ -239,7 +239,7 @@ A lookup can be done by the same neuron setup performing dot product: the one-ho
 
 ![The embedding block: 288 neurons, each holding one column of the token and position tables](assets/shots/v3_embedding.jpg)
 
-### Fractions as whole numbers
+### fractions as whole numbers
 <!-- scene: fixed 0-2 -->
 
 <details data-md>
@@ -252,7 +252,7 @@ Activations are **Q.8** fixed point: the integer 256 means 1.0. Embedding tables
 
 ## 6. Attention
 
-### Query, key and value
+### query, key and value
 <!-- scene: attn 0-2 -->
 
 Each layer has two blocks, attention and then the MLP. Each block reads a copy of the residual stream x rescaled to a standard size, written norm(x) (RMSNorm), and adds its result back into it.  
@@ -277,7 +277,7 @@ When the current token's key and value are ready, a write pulse stores them in t
 
 ![Attention scores against the KV cache](assets/drawings/attention-a1.svg)
 
-### Scoring earlier tokens
+### scoring earlier tokens
 <!-- scene: attn 6-9 -->
 
 Attention has to decide how much the current token should take from each earlier one. It does this with a **score** for each earlier token: the query ("what am I looking for?") times that token's key ("what do I contain?").
@@ -290,7 +290,7 @@ Attention has to decide how much the current token should take from each earlier
 
 - **the largest score**: a selector combinator set to select max picks the highest score (best match)
 
-### Softmax
+### softmax
 <!-- scene: attn 10-13; world shot:v3_softmax -->
 
 **Softmax** turns the scores into a probability distribution (∑ 1). These are the **attention weights**: how much the current token weighs previous token. Each weight is <span class="frac"><span>e<sup>score</sup></span><span>Σ e<sup>score</sup></span></span>, where Σ adds up over all **previous** tokens.
@@ -310,7 +310,7 @@ Factorio *unfortunately* has no exp so:
 
 ![Softmax built from a staircase of deciders](assets/drawings/attention-a2.svg)
 
-### Weighted values
+### weighted values
 <!-- scene: attn 14-16 -->
 
 Softmax gives each earlier token a weight, but a weight alone carries no information. What a token passes on is its **value** (from query, key and value). So attention adds up the earlier tokens' values, each scaled by its weight, and that weighted average is attention's output. In Factorio:
@@ -323,7 +323,7 @@ Softmax gives each earlier token a weight, but a weight alone carries no informa
 
 Each head gives 36 numbers (x8 heads for 288). The **output projection**, another 288-neuron matrix, mixes these 288 numbers into one new vector. That vector is added to the residual stream, so it now carries what the token took from the earlier tokens (attention stuff).
 
-### Attention weights example
+### attention weights example
 <!-- scene: widget attention -->
 
 These are the weights softmax gives for "TELL ME A JOKE":
@@ -353,7 +353,7 @@ In this head:
 
 ## 7. Processing tokens
 
-### The MLP
+### the MLP
 <!-- scene: mlp 0-2 -->
 
 After attention, each token's vector *should* have absorbed information from the earlier tokens. Each layer then runs an **MLP** (multi-layer perceptron) on each token. An MLP (simplest kind of NN): layers of neurons, each layer feeding into the next. The MLP *essentially* turns what the token has absorbed, into new features for the next layer to use.
@@ -430,7 +430,7 @@ Each screen cell is a memory cell and a display panel with rules like "if my val
 
 ## 10. The clock
 
-### The clock
+### the clock
 <!-- scene: clock scrub 6 -->
 
 A **tick** is one update of the game (60/second). It takes one tick for a signal to move through (be processed) one combinator. One full forward pass goes through 287 combinators, taking **287 ticks** (~4.8 seconds):
@@ -443,7 +443,7 @@ A **tick** is one update of the game (60/second). It takes one tick for a signal
 
 ![One 287-tick step of the clock](assets/drawings/clock-c1.svg)
 
-### The controller
+### the controller
 <!-- scene: world shot:v3_controller -->
 
 The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:
@@ -457,7 +457,7 @@ The combinators compute on every tick but dont know when to stop. So something h
 
 ## 11. Training the model
 
-### The data
+### the data
 <!-- scene: widget dialogues -->
 
 The 8.5M weights were learned outside the game, in PyTorch, then written into the constant combinators. There was no Factorio chat dataset, so I had Claude Opus 5.5 play **FACTO** and write **172,316 short dialogues** in the model's 40 characters: A–Z, 0–9, space and `.` `?` `!`. Three of them:
@@ -466,7 +466,7 @@ The 8.5M weights were learned outside the game, in PyTorch, then written into th
 - I HAD PASTA TODAY. → NICE! PASTA LOOKS LIKE LITTLE WIRES. YUM.
 - WHAT IS YOUR NAME? → I AM FACTO! A ROBOT MADE OF CIRCUITS. Then: THAT IS A COOL NAME. → THANK YOU! IT MAKES MY LAMPS GLOW.
 
-### Training through rounding
+### training through rounding
 <!-- scene: qat 0-2 -->
 
 Training lowers the **loss**: how little probability the model gives the right next token. **Backpropagation** finds each weight's **gradient**, and each step moves every weight a little against it.
@@ -481,21 +481,21 @@ The integer math costs little. On held-out chats, the loss goes from 0.797 to 0.
 
 ## 12. It can learn inside the game, for a while
 
-### A model that trains itself
+### a model that trains itself
 <!-- scene: world shot:trainer_full -->
 
 A second, much smaller build trains itself, all in combinators: forward pass, loss, backpropagation and gradient descent. It is a one-layer version of the GPT with **3,040 parameters**. A bank of constant combinators holds 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…). Each step, it trains on one word to predict each next letter, and every weight takes one small step against its gradient (plain SGD, stochastic gradient descent).
 
 ![The trainer: weight memory, forward and backward passes, and a display row](assets/shots/trainer_full.jpg)
 
-### One step of gradient descent
+### one step of gradient descent
 <!-- scene: trainer 0-4 -->
 
 The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse moves every weight a small step against its gradient.
 
 ![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
 
-### Learning
+### learning
 <!-- scene: video trainer_learning; chart trainer_accuracy -->
 
 In the video, the top row is the word being trained, and the second row is the model's guess for each next letter. The lamps fill as it puts more probability on the right letters. From random weights it learns fast: **74% of letters correct by step 4,000**. That is the ceiling: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 predictions can be right.
@@ -506,7 +506,7 @@ In the video, the top row is the word being trained, and the second row is the m
 
 ![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
 
-### Then it breaks
+### then it breaks
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
 The weights are whole numbers, with 16,384 meaning 1.0. Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. The cause is the training recipe: plain SGD with a fixed learning rate and no gradient clipping (a cap on gradient size). Left running, the trainer in the game diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.

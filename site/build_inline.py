@@ -123,7 +123,7 @@ VIDEO_TITLE = {"trailer": "From Factorio’s official trailer", "chat_hero": "Th
 # are stops of their own (STILL: before or after which world step, in which scene: the picture, its words)
 MOMENTS = META.get("moments", {})
 inset = lambda n: f' data-inset="{n}"' if n in MOMENTS else ""
-STILL = {("after", "screentop", "Overview"): ("night", "<h3>The screen at night</h3><p>The same screen in the game at night: each panel lights its own character.</p>"),
+STILL = {("after", "screentop", "overview"): ("night", "<h3>The screen at night</h3><p>The same screen in the game at night: each panel lights its own character.</p>"),
          ("before", "v3_layer0", "Generated, then pasted"): ("ghosts", "<h3>Pasted as ghosts</h3><p>A layer's blueprint pasted into an empty world: every entity first appears as a ghost, then is built.</p>")}
 
 
@@ -268,7 +268,7 @@ for _v, _st in STACK.items():
         _k = (1 if _b["a"] >= 3 else 0) if _v == "qat" else _b["a"]
         if _b["box"]: _b["box"] = (_b["box"][0] + _k * _st, _b["box"][1] + _k * _st)
 # scenes whose own paragraph is replaced by the words of their figures (it said the same things in one go)
-REPLACE = {"One step of gradient descent", "The reference"}
+REPLACE = {"one step of gradient descent", "the reference"}   # (headings, matched in lower case)
 
 # the walkthrough of the build had no text on the old page: a paragraph for each stop (world step index -> words)
 WALK_TEXT = {
@@ -426,7 +426,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
         marker = re.search(r"<!-- scene: (.*?) -->", sbody)
         if not marker:
             continue
-        text = "" if heading in REPLACE else prose(sbody)
+        text = "" if heading.lower() in REPLACE else prose(sbody)
         # the scene's own words, until something uses them (no heading of its own when it only repeats the section's)
         lead = ("" if heading.lower() == stitle.lower() else ed(f"<h3>{H.escape(heading)}</h3>", SRC, f"### {heading}", heading)) + text
 
@@ -454,7 +454,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                     key = f"toy_{name}" if kind == "toy" else name
                     key = META.get("alias", {}).get(key, key)    # (layer 3's attention photos, once they are taken)
                     listed = False
-                    if (sm := STILL.get(("before", key, heading))) and sm[0] in MOMENTS:
+                    if (sm := STILL.get(("before", key, heading.lower()))) and sm[0] in MOMENTS:
                         step(attrs(still=sm[0]), sm[1])
                     if world_i in WALK_TEXT:
                         lead = ""                                  # the walkthrough: its stops have their own words
@@ -462,7 +462,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                     else:
                         fallback = auto_walk_text(kind, key); listed = 'class="parts"' in fallback
                     step(attrs(world=world_i), fallback, key=listed); world_i += 1
-                    if (sm := STILL.get(("after", key, heading))) and sm[0] in MOMENTS:
+                    if (sm := STILL.get(("after", key, heading.lower()))) and sm[0] in MOMENTS:
                         step(attrs(still=sm[0]), sm[1])
             elif vis == "video" and parts[1] in FULL_VIDEO:
                 # (a full-window recording: it ends the stretch in the game before it; inline.mjs plays it while in view)
