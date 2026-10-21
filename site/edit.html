@@ -330,12 +330,12 @@
 <li><strong>output head and detokenizer:</strong> 24 ticks (263 -&gt; 286)</li>
 </ul></div><div class="walk-step" data-world="17"><h3 id="10-the-clock--the-controller" data-ef="factoriogpt.md" data-eo="### The controller" data-ev="The controller">The controller</h3><p data-ef="factoriogpt.md" data-eo="The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:" data-ev="The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:">The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:</p>
 <ul data-ef="factoriogpt.md" data-eo="- **tick 286:** a forward pass takes 287 ticks (0 to 286), so at tick 286 it locks in the chosen token, feeds it back in, and the next pass begins.
-- **start:** switching RESET off.
+- **start:** after you type a prompt, you switch off RESET, which starts the first forward pass.
 - **stop:** the model writes `&lt;` (the end of its answer), or the screen is nearly full." data-ev="- **tick 286:** a forward pass takes 287 ticks (0 to 286), so at tick 286 it locks in the chosen token, feeds it back in, and the next pass begins.
-- **start:** switching RESET off.
+- **start:** after you type a prompt, you switch off RESET, which starts the first forward pass.
 - **stop:** the model writes `&lt;` (the end of its answer), or the screen is nearly full.">
 <li><strong>tick 286:</strong> a forward pass takes 287 ticks (0 to 286), so at tick 286 it locks in the chosen token, feeds it back in, and the next pass begins.</li>
-<li><strong>start:</strong> switching RESET off.</li>
+<li><strong>start:</strong> after you type a prompt, you switch off RESET, which starts the first forward pass.</li>
 <li><strong>stop:</strong> the model writes <code>&lt;</code> (the end of its answer), or the screen is nearly full.</li>
 </ul></div></div><div class="walk-stage"></div></div></section>
 <header class="sec-head"><h2 id="11-training-the-model" data-ef="factoriogpt.md" data-eo="## 11. Training the model" data-ev="Training the model">Training the model</h2></header>

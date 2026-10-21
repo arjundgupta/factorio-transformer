@@ -449,7 +449,7 @@ A **tick** is one update of the game (60/second). It takes one tick for a signal
 The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:
 
 - **tick 286:** a forward pass takes 287 ticks (0 to 286), so at tick 286 it locks in the chosen token, feeds it back in, and the next pass begins.
-- **start:** switching RESET off.
+- **start:** after you type a prompt, you switch off RESET, which starts the first forward pass.
 - **stop:** the model writes `<` (the end of its answer), or the screen is nearly full.
 
 ![The controller: clock, phase counter, position and token registers](assets/shots/v3_controller.jpg)

@@ -270,7 +270,7 @@
 </ul></div><div class="walk-step" data-world="17"><h3 id="10-the-clock--the-controller">The controller</h3><p>The combinators compute on every tick but dont know when to stop. So something has to mark when a forward pass is done. The controller achieves this by counting the ticks:</p>
 <ul>
 <li><strong>tick 286:</strong> a forward pass takes 287 ticks (0 to 286), so at tick 286 it locks in the chosen token, feeds it back in, and the next pass begins.</li>
-<li><strong>start:</strong> switching RESET off.</li>
+<li><strong>start:</strong> after you type a prompt, you switch off RESET, which starts the first forward pass.</li>
 <li><strong>stop:</strong> the model writes <code>&lt;</code> (the end of its answer), or the screen is nearly full.</li>
 </ul></div></div><div class="walk-stage"></div></div></section>
 <header class="sec-head"><h2 id="11-training-the-model">Training the model</h2></header>
