@@ -492,8 +492,15 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 chats = []
                 for li in re.findall(r"<li\b[^>]*>(.*?)</li>", m.group(1), flags=re.S):
                     turns = [t.split("→") for t in re.split(r"\s*Then:\s*", li.strip())]
-                    chats.append('<div class="dl">' + "".join(f'<p class="q">{q.strip()}</p><p class="a">{a.strip()}</p>' for q, a in turns) + "</div>")
-                say(); flush(); out.append('<div class="widget" data-w="dialogues">' + "".join(chats) + "</div>")
+                    # (as the model reads it: the user's words between < and >, then FACTO's reply, one character per cell;
+                    # each message on its own line, words kept whole)
+                    cell = lambda c, ch: f'<i class="{c}">{H.escape(ch)}</i>'
+                    def line(c, s, pre="", post=""):
+                        ws = H.unescape(s.strip()).split(" ")
+                        ws[0], ws[-1] = pre + ws[0], ws[-1] + post
+                        return '<div class="ln">' + "".join('<span class="w">' + "".join(cell("m" if ch in "<>" and (k == 0 and pre or k == len(w) - 1 and post and w is ws[-1]) else c, ch) for k, ch in enumerate(w)) + "</span>" for w in ws) + "</div>"
+                    chats.append('<div class="dl">' + "".join(line("q", q, "<", ">") + line("a", r, "", "<" if k == len(turns) - 1 else "") for k, (q, r) in enumerate(turns)) + "</div>")
+                say(); flush(); out.append('<div class="widget" data-w="dialogues"><p class="dl-k"><span class="q">user</span><span class="a">FACTO</span></p>' + "".join(chats) + "</div>")
             elif vis == "widget":
                 say(); flush(); out.append({"tokenizer": B.TOKW, "attention": B.ATTW}[parts[1]])
             else:

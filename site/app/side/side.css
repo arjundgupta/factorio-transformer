@@ -164,10 +164,20 @@ body.side .solo-video:not(:has(.sv-txt p)) .sv-txt h3{margin:0;font-size:17px;fo
 .solo-video .sv-fig{position:relative}
 .solo-video .sv-frame{left:0;top:0;width:100%;height:100%}
 
-/* the training data's example dialogues (build_inline.py: widget dialogues), as a chat beside the words */
-body.side .widget[data-w="dialogues"]{max-width:440px;margin:0 auto}
-.widget[data-w="dialogues"] .dl{display:flex;flex-direction:column;gap:6px;margin:0 0 22px}
+/* the training data's example dialogues (build_inline.py: widget dialogues): as the model reads them, one character per
+   cell, like the screen in the detokenizer drawing: the user's words grey, FACTO's blue, the < and > markers plain */
+body.side .widget[data-w="dialogues"]{max-width:470px;margin:0 auto}
+.widget[data-w="dialogues"] .dl{display:flex;flex-direction:column;gap:5px;margin:0 0 26px}
+.widget[data-w="dialogues"] .ln{display:flex;flex-wrap:wrap;gap:5px 12px}
+.widget[data-w="dialogues"] .w{display:flex;gap:2px}
 .widget[data-w="dialogues"] .dl:last-child{margin-bottom:0}
-.widget[data-w="dialogues"] .dl p{margin:0;max-width:82%;padding:8px 13px;border-radius:12px;font:14.5px/1.45 var(--serif);letter-spacing:.03em}
-.widget[data-w="dialogues"] .dl .q{align-self:flex-start;background:#f0eee9;color:var(--ink);border-bottom-left-radius:4px}
-.widget[data-w="dialogues"] .dl .a{align-self:flex-end;background:#e4ecf7;color:#1d3f73;border-bottom-right-radius:4px}
+.widget[data-w="dialogues"] .dl i{width:14px;height:22px;display:flex;align-items:center;justify-content:center;font:12px/1 var(--serif);font-style:normal;border-radius:2px}
+.widget[data-w="dialogues"] .dl i.q{background:#ecebe7;color:var(--ink)}
+.widget[data-w="dialogues"] .dl i.a{background:#dbe5f3;color:#1d3f73}
+.widget[data-w="dialogues"] .dl i.m{color:var(--muted)}
+.widget[data-w="dialogues"] .dl-k{display:flex;gap:18px;margin:0 0 14px;font:12px var(--serif);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.widget[data-w="dialogues"] .dl-k span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.widget[data-w="dialogues"] .dl-k .q::before{background:#ecebe7}
+.widget[data-w="dialogues"] .dl-k .a::before{background:#dbe5f3}
+/* (its row takes a full window, so the next part starts below the fold, as after the other pictures) */
+body.side .row:has(.widget[data-w="dialogues"]){min-height:100vh;box-sizing:border-box}
