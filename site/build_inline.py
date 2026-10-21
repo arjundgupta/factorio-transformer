@@ -498,7 +498,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                     def line(c, s, pre="", post=""):
                         ws = H.unescape(s.strip()).split(" ")
                         ws[0], ws[-1] = pre + ws[0], ws[-1] + post
-                        return '<div class="ln">' + "".join('<span class="w">' + "".join(cell("m" if ch in "<>" and (k == 0 and pre or k == len(w) - 1 and post and w is ws[-1]) else c, ch) for k, ch in enumerate(w)) + "</span>" for w in ws) + "</div>"
+                        return '<div class="ln">' + "".join('<span class="w">' + "".join(cell("m" if ch in "<>" and (k == 0 and pre or k == len(w) - 1 and post and w is ws[-1]) else c, ch) for k, ch in enumerate(w)) + ('<i class="s"></i>' if w is not ws[-1] else "") + "</span>" for w in ws) + "</div>"
                     chats.append('<div class="dl">' + "".join(line("q", q, "<", ">") + line("a", r, "", "<" if k == len(turns) - 1 else "") for k, (q, r) in enumerate(turns)) + "</div>")
                 say(); flush(); out.append('<div class="widget" data-w="dialogues"><p class="dl-k"><span class="q">user</span><span class="a">FACTO</span></p>' + "".join(chats) + "</div>")
             elif vis == "widget":
@@ -614,7 +614,7 @@ page = f"""<!doctype html>
 <nav class="end-links" aria-label="More">{END_LINKS}</nav>
 <div class="end-map"><img src="assets/white/shots/md/v3_full.avif" alt="The machine, layer after layer" loading="lazy" decoding="async"></div>
 </footer>
-<button id="totop" type="button" aria-label="Back to the top"><span>↑ Top</span></button>
+<button id="totop" type="button" aria-label="Back to the top"><span>↑</span></button>
 {MACHINE}
 <script type="application/json" id="host">{json.dumps(HOST, separators=(",", ":"))}</script>
 <div id="tip" role="tooltip"></div>

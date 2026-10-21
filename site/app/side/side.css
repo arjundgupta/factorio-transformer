@@ -166,12 +166,12 @@ body.side .solo-video:not(:has(.sv-txt p)) .sv-txt h3{margin:0;font-size:17px;fo
 
 /* the training data's example dialogues (build_inline.py: widget dialogues): as the model reads them, one character per
    cell, like the screen in the detokenizer drawing: the user's words grey, FACTO's blue, the < and > markers plain */
-body.side .widget[data-w="dialogues"]{max-width:470px;margin:0 auto}
-.widget[data-w="dialogues"] .dl{display:flex;flex-direction:column;gap:5px;margin:0 0 26px}
-.widget[data-w="dialogues"] .ln{display:flex;flex-wrap:wrap;gap:5px 12px}
+body.side .widget[data-w="dialogues"]{max-width:600px;margin:0 auto}
+.widget[data-w="dialogues"] .dl{display:flex;flex-direction:column;gap:2px;margin:0 0 26px}
+.widget[data-w="dialogues"] .ln{display:flex;flex-wrap:wrap;gap:2px}
 .widget[data-w="dialogues"] .w{display:flex;gap:2px}
 .widget[data-w="dialogues"] .dl:last-child{margin-bottom:0}
-.widget[data-w="dialogues"] .dl i{width:14px;height:22px;display:flex;align-items:center;justify-content:center;font:12px/1 var(--serif);font-style:normal;border-radius:2px}
+.widget[data-w="dialogues"] .dl i{width:18px;height:25px;display:flex;align-items:center;justify-content:center;font:14px/1 var(--serif);font-style:normal;border-radius:2px}
 .widget[data-w="dialogues"] .dl i.q{background:#ecebe7;color:var(--ink)}
 .widget[data-w="dialogues"] .dl i.a{background:#dbe5f3;color:#1d3f73}
 .widget[data-w="dialogues"] .dl i.m{color:var(--muted)}

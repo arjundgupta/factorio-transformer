@@ -148,7 +148,7 @@ page = f"""<!doctype html>
 {chr(10).join(out)}
 </article>
 {part(r'<footer class="end">.*?</footer>')}
-<button id="totop" type="button" aria-label="Back to the top"><span>↑ Top</span></button>
+<button id="totop" type="button" aria-label="Back to the top"><span>↑</span></button>
 {I.MACHINE}
 <script type="application/json" id="host">{json.dumps(I.HOST, separators=(",", ":"))}</script>
 <div id="tip" role="tooltip"></div>
