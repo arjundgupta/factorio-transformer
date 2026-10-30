@@ -1227,8 +1227,8 @@ let peek = [];
 function noPeek() {
   for (const p of peek) p.next.style.opacity = '';
   peek = [];
-  for (const el of document.querySelectorAll('.seq, .walk.beats, .spreads > .row:has(+ .seq)')) {   // (and a figure held beside its words, when a held drawing follows)
-    const v = el.querySelector(':scope > .seq-vis, :scope .wcen-box, :scope .walk-stage, :scope > .vis'); if (!v || getComputedStyle(v).position !== 'sticky') continue;
+  for (const el of document.querySelectorAll('.seq, .walk.beats, .spreads > .row:not(.bare), .spreads > .walk.short')) {   // (and a part held beside its words)
+    const v = el.querySelector(':scope > .seq-vis, :scope .wcen-box, :scope.short > .walk-pin, :scope .walk-stage, :scope > .vis'); if (!v || getComputedStyle(v).position !== 'sticky') continue;
     let next = el.nextElementSibling; while (next && !next.offsetHeight) next = next.nextElementSibling; if (!next) continue;
     peek.push({ el, v, next, top: parseFloat(getComputedStyle(v).top) || 0 });
   }

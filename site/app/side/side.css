@@ -180,4 +180,9 @@ body.side .widget[data-w="dialogues"]{max-width:600px;margin:0 auto}
 .widget[data-w="dialogues"] .dl-k .q::before{background:#ecebe7}
 .widget[data-w="dialogues"] .dl-k .a::before{background:#dbe5f3}
 /* (its row takes a full window, so the next part starts below the fold, as after the other pictures) */
-body.side .row:has(.widget[data-w="dialogues"]){min-height:100vh;box-sizing:border-box}
+/* a part with one figure beside its words is held for a window: words and figure stay put together, then leave
+   together before the next part shows (inline.mjs noPeek) */
+body.side .row:not(.cont):not(.bare):not(.multi){min-height:100vh;box-sizing:border-box}
+body.side .row:not(.cont):not(.bare):not(.multi) .txt{position:sticky;top:max(72px,12vh);align-self:start}
+body.side .walk.short{min-height:100vh}
+body.side .walk.short .walk-pin{position:sticky;top:max(72px,12vh)}
