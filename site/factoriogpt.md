@@ -469,11 +469,11 @@ The 8.5M weights were trained outside the game, on **172,316 short dialogues** w
 ### training through rounding
 <!-- scene: qat 0-2 -->
 
-Training lowers the **loss**: how little probability the model gives the right next token. **Backpropagation** finds each weight's **gradient**, and each step moves every weight a little against it.
+Training lowers the **loss**: how little probability the model gives the right next token. It starts with ordinary decimals and finishes in the circuit's integer math: **quantization-aware training** (QAT). Weights are rounded to integers and each sum is divided back down, as in the circuit.
 
-Training starts with ordinary decimals. The circuit has only whole numbers, so training finishes in the circuit's own integer math: **quantization-aware training** (QAT). Rounding has no gradient, so the gradient passes through it as if it weren't there.
+**Backpropagation** finds each weight's **gradient**: how the loss changes when the weight moves. Rounding is a staircase, flat between steps, so its gradient is 0.
 
-The integer math costs little. On held-out chats, the loss goes from 0.797 to 0.803 per token after the switch, and QAT brings it down to 0.782.
+So the backward pass treats rounding as a straight line, and each step moves every weight a little against its gradient. The integer math costs little: on held-out chats the loss goes from 0.797 to 0.803 after the switch, and QAT brings it down to 0.782.
 
 ![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
 
@@ -484,21 +484,21 @@ The integer math costs little. On held-out chats, the loss goes from 0.797 to 0.
 ### a model that trains itself
 <!-- scene: world shot:trainer_full -->
 
-A second, much smaller build trains itself, all in combinators: forward pass, loss, backpropagation and gradient descent. It is a one-layer version of the GPT with **3,040 parameters**. A bank of constant combinators holds 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…). Each step, it trains on one word to predict each next letter, and every weight takes one small step against its gradient (plain SGD, stochastic gradient descent).
+A second, much smaller build trains itself, all in combinators: a one-layer GPT with **3,040 parameters**. It learns 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…), one word per step, predicting each next letter.
 
 ![The trainer: weight memory, forward and backward passes, and a display row](assets/shots/trainer_full.jpg)
 
 ### one step of gradient descent
 <!-- scene: trainer 0-4 -->
 
-The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse moves every weight a small step against its gradient.
+The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse moves every weight a small step against its gradient (plain SGD).
 
 ![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
 
 ### learning
 <!-- scene: video trainer_learning; chart trainer_accuracy -->
 
-In the video, the top row is the word being trained, and the second row is the model's guess for each next letter. The lamps fill as it puts more probability on the right letters. From random weights it learns fast: **74% of letters correct by step 4,000**. That is the ceiling: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 predictions can be right.
+The top row is the word being trained, and the second row is the model's guess for each next letter. From random weights it reaches **74% of letters correct by step 4,000**. That is the ceiling: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 letters can be right.
 
 <video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
@@ -506,10 +506,10 @@ In the video, the top row is the word being trained, and the second row is the m
 
 ![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
 
-### then it breaks
+### divergence
 <!-- scene: chart trainer_weights; world shot:trainer_display -->
 
-The weights are whole numbers, with 16,384 meaning 1.0. Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. The cause is the training recipe: plain SGD with a fixed learning rate and no gradient clipping (a cap on gradient size). Left running, the trainer in the game diverged too, predicting "XLPNUYFZ" for "STONE". Clipping or a decaying learning rate would likely fix it.
+Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. In the game it predicted "XLPNUYFZ" for "STONE". The cause is a fixed learning rate with no gradient clipping (a cap on gradient size). Clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 

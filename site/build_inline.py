@@ -236,7 +236,9 @@ BEATS = {
     ],
     "clock": [beat(0, 5, walk=True)],
     "qat": [
-        beat(0, 2, box=(108, 544), dur=(2.8, 2, 2)),
+        beat(0, box=(108, 544), dur=(2.8,), text="Training lowers the **loss**: how little probability the model gives the right next token. It starts with ordinary decimals and finishes in the circuit's integer math: **quantization-aware training** (QAT). Weights are rounded to integers and each sum is divided back down, as in the circuit."),
+        beat(1, box=(108, 544), dur=(2,), start=.25, text="**Backpropagation** finds each weight's **gradient**: how the loss changes when the weight moves. Rounding is a staircase, flat between steps, so its gradient is 0."),
+        beat(2, box=(108, 544), dur=(2,), start=.25, text="So the backward pass treats rounding as a straight line, and each step moves every weight a little against its gradient. The integer math costs little: on held-out chats the loss goes from 0.797 to 0.803 after the switch, and QAT brings it down to 0.782."),
     ],
     "qatdd": [
         beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="The weights are rounded to 8-bit integers and the result is shifted back, as in the circuit. The backward pass treats the rounding as if it weren't there."),
@@ -257,7 +259,7 @@ BEATS = {
         beat(1, box=(140, 492), dur=(2.8,), text="The forward pass runs over all 8 letter positions at once."),
         beat(2, box=(140, 572), dur=(3.2,), text="The error is the predicted probabilities minus the one-hot of the right letter."),
         beat(3, box=(136, 592), dur=(3.2,), text="Backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row."),
-        beat(4, box=(150, 484), dur=(3.2,), text="Every 63 ticks, an update pulse moves every weight a small step against its gradient."),
+        beat(4, box=(150, 484), dur=(3.2,), text="Every 63 ticks, an update pulse moves every weight a small step against its gradient (plain SGD)."),
     ],
 }
 # runs whose parts stand one under another (the scene draws part k ST * k further down when S.seq): each passage's crop
@@ -268,7 +270,7 @@ for _v, _st in STACK.items():
         _k = (1 if _b["a"] >= 3 else 0) if _v == "qat" else _b["a"]
         if _b["box"]: _b["box"] = (_b["box"][0] + _k * _st, _b["box"][1] + _k * _st)
 # scenes whose own paragraph is replaced by the words of their figures (it said the same things in one go)
-REPLACE = {"one step of gradient descent", "the reference"}   # (headings, matched in lower case)
+REPLACE = {"one step of gradient descent", "the reference", "training through rounding"}   # (headings, matched in lower case)
 
 # the walkthrough of the build had no text on the old page: a paragraph for each stop (world step index -> words)
 WALK_TEXT = {
