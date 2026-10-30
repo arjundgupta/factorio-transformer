@@ -27,7 +27,7 @@ META = json.loads((ROOT / "assets" / "app" / "meta.json").read_text())
 QUOTED = ["TELL ME A JOKE", "DO YOU LIKE IRON?", "WHAT IS YOUR NAME?", "WHAT DO YOU THINK OF TRAINS?", "I AM SAD", "HI"]
 SHORT = {1: "Factorio", 2: "Neural network → Factorio", 3: "Overview", 4: "Tokens", 5: "Embeddings", 6: "Attention", 7: "MLP and RMSNorm",
          8: "Next token", 9: "The screen", 10: "The clock", 11: "Training",
-         12: "Learning in-game"}
+         12: "Training in Factorio"}
 
 
 EDIT = os.environ.get("FG_EDIT") == "1"
@@ -236,9 +236,9 @@ BEATS = {
     ],
     "clock": [beat(0, 5, walk=True)],
     "qat": [
-        beat(0, box=(108, 544), dur=(2.8,), text="Training lowers the **loss**: how little probability the model gives the right next token. It starts with ordinary decimals and finishes in the circuit's integer math: **quantization-aware training** (QAT). Weights are rounded to integers and each sum is divided back down, as in the circuit."),
-        beat(1, box=(108, 544), dur=(2,), start=.25, text="**Backpropagation** finds each weight's **gradient**: how the loss changes when the weight moves. Rounding is a staircase, flat between steps, so its gradient is 0."),
-        beat(2, box=(108, 544), dur=(2,), start=.25, text="So the backward pass treats rounding as a straight line, and each step moves every weight a little against its gradient. The integer math costs little: on held-out chats the loss goes from 0.797 to 0.803 after the switch, and QAT brings it down to 0.782."),
+        beat(0, box=(108, 544), dur=(2.8,), text="Training starts with ordinary decimals and finishes in the circuit's integer math: **quantization-aware training** (QAT). Weights are rounded to integers and each sum is divided back down, as in the circuit."),
+        beat(1, box=(108, 544), dur=(2,), start=.25, text="The **loss** is lowered through **backpropagation**, which needs each weight's **gradient**. Rounding is a staircase, flat between steps, so its gradient is 0."),
+        beat(2, box=(108, 544), dur=(2,), start=.25, text="So the backward pass treats rounding as a straight line (slope 1). Rounding costs little: on held-out chats, rounding the weights raises the loss from 0.797 to 0.803, and QAT lowers it to 0.782."),
     ],
     "qatdd": [
         beat(0, box=(134, 420), dur=(3.2,), h="Matmul", text="The weights are rounded to 8-bit integers and the result is shifted back, as in the circuit. The backward pass treats the rounding as if it weren't there."),

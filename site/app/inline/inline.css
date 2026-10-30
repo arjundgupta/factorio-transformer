@@ -380,13 +380,14 @@ header.top .ask{margin:22px auto 0}
 .solo-video{margin:72px auto 0}.solo-video .sv-txt{max-width:620px;margin:0 auto 24px}.solo-video video{display:block;width:100%;height:auto}.solo-video figcaption{margin-top:10px;text-align:center;font:14px var(--serif);color:var(--muted)}
 
 /* the prompt box as a chat composer: one rounded field, the send button a dark circle inside it on the right */
-.ask{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:min(100%,560px);padding:7px 7px 7px 20px;border:1px solid #e3e3e3;border-radius:28px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.06);transition:border-color .15s,box-shadow .15s}
-.ask:focus-within{border-color:#cfcfcf;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 26px rgba(0,0,0,.09)}
-.ask input{height:40px;padding:0;background:none;border-radius:0;font-size:17px;letter-spacing:.04em}
+.ask{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;width:min(100%,560px);padding:10px 10px 10px 22px;border:0;border-radius:28px;background:#fff;box-shadow:0 4px 4px rgba(0,0,0,.04),0 0 1px rgba(0,0,0,.62)}
+.ask:focus-within{box-shadow:0 4px 4px rgba(0,0,0,.04),0 0 1px rgba(0,0,0,.62)}
+.ask input{height:36px;padding:0;background:none;border-radius:0;font:16px ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.02em}
+.ask input::placeholder{color:#8f8f8f}
 .ask input:focus{background:none}
-.ask>button[type=submit]{width:38px;height:38px;padding:0;border-radius:50%;background:#1a1917;color:#fff;display:grid;place-items:center}
+.ask>button[type=submit]{width:36px;height:36px;padding:0;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center}
 .ask>button[type=submit]:hover{background:#3a3835}
-.ask input:placeholder-shown+button[type=submit]{background:#d9d9d9}
+.ask input:placeholder-shown+button[type=submit]{background:#e5e5e5}
 
 /* an abbreviation that spells itself out on hover: its other letters open up in place */
 .expand{font-weight:700;white-space:nowrap;cursor:help}

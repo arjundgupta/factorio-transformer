@@ -28,7 +28,7 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 9. [Spelling it out on the screen](#9-spelling-it-out-on-the-screen)
 10. [The clock: one token every 287 ticks](#10-the-clock-one-token-every-287-ticks)
 11. [Training the model](#11-training-the-model)
-12. [It can learn inside the game, for a while](#12-it-can-learn-inside-the-game-for-a-while)
+12. [Training in Factorio](#12-training-in-factorio)
 
 ---
 
@@ -469,22 +469,26 @@ The 8.5M weights were trained outside the game, on **172,316 short dialogues** w
 ### training through rounding
 <!-- scene: qat 0-2 -->
 
-Training lowers the **loss**: how little probability the model gives the right next token. It starts with ordinary decimals and finishes in the circuit's integer math: **quantization-aware training** (QAT). Weights are rounded to integers and each sum is divided back down, as in the circuit.
+Training starts with ordinary decimals and finishes in the circuit's integer math: **quantization-aware training** (QAT). Weights are rounded to integers and each sum is divided back down, as in the circuit.
 
-**Backpropagation** finds each weight's **gradient**: how the loss changes when the weight moves. Rounding is a staircase, flat between steps, so its gradient is 0.
+The **loss** is lowered through **backpropagation**, which needs each weight's **gradient**. Rounding is a staircase, flat between steps, so its gradient is 0.
 
-So the backward pass treats rounding as a straight line, and each step moves every weight a little against its gradient. The integer math costs little: on held-out chats the loss goes from 0.797 to 0.803 after the switch, and QAT brings it down to 0.782.
+So the backward pass treats rounding as a straight line (slope 1). Rounding costs little: on held-out chats, rounding the weights raises the loss from 0.797 to 0.803, and QAT lowers it to 0.782.
 
 ![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
 
 ---
 
-## 12. It can learn inside the game, for a while
+## 12. Training in Factorio
 
 ### a model that trains itself
 <!-- scene: world shot:trainer_full -->
 
-A second, much smaller build trains itself, all in combinators: a one-layer GPT with **3,040 parameters**. It learns 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…), one word per step, predicting each next letter.
+A second, much smaller build trains itself in the game:
+
+- **model:** a one-layer GPT, 3,040 parameters
+- **data:** 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…)
+- **task:** predict each next letter, one word per step
 
 ![The trainer: weight memory, forward and backward passes, and a display row](assets/shots/trainer_full.jpg)
 
@@ -496,24 +500,27 @@ The weights are stored in memory cells so they can change. The forward pass runs
 ![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
 
 ### learning
-<!-- scene: video trainer_learning; chart trainer_accuracy -->
+<!-- scene: video trainer_learning -->
 
-The top row is the word being trained, and the second row is the model's guess for each next letter. From random weights it reaches **74% of letters correct by step 4,000**. That is the ceiling: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 letters can be right.
+The top row is the word being trained, and the second row is the model's guess for each next letter. From random weights, it learns in about 4,000 steps.
 
 <video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
 *The trainer learning from scratch, to step 4,500. It starts by guessing "IZKZIPGV" for "TRAIN"; by the end it predicts "SUIENCE." for "SCIENCE.".*
 
+### accuracy
+<!-- scene: chart trainer_accuracy -->
+
+It peaks at **74% of letters correct**, the most possible: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 letters can be right.
+
 ![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
 
 ### divergence
-<!-- scene: chart trainer_weights; world shot:trainer_display -->
+<!-- scene: chart trainer_weights -->
 
-Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing. In the game it predicted "XLPNUYFZ" for "STONE". The cause is a fixed learning rate with no gradient clipping (a cap on gradient size). Clipping or a decaying learning rate would likely fix it.
+Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing ("XLPNUYFZ" for "STONE"). The cause is a fixed learning rate with no gradient clipping (a cap on gradient size). Clipping or a decaying learning rate would likely fix it.
 
 ![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
-
-![The diverged trainer: target STONE, prediction XLPNUYFZ](assets/shots/trainer_display.jpg)
 
 ---
 
