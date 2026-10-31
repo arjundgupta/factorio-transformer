@@ -121,7 +121,7 @@ hero = hero.replace("fixed-point", '<span class="nw">fixed-point</span>', 1)   #
 # the opening (front page; app/side/side.css "the opening"): the screen's recording as a band (inline.mjs puts the
 # video in #lpic), then the build's numbers, each under a small picture
 if not I.DETAILS:
-    hero += ('<div class="lstats">' + "".join(f'<div><img src="assets/landing/stat-{k}.{e}" alt="" decoding="async"><b>{n}</b><span>{k}</span></div>' for n, k, e in (("8,483,616", "parameters", "webp"), ("100,093", "parts", "webp"), ("205,349", "wires", "svg"))) + '</div>'
+    hero += ('<div class="lstats">' + "".join(f'<div><img src="assets/landing/stat-{k}.{e}" alt="" decoding="async"><b>{n}</b><span>{k}</span></div>' for n, k, e in (("8,483,616", "parameters", "webp"), ("100,093", "parts", "webp"), ("205,349", "wires", "webp"))) + '</div>'
              '<div id="lpic" aria-hidden="true"></div>')
 lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
 # link previews (chat apps, social sites): title, description and a frame of Factorio's official trailer

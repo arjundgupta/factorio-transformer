@@ -194,8 +194,9 @@ html.landing body.side header.top .byline{margin-top:22px;color:var(--muted)}
 #lpic{order:3;flex:none;width:100vw;height:clamp(150px,15.625vw,320px);margin-top:clamp(36px,8vh,70px);background:#17130f url(../../assets/video/chat_v3_joke.jpg) left center/cover}
 #lpic video{width:100%;height:100%;display:block;object-fit:cover;object-position:left center}
 html.landing body.side header.top .ask{order:4;margin:-28px auto 0;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.62)}
-/* (each number under a small picture: a constant combinator holds parameters, the three combinators are the parts, both
-   from the game's own circuit-network render; the coils of wire are drawn) */
+/* (each number under a small picture from the game's own 256 px renders: a constant combinator holds parameters, the
+   three combinators are the parts (circuit-network), and two pylons carry the wires (electric-energy-distribution-1,
+   its copper wires recoloured to the circuit wires' red and green)) */
 .lstats{order:6;display:flex;justify-content:center;gap:clamp(28px,4.2vw,64px);margin-top:clamp(28px,6.5vh,56px)}
 .lstats img{display:block;height:58px;width:auto;margin:0 auto 12px}
 .lstats b{display:block;font:400 26px/1.1 var(--serif);font-variant-numeric:lining-nums}
