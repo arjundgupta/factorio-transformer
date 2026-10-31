@@ -28,7 +28,6 @@ description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type 
 9. [Spelling it out on the screen](#9-spelling-it-out-on-the-screen)
 10. [The clock: one token every 287 ticks](#10-the-clock-one-token-every-287-ticks)
 11. [Training the model](#11-training-the-model)
-12. [Training in Factorio](#12-training-in-factorio)
 
 ---
 
@@ -476,51 +475,6 @@ The **loss** is lowered through **backpropagation**, which needs each weight's *
 So the backward pass treats rounding as a straight line (slope 1). Rounding costs little: on held-out chats, rounding the weights raises the loss from 0.797 to 0.803, and QAT lowers it to 0.782.
 
 ![Quantization-aware training: integer forward pass, straight-through backward pass](assets/drawings/qat-q1.svg)
-
----
-
-## 12. Training in Factorio
-
-### a model that trains itself
-<!-- scene: world shot:trainer_full -->
-
-A second, much smaller build trains itself in the game:
-
-- **model:** a one-layer GPT, 3,040 parameters
-- **data:** 40 Factorio words ("IRON", "COPPER", "STEEL", "PIPE"…)
-- **task:** predict each next letter, one word per step
-
-![The trainer: weight memory, forward and backward passes, and a display row](assets/shots/trainer_full.jpg)
-
-### one step of gradient descent
-<!-- scene: trainer 0-4 -->
-
-The weights are stored in memory cells so they can change. The forward pass runs over all 8 letter positions at once. The error is the predicted probabilities minus the one-hot of the right letter; backprop carries it through the output layer, the MLP and attention, and each matrix gets its gradient as an outer product, one combinator per row. Every 63 ticks, an update pulse moves every weight a small step against its gradient (plain SGD).
-
-![One SGD step in the in-game trainer](assets/drawings/trainer-g1.svg)
-
-### learning
-<!-- scene: video trainer_learning -->
-
-The top row is the word being trained, and the second row is the model's guess for each next letter. From random weights, it learns in about 4,000 steps.
-
-<video src="assets/video/trainer_learning.mp4" poster="assets/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
-
-*The trainer learning from scratch, to step 4,500. It starts by guessing "IZKZIPGV" for "TRAIN"; by the end it predicts "SUIENCE." for "SCIENCE.".*
-
-### accuracy
-<!-- scene: chart trainer_accuracy -->
-
-It peaks at **74% of letters correct**, the most possible: a word's first letter can't be predicted, and STEEL, STONE and STEAM start the same, so at most 177 of the 238 letters can be right.
-
-![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
-
-### divergence
-<!-- scene: chart trainer_weights -->
-
-Between steps 9,000 and 9,250, the largest weight jumps from about 2.2 to about 2,300, and the model collapses to guessing ("XLPNUYFZ" for "STONE"). The cause is a fixed learning rate with no gradient clipping (a cap on gradient size). Clipping or a decaying learning rate would likely fix it.
-
-![Largest weight over 60,000 steps](assets/charts/trainer_weights.svg)
 
 ---
 
