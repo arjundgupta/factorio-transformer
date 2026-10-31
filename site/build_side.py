@@ -1,5 +1,5 @@
 """The front page, side by side: the whole article with the words on the left and what they describe on the right,
-site/index.html (with FG_EDIT=1, the edit page site/edit.html). build_inline.py builds the article it lays out.
+site/index.html. build_inline.py builds the article it lays out.
 
   .venv/bin/python site/build_side.py      (after build_site.py, which writes the data this page reads)
 
@@ -117,6 +117,12 @@ n_solo = sum('class="walk solo"' in o for o in out)
 # the opening, the closing note and the live view are the front page's own
 part = lambda pat: (re.search(pat, I.page, flags=re.S) or re.match("", "")).group(0)   # (the details page has no prompt box or picture)
 hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>', r'<div id="hscreen">.*?</div>'))   # (Run it over the picture)
+hero = hero.replace("fixed-point", '<span class="nw">fixed-point</span>', 1)   # (the title never breaks inside this word)
+# landing options (preview: index.html?landing=1..6, app/side/side.css "landing options"; without it the opening is unchanged)
+if not I.DETAILS:
+    hero += ('<div class="lnum"><b>8,483,616</b><span>parameters</span></div><p class="lsub">100,093 parts · 205,349 wires</p>'
+             '<div class="lstats"><div><b>8,483,616</b><span>parameters</span></div><div><b>100,093</b><span>parts</span></div><div><b>205,349</b><span>wires</span></div></div>'
+             '<div id="lpic" aria-hidden="true"></div><p class="lcap">“TELL ME A JOKE” → “WHY DID THE BELT STOP? IT WAS TIRED!”</p>')
 lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
 # link previews (chat apps, social sites): title, description and a frame of Factorio's official trailer
 URL = "https://factoriogpt.1ardgupta.workers.dev/"
@@ -134,6 +140,7 @@ page = f"""<!doctype html>
 <title>{I.TITLE}</title>
 {OG}
 {I.HEAD_JS}
+{"" if I.DETAILS else "<script>(function(){var m=/[?&]landing=([1-6])/.exec(location.search);if(m)document.documentElement.classList.add('landing','landing-'+m[1])})()</script>"}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="modulepreload" href="app/inline/inline.mjs">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -166,9 +173,7 @@ page = f"""<!doctype html>
 </body>
 </html>
 """
-if I.EDIT:   # the edit page: the front page with its text editable (edit_server.py, app/edit.mjs)
-    page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
-OUT = ("details-edit.html" if I.EDIT else "details.html") if I.DETAILS else "edit.html" if I.EDIT else "index.html"
+OUT = "details.html" if I.DETAILS else "index.html"
 
 if __name__ == "__main__":
     (ROOT / OUT).write_text(page)

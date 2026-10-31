@@ -314,19 +314,6 @@ def parse_items(marker):
     return items
 
 
-EDIT = os.environ.get("FG_EDIT") == "1"   # edit mode (edit_server.py): mark each piece of text with its source
-
-
-def ed(html, file, old, val=None):
-    """Edit mode: tag the first element of html with where its text comes from (file, the exact source, the part to edit)."""
-    if not EDIT:
-        return html
-    a = f' data-ef="{H.escape(file)}" data-eo="{H.escape(old)}" data-ev="{H.escape(old if val is None else val)}"'
-    return re.sub(r"^(\s*<[a-z0-9]+)", lambda m: m.group(1) + a, html, count=1)
-
-
-
-
 def scene_text(body, pq=False):
     """The page shows only a scene's prose: images, tables, videos, captions and widget comments are markdown-only."""
     keep, skip_caption = [], False
@@ -342,7 +329,7 @@ def scene_text(body, pq=False):
             skip_caption = False
         keep.append(line)
     blocks = [b.strip() for b in re.split(r"\n\s*\n", "\n".join(keep)) if b.strip()]
-    out = "\n".join(ed(B.md_html(b), "factoriogpt.md", b) for b in blocks)
+    out = "\n".join(B.md_html(b) for b in blocks)
     for q in QUOTED:
         cls = "prompt pq" if pq and q == "TELL ME A JOKE" else "prompt"   # pq: the attention scene follows the reader's prompt
         out = re.sub(r'(?<![\w>])"' + re.escape(q) + '"', f'“<span class="{cls}">{q}</span>”', out)
@@ -362,15 +349,6 @@ def deep_dive(block):
     if "at a glance" in block.lower():
         return glance(block)
     h = B.md_html(block.replace("<details>", '<details markdown="1">'))
-    if EDIT:   # each plain paragraph of a deep dive, editable in place
-        inner = re.sub(r"^<details>\s*<summary>.*?</summary>|</details>\s*$", "", block.strip(), flags=re.S)
-        for par in re.split(r"\n\s*\n", inner):
-            par = par.strip()
-            if not par or par[0] in "|<-!`*" or par[:2].isdigit() or "\n" in par and par.lstrip()[0] in "|-":
-                continue
-            ph = B.md_html(par)
-            if ph.startswith("<p>") and h.count(ph) == 1:
-                h = h.replace(ph, ed(ph, "factoriogpt.md", par), 1)
     h = re.sub(r"<p>\s*<img [^>]*>\s*</p>", "", h)                       # hand-drawn figures: markdown edition only
     h = re.sub(r"<img [^>]*>", "", h)
     if "<img" in block:
@@ -401,7 +379,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
         pq = any(it["vis"] == "attn" for it in items)
         out.append(f'<div class="scene{" notext" if notext else ""}" id="{scid}" data-sec="{sid}" data-items=\'{json.dumps(items)}\' style="--n:{height}">'
                    + (f'<div class="pin"><h3 class="sr">{H.escape(heading)}</h3></div></div>' if notext else
-                   f'<div class="pin">{kicker}{ed(f"<h3>{H.escape(heading)}</h3>", "factoriogpt.md", f"### {heading}" + chr(10) + marker.group(0), heading)}{scene_text(prose, pq)}</div></div>'))
+                   f'<div class="pin">{kicker}{f"<h3>{H.escape(heading)}</h3>"}{scene_text(prose, pq)}</div></div>'))
         out.extend(deep_dive(d) for d in dives)
         links.append(f'<a href="#{scid}" data-scene="{scid}">{H.escape(heading)}</a>')
     # contents: the section (jumps to its first scene); its scenes show while it is the current one
@@ -492,8 +470,8 @@ H1 = "An 8.5M-parameter fixed-point transformer built from Factorio combinators"
 BYLINE = "November 2026"
 # the opening: the title, then the in-game screen answering, then the prompt
 hero = f"""<header class="top" id="top">
-{ed(f'<h1>{H1}</h1>', "build_site.py", H1)}
-{ed(f'<div class="byline">{BYLINE}</div>', "build_site.py", BYLINE)}
+{f'<h1>{H1}</h1>'}
+{f'<div class="byline">{BYLINE}</div>'}
 <div class="hfig">
 <figure id="hscreen"><div class="hvid">{video_tag("chat_hero").replace('preload="none"', 'autoplay preload="metadata"').replace(' data-poster=', ' poster=').replace('<video ', '<video style="aspect-ratio:' + "/".join(map(str, Image.open(ROOT / "assets/white/video/chat_hero.jpg").size)) + '" ')}</div></figure>
 <form class="ask" id="askform" autocomplete="off"><input id="askin" maxlength="31" placeholder="TELL ME A JOKE" spellcheck="false" autocapitalize="characters" enterkeyhint="go" aria-label="Your prompt"><button type="submit">Run it <span aria-hidden="true">→</span></button></form>
@@ -554,7 +532,7 @@ page = f"""<!doctype html>
 <div id="tip" role="tooltip"></div>
 <script type="application/json" id="meta">{json.dumps(host, separators=(",", ":"))}</script>
 <script type="application/json" id="urls">{json.dumps(urls)}</script>
-<script type="module" src="./app/scroll/main.mjs?v={ver['app/scroll/main.mjs']}"></script>{'<script type="module" src="./app/edit.mjs"></script>' if EDIT else ''}
+<script type="module" src="./app/scroll/main.mjs?v={ver['app/scroll/main.mjs']}"></script>
 </body>
 </html>"""
 # (the scroll edition itself is retired: the front page, build_side.py, is the only page; this writes the data it reads)

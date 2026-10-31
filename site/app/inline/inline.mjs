@@ -22,7 +22,7 @@ import { loadLayout } from '../scroll/layout.mjs';
 // (4 rows of 16 panels, 960 x 568), for the ring on the newest one
 const TOKENS = { chat_v3_realtime: { w: 1720, h: 1104, cw: 90, ch: 79, xs: [63,156,251,344,439,532,627,720,998,1093,1186,1281,1374,1469,1562,1657], ys: [36,319,603,886],
   ev: [[0.0,[[1,2],[1,3],[1,4]]],[4.8,[[1,5]]],[9.5,[[1,6],[1,7],[1,8],[1,9],[1,10]]],[14.3,[[1,11],[1,12],[1,13],[1,14],[1,15],[2,0],[2,1]]],[19.1,[[2,2],[2,3],[2,4],[2,5]]],[23.8,[[2,6],[2,7],[2,8]]],[28.6,[[2,9],[2,10],[2,11],[2,12],[2,13],[2,14]]],[33.4,[[2,15],[3,0],[3,1]]],[38.1,[[3,2],[3,3],[3,4],[3,5],[3,6],[3,7]]],[42.9,[[3,8]]],[47.7,[[3,9]]]] } };
-const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('calm');   // (calm: the edit page with ?calm, no motion)
+const PACE = 1, GAP = .12, LEAD = .05, SPEED = 1.3, reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SIDE = document.body.classList.contains('side');   // (SIDE: this is the side-by-side front page, index.html)
 // Errors are for the console, never for the reader ("ResizeObserver loop…", which a phone turning sets off, is
 // harmless and ignored). One while the page is still setting up may have stopped it: if it is not ready a few seconds
@@ -1076,7 +1076,7 @@ function placeDot() {   // the dot beside the place (offsets summed up to the li
 let tocCur = -2;
 function contents() {
   document.body.classList.toggle('reading', scrollY > innerHeight * .6);   // the contents stay away until the opening is behind
-  { const h = document.querySelector('#hscreen'), r = h?.getBoundingClientRect(); document.body.classList.toggle('overhero', !!r && r.bottom > 70 && r.top < innerHeight); }   // (nor over the edge-to-edge opening picture)
+  { const h = document.querySelector(document.documentElement.classList.contains('landing') ? '#top' : '#hscreen'), r = h?.getBoundingClientRect(); document.body.classList.toggle('overhero', !!r && r.bottom > 70 && r.top < innerHeight); }   // (nor over the edge-to-edge opening picture)
   if (readbar) { const max = document.documentElement.scrollHeight - innerHeight; readbar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`; }
   let cur = -1;
   heads.forEach(({ h, w, i }, n) => {
@@ -1136,6 +1136,22 @@ for (const v of document.querySelectorAll('.flyover video')) {
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
 // prompt; the attention figures then show the reader's prompt instead of "TELL ME A JOKE" (the same bit-exact numbers,
 // recomputed here).
+// landing options (preview): index.html?landing=1..6 picks one (the class is set in the head), ?landing=0 the opening as
+// it is; a row of links at the window's foot switches between them. Options 1, 4 and 6 play a recording of the screen.
+{
+  const q = /[?&]landing=([0-6])/.exec(location.search), pic = document.getElementById('lpic');
+  if (q && pic) {
+    const n = +q[1], vid = { 1: 'assets/video/chat_v3_joke', 4: 'assets/video/chat_v3_realtime.panel', 6: 'assets/white/video/chat_hero' }[n];
+    if (vid) {
+      const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, poster: vid + '.jpg', src: vid + '.mp4' });
+      v.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches; pic.append(v);
+    }
+    const names = ['Current', 'Screen band', 'From above', 'Close-up', 'Split', 'Big number', 'Light'];
+    const bar = Object.assign(document.createElement('nav'), { className: 'lswitch' }); bar.setAttribute('aria-label', 'Landing options');
+    bar.innerHTML = names.map((s, i) => `<a href="?landing=${i}"${i === n ? ' aria-current="true"' : ''} title="${s}">${i ? i + ' · ' : ''}${s}</a>`).join('');
+    document.body.append(bar);
+  }
+}
 const askForm = document.getElementById('askform'), askIn = document.getElementById('askin'), hostEl = document.getElementById('host');
 if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, the page still reads: only Run it is lost)
   const $ = (id) => document.getElementById(id), wide = matchMedia('(min-width:900px)');
@@ -1177,7 +1193,8 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
   // the tiles that hand-over and the pull-back after it need, asked for once the page has loaded
   const ahead = () => {
     const im = document.querySelector('#hscreen img'); if (!im) return;
-    const b = im.getBoundingClientRect(), r = { left: b.left, width: b.width, height: b.height, top: b.top + scrollY };
+    const b = im.getBoundingClientRect(); if (!b.width) return;   // (a landing option without this picture)
+    const r = { left: b.left, width: b.width, height: b.height, top: b.top + scrollY };
     const v = heroView(r), [vx, vy, vw, vh] = stage.V3, mid = [vx + vw / 2, vy + vh / 2, vw * 1.06];
     stage.prefetch?.(v, innerWidth, innerHeight);
     stage.prefetch?.(mid, innerWidth, innerHeight);

@@ -30,39 +30,11 @@ SHORT = {1: "Factorio", 2: "Neural network → Factorio", 3: "Overview", 4: "Tok
          12: "Training in Factorio"}
 
 
-EDIT = os.environ.get("FG_EDIT") == "1"
 # FG_SRC=details.md: the "Random technical details" page (build_side.py builds it after the front page), from its own Markdown
 SRC = os.environ.get("FG_SRC", "factoriogpt.md")
-DETAILS = SRC != "factoriogpt.md"   # edit.html (edit_server.py): each piece of text carries where it comes from
+DETAILS = SRC != "factoriogpt.md"
 
 
-def ed(html, file, old, val=None, kind=None, **more):
-    """Edit mode: tag the first element of html with its source (the file, the exact source text, the part shown).
-    kind: none for markdown, "html" for words written as HTML in a .py file, "quoted" for a string literal, "ann" for a
-    label in data/annotations.json."""
-    if not EDIT:
-        return html
-    a = f' data-ef="{H.escape(file)}" data-eo="{H.escape(old)}" data-ev="{H.escape(old if val is None else val)}"'
-    a += (f' data-ek="{kind}"' if kind else "") + "".join(f' data-e{k}="{H.escape(str(v))}"' for k, v in more.items())
-    return re.sub(r"^(\s*<[a-z0-9]+[^>]*?)(/?>)", lambda m: m.group(1) + a + m.group(2), html, count=1)
-
-
-def edblk(html):
-    """Edit mode: words of several blocks (paragraphs, a list): the blocks after the first are edited and saved with it."""
-    if not EDIT:
-        return html
-    n = [0]
-    def sib(m):   # every block after the first: edited with it, saved through it
-        n[0] += 1
-        return m.group(0) if n[0] == 1 else f'<{m.group(1)} class="edsib">'
-    return re.sub(r"(?m)^<(p|ul|ol)>", sib, html)
-
-
-def edh(frag, file="build_inline.py"):
-    """Edit mode, for words written as HTML in this file: each heading and paragraph is tagged with its own source."""
-    if not EDIT:
-        return frag
-    return re.sub(r"<(h3|h4|p)>(.*?)</\1>", lambda m: ed(m.group(0), file, m.group(0), m.group(2), "html"), frag, flags=re.S)
 
 
 def slug(s):
@@ -91,7 +63,7 @@ def prose(body):
         if s:
             skip_caption = False
         keep.append(line)
-    return "\n".join(ed(md(b.strip()), SRC, b.strip()) for b in re.split(r"\n\s*\n", "\n".join(keep)) if b.strip())
+    return "\n".join(md(b.strip()) for b in re.split(r"\n\s*\n", "\n".join(keep)) if b.strip())
 
 
 # ---- figures: which steps of a scene module make one figure (on the page, a module's consecutive figures and their
@@ -135,7 +107,7 @@ NOTE_MARK = {"key cells": "#c2501d", "score combinators": "#2456a4"}
 
 
 def note_p(attrs):
-    """One stop's note under a centred stage's title: shown while its stop is the one drawn, editable in edit mode."""
+    """One stop's note under a centred stage's title: shown while its stop is the one drawn."""
     m, k = re.search(r'data-note="([^"]*)"', attrs), re.search(r'data-step="(\d+)"', attrs)
     if not m:
         return ""
@@ -143,7 +115,7 @@ def note_p(attrs):
     body = H.escape(t)
     for w, c in NOTE_MARK.items():
         body = body.replace(w, f'<span class="pk" style="--h:{c}">{w}</span>')
-    return ed(f'<p class="wcen-c" data-n="{k.group(1)}" hidden>{body}</p>', "build_inline.py", t, kind="quoted")
+    return f'<p class="wcen-c" data-n="{k.group(1)}" hidden>{body}</p>'
 
 
 def stage(steps):
@@ -309,18 +281,18 @@ def auto_walk_text(kind, name):
     """Words for a place that has none of its own: its name and its labelled parts."""
     if kind == "view":
         t = META['viewTitles'].get(name, name)
-        return ed(f"<h4>{H.escape(cap(t))}</h4>", "build_site.py", t, kind="quoted")
+        return f"<h4>{H.escape(cap(t))}</h4>"
     # the parts as a numbered list in the colours of their squares on the picture (each part's kind: build_site.py
     # KIND_HUE), so the list is the picture's key
     s, rows = META["shots"][name], []
     for n, a in enumerate(s["ann"]):
         hue = a.get("hue", "#141414")
-        k = ed(f'<b>{H.escape(a["k"])}</b>', "data/annotations.json", a["k"], kind="ann", a=f"{name}|{n}|k")
-        t = ed(f'<span>{H.escape(a["t"]).replace("_i", "ᵢ")}</span>', "data/annotations.json", a["t"], kind="ann", a=f"{name}|{n}|t")
+        k = f'<b>{H.escape(a["k"])}</b>'
+        t = f'<span>{H.escape(a["t"]).replace("_i", "ᵢ")}</span>'
         rows.append(f'<li style="--hue:{hue}"><i>{n + 1}</i>{k}{t}</li>')
-    note = ed(f"<p>{H.escape(SHOT_NOTE[name])}</p>", "build_inline.py", SHOT_NOTE[name]) if name in SHOT_NOTE else ""
+    note = f"<p>{H.escape(SHOT_NOTE[name])}</p>" if name in SHOT_NOTE else ""
     place = s.get('place') or name
-    h4 = "" if name in NO_TITLE else ed(f"<h4>{H.escape(cap(place))}</h4>", "build_site.py", place, kind="quoted") if s.get('place') else f"<h4>{H.escape(cap(name))}</h4>"
+    h4 = "" if name in NO_TITLE else f"<h4>{H.escape(cap(place))}</h4>" if s.get('place') else f"<h4>{H.escape(cap(name))}</h4>"
     return h4 + note + (f'<ul class="parts">{"".join(rows)}</ul>' if rows else "")
 
 
@@ -333,9 +305,9 @@ opening, rest = src.split("## Contents", 1)
 _paras = [p.strip() for p in re.split(r"\n\s*\n", opening) if p.strip()]
 INTRO_MD = next((p for p in _paras if p.startswith("**No mods")), "")
 HERO_CAP_MD = next((p for p in _paras if p.startswith("*“")), "")
-INTRO = ed(md(INTRO_MD).replace("<p>", '<p class="lede">', 1), SRC, INTRO_MD) if INTRO_MD else ""
+INTRO = md(INTRO_MD).replace("<p>", '<p class="lede">', 1) if INTRO_MD else ""
 # (the chat clip's line, under it where it plays: the Walkthrough's last stop; the opening is the fly-over)
-HERO_TXT = ed(md(HERO_CAP_MD.strip("*")), SRC, HERO_CAP_MD, HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
+HERO_TXT = md(HERO_CAP_MD.strip("*")) if HERO_CAP_MD else ""
 rest = rest.split("\n---\n", 1)[1]
 
 out, toc, world_i = [], [], 0
@@ -421,7 +393,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
     sid = slug(f"{num}-{stitle}")
     toc.append((sid, stitle if DETAILS else SHORT.get(num, stitle)))
     flush()                                                       # a stage never runs on into the next section
-    sec_h2 = ed(f'<h2 id="{sid}">{H.escape(stitle)}</h2>', SRC, f"## {num}. {stitle}", stitle)           # goes with whatever comes first: text, or a walk's first paragraph
+    sec_h2 = f'<h2 id="{sid}">{H.escape(stitle)}</h2>'           # goes with whatever comes first: text, or a walk's first paragraph
     for sc in re.split(r"^### ", body, flags=re.M)[1:]:
         heading, _, sbody = sc.partition("\n")
         heading = heading.strip()
@@ -430,7 +402,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
             continue
         text = "" if heading.lower() in REPLACE else prose(sbody)
         # the scene's own words, until something uses them (no heading of its own when it only repeats the section's)
-        lead = ("" if heading.lower() == stitle.lower() else ed(f"<h3>{H.escape(heading)}</h3>", SRC, f"### {heading}", heading)) + text
+        lead = ("" if heading.lower() == stitle.lower() else f"<h3>{H.escape(heading)}</h3>") + text
 
         def say():
             """Put the scene's words in the column (once)."""
@@ -460,7 +432,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                         step(attrs(still=sm[0]), sm[1])
                     if world_i in WALK_TEXT:
                         lead = ""                                  # the walkthrough: its stops have their own words
-                        fallback = edh(WALK_TEXT[world_i])
+                        fallback = WALK_TEXT[world_i]
                     else:
                         fallback = auto_walk_text(kind, key); listed = 'class="parts"' in fallback
                     step(attrs(world=world_i), fallback, key=listed); world_i += 1
@@ -475,7 +447,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 # (a recording in one column after the stage before it: its words on top, the recording wide under them)
                 v = parts[1]; flush(); w, h = VIDEO_SIZE[v]
                 src = f"assets/white/video/{v}{'.panel' if v in PANEL_VIDEO else ''}"   # (its words: its own, or the scene's heading and words)
-                out.append(f'<section class="solo-video"><div class="sv-txt">{edh(VIDEO_TEXT[v]) if v in VIDEO_TEXT else lead}</div>'
+                out.append(f'<section class="solo-video"><div class="sv-txt">{VIDEO_TEXT[v] if v in VIDEO_TEXT else lead}</div>'
                            f'<figure class="sv-fig"><video muted loop playsinline preload="none" width="{w}" height="{h}" data-src="{src}.mp4" poster="{src}.jpg"></video>'
                            + (f'<figcaption>{H.escape(VIDEO_TITLE[v])}</figcaption>' if v in VIDEO_TITLE else '') + '</figure></section>')
                 lead = ""
@@ -483,7 +455,7 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                 v = parts[1]
                 step(attrs(video=v, panel=1 if v in PANEL_VIDEO else None, legend=json.dumps(VIDEO_LEGEND[v]) if v in VIDEO_LEGEND else None,
                            steps=",".join(map(str, VIDEO_STEPS[v])) if v in VIDEO_STEPS else None, vtitle=VIDEO_TITLE.get(v),
-                           vw=VIDEO_SIZE.get(v, (None,))[0], vh=VIDEO_SIZE.get(v, (None, None))[1]), edh(VIDEO_TEXT.get(parts[1], "")))
+                           vw=VIDEO_SIZE.get(v, (None,))[0], vh=VIDEO_SIZE.get(v, (None, None))[1]), VIDEO_TEXT.get(parts[1], ""))
             elif vis == "chart":
                 say(); flush(); out.append(chart(parts[1]))
             elif vis == "text":                             # (a scene of words only: they stand on their own, not with the next figure)
@@ -512,18 +484,18 @@ for chunk in re.split(r"^## ", rest, flags=re.M)[1:]:
                     a, _, b = parts[1].partition("-"); a, b = int(a), int(b or a)
                 for bt in [x for x in BEATS[vis] if a <= x["a"] <= b]:
                     if bt["html"]:                                # a hand-made walk, with its own heading and words
-                        lead = ""; flush(); out.append(sec_h2 + edh(bt["html"])); sec_h2 = ""; n_walk += bt["html"].count("walk-step")
+                        lead = ""; flush(); out.append(sec_h2 + bt["html"]); sec_h2 = ""; n_walk += bt["html"].count("walk-step")
                     elif bt["walk"]:                              # the module's own in-game views, side by side
                         if bt["center"]:                          # (or centred, with no words: the scene's title over the picture)
-                            flush(); out.append(sec_h2); WCEN_T[0] = ed(f'<h3 class="wcen-t">{H.escape(heading)}</h3>', SRC, f"### {heading}", heading); lead = sec_h2 = ""
+                            flush(); out.append(sec_h2); WCEN_T[0] = f'<h3 class="wcen-t">{H.escape(heading)}</h3>'; lead = sec_h2 = ""
                         for k in range(bt["a"], bt["b"] + 1) if vis != "clock" else [0]:
-                            extra = "" if bt["center"] else edh(bt["text"][k]) if k in (bt["text"] or {}) else ed(f"<h4>{H.escape(heading)}</h4>", SRC, f"### {heading}", heading)
+                            extra = "" if bt["center"] else bt["text"][k] if k in (bt["text"] or {}) else f"<h4>{H.escape(heading)}</h4>"
                             step(attrs(vis=vis, step=k, on=",".join(map(str, bt["on"])), box=",".join(map(str, bt["box"])) if bt["box"] else None, scrub=16 if vis == "clock" else None, cen=1 if bt["center"] else None, note=(bt["text"] or {}).get(k) if bt["center"] else None), extra)
                     else:
                         say(); flush()
                         if bt["h"] or bt["text"]:
-                            out.append((ed(f"<h4>{md(bt['h']).removeprefix('<p>').removesuffix('</p>')}</h4>", "build_inline.py", bt["h"], x="h=") if bt["h"] else "")
-                                       + (ed(edblk(md(bt["text"])), "build_inline.py", bt["text"], x="text=") if bt["text"] else ""))
+                            out.append((f"<h4>{md(bt['h']).removeprefix('<p>').removesuffix('</p>')}</h4>" if bt["h"] else "")
+                                       + (md(bt["text"]) if bt["text"] else ""))
                         if bt["fig"]:
                             out.append(figure(vis, bt)); n_fig += 1
         say()                                                     # a scene none of whose items used its words
@@ -624,15 +596,6 @@ page = f"""<!doctype html>
 </body>
 </html>
 """
-if EDIT:   # the opening and the footer, which are written into the page above
-    one = lambda m: ed(m.group(0), "build_inline.py", m.group(1), kind="html")
-    page = re.sub(r"<h1>(.*?)</h1>", lambda m: ed(m.group(0), "build_inline.py", TITLE, kind="quoted"), page, count=1)
-    page = re.sub(r'<p class="dek">(.*?)</p>', one, page, count=1)
-    page = re.sub(r'<div class="byline">(.*?)</div>', one, page, count=1)
-    stat = lambda m: ed(m.group(0), "build_inline.py", m.group(0), m.group(1) or m.group(2), "html")
-    page = re.sub(r'<div class="hstats">.*?</div></div>', lambda h: re.sub(r'<b>([^<]*)</b>|<span>([^<]*)</span>', stat, h.group(0)), page, count=1)
-    page = re.sub(r'(?<=</nav>\n)<p>(FactorioGPT.*?)</p>', one, page, count=1)
-    page = page.replace('<html lang="en">', '<html lang="en" class="editing">', 1).replace("</title>", "</title>\n<script>if (/[?&]calm/.test(location.search)) document.documentElement.classList.add('calm')</script>", 1).replace("</body>", '<script type="module" src="app/edit.mjs"></script>\n</body>', 1)
 OUT = None   # (the single-column edition is retired: build_side.py lays this article out as the front page)
 
 if __name__ == "__main__" and OUT:
