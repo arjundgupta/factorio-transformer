@@ -99,8 +99,6 @@ body.side .seq{margin:var(--rg) 0}
 body.side header.top{display:block;min-height:0;max-width:none;padding:76px 15px 0;text-align:center;--hw:min(100%,620px,57.5vh)}
 body.side header.top h1{font:400 34px/1.08 var(--serif);letter-spacing:0;color:var(--ink);max-width:680px;margin:0 auto;text-wrap:balance}
 body.side header.top .byline{display:flex;justify-content:center;gap:17px;margin:25.5px 0 0;font:14.875px/23.8px var(--serif);color:var(--ink)}
-body.side #hscreen{--hw:min(960px,calc(100vw - 64px));width:var(--hw);margin:30px 0 0 calc(50% - var(--hw) / 2)}   /* (the opening picture: a framed card, not the window's full width) */
-body.side header.top #hscreen img{margin:0;max-width:none;height:min(62vh,calc(var(--hw) * 9 / 16));border-radius:10px;border:1px solid rgba(0,0,0,.14)}
 body.side header.top .ask{width:min(100%,560px);margin:30px auto 0}
 body.side section.lede .txt p{font-size:17px;line-height:27.2px}
 body.side section.lede{margin-top:72px}
@@ -187,86 +185,26 @@ body.side .row:not(.cont):not(.bare):not(.multi) .txt{position:sticky;top:max(72
 body.side .walk.short{min-height:100vh}
 body.side .walk.short .walk-pin{position:sticky;top:max(72px,12vh)}
 
-/* landing options (preview): index.html?landing=1, 2, 3 or 5 picks one (build_side.py, inline.mjs); without it the
-   opening is as it was. 1 the screen as a band, 2 the build from above, 3 a close-up, 5 the number */
-.lnum,.lsub,.lstats,#lpic{display:none}
-html.landing #hscreen{display:none}
-html.landing body.side header.top{min-height:100vh;min-height:100svh;box-sizing:border-box;position:relative}
-html.landing .lstats{display:flex;gap:40px}
-.lstats img{display:none}
+/* the opening (front page: <html class="landing">, build_side.py): it fills the window. The title, the screen as an
+   edge-to-edge band with a chat on it, the prompt box on the band's lower edge, then the build's numbers */
+html.landing body.side header.top{min-height:100vh;min-height:100svh;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 56px}
+html.landing body.side header.top h1{font-size:clamp(30px,3.05vw,46px);line-height:1.12;letter-spacing:-.01em;max-width:1000px}
+header.top h1 .nw{white-space:nowrap}
+html.landing body.side header.top .byline{margin-top:22px;color:var(--muted)}
+#lpic{order:3;flex:none;width:100vw;height:clamp(150px,15.625vw,320px);margin-top:clamp(36px,8vh,70px);background:#17130f url(../../assets/video/chat_v3_joke.jpg) left center/cover}
+#lpic video{width:100%;height:100%;display:block;object-fit:cover;object-position:left center}
+html.landing body.side header.top .ask{order:4;margin:-28px auto 0;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.62)}
+/* (each number under a small picture: a constant combinator holds parameters, the three combinators are the parts, both
+   from the game's own circuit-network render; the coils of wire are drawn) */
+.lstats{order:6;display:flex;justify-content:center;gap:clamp(28px,4.2vw,64px);margin-top:clamp(28px,6.5vh,56px)}
+.lstats img{display:block;height:58px;width:auto;margin:0 auto 12px}
 .lstats b{display:block;font:400 26px/1.1 var(--serif);font-variant-numeric:lining-nums}
 .lstats span{font:12px/1 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.62}
-html.landing #lpic{display:block}
-#lpic video{width:100%;height:100%;display:block;object-fit:cover}
-html.landing body.side header.top h1{letter-spacing:-.01em;line-height:1.12}
-header.top h1 .nw{white-space:nowrap}
-.lswitch{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:90;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(20,18,16,.9);box-shadow:0 6px 24px rgba(0,0,0,.25);font:12.5px/1 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;max-width:calc(100vw - 16px);overflow-x:auto;white-space:nowrap}
-.lswitch a{padding:8px 11px;border-radius:999px;color:rgba(255,255,255,.78);text-decoration:none}
-.lswitch a[aria-current]{background:#fff;color:#14100c}
-.lswitch a:hover:not([aria-current]){color:#fff}
-html.machine-open .lswitch{display:none}
+@media (max-width:760px){.lstats b{font-size:20px}}
 /* a prompt entered: the words fade, then the picture dissolves into the live view lined up under it (inline.mjs, dissolveInto) */
-html.landing body.side header.top>:not(#lpic),.lswitch{transition:opacity .25s ease}
-html.landing-run body.side header.top>:not(#lpic),html.landing-run .lswitch{opacity:0;pointer-events:none}
+html.landing body.side header.top>:not(#lpic){transition:opacity .25s ease}
+html.landing-run body.side header.top>:not(#lpic){opacity:0;pointer-events:none}
 html.landing-run.machine-open body.side header.top{background:#fff}
 html.landing-run.machine-open #lpic{visibility:hidden}
 .lfly{overflow:hidden;background-repeat:no-repeat}
-.lfly>i{position:absolute;inset:0}
 .lfly>canvas{position:absolute;inset:0;width:100%;height:100%}
-
-/* 1: the screen runs edge to edge with a chat on it, the prompt box on its lower edge */
-html.landing-1 body.side header.top{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px 56px}
-html.landing-1 body.side header.top h1{font-size:clamp(30px,3.05vw,46px);max-width:1000px}
-html.landing-1 body.side header.top .byline{margin-top:22px;color:var(--muted)}
-html.landing-1 #lpic{order:3;flex:none;width:100vw;height:clamp(150px,15.625vw,320px);margin-top:clamp(36px,8vh,70px);background:#17130f}
-html.landing-1 #lpic video{object-position:left center}
-html.landing-1 body.side header.top .ask{order:4;margin:-28px auto 0;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.62)}
-/* (each number under a small picture: a constant combinator holds parameters, an arithmetic combinator is a part, both cut out from the game; the wires are drawn) */
-html.landing-1 .lstats img{display:block;height:58px;width:auto;margin:0 auto 12px}
-html.landing-1 .lstats{order:6;margin-top:clamp(28px,6.5vh,56px);gap:clamp(28px,4.2vw,64px);justify-content:center}
-
-/* 2: the build on its terrain fills the window; title, prompt box and numbers along the bottom */
-html.landing-2 body.side header.top{display:grid;justify-content:normal;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:end;justify-items:start;column-gap:40px;padding:0 clamp(20px,4.8vw,72px) clamp(64px,7.6vh,72px);text-align:left;background:#14100c;overflow:hidden}
-html.landing-2 body.side header.top>*,html.landing-3 body.side header.top>*{position:relative;z-index:1}
-html.landing-2 #lpic,html.landing-3 #lpic{position:absolute;inset:0;z-index:0}
-html.landing-2 #lpic{background:url(../../assets/landing/aerial.jpg) center top/100% auto no-repeat}
-html.landing-2 #lpic::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,16,12,0) 0,rgba(20,16,12,0) 29vw,rgba(20,16,12,.9) 43vw,#14100c 49.4vw)}
-html.landing-2 body.side header.top h1{grid-column:1/-1;margin:0;max-width:900px;font-size:clamp(28px,2.9vw,44px);color:#fff}
-html.landing-2 body.side header.top .byline{grid-column:1/-1;justify-content:flex-start;margin:16px 0 26px;color:rgba(255,255,255,.8)}
-html.landing-2 body.side header.top .ask{grid-column:1;margin:0;box-shadow:0 12px 40px rgba(0,0,0,.4)}
-html.landing-2 .lstats{grid-column:2;gap:44px;padding-bottom:6px;color:#fff}
-html.landing-2 .lstats b{font-size:30px}
-
-/* 3: combinators and wires close up, dimmed; everything centred */
-html.landing-3 body.side header.top{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 16px 72px;background:#14110f;overflow:hidden}
-html.landing-3 #lpic{background:url(../../assets/landing/closeup.jpg) center/cover}
-html.landing-3 #lpic::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at center,rgba(14,11,9,.84) 0,rgba(14,11,9,.7) 55%,rgba(14,11,9,.16) 100%)}
-html.landing-3 body.side header.top h1{font-size:clamp(30px,3.45vw,52px);max-width:1040px;color:#fff}
-html.landing-3 body.side header.top .byline{margin:24px 0 38px;color:rgba(255,255,255,.82)}
-html.landing-3 body.side header.top .ask{width:min(100%,620px);margin:0 auto;padding:13px 13px 13px 26px;border-radius:34px;box-shadow:0 16px 50px rgba(0,0,0,.5)}
-html.landing-3 .lstats{margin-top:54px;gap:clamp(28px,4.8vw,72px);justify-content:center;color:#fff}
-html.landing-3 .lstats b{font-size:28px}
-
-/* 5: the parameter count is the headline; the build from above runs as a strip below */
-html.landing-5 body.side header.top{display:grid;align-items:stretch;justify-content:normal;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-rows:auto auto auto 1fr;column-gap:40px;padding:clamp(32px,7.5vh,64px) 0 0;text-align:left;justify-items:start;--l:clamp(20px,5.8vw,88px)}
-html.landing-5 .lnum{display:block;grid-area:1/1/4/2;align-self:end;margin-left:var(--l)}
-html.landing-5 .lnum b{display:block;font:400 clamp(56px,11.1vw,168px)/.86 var(--serif);letter-spacing:-.035em;font-variant-numeric:lining-nums;margin-left:-.05em}
-html.landing-5 .lnum span{display:block;margin:24px 0 0 2px;font:13px/1 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-html.landing-5 body.side header.top h1{grid-area:1/2;align-self:end;margin:0 var(--l) 0 0;max-width:none;font-size:clamp(20px,1.72vw,26px);line-height:1.25;letter-spacing:0}
-html.landing-5 body.side header.top .byline{grid-area:2/2;justify-content:flex-start;margin:12px 0 0;color:var(--muted)}
-html.landing-5 .lsub{display:block;grid-area:3/2;margin:12px 0 0;font:15px/1.5 var(--serif);color:var(--muted)}
-html.landing-5 .lstats{display:none}
-html.landing-5 #lpic{grid-area:4/1/5/3;justify-self:stretch;margin-top:62px;min-height:300px;background:#1b1815 url(../../assets/landing/aerial.jpg) center 30%/cover}
-html.landing-5 body.side header.top .ask{grid-area:4/1;align-self:start;margin:34px 0 0 var(--l);position:relative;z-index:1;width:min(560px,calc(100vw - 40px));box-shadow:0 10px 30px rgba(0,0,0,.22),0 0 1px rgba(0,0,0,.62)}
-
-@media (max-width:760px){
-  html.landing-2 body.side header.top{grid-template-columns:minmax(0,1fr)}
-  html.landing-2 .lstats{grid-column:1;margin-top:28px;gap:24px}
-  html.landing .lstats b{font-size:20px}
-  html.landing-5 body.side header.top{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr}
-  html.landing-5 .lnum{grid-area:1/1}
-  html.landing-5 body.side header.top h1{grid-area:2/1;margin:28px var(--l) 0}
-  html.landing-5 body.side header.top .byline{grid-area:3/1;margin-left:var(--l)}
-  html.landing-5 .lsub{grid-area:4/1;margin-left:var(--l)}
-  html.landing-5 #lpic,html.landing-5 body.side header.top .ask{grid-area:5/1}
-}

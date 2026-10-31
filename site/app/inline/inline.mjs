@@ -1076,7 +1076,7 @@ function placeDot() {   // the dot beside the place (offsets summed up to the li
 let tocCur = -2;
 function contents() {
   document.body.classList.toggle('reading', scrollY > innerHeight * .6);   // the contents stay away until the opening is behind
-  { const h = document.querySelector(document.documentElement.classList.contains('landing') ? '#top' : '#hscreen'), r = h?.getBoundingClientRect(); document.body.classList.toggle('overhero', !!r && r.bottom > 70 && r.top < innerHeight); }   // (nor over the edge-to-edge opening picture)
+  { const h = document.querySelector('html.landing #top'), r = h?.getBoundingClientRect(); document.body.classList.toggle('overhero', !!r && r.bottom > 70 && r.top < innerHeight); }   // (nor over the edge-to-edge opening picture)
   if (readbar) { const max = document.documentElement.scrollHeight - innerHeight; readbar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0})`; }
   let cur = -1;
   heads.forEach(({ h, w, i }, n) => {
@@ -1136,21 +1136,13 @@ for (const v of document.querySelectorAll('.flyover video')) {
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
 // prompt; the attention figures then show the reader's prompt instead of "TELL ME A JOKE" (the same bit-exact numbers,
 // recomputed here).
-// landing options (preview): index.html?landing=1, 2, 3 or 5 picks one (the class is set in the head), ?landing=0 the
-// opening as it is; a row of links at the window's foot switches between them. Option 1 plays a recording of the screen.
+// the opening's picture (front page): a recording of the screen answering a prompt, looping across the window's width
 {
-  const q = /[?&]landing=([01235])(?![\w])/.exec(location.search), pic = document.getElementById('lpic');
-  if (q && pic) {
-    const n = q[1];
-    if (n[0] === '1') {
-      const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, poster: 'assets/video/chat_v3_joke.jpg', src: 'assets/video/chat_v3_joke.mp4' });
-      v.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches; pic.append(v);
-    }
-    const names = [['0', 'Current'], ['1', '1 · Screen band'], ['2', '2 · From above'], ['3', '3 · Close-up'], ['5', '5 · Big number']];
-    const bar = Object.assign(document.createElement('nav'), { className: 'lswitch' }); bar.setAttribute('aria-label', 'Landing options');
-    bar.innerHTML = names.map(([i, s]) => `<a href="?landing=${i}"${i === n ? ' aria-current="true"' : ''}>${s}</a>`).join('');
-    document.body.append(bar);
-    // the words come back when the live view closes
+  const pic = document.getElementById('lpic');
+  if (pic) {
+    const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, poster: 'assets/video/chat_v3_joke.jpg', src: 'assets/video/chat_v3_joke.mp4' });
+    v.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches; pic.append(v);
+    // the opening's words come back when the live view closes
     let was = false;
     new MutationObserver(() => { const h = document.documentElement.classList, on = h.contains('machine-open'); if (was && !on && h.contains('landing-run')) h.remove('landing-run'); was = on; })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
@@ -1168,44 +1160,15 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
     }
     return [y0, y1];
   };
-  // the opening's picture opens into the live map: the camera starts exactly where the picture was taken (the live
-  // view's own frame, harness/hero_live.cjs: centred on x -510.25, y 965, 110 tiles across a 1920 x 1080 frame), lined
-  // up with the picture where it is on the page, and then pulls back to the whole build. (y 965 is the build's middle
-  // row: the window around the picture is then the build too, and the pull-back starts where the picture left off)
-  const HERO = { cx: -510.25, cy: 965, tiles: 110, w: 1920, h: 1080 };
-  // the camera's view that lines the build up with the picture where it is on the page (r: the picture's rectangle)
-  const heroView = (r) => { const W = innerWidth, H = innerHeight, s = Math.max(r.width / HERO.w, r.height / HERO.h), k = s * HERO.w / HERO.tiles;   // px per tile on the page
-    return [HERO.cx + (W / 2 - (r.left + r.width / 2)) / k, HERO.cy + (H / 2 - (r.top + r.height / 2)) / k, W / k]; };
-  // the picture is the live view's own first frame (the same tiles, drawn the same way: harness/hero_live.cjs), so the
-  // hand-over changes nothing: the live view is drawn under it, the picture goes, and the view opens out of the
-  // picture's rectangle (its rounded corners too) to fill the window
-  const flyInto = (im, r, v) => {
-    const W = innerWidth, H = innerHeight, g = stage.game, ease = 'cubic-bezier(.65,0,.35,1)', rad = getComputedStyle(im).borderTopLeftRadius;
-    stage.resize?.(); stage.setView(v);
-    const c = im.cloneNode(); c.removeAttribute('id'); c.className = 'hfly';
-    Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', objectFit: 'cover', margin: 0, borderRadius: rad, transition: 'none' });
-    document.body.append(c);
-    g.style.transition = 'none'; g.style.opacity = '1';
-    g.style.clipPath = `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px round ${rad})`; g.getBoundingClientRect();
-    // (two frames: the live view has drawn under the picture before the picture goes)
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      c.remove();
-      g.style.transition = `clip-path 1s ${ease}`; g.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
-      setTimeout(() => { g.style.transition = ''; g.style.clipPath = ''; g.style.opacity = ''; }, 1050);
-    }));
-  };
-  // a landing option's picture: where its image lies on the page (it may be cut to its box) and the stretch of the
-  // world across the image's width. 2 and 5: the build from above (assets/landing/aerial.jpg: its floor measured in the
-  // picture against V3). 3: the output head close up (the v3_head shot). 1: the screen's recording, whose upper row is
-  // the screen's first two lines side by side (harness/record_chat.py), so the view starts on the screen itself.
-  const LAND = { 1: { w: 1920, h: 300, x: -890.4, y: 1066.7, tiles: 38.3, px: 0, py: .5 }, 2: { w: 1600, h: 792, x: -932.6, y: 642.5, tiles: 1500, top: true },
-    3: { w: 2400, h: 1350, x: 482.75, y: 776.453, tiles: 37.5, px: .5, py: .5 }, 5: { w: 1600, h: 792, x: -932.6, y: 642.5, tiles: 1500, px: .5, py: .3 } };
+  // the opening's picture: where the recording lies on the page (it covers its band, from the left) and the stretch of
+  // the world across its width. Its upper row is the screen's first two lines side by side (harness/record_chat.py), so
+  // the live view starts on the screen itself.
+  const LAND = { w: 1920, h: 300, x: -890.4, y: 1066.7, tiles: 38.3 };
   const landPic = () => {
-    const L = LAND[+(/\blanding-(\d)/.exec(document.documentElement.className) || [])[1]], el = document.getElementById('lpic'); if (!L || !el) return null;
+    const el = document.getElementById('lpic'); if (!el) return null;
     const r = el.getBoundingClientRect(); if (!r.width || r.bottom <= 0 || r.top >= innerHeight) return null;
-    const s = L.top ? r.width / L.w : Math.max(r.width / L.w, r.height / L.h), iw = L.w * s, ih = L.h * s;   // (top: the full width, from the top; else it covers its box)
-    const il = L.top ? r.left : r.left + (r.width - iw) * L.px, it = L.top ? r.top : r.top + (r.height - ih) * L.py, k = iw / L.tiles;   // px per tile
-    return { el, r, L, s, il, it, view: [L.x + (innerWidth / 2 - il) / k, L.y + (innerHeight / 2 - it) / k, innerWidth / k] };
+    const s = Math.max(r.width / LAND.w, r.height / LAND.h), il = r.left, it = r.top + (r.height - LAND.h * s) / 2, k = LAND.w * s / LAND.tiles;   // px per tile
+    return { el, r, s, il, it, view: [LAND.x + (innerWidth / 2 - il) / k, LAND.y + (innerHeight / 2 - it) / k, innerWidth / k] };
   };
   // the picture is a photo of the build, the live view a drawing of it: the live view is drawn lined up under a copy of
   // the picture, which dissolves; a picture smaller than the window opens out to it as it goes
@@ -1217,12 +1180,11 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
     const vid = el.querySelector('video');
     if (vid && vid.videoWidth) {   // (the recording's frame as it is now)
       const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d);
-      try { cv.getContext('2d').drawImage(vid, (p.il - r.left) * d, (p.it - r.top) * d, p.L.w * p.s * d, p.L.h * p.s * d); } catch (e) {}
+      try { cv.getContext('2d').drawImage(vid, (p.il - r.left) * d, (p.it - r.top) * d, LAND.w * p.s * d, LAND.h * p.s * d); } catch (e) {}
       c.append(cv);
     } else {
-      const cs = getComputedStyle(el), sh = getComputedStyle(el, '::after').backgroundImage;
-      Object.assign(c.style, { backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage, backgroundSize: `${p.L.w * p.s}px auto`, backgroundPosition: `${p.il - r.left}px ${p.it - r.top}px` });
-      if (sh && sh !== 'none') { const i = document.createElement('i'); i.style.backgroundImage = sh; c.append(i); }
+      const cs = getComputedStyle(el);   // (the recording not loaded yet: its first frame, the band's own background)
+      Object.assign(c.style, { backgroundColor: cs.backgroundColor, backgroundImage: cs.backgroundImage, backgroundSize: `${LAND.w * p.s}px auto`, backgroundPosition: `${p.il - r.left}px ${p.it - r.top}px` });
     }
     document.body.append(c);
     g.style.transition = 'none'; g.style.opacity = '1';
@@ -1235,10 +1197,8 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
   };
   // the tiles that hand-over and the pull-back after it need, asked for once the page has loaded
   const ahead = () => {
-    const im = document.querySelector('#hscreen img'); if (!im) return;
-    const b = im.getBoundingClientRect(); if (!b.width) return;   // (a landing option without this picture)
-    const r = { left: b.left, width: b.width, height: b.height, top: b.top + scrollY };
-    const v = heroView(r), [vx, vy, vw, vh] = stage.V3, mid = [vx + vw / 2, vy + vh / 2, vw * 1.06];
+    const p = landPic(); if (!p) return;
+    const v = p.view, [vx, vy, vw, vh] = stage.V3, mid = [vx + vw / 2, vy + vh / 2, vw * 1.06];
     stage.prefetch?.(v, innerWidth, innerHeight);
     stage.prefetch?.(mid, innerWidth, innerHeight);
     stage.prefetch?.([(v[0] + mid[0]) / 2, (v[1] + mid[1]) / 2, Math.sqrt(v[2] * mid[2])], innerWidth, innerHeight);   // (half-way out)
@@ -1260,21 +1220,16 @@ if (askForm && hostEl && stageHost) try {   // (if the live view cannot start, t
           pauseBtn: $('m-pause'), legend: $('m-legend'), speedBtns: [...document.querySelectorAll('#machine [data-s]')],
         });
       }
-      const im = document.querySelector('#hscreen img, #hscreen video'), r0 = im?.getBoundingClientRect();
-      const fly = !!(r0 && r0.bottom > 0 && r0.top < innerHeight) && !document.documentElement.classList.contains('machine-open');
-      // (a reader quicker than the tiles: the picture waits for them, at most 0.8 s)
-      if (fly) await Promise.race([stage.prefetch?.(heroView(r0), innerWidth, innerHeight), new Promise((res) => setTimeout(res, 800))]);
-      // a landing option: its words fade first, then its picture dissolves into the live view
-      let lp = !fly && !document.documentElement.classList.contains('machine-open') && landPic();
+      // the opening on screen: its words fade first, then its picture dissolves into the live view (a reader quicker
+      // than the tiles: the picture waits for them, at most 0.8 s)
+      let lp = !document.documentElement.classList.contains('machine-open') && landPic();
       if (lp) {
         document.documentElement.classList.add('landing-run');
         await Promise.all([new Promise((res) => setTimeout(res, 280)), Promise.race([stage.prefetch?.(lp.view, innerWidth, innerHeight), new Promise((res) => setTimeout(res, 800))])]);
         lp = landPic();
       }
-      const r = im?.getBoundingClientRect();
       ['--ft', '--fr', '--fb', '--fl'].forEach((k) => $('game').style.setProperty(k, '0px'));
-      const opened = machine.open(v, { hold: fly || lp ? 1150 : 0 });
-      if (fly) flyInto(im, r, heroView(r));
+      const opened = machine.open(v, { hold: lp ? 1150 : 0 });
       if (lp) dissolveInto(lp);
       await opened;
       const M = mod.getModel?.();

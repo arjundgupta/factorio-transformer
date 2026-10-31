@@ -12,7 +12,6 @@ header.top{min-height:100vh;box-sizing:border-box;display:flex;flex-direction:co
 header.top h1{font:400 clamp(32px,3.3vw,48px)/1.1 var(--serif);letter-spacing:-.012em;margin:0;max-width:760px}
 header.top .dek{margin:20px 0 0;font:17px/1.5 var(--serif);color:var(--ink2);max-width:560px}
 header.top .byline{margin:10px 0 0;font:14.5px var(--serif);color:var(--muted)}
-#hscreen{width:100%;position:relative}
 /* the screen's caption, as wide as the screen; and a pause button on the screen's corner (it loops) */
 .hcap{width:var(--hw);margin:10px auto 0;font:14px/1.5 var(--serif);color:var(--muted);text-align:left;text-wrap:pretty}
 .hpause{position:absolute;top:5vh;left:calc(50% + var(--hw) / 2 - 44px);width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;color:var(--ink2);font:12px/1 var(--serif)}
@@ -20,9 +19,6 @@ header.top .byline{margin:10px 0 0;font:14.5px var(--serif);color:var(--muted)}
 .hpause:hover span{background:#f3f3f3;color:var(--ink)}
 /* the opening video, at most 34vh tall (its shape is 1800 × 1064), and the key numbers held to the same width */
 header.top{--hw:min(100%,620px,57.5vh)}
-/* the opening picture: the build from above, edge to edge (phones: full width at its own shape) */
-#hscreen{width:100vw;max-width:none;margin-left:calc(50% - 50vw)}
-header.top #hscreen img{width:100%;height:62vh;height:62svh;display:block;margin:5vh 0 0;background:#26241f;object-fit:cover}
 .hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:var(--hw);margin:4vh auto 0}
 .hstats b{display:block;font:400 21px/1.1 var(--serif);color:var(--ink)}
 .hstats span{display:block;margin-top:5px;font:12.5px/1.35 var(--serif);color:var(--muted)}
