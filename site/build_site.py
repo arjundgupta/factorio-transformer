@@ -488,7 +488,7 @@ urls = {"meta": f"assets/app/meta.json?v={ver['meta']}", "scenes": f"assets/app/
 importmap = {"imports": {f"./{f}": f"./{f}?v={ver[f]}" for f in CODE if f.endswith(".mjs")}}
 css_links = "\n".join(f'<link rel="stylesheet" href="{f}?v={ver[f]}">' for f in CODE if f.endswith(".css"))
 
-H1 = "I built an 8.5-million-parameter GPT out of Factorio combinators"
+H1 = "An 8.5M-parameter fixed-point transformer built from Factorio combinators"
 BYLINE = "November 2026"
 # the opening: the title, then the in-game screen answering, then the prompt
 hero = f"""<header class="top" id="top">
@@ -500,7 +500,7 @@ hero = f"""<header class="top" id="top">
 </div>
 </header>"""
 
-TITLE = "I built an 8.5M-parameter GPT out of Factorio combinators"
+TITLE = "An 8.5M-parameter fixed-point transformer built from Factorio combinators"
 DESC = ("A real transformer with attention, a KV cache and a 768-token BPE vocabulary, built from 100,093 vanilla Factorio "
         "entities and checked bit-for-bit against a reference. A smaller sibling trains itself inside the game.")
 MACHINE = """<div class="game" id="game">

@@ -1,9 +1,9 @@
 ---
-title: "I built an 8.5-million-parameter GPT out of Factorio combinators"
+title: "An 8.5M-parameter fixed-point transformer built from Factorio combinators"
 description: "A GPT-style chatbot made of 100,093 pieces of the base game. Type a question and it writes the answer on a screen of display panels, about three letters every 4.8 seconds, and every reply tested matches an exact Python simulation, letter for letter."
 ---
 
-# I built an 8.5-million-parameter GPT out of Factorio combinators
+# An 8.5M-parameter fixed-point transformer built from Factorio combinators
 
 *Arjun Gupta · November 2026*
 

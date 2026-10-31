@@ -567,7 +567,7 @@ HOST = {"_data": "assets/app/data.json", "_v3": META["V3"], "_world": META["WORL
         "_builds": META["builds"], "world_context": {"rect": META["shots"]["world_context"]["rect"]},
         "_hd": [n for n, v in META["shots"].items() if v.get("hd")], "_vec": [n for n, v in META["shots"].items() if v.get("vec")]}
 
-TITLE = "Random technical details" if DETAILS else "I built an 8.5-million-parameter GPT out of Factorio combinators"
+TITLE = "Random technical details" if DETAILS else "An 8.5M-parameter fixed-point transformer built from Factorio combinators"
 # html.js: the page code runs, so the stages may hide their captions until each one's stop. If it never starts (off,
 # blocked, or failed) the class goes and the captions read as paragraphs (app/inline/inline.css), with a short note
 # the links at the end (the first hands the prompt box back: app/inline/inline.mjs, data-again)
