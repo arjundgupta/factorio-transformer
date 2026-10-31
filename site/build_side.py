@@ -19,6 +19,7 @@ Both columns are in the same place all the way down the page, the opening includ
 """
 from __future__ import annotations
 
+import html
 import json
 import os
 import re
@@ -117,12 +118,21 @@ n_solo = sum('class="walk solo"' in o for o in out)
 part = lambda pat: (re.search(pat, I.page, flags=re.S) or re.match("", "")).group(0)   # (the details page has no prompt box or picture)
 hero = "".join(part(p) for p in (r"<h1[^>]*>.*?</h1>", r'<div class="byline"[^>]*>.*?</div>', r'<form class="ask".*?</form>', r'<div id="hscreen">.*?</div>'))   # (Run it over the picture)
 lede = f'<section class="row bare lede"><div class="txt">{I.INTRO}</div></section>' if I.INTRO else ''
+# link previews (chat apps, social sites): title, description and a picture of the in-game screen
+URL = "https://factoriogpt.1ardgupta.workers.dev/"
+_desc = re.search(r'^description: "(.*)"$', (Path(__file__).parent / "factoriogpt.md").read_text(), flags=re.M).group(1)
+OG = "\n".join(f'<meta {k}="{a}" content="{html.escape(v, quote=True)}">' for k, a, v in [
+    ("name", "description", _desc), ("property", "og:type", "article"), ("property", "og:title", I.TITLE),
+    ("property", "og:description", _desc), ("property", "og:url", URL),
+    ("property", "og:image", URL + "assets/og.jpg"), ("property", "og:image:width", "1200"), ("property", "og:image:height", "628"),
+    ("name", "twitter:card", "summary_large_image")]) if not I.DETAILS else ""
 page = f"""<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{I.TITLE}</title>
+{OG}
 {I.HEAD_JS}
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="modulepreload" href="app/inline/inline.mjs">
