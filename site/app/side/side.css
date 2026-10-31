@@ -222,7 +222,7 @@ html.landing-1 #lpic{order:3;flex:none;width:100vw;height:clamp(150px,15.625vw,3
 html.landing-1 #lpic video{object-position:left center}
 html.landing-1 body.side header.top .ask{order:4;margin:-28px auto 0;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.62)}
 /* (each number under a small picture: a constant combinator holds parameters, an arithmetic combinator is a part, both cut out from the game; the wires are drawn) */
-html.landing-1 .lstats img{display:block;height:54px;width:auto;margin:0 auto 12px}
+html.landing-1 .lstats img{display:block;height:58px;width:auto;margin:0 auto 12px}
 html.landing-1 .lstats{order:6;margin-top:clamp(28px,6.5vh,56px);gap:clamp(28px,4.2vw,64px);justify-content:center}
 
 /* 2: the build on its terrain fills the window; title, prompt box and numbers along the bottom */
