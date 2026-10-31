@@ -188,11 +188,12 @@ body.side .walk.short{min-height:100vh}
 body.side .walk.short .walk-pin{position:sticky;top:max(72px,12vh)}
 
 /* landing options (preview): index.html?landing=1, 2, 3 or 5 picks one (build_side.py, inline.mjs); without it the
-   opening is as it was. 1 the screen as a band (1a to 1e: its variants), 2 the build from above, 3 a close-up, 5 the number */
+   opening is as it was. 1 the screen as a band, 2 the build from above, 3 a close-up, 5 the number */
 .lnum,.lsub,.lstats,#lpic{display:none}
 html.landing #hscreen{display:none}
 html.landing body.side header.top{min-height:100vh;min-height:100svh;box-sizing:border-box;position:relative}
 html.landing .lstats{display:flex;gap:40px}
+.lstats img{display:none}
 .lstats b{display:block;font:400 26px/1.1 var(--serif);font-variant-numeric:lining-nums}
 .lstats span{font:12px/1 ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.62}
 html.landing #lpic{display:block}
@@ -220,33 +221,9 @@ html.landing-1 body.side header.top .byline{margin-top:22px;color:var(--muted)}
 html.landing-1 #lpic{order:3;flex:none;width:100vw;height:clamp(150px,15.625vw,320px);margin-top:clamp(36px,8vh,70px);background:#17130f}
 html.landing-1 #lpic video{object-position:left center}
 html.landing-1 body.side header.top .ask{order:4;margin:-28px auto 0;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.62)}
+/* (each number under a small picture: a constant combinator holds parameters, an arithmetic combinator is a part, both cut out from the game; the wires are drawn) */
+html.landing-1 .lstats img{display:block;height:54px;width:auto;margin:0 auto 12px}
 html.landing-1 .lstats{order:6;margin-top:clamp(28px,6.5vh,56px);gap:clamp(28px,4.2vw,64px);justify-content:center}
-
-/* option 1's variants (?landing=1a to 1e: the class landing-1 too): the row of numbers, shown five other ways */
-/* 1a: one line of words */
-html.landing-1a .lstats{gap:0;flex-wrap:wrap}
-html.landing-1a .lstats>div{display:flex;align-items:baseline;gap:6px}
-html.landing-1a .lstats>div+div::before{content:"·";margin:0 14px;color:var(--muted)}
-html.landing-1a .lstats b{font-size:17px;line-height:1.5}
-html.landing-1a .lstats span{font:17px/1.5 var(--serif);letter-spacing:0;text-transform:none;opacity:1;color:var(--muted)}
-/* 1b: larger numbers, a rule between them */
-html.landing-1b .lstats{gap:0}
-html.landing-1b .lstats>div{padding:2px clamp(20px,3vw,44px)}
-html.landing-1b .lstats>div+div{border-left:1px solid #e4dfd9}
-html.landing-1b .lstats b{font-size:34px}
-html.landing-1b .lstats span{display:block;margin-top:6px;font:italic 15px/1.3 var(--serif);letter-spacing:0;text-transform:none;opacity:1;color:var(--muted)}
-/* 1c: a ruled row as wide as the prompt box, each label over its number */
-html.landing-1c .lstats{width:min(100%,560px);box-sizing:border-box;gap:12px;justify-content:space-between;padding-top:18px;border-top:1px solid #e4dfd9;text-align:left}
-html.landing-1c .lstats>div{display:flex;flex-direction:column-reverse;gap:8px}
-html.landing-1c .lstats b{font-size:24px}
-html.landing-1c .lstats span{font-size:11px}
-/* 1d: three pills */
-html.landing-1d .lstats{gap:10px;flex-wrap:wrap}
-html.landing-1d .lstats>div{display:flex;align-items:baseline;gap:7px;padding:8px 16px;border-radius:999px;background:#f4f1ec}
-html.landing-1d .lstats b{font-size:16px;line-height:1.3}
-html.landing-1d .lstats span{font-size:13px;letter-spacing:0;text-transform:none;opacity:.7}
-/* 1e: no numbers */
-html.landing-1e .lstats{display:none}
 
 /* 2: the build on its terrain fills the window; title, prompt box and numbers along the bottom */
 html.landing-2 body.side header.top{display:grid;justify-content:normal;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:end;justify-items:start;column-gap:40px;padding:0 clamp(20px,4.8vw,72px) clamp(64px,7.6vh,72px);text-align:left;background:#14100c;overflow:hidden}

@@ -1136,19 +1136,17 @@ for (const v of document.querySelectorAll('.flyover video')) {
 // page's machine view, on the old map component). Its 11 MB of weights and layout load only when someone runs a
 // prompt; the attention figures then show the reader's prompt instead of "TELL ME A JOKE" (the same bit-exact numbers,
 // recomputed here).
-// landing options (preview): index.html?landing=1, 2, 3 or 5 picks one, 1a to 1e option 1 with its numbers shown another way (the classes are
-// set in the head), ?landing=0 the opening as it is; a row of links at the window's foot switches between them.
-// Option 1 and its variants play a recording of the screen.
+// landing options (preview): index.html?landing=1, 2, 3 or 5 picks one (the class is set in the head), ?landing=0 the
+// opening as it is; a row of links at the window's foot switches between them. Option 1 plays a recording of the screen.
 {
-  const q = /[?&]landing=(0|[1235][a-e]?)(?![\w])/.exec(location.search), pic = document.getElementById('lpic');
+  const q = /[?&]landing=([01235])(?![\w])/.exec(location.search), pic = document.getElementById('lpic');
   if (q && pic) {
     const n = q[1];
     if (n[0] === '1') {
       const v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, poster: 'assets/video/chat_v3_joke.jpg', src: 'assets/video/chat_v3_joke.mp4' });
       v.autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches; pic.append(v);
     }
-    const names = [['0', 'Current'], ['1', '1 · Screen band'], ['1a', '1a · One line'], ['1b', '1b · Divided'], ['1c', '1c · Ruled row'], ['1d', '1d · Pills'], ['1e', '1e · No numbers'],
-      ['2', '2 · From above'], ['3', '3 · Close-up'], ['5', '5 · Big number']];
+    const names = [['0', 'Current'], ['1', '1 · Screen band'], ['2', '2 · From above'], ['3', '3 · Close-up'], ['5', '5 · Big number']];
     const bar = Object.assign(document.createElement('nav'), { className: 'lswitch' }); bar.setAttribute('aria-label', 'Landing options');
     bar.innerHTML = names.map(([i, s]) => `<a href="?landing=${i}"${i === n ? ' aria-current="true"' : ''}>${s}</a>`).join('');
     document.body.append(bar);
