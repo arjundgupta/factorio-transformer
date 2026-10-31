@@ -188,8 +188,8 @@ body.side .walk.short{min-height:100vh}
 body.side .walk.short .walk-pin{position:sticky;top:max(72px,12vh)}
 
 /* landing options (preview): index.html?landing=1, 2, 3 or 5 picks one (build_side.py, inline.mjs); without it the
-   opening is as it was. 1 the screen as a band, 2 the build from above, 3 a close-up, 5 the number */
-.lnum,.lsub,.lstats,#lpic,.lcap{display:none}
+   opening is as it was. 1 the screen as a band (1a to 1e: its variants), 2 the build from above, 3 a close-up, 5 the number */
+.lnum,.lsub,.lstats,#lpic{display:none}
 html.landing #hscreen{display:none}
 html.landing body.side header.top{min-height:100vh;min-height:100svh;box-sizing:border-box;position:relative}
 html.landing .lstats{display:flex;gap:40px}
@@ -220,8 +220,33 @@ html.landing-1 body.side header.top .byline{margin-top:22px;color:var(--muted)}
 html.landing-1 #lpic{order:3;flex:none;width:100vw;height:clamp(150px,15.625vw,320px);margin-top:clamp(36px,8vh,70px);background:#17130f}
 html.landing-1 #lpic video{object-position:left center}
 html.landing-1 body.side header.top .ask{order:4;margin:-28px auto 0;position:relative;z-index:1;box-shadow:0 10px 30px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.62)}
-html.landing-1 .lcap{display:block;order:5;margin:28px 0 0;font:15px/1.5 var(--serif);color:var(--muted)}
-html.landing-1 .lstats{order:6;margin-top:clamp(24px,5.5vh,50px);gap:clamp(28px,4.2vw,64px);justify-content:center}
+html.landing-1 .lstats{order:6;margin-top:clamp(28px,6.5vh,56px);gap:clamp(28px,4.2vw,64px);justify-content:center}
+
+/* option 1's variants (?landing=1a to 1e: the class landing-1 too, so each changes only what differs) */
+/* 1a: the band along the window's top edge, the words under it */
+html.landing-1a body.side header.top{justify-content:flex-start;padding-top:0}
+html.landing-1a #lpic{order:-2;margin-top:0}
+html.landing-1a body.side header.top .ask{order:-1}
+html.landing-1a body.side header.top h1{margin-top:clamp(44px,10vh,92px)}
+/* 1b: the band along the window's bottom edge, the prompt box with the words */
+html.landing-1b body.side header.top{justify-content:flex-start;padding-top:clamp(56px,14vh,128px);padding-bottom:0}
+html.landing-1b body.side header.top .ask{order:1;margin:34px auto 0;box-shadow:0 4px 4px rgba(0,0,0,.04),0 0 1px rgba(0,0,0,.62)}
+html.landing-1b .lstats{order:2;margin-bottom:40px}
+html.landing-1b #lpic{order:5;margin-top:auto}
+/* 1c: the band as a framed card */
+html.landing-1c #lpic{width:min(1180px,calc(100vw - 64px));height:auto;aspect-ratio:1920/300;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.2)}
+/* 1d: a dark page */
+html.landing-1d body.side header.top{background:#14110f}
+html.landing-1d body.side header.top h1,html.landing-1d .lstats{color:#fff}
+html.landing-1d body.side header.top .byline{color:rgba(255,255,255,.7)}
+html.landing-1d body.side header.top .ask{box-shadow:0 12px 36px rgba(0,0,0,.5)}
+/* 1e: the words and the prompt box on the left, a larger title */
+html.landing-1e body.side header.top{align-items:flex-start;padding-left:0;padding-right:0;text-align:left;--l:clamp(20px,5.8vw,88px)}
+html.landing-1e body.side header.top h1{margin:0 var(--l);max-width:1200px;font-size:clamp(32px,3.6vw,54px)}
+html.landing-1e body.side header.top .byline{justify-content:flex-start;margin-left:var(--l)}
+html.landing-1e #lpic{width:100%}
+html.landing-1e body.side header.top .ask{margin:-28px 0 0 var(--l)}
+html.landing-1e .lstats{justify-content:flex-start;margin-left:var(--l)}
 
 /* 2: the build on its terrain fills the window; title, prompt box and numbers along the bottom */
 html.landing-2 body.side header.top{display:grid;justify-content:normal;grid-template-columns:minmax(0,1fr) auto;align-content:end;align-items:end;justify-items:start;column-gap:40px;padding:0 clamp(20px,4.8vw,72px) clamp(64px,7.6vh,72px);text-align:left;background:#14100c;overflow:hidden}
