@@ -1,0 +1,356 @@
+"""Generate the full FactorioGPT circuit (vanilla combinators) from integer parameters.
+
+Datapath = intsim.step, one combinator per intsim operation. Controller = intsim.generate:
+  clock (selector game tick) -> PHASE = (TICK - T0) % P ; T0 latched while RESET is held
+  commit every P ticks: token register <- next token, POS <- POS + 1, screen cell <- token
+  KV cache cells for layer l are written at PHASE == t_l (after K/V settle)
+User interface: a RESET constant combinator (hold ON while typing), keyboard constant
+combinators (one character each), display panels showing the conversation.
+"""
+from __future__ import annotations
+
+from . import spec
+from .circuit import ANYTHING, EACH, EVERYTHING, Circuit
+from .luts import EXP, RSQRT
+
+C = spec.CONTROL
+
+
+def _sig(s):
+    return {"type": s[0], "name": s[1]}
+
+
+def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0):
+    T, d, L, h, dh, ff, V = cfg.T, cfg.d, cfg.L, cfg.h, cfg.dh, cfg.ff, cfg.vocab
+    H = max(64, ((T + 15) // 16) * 16)
+    kb = kb or min(32, T // 2)
+    c = Circuit(H, x0, y0)
+    SV = [_s(s) for s in spec.VOCAB_SIGNALS]
+    SP = [_s(s) for s in spec.pos_signals(T)]
+    SD = [_s(s) for s in spec.dim_signals(max(d, ff))]
+    S = {k: _s(v) for k, v in C.items()}
+    E, EV = _s(EACH), _s(EVERYTHING)
+    info = {"cfg": cfg, "kb": kb}
+
+    # ---------------------------------------------------------------- nets
+    CTRL = c.net("green", "CTRL")
+    CMT = c.net("green", "CMT")
+    TICKN = c.net("green", "TICKN")
+    T0D, T0C, PHN = c.net("red", "T0D"), c.net("red", "T0C"), c.net("red", "PHN")
+    POSC, POSD1, POSD = c.net("red", "POSC"), c.net("red", "POSD1"), c.net("red", "POSD")
+    TOKC, NXT, PRED = c.net("red", "TOKC"), c.net("red", "NXT"), c.net("red", "PRED")
+    DONEC, DOND = c.net("red", "DONEC"), c.net("red", "DOND")
+    EMBIN, PCONST, MASK = c.net("red", "EMBIN"), c.net("red", "PCONST"), c.net("green", "MASK")
+    SCRD = c.net("red", "SCRD")
+
+    # ---------------------------------------------------------------- controller
+    m = c.module("controller")
+    rows = iter(range(H))
+    def put(e, side=False, col=0):
+        m.put(e, col, next(rows), side)
+        return e
+    reset = c.const([(S["RESET"], 1)], CTRL, tag="RESET")
+    put(c.selector({"operation": "time", "game_tick_signal": S["TICK"]}, {}, {"g": TICKN}, ctrl=True))
+    m.put(reset, 0, 0, side=True)
+    put(c.arith(S["TICK"], "+", 0, S["T0"], {"g": TICKN}, {"r": T0D}, ctrl=True))
+    put(c.decider([(S["RESET"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": T0D, "g": CTRL}, {"r": T0C}, mem=True))
+    put(c.decider([(S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": T0C, "g": CTRL}, {"r": T0C}, mem=True))
+    put(c.arith(S["TICK"], "-", S["T0"], S["PHASE"], {"g": TICKN, "r": T0C}, {"r": PHN}, fn="g", sn="r", ctrl=True))
+    ph_mod = put(c.arith(S["PHASE"], "%", 1, S["PHASE"], {"r": PHN}, {"g": CTRL}, ctrl=True))
+    # POS register
+    put(c.arith(S["POS"], "+", 1, S["POS"], {"r": POSC}, {"r": POSD1}, ctrl=True))
+    put(c.decider([(S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": POSD1, "g": CTRL}, {"r": POSD}, ctrl=True))
+    _cell(c, put, POSD, POSC, CMT)
+    put(c.arith(S["POS"], "+", 0, S["POS"], {"r": POSC}, {"g": CTRL}, ctrl=True))
+    put(c.arith(S["POS"], "+", 1, S["POS1"], {"r": POSC}, {"g": CTRL}, ctrl=True))
+    # DONE register
+    put(c.decider([(_s(spec.VOCAB_SIGNALS[spec.VOCAB[spec.USER]]), ">", 0, "r"), (S["POS"], ">", S["N"], "g", "g"),
+                   (S["RESET"], "=", 0, "g")], [(S["DONE"], False, 1, "rg")], {"r": PRED, "g": CTRL}, {"r": DOND}, ctrl=True))
+    _cell(c, put, DOND, DONEC, CMT)
+    put(c.arith(S["DONE"], "+", 0, S["DONE"], {"r": DONEC}, {"g": CTRL}, ctrl=True))
+    put(c.decider([(S["RESET"], "=", 0, "g"), (S["DONE"], "=", 0, "g"), (S["POS"], "<", T - 1, "g")],
+                  [(S["RUN"], False, 1, "rg")], {"g": CTRL}, {"g": CTRL}, ctrl=True))
+    commit = put(c.decider([(S["PHASE"], "=", 0, "g"), (S["RUN"], ">", 0, "g")], [(S["W"], False, 1, "rg")],
+                           {"g": CTRL}, {"g": CMT}, ctrl=True))
+    put(c.decider([(S["RESET"], ">", 0, "g")], [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": CMT}, ctrl=True))
+    # next token logic
+    put(c.decider([(S["RESET"], ">", 0, "g")], [(SV[spec.VOCAB[spec.USER]], False, 1, "rg")], {"g": CTRL}, {"r": NXT}, ctrl=True))
+    put(c.decider([(S["POS"], "=", S["N"], "g", "g"), (S["RESET"], "=", 0, "g")], [(SV[spec.VOCAB[spec.BOT]], False, 1, "rg")],
+                  {"g": CTRL}, {"r": NXT}, ctrl=True))
+    put(c.decider([(S["POS"], ">", S["N"], "g", "g"), (S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")],
+                  {"r": PRED, "g": CTRL}, {"r": NXT}, ctrl=True))
+    _cell(c, put, NXT, TOKC, CMT)
+    put(c.decider([(S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": NXT, "g": CTRL}, {"r": SCRD}, ctrl=True))
+    # embedding input = token one-hot + position one-hot; attention valid mask
+    put(c.arith(E, "+", 0, E, {"r": TOKC}, {"r": EMBIN}, ctrl=True))
+    put(c.const([(SP[p], p + 1) for p in range(T)], PCONST), side=True)
+    put(c.decider([(E, "=", S["POS1"], "r", "g")], [(E, False, 1, "r")], {"r": PCONST, "g": CTRL}, {"r": EMBIN}, ctrl=True))
+    put(c.decider([(E, "<=", S["POS1"], "r", "g")], [(E, False, 1, "r")], {"r": PCONST, "g": CTRL}, {"g": MASK}, ctrl=True))
+    m.close()
+    info["reset"], info["commit"], info["ph_mod"] = reset.id, commit.id, ph_mod.id
+
+    # ---------------------------------------------------------------- keyboard
+    m = c.module("keyboard")
+    keys = []
+    for k in range(1, kb + 1):
+        col, row = divmod(k - 1, H // 2)
+        r0 = 2 * row
+        kn = c.net("red", f"KEY{k}")
+        key = c.const([], kn, tag=f"KEY{k}")
+        m.put(key, col, r0, side=True)
+        m.put(c.decider([(_s(ANYTHING), "!=", 0, "r")], [(S["N"], False, 1, "rg")], {"r": kn}, {"g": CTRL}, ctrl=True), col, r0)
+        m.put(c.decider([(S["POS"], "=", k - 1, "g"), (S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")],
+                        {"r": kn, "g": CTRL}, {"r": NXT}, ctrl=True), col, r0 + 1)
+        keys.append(key.id)
+    m.close()
+    info["keys"] = keys
+
+    # ---------------------------------------------------------------- embedding
+    X = c.net("red", "X0")
+    m = c.module("embedding")
+    for i in range(d):
+        w = c.net("green")
+        sig = [(SV[v], P["E"][v][i]) for v in range(V)] + [(SP[p], P["P"][p][i]) for p in range(T)]
+        col, row = divmod(i, H)
+        m.put(c.const(sig, w), col, row, side=True)
+        m.put(c.arith(E, "*", E, SD[i], {"r": EMBIN, "g": w}, {"r": X}, fn="r", sn="g"), col, row)
+    m.close()
+
+    # ---------------------------------------------------------------- layers
+    kv_deciders = []
+    for l, Ly in enumerate(P["layers"]):
+        N1 = _rmsnorm(c, X, d, f"L{l}.norm1", S)
+        # q, k, v
+        QR = [c.net("red", f"L{l}.QR{hh}") for hh in range(h)]
+        Q = [c.net("green", f"L{l}.Q{hh}") for hh in range(h)]
+        KR, KD = c.net("red", f"L{l}.KR"), c.net("red", f"L{l}.KD")
+        VR, VD = c.net("red", f"L{l}.VR"), c.net("red", f"L{l}.VD")
+        m = c.module(f"L{l}.qkv")
+        j = 0
+        for which, W, outs in (("q", Ly["wq"], None), ("k", Ly["wk"], KR), ("v", Ly["wv"], VR)):
+            for i in range(d):
+                out = QR[i // dh] if which == "q" else outs
+                _neuron(c, m, j, H, W[i], SD, SD[i], N1, out)
+                j += 1
+        col = (j + H - 1) // H
+        r = 0
+        for hh in range(h):
+            m.put(c.arith(E, ">>", Ly["sq"], E, {"r": QR[hh]}, {"g": Q[hh]}), col, r); r += 1
+        m.put(c.arith(E, ">>", Ly["sk"], E, {"r": KR}, {"r": KD}), col, r); r += 1
+        m.put(c.arith(E, ">>", Ly["sv"], E, {"r": VR}, {"r": VD}), col, r); r += 1
+        m.close()
+
+        # attention matrix: one row per position
+        SR = [c.net("red", f"L{l}.SR{hh}") for hh in range(h)]
+        EB = [c.net("green", f"L{l}.EB{hh}") for hh in range(h)]
+        OR = [c.net("red", f"L{l}.OR{hh}") for hh in range(h)]
+        m = c.module(f"L{l}.attn")
+        for p in range(T):
+            KC, VC, WK = c.net("red", f"L{l}.KC{p}"), c.net("red", f"L{l}.VC{p}"), c.net("green")
+            kd = c.decider([(S["PHASE"], "=", 0, "g"), (S["POS"], "=", p, "g"), (S["RUN"], ">", 0, "g")],
+                           [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": WK}, ctrl=True)
+            kv_deciders.append((l, kd.id))
+            m.put(kd, 0, p)
+            m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": KD, "g": WK}, {"r": KC}, mem=True), 1, p)
+            m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": KC, "g": WK}, {"r": KC}, mem=True), 2, p)
+            for hh in range(h):
+                m.put(c.arith(E, "*", E, SP[p], {"r": KC, "g": Q[hh]}, {"r": SR[hh]}, fn="r", sn="g"), 3 + hh, p)
+            m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": VD, "g": WK}, {"r": VC}, mem=True), 3 + h, p)
+            m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": VC, "g": WK}, {"r": VC}, mem=True), 4 + h, p)
+            for hh in range(h):
+                m.put(c.arith(E, "*", SP[p], E, {"r": VC, "g": EB[hh]}, {"r": OR[hh]}, fn="r", sn="g"), 5 + h + hh, p)
+        m.close()
+
+        # softmax + weighted average, one column per head
+        ATT = c.net("red", f"L{l}.ATT")
+        m = c.module(f"L{l}.softmax")
+        per_head = (len(EXP.th) + 8 + H - 1) // H
+        for hh in range(h):
+            q = Seq(H, hh * per_head)
+            SS, SM, MXS = c.net("red"), c.net("red"), c.net("red")
+            MXN, SH, ZN, OD = c.net("green"), c.net("red"), c.net("green"), c.net("red")
+            HM = c.net("green")
+            cr = q()
+            m.put(c.arith(E, ">>", spec.QK_SHIFT, E, {"r": SR[hh]}, {"r": SS}), *cr)
+            m.put(c.const([(SP[p], spec.SCORE_BIG) for p in range(T)], SR[hh]), *cr, side=True)
+            m.put(c.decider([(E, ">", 0, "g")], [(E, True, 0, "r")], {"r": SS, "g": MASK}, {"r": SM}), *q())
+            m.put(c.selector({"operation": "select", "select_max": True, "index_constant": 0}, {"r": SM}, {"r": MXS}), *q())
+            cr = q()
+            m.put(c.arith(E, "+", 0, S["MAX"], {"r": MXS}, {"g": MXN}), *cr)
+            m.put(c.const([(S["MAX"], -spec.EXP_R)], MXN), *cr, side=True)
+            m.put(c.arith(E, "-", S["MAX"], E, {"r": SM, "g": MXN}, {"r": SH}, fn="r", sn="g"), *q())
+            for t, dl in zip(EXP.th, EXP.delta):
+                m.put(c.decider([(E, ">", t, "r")], [(E, False, dl, "g")], {"r": SH}, {"g": EB[hh]}), *q())
+            m.put(c.arith(E, "+", 0, S["Z"], {"g": EB[hh]}, {"g": ZN}, fn="g"), *q())
+            m.put(c.arith(E, "/", S["Z"], E, {"r": OR[hh], "g": ZN}, {"r": OD}, fn="r", sn="g"), *q())
+            cr = q()
+            m.put(c.arith(E, "*", E, E, {"r": OD, "g": HM}, {"r": ATT}, fn="r", sn="g"), *cr)
+            m.put(c.const([(SD[i], 1) for i in range(hh * dh, (hh + 1) * dh)], HM), *cr, side=True)
+        m.close()
+
+        # output projection + residual
+        X1 = c.net("red", f"L{l}.X1")
+        AOR = c.net("red")
+        m = c.module(f"L{l}.wo")
+        for i in range(d):
+            _neuron(c, m, i, H, Ly["wo"][i], SD, SD[i], ATT, AOR)
+        col = (d + H - 1) // H
+        m.put(c.arith(E, ">>", Ly["so"], E, {"r": AOR}, {"r": X1}), col, 0)
+        m.put(c.arith(E, "+", 0, E, {"r": X}, {"r": X1}), col, 1)
+        m.close()
+
+        # MLP
+        N2 = _rmsnorm(c, X1, d, f"L{l}.norm2", S)
+        HR, HS, HRL = c.net("red"), c.net("red"), c.net("red", f"L{l}.H")
+        m = c.module(f"L{l}.w1")
+        for i in range(ff):
+            _neuron(c, m, i, H, Ly["w1"][i], SD, SD[i], N2, HR)
+        col = (ff + H - 1) // H
+        m.put(c.arith(E, ">>", Ly["s1"], E, {"r": HR}, {"r": HS}), col, 0)
+        m.put(c.decider([(E, ">", 0, "r")], [(E, True, 0, "r")], {"r": HS}, {"r": HRL}), col, 1)
+        m.close()
+        X2, MR = c.net("red", f"L{l}.X2"), c.net("red")
+        m = c.module(f"L{l}.w2")
+        for i in range(d):
+            _neuron(c, m, i, H, Ly["w2"][i], SD, SD[i], HRL, MR)
+        col = (d + H - 1) // H
+        m.put(c.arith(E, ">>", Ly["s2"], E, {"r": MR}, {"r": X2}), col, 0)
+        m.put(c.arith(E, "+", 0, E, {"r": X1}, {"r": X2}), col, 1)
+        m.close()
+        X = X2
+
+    # ---------------------------------------------------------------- head
+    NF = _rmsnorm(c, X, d, "final_norm", S)
+    LR, LS, PS = c.net("red", "LR"), c.net("red", "LS"), c.net("red", "PS")
+    m = c.module("head")
+    for v in range(V):
+        _neuron(c, m, v, H, P["head"][v], SD, SV[v], NF, LR)
+    col = (V + H - 1) // H
+    m.put(c.arith(E, ">>", P["shead"], E, {"r": LR}, {"r": LS}), col, 0)
+    m.put(c.const([(SV[v], spec.LOGIT_BIG) for v in range(V)], LS), col, 0, side=True)
+    m.put(c.selector({"operation": "select", "select_max": True, "index_constant": 0}, {"r": LS}, {"r": PS}), col, 1)
+    m.put(c.decider([(E, "!=", 0, "r")], [(E, False, 1, "r")], {"r": PS}, {"r": PRED}), col, 2)
+    m.close()
+
+    # ---------------------------------------------------------------- screen
+    m = c.module("screen")
+    screen, screen_w = [], []
+    for p in range(1, T):
+        SC, WS = c.net("red", f"SC{p}"), c.net("green")
+        col, row = divmod(p - 1, H)
+        col *= 4
+        wd = c.decider([(S["PHASE"], "=", 0, "g"), (S["RUN"], ">", 0, "g"), (S["POS"], "=", p - 1, "g"),
+                        (S["RESET"], ">", 0, "g", "rg", "or")], [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": WS}, ctrl=True)
+        m.put(wd, col, row)
+        screen_w.append(wd.id)
+        m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": SCRD, "g": WS}, {"r": SC}, mem=True), col + 1, row)
+        m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": SC, "g": WS}, {"r": SC}, mem=True), col + 2, row)
+        pn = c.panel(SC, tag=f"SCREEN{p}")
+        m.put(pn, col + 3, row, side=True)
+        screen.append(pn.id)
+    m.close()
+    info["screen"] = screen
+
+    # ---------------------------------------------------------------- timing
+    t_kv, period = _timing(c, cfg)
+    for l, eid in kv_deciders:
+        c.ents[eid].params["conditions"][0]["constant"] = t_kv[l]
+    for eid in screen_w:
+        c.ents[eid].params["conditions"][0]["constant"] = period - 1
+    c.ents[commit.id].params["conditions"][0]["constant"] = period - 1
+    c.ents[ph_mod.id].params["second_constant"] = period
+    info["t_kv"], info["period"] = t_kv, period
+    c.add_power()
+    info["route"] = c.route()
+    return c, info
+
+
+def _s(s):
+    return tuple(s)
+
+
+class Seq:
+    """Sequential (col, row) positions inside a module, spilling into the next column."""
+    def __init__(self, H, col0=0):
+        self.H, self.i, self.col0 = H, 0, col0
+
+    def __call__(self):
+        col, row = divmod(self.i, self.H)
+        self.i += 1
+        return self.col0 + col, row
+
+
+def _cell(c, put, data, out, wnet):
+    W = _s(C["W"])
+    put(c.decider([(W, ">", 0, "g")], [(_s(EVERYTHING), True, 0, "r")], {"r": data, "g": wnet}, {"r": out}, mem=True))
+    put(c.decider([(W, "=", 0, "g")], [(_s(EVERYTHING), True, 0, "r")], {"r": out, "g": wnet}, {"r": out}, mem=True))
+
+
+def _neuron(c, m, j, H, wrow, SIN, sig_out, inp, out):
+    w = c.net("green")
+    col, row = divmod(j, H)
+    m.put(c.const([(SIN[i], int(x)) for i, x in enumerate(wrow)], w), col, row, side=True)
+    m.put(c.arith(_s(EACH), "*", _s(EACH), sig_out, {"r": inp, "g": w}, {"r": out}, fn="r", sn="g"), col, row)
+
+
+def _rmsnorm(c, X, d, name, S):
+    E = _s(EACH)
+    XS, SQ, MSN, INVN, NM, N = (c.net("red"), c.net("red"), c.net("red"), c.net("green"), c.net("red"),
+                                c.net("red", name + ".out"))
+    m = c.module(name)
+    q = Seq(c.H)
+    m.put(c.arith(E, ">>", spec.NORM_PRE, E, {"r": X}, {"r": XS}), *q())
+    m.put(c.arith(E, "^", 2, S["S2"], {"r": XS}, {"r": SQ}), *q())
+    cr = q()
+    m.put(c.arith(S["S2"], "/", d, S["MS"], {"r": SQ}, {"r": MSN}), *cr)
+    m.put(c.const([(S["INV"], RSQRT.base)], INVN), *cr, side=True)
+    for t, dl in zip(RSQRT.th, RSQRT.delta):
+        m.put(c.decider([(S["MS"], ">=", t, "r")], [(S["INV"], False, dl, "rg")], {"r": MSN}, {"g": INVN}), *q())
+    m.put(c.arith(E, "*", S["INV"], E, {"r": X, "g": INVN}, {"r": NM}, fn="r", sn="g"), *q())
+    m.put(c.arith(E, ">>", spec.INV_SHIFT, E, {"r": NM}, {"r": N}), *q())
+    m.close()
+    return N
+
+
+def _timing(c: Circuit, cfg):
+    """Settle time (ticks after the commit pulse) of each net, by longest path through the
+    combinational datapath. Memory cells and controller combinators are fixed-time sources."""
+    producers = {}
+    for e in c.ents:
+        for conn, nid in e.conns.items():
+            if conn.startswith("out") or (e.kind == "const"):
+                producers.setdefault(nid, []).append(e)
+    named = {n.name: n.id for n in c.nets if n.name}
+    fixed = {named["CTRL"]: 4, named["TOKC"]: 1, named["POSC"]: 1, named["DONEC"]: 1}
+    t_kv = {}
+    memo = {}
+
+    def settle(nid, stack=()):
+        if nid in memo:
+            return memo[nid]
+        if nid in fixed:
+            return fixed[nid]
+        assert nid not in stack, f"combinational loop through net {c.nets[nid].name}"
+        best = 0
+        for e in producers.get(nid, []):
+            if e.kind == "const":
+                continue
+            if e.mem:
+                net = c.nets[nid].name
+                if ".KC" in net or ".VC" in net:
+                    l = int(net.split(".")[0][1:])
+                    best = max(best, t_kv[l] + 2)
+                continue
+            if e.ctrl:
+                best = max(best, 5)
+                continue
+            ins = [n for k, n in e.conns.items() if k.startswith("in")]
+            best = max(best, 1 + max((settle(n, stack + (nid,)) for n in ins), default=0))
+        memo[nid] = best
+        return best
+
+    for l in range(cfg.L):
+        t = max(settle(named[f"L{l}.KD"]), settle(named[f"L{l}.VD"])) - 1
+        t_kv[l] = max(t, 6)
+    period = max(settle(named["PRED"]) + 4, 12)
+    return t_kv, period
