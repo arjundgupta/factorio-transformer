@@ -35,6 +35,7 @@ class Ent:
     tag: str = ""
     mem: bool = False          # memory-cell combinator (timing boundary)
     ctrl: bool = False         # controller combinator (fixed timing)
+    dir: str = "east"
 
 
 @dataclass
@@ -77,6 +78,8 @@ class Circuit:
         self.next_col = 0
         self.wires: list = []     # (ent a, conn a, ent b, conn b)
         self.named: dict = {}
+        self.extra_spots: list = []   # big-pole spots outside the block grid (free-form regions)
+        self.regions: list = []       # (x0, y0, x1, y1) of free-form regions
 
     # ------------------------------------------------------------ geometry
     def slot_xy(self, col, row, side):
@@ -94,8 +97,45 @@ class Circuit:
     def nblocks_y(self):
         return self.H // BROWS
 
-    def bbox(self):
+    def grid_bbox(self):
         return (self.x0, self.y0, self.x0 + LANE + self.nblocks_x * BPX, self.y0 + LANE + self.nblocks_y * BPY)
+
+    def bbox(self):
+        x0, y0, x1, y1 = self.grid_bbox()
+        for a, b, c, d in self.regions:
+            x0, y0, x1, y1 = min(x0, a), min(y0, b), max(x1, c), max(y1, d)
+        return (x0, y0, x1, y1)
+
+    def place_free(self, ent: Ent, x: float, y: float, dir: str = "east", tag: str = ""):
+        ent.pos, ent.dir = (x, y), dir
+        ent.tag = ent.tag or tag
+        return ent
+
+    def text_region(self, x0, y0, n, per_line, rows_per_item, build_item, tag):
+        """Free-form region: items in lines of `per_line`, grouped by 8 with 2-tile gaps holding substations
+        and relay poles. build_item(k, x, y) places item k with its top-left tile at (x, y), 1 tile wide."""
+        groups = (per_line + 7) // 8
+        width = groups * 8 + (groups + 1) * 2
+        lines = (n + per_line - 1) // per_line
+        height = lines * rows_per_item
+        for k in range(n):
+            line, j = divmod(k, per_line)
+            g, jj = divmod(j, 8)
+            x = x0 + 2 + g * 10 + jj
+            y = y0 + line * rows_per_item
+            build_item(k, x, y)
+        # substations every 18 rows in every gap column, relay pole spots in the remaining gap tiles
+        for g in range(groups + 1):
+            gx = x0 + g * 10
+            for yy in range(0, height + 18, 18):
+                self._ent("substation", {}, {}, pos=(gx + 1.0, y0 + min(yy, max(height - 2, 0)) + 1.0), tag="power")
+            used_rows = {min(yy, max(height - 2, 0)) for yy in range(0, height + 18, 18)}
+            for yy in range(0, height - 1, 2):
+                if any(abs(yy - u) < 2 for u in used_rows):
+                    continue
+                self.extra_spots.append((gx + 1.0, y0 + yy + 1.0))
+        self.regions.append((x0, y0, x0 + width, y0 + height))
+        return (x0, y0, x0 + width, y0 + height)
 
     # ------------------------------------------------------------ construction
     def net(self, color: str, name: str = "") -> Net:
@@ -187,6 +227,7 @@ class Circuit:
             for bx in range(nbx):
                 for k in range((BCOLS * SLOT_W) // 2):
                     spots.append((self.x0 + LANE + bx * BPX + 2 * k + 1.0, self.y0 + by * BPY + 1.0))
+        spots += list(self.extra_spots)
         return np.array(spots)
 
     def route(self):
@@ -267,7 +308,7 @@ class Circuit:
 
     # ------------------------------------------------------------ export
     def to_json(self):
-        return {"ents": [{"id": e.id, "kind": e.kind, "params": e.params, "pos": e.pos, "tag": e.tag} for e in self.ents],
+        return {"ents": [{"id": e.id, "kind": e.kind, "params": e.params, "pos": e.pos, "tag": e.tag, "dir": e.dir} for e in self.ents],
                 "wires": self.wires, "bbox": self.bbox()}
 
 

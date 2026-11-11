@@ -20,10 +20,10 @@ def _sig(s):
     return {"type": s[0], "name": s[1]}
 
 
-def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0):
+def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0, ui: str = "text"):
     T, d, L, h, dh, ff, V = cfg.T, cfg.d, cfg.L, cfg.h, cfg.dh, cfg.ff, cfg.vocab
     H = max(64, ((T + 15) // 16) * 16)
-    kb = kb or min(32, T // 2)
+    kb = kb or (min(32, T // 2) if ui == "columns" else min(31, T // 2))
     c = Circuit(H, x0, y0)
     SV = [_s(s) for s in spec.VOCAB_SIGNALS]
     SP = [_s(s) for s in spec.pos_signals(T)]
@@ -51,7 +51,8 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0):
         return e
     reset = c.const([(S["RESET"], 1)], CTRL, tag="RESET")
     put(c.selector({"operation": "time", "game_tick_signal": S["TICK"]}, {}, {"g": TICKN}, ctrl=True))
-    m.put(reset, 0, 0, side=True)
+    if ui == "columns":
+        m.put(reset, 0, 0, side=True)
     put(c.arith(S["TICK"], "+", 0, S["T0"], {"g": TICKN}, {"r": T0D}, ctrl=True))
     put(c.decider([(S["RESET"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": T0D, "g": CTRL}, {"r": T0C}, mem=True))
     put(c.decider([(S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": T0C, "g": CTRL}, {"r": T0C}, mem=True))
@@ -90,19 +91,34 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0):
     info["reset"], info["commit"], info["ph_mod"] = reset.id, commit.id, ph_mod.id
 
     # ---------------------------------------------------------------- keyboard
-    m = c.module("keyboard")
     keys = []
-    for k in range(1, kb + 1):
-        col, row = divmod(k - 1, H // 2)
-        r0 = 2 * row
+    def key_parts(k):
         kn = c.net("red", f"KEY{k}")
         key = c.const([], kn, tag=f"KEY{k}")
-        m.put(key, col, r0, side=True)
-        m.put(c.decider([(_s(ANYTHING), "!=", 0, "r")], [(S["N"], False, 1, "rg")], {"r": kn}, {"g": CTRL}, ctrl=True), col, r0)
-        m.put(c.decider([(S["POS"], "=", k - 1, "g"), (S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")],
-                        {"r": kn, "g": CTRL}, {"r": NXT}, ctrl=True), col, r0 + 1)
+        nd = c.decider([(_s(ANYTHING), "!=", 0, "r")], [(S["N"], False, 1, "rg")], {"r": kn}, {"g": CTRL}, ctrl=True)
+        gt = c.decider([(S["POS"], "=", k - 1, "g"), (S["RESET"], "=", 0, "g")], [(EV, True, 0, "r")],
+                       {"r": kn, "g": CTRL}, {"r": NXT}, ctrl=True)
         keys.append(key.id)
-    m.close()
+        return key, nd, gt
+    if ui == "columns":
+        m = c.module("keyboard")
+        for k in range(1, kb + 1):
+            col, row = divmod(k - 1, H // 2)
+            key, nd, gt = key_parts(k)
+            m.put(key, col, 2 * row, side=True)
+            m.put(nd, col, 2 * row)
+            m.put(gt, col, 2 * row + 1)
+        m.close()
+    else:
+        def kb_item(k, x, y):
+            if k == 0:
+                c.place_free(reset, x + 0.5, y + 0.5, tag="RESET")
+                return
+            key, nd, gt = key_parts(k)
+            c.place_free(key, x + 0.5, y + 0.5, tag=f"KEY{k}")
+            c.place_free(nd, x + 0.5, y + 2.0, "north", "keyboard")
+            c.place_free(gt, x + 0.5, y + 4.0, "north", "keyboard")
+        c.text_region(x0, y0 - 8, kb + 1, 32, 6, kb_item, "keyboard")
     info["keys"] = keys
 
     # ---------------------------------------------------------------- embedding
@@ -146,19 +162,21 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0):
         OR = [c.net("red", f"L{l}.OR{hh}") for hh in range(h)]
         m = c.module(f"L{l}.attn")
         for p in range(T):
-            KC, VC, WK = c.net("red", f"L{l}.KC{p}"), c.net("red", f"L{l}.VC{p}"), c.net("green")
-            kd = c.decider([(S["PHASE"], "=", 0, "g"), (S["POS"], "=", p, "g"), (S["RUN"], ">", 0, "g")],
-                           [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": WK}, ctrl=True)
-            kv_deciders.append((l, kd.id))
-            m.put(kd, 0, p)
-            m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": KD, "g": WK}, {"r": KC}, mem=True), 1, p)
-            m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": KC, "g": WK}, {"r": KC}, mem=True), 2, p)
+            KC, VC = c.net("red", f"L{l}.KC{p}"), c.net("red", f"L{l}.VC{p}")
+            WKn, WVn = c.net("green"), c.net("green")
+            for wnet, col in ((WKn, 0), (WVn, 3 + h)):
+                kd = c.decider([(S["PHASE"], "=", 0, "g"), (S["POS"], "=", p, "g"), (S["RUN"], ">", 0, "g")],
+                               [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": wnet}, ctrl=True)
+                kv_deciders.append((l, kd.id))
+                m.put(kd, col, p)
+            m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": KD, "g": WKn}, {"r": KC}, mem=True), 1, p)
+            m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": KC, "g": WKn}, {"r": KC}, mem=True), 2, p)
             for hh in range(h):
                 m.put(c.arith(E, "*", E, SP[p], {"r": KC, "g": Q[hh]}, {"r": SR[hh]}, fn="r", sn="g"), 3 + hh, p)
-            m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": VD, "g": WK}, {"r": VC}, mem=True), 3 + h, p)
-            m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": VC, "g": WK}, {"r": VC}, mem=True), 4 + h, p)
+            m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": VD, "g": WVn}, {"r": VC}, mem=True), 4 + h, p)
+            m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": VC, "g": WVn}, {"r": VC}, mem=True), 5 + h, p)
             for hh in range(h):
-                m.put(c.arith(E, "*", SP[p], E, {"r": VC, "g": EB[hh]}, {"r": OR[hh]}, fn="r", sn="g"), 5 + h + hh, p)
+                m.put(c.arith(E, "*", SP[p], E, {"r": VC, "g": EB[hh]}, {"r": OR[hh]}, fn="r", sn="g"), 6 + h + hh, p)
         m.close()
 
         # softmax + weighted average, one column per head
@@ -233,23 +251,40 @@ def build_gpt(P: dict, cfg: spec.Config, kb: int | None = None, x0=0, y0=0):
     m.close()
 
     # ---------------------------------------------------------------- screen
-    m = c.module("screen")
     screen, screen_w = [], []
-    for p in range(1, T):
+    def screen_parts(p):
         SC, WS = c.net("red", f"SC{p}"), c.net("green")
-        col, row = divmod(p - 1, H)
-        col *= 4
         wd = c.decider([(S["PHASE"], "=", 0, "g"), (S["RUN"], ">", 0, "g"), (S["POS"], "=", p - 1, "g"),
                         (S["RESET"], ">", 0, "g", "rg", "or")], [(S["W"], False, 1, "rg")], {"g": CTRL}, {"g": WS}, ctrl=True)
-        m.put(wd, col, row)
-        screen_w.append(wd.id)
-        m.put(c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": SCRD, "g": WS}, {"r": SC}, mem=True), col + 1, row)
-        m.put(c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": SC, "g": WS}, {"r": SC}, mem=True), col + 2, row)
+        g = c.decider([(S["W"], ">", 0, "g")], [(EV, True, 0, "r")], {"r": SCRD, "g": WS}, {"r": SC}, mem=True)
+        hh = c.decider([(S["W"], "=", 0, "g")], [(EV, True, 0, "r")], {"r": SC, "g": WS}, {"r": SC}, mem=True)
         pn = c.panel(SC, tag=f"SCREEN{p}")
-        m.put(pn, col + 3, row, side=True)
         screen.append(pn.id)
-    m.close()
+        screen_w.append(wd.id)
+        return wd, g, hh, pn
+    if ui == "columns":
+        m = c.module("screen")
+        for p in range(1, T):
+            col, row = divmod(p - 1, H)
+            col *= 4
+            wd, g, hh, pn = screen_parts(p)
+            m.put(wd, col, row)
+            m.put(g, col + 1, row)
+            m.put(hh, col + 2, row)
+            m.put(pn, col + 3, row, side=True)
+        m.close()
     info["screen"] = screen
+
+    if ui != "columns":
+        gb = c.grid_bbox()
+        def sc_item(k, x, y):
+            wd, g, hh, pn = screen_parts(k + 1)
+            c.place_free(pn, x + 0.5, y + 0.5, tag=f"SCREEN{k + 1}")
+            c.place_free(wd, x + 0.5, y + 2.0, "north", "screen")
+            c.place_free(g, x + 0.5, y + 4.0, "north", "screen")
+            c.place_free(hh, x + 0.5, y + 6.0, "north", "screen")
+        c.text_region(x0, gb[3] + 1, T - 1, 32, 8, sc_item, "screen")
+        info["screen"] = screen
 
     # ---------------------------------------------------------------- timing
     t_kv, period = _timing(c, cfg)
