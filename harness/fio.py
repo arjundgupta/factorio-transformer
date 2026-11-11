@@ -10,6 +10,7 @@ import base64
 import json
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import time
@@ -265,13 +266,16 @@ class Factorio:
             shutil.copy(PRISTINE, save)
             created = True
         log = open(self.log, "w")
+        # The headless server quits when stdin closes. Feed it from `tail -f /dev/null` in its own
+        # session, so it keeps running after this Python process (or the Claude session) exits.
         self.proc = subprocess.Popen(
-            [FACTORIO, "--config", str(self.config),
+            ["/bin/sh", "-c", 'tail -f /dev/null | "$@"', "sh",
+             FACTORIO, "--config", str(self.config),
              "--start-server", str(save),
              "--server-settings", str(SERVER / "server-settings.json"),
              "--port", str(self.game_port),
              "--rcon-port", str(self.rcon_port), "--rcon-password", PASSWORD],
-            stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT,
+            stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
         for _ in range(240):
             if self.proc.poll() is not None:
@@ -298,14 +302,21 @@ class Factorio:
             self.save()
         self._reset_rcon()
         if self.proc:
-            self.proc.terminate()
             try:
+                os.killpg(self.proc.pid, signal.SIGTERM)   # sh, tail and factorio share this group
                 self.proc.wait(timeout=30)
             except subprocess.TimeoutExpired:
-                self.proc.kill()
+                os.killpg(self.proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
             self.proc = None
-        else:
-            subprocess.run(["pkill", "-f", str(self.config)])
+        else:   # started by an earlier process: kill every process group running this config
+            pids = subprocess.run(["pgrep", "-f", str(self.config)], capture_output=True, text=True).stdout.split()
+            for pgid in {os.getpgid(int(p)) for p in pids if int(p) != os.getpid()}:
+                try:
+                    os.killpg(pgid, signal.SIGTERM)
+                except ProcessLookupError:
+                    pass
         for _ in range(240):   # big maps take a while to save on shutdown
             if not self.running() and subprocess.run(["pgrep", "-f", str(self.config)], capture_output=True).returncode != 0:
                 break
