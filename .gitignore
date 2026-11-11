@@ -1,0 +1,5 @@
+*.pyc
+.venv/
+__pycache__/
+harness/server/data/
+harness/server/server.log

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "factorio": {
+      "type": "stdio",
+      "command": "/Users/arjun/.t3/projects/factorio/.venv/bin/python",
+      "args": [
+        "/Users/arjun/.t3/projects/factorio/harness/factorio_mcp.py"
+      ],
+      "env": {}
+    }
+  }
+}
