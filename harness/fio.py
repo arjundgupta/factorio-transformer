@@ -31,7 +31,7 @@ LOG = SERVER / "server.log"
 # or "#<unit_number>".
 # ----------------------------------------------------------------------------------
 PRELUDE = r"""
-local S = game.surfaces[1]
+local S = (storage.fgsurf and game.surfaces[storage.fgsurf]) or game.surfaces[1]
 local F = game.forces.player
 local W = defines.wire_connector_id
 local function sigid(s)
