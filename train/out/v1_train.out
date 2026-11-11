@@ -1,0 +1,7 @@
+Config(name='v1', vocab=42, T=128, d=128, L=4, h=4, ff=512): 64183 train / 1309 val sequences
+params 814720
+float step 0 loss 4.676 val 4.087 (1s)
+float step 500 loss 1.232 val 1.272 (46s)
+float step 1000 loss 1.013 val 1.057 (94s)
+float step 1500 loss 0.949 val 0.974 (141s)
+float step 2000 loss 0.863 val 0.927 (198s)
