@@ -10,8 +10,9 @@ It chats, and a second, smaller build **trains itself inside the game** with bac
 | **v0** (proof) | 17K | 2.2K | ~1 char/s | matches the integer simulator bit-for-bit |
 | **v1** (chat, headline) | 815K | 19.6K | ~2.5 s/char | trained on 65K synthetic chats |
 | **trainer** (in-game learning) | 3K | 9.4K | ~1 SGD step/s | learns Factorio words from a ROM |
+| **v3** (scale-up) | **8.07M** | **96.4K** | ~4.6 s/char (runs at ~200 UPS) | bigger than the previous 6.4M-param Factorio GPT, base game only |
 
-Sample replies from v1:
+Sample replies (v1 / v3 are similar; v3 has lower loss, 0.52 vs 0.67):
 ```
 <HI>                 HI THERE! WANT TO TALK ABOUT BELTS?
 <WHAT IS YOUR NAME?> I AM FACTO! A ROBOT MADE OF WIRES.
@@ -24,7 +25,7 @@ Sample replies from v1:
 
 Every build is checked against a bit-exact integer simulator (`fgpt/intsim.py`, `fgpt/trainsim.py`):
 
-- **v0, v1:** the in-game screen matches the simulator character for character, including after pasting the exported blueprint into a fresh world.
+- **v0, v1, v3:** the in-game screen matches the simulator character for character, including after pasting the exported blueprint into a fresh world.
 - **Trainer:** after 100 SGD steps in-game, all ~3,000 weights equal the integer reference exactly, including after pasting the blueprint into a fresh world.
 
 ## Where things are in the test world (`harness/server/data/saves/main.zip`)
@@ -35,7 +36,7 @@ Every build is checked against a bit-exact integer simulator (`fgpt/intsim.py`, 
 | v0 | x 46..170, y 2..96 |
 | v1 | x -290..202, y 132..330 (keyboard top-left, screen at the bottom) |
 | trainer | x -290..-30, y 380..650 |
-| v3 | separate flat surface `factoriogpt` |
+| v3 | separate flat surface `factoriogpt` (no room for 1,400×370 tiles without flattening lakes and nests) |
 
 ## Using the chat builds (v0 / v1)
 
