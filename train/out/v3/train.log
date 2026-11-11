@@ -1,0 +1,3 @@
+Config(name='v3', vocab=42, T=256, d=288, L=8, h=8, ff=1152): 92679 train / 1891 val sequences
+params 8065440
+float step 0 loss 4.033 val 5.373 (4s)
