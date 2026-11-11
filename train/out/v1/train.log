@@ -10,3 +10,36 @@ float step 3000 loss 0.805 val 0.858 (295s)
 float step 3500 loss 0.797 val 0.835 (344s)
 float step 4000 loss 0.738 val 0.811 (391s)
 float step 4500 loss 0.722 val 0.795 (435s)
+float step 5000 loss 0.703 val 0.776 (479s)
+float step 5500 loss 0.728 val 0.758 (528s)
+float step 6000 loss 0.673 val 0.745 (567s)
+float step 6500 loss 0.667 val 0.741 (618s)
+float step 7000 loss 0.616 val 0.728 (658s)
+float step 7500 loss 0.668 val 0.720 (702s)
+float step 8000 loss 0.657 val 0.710 (747s)
+float step 8500 loss 0.616 val 0.702 (787s)
+float step 9000 loss 0.560 val 0.697 (840s)
+float step 9500 loss 0.605 val 0.691 (882s)
+float step 10000 loss 0.593 val 0.683 (933s)
+float step 10500 loss 0.574 val 0.680 (975s)
+float step 11000 loss 0.494 val 0.678 (1016s)
+float step 11500 loss 0.585 val 0.675 (1059s)
+float step 11999 loss 0.579 val 0.672 (1105s)
+shifts {'layers': [{'wq': 11, 'wk': 8, 'wv': 8, 'wo': 7, 'w1': 8, 'w2': 8}, {'wq': 10, 'wk': 7, 'wv': 8, 'wo': 8, 'w1': 7, 'w2': 7}, {'wq': 10, 'wk': 7, 'wv': 8, 'wo': 8, 'w1': 7, 'w2': 8}, {'wq': 10, 'wk': 7, 'wv': 8, 'wo': 8, 'w1': 7, 'w2': 7}], 'head': 6}
+qat val before finetune 0.708
+qat step 0 loss 0.607 val 0.709 (1s)
+qat step 500 loss 0.630 val 0.706 (95s)
+qat step 1000 loss 0.569 val 0.697 (187s)
+qat step 1500 loss 0.582 val 0.695 (285s)
+qat step 2000 loss 0.563 val 0.688 (388s)
+qat step 2500 loss 0.571 val 0.685 (469s)
+qat step 3000 loss 0.565 val 0.677 (553s)
+qat step 3500 loss 0.595 val 0.674 (668s)
+qat step 3999 loss 0.592 val 0.671 (758s)
+intsim vs QAT argmax agreement 3353/3353 = 100.000%
+  <HI>HI THERE! WANT TO TALK ABOUT BELTS?<
+  <HELLO HOW ARE YOU?>I AM FACTO. A ROBOT MADE OF CIRCUITS.<
+  <WHAT IS YOUR NAME?>I AM FACTO! A ROBOT MADE OF WIRES.<
+  <DO YOU LIKE IRON?>YES! IRON PLATES ARE MY FAVORITE THING EVER.<
+  <TELL ME A JOKE>WHY DID THE BELT STOP? IT WAS TIRED!<
+  <I AM SAD>OH NO. I WILL BLINK A LAMP FOR YOU.<

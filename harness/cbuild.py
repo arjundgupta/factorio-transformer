@@ -53,6 +53,10 @@ for _, e in ipairs(data) do
       elseif e.k == "panel" then
         local cb = ent.get_or_create_control_behavior()
         for i, r in ipairs(e.p.records) do cb.set_record(i, r) end
+      elseif e.k == "lamp" then
+        local cb = ent.get_or_create_control_behavior()
+        cb.circuit_enable_disable = true
+        cb.circuit_condition = e.p.condition
       elseif e.k == "eei" then
         ent.power_production = 1e12; ent.electric_buffer_size = 1e12
       elseif e.k == "arith" or e.k == "decider" or e.k == "selector" then
