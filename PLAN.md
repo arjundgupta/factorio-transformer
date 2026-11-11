@@ -1,5 +1,15 @@
 # FactorioGPT: Full Plan
 
+> **Progress (2026-11-11)**
+> - ✅ M0 discovery: Each×Each works; 1,210 signals per wire; UPS about 1.5 ns per multiply.
+> - ✅ M1–M3 toolchain: integer math, simulator, generator, router, builder.
+>   **v0** (17K params, 2.2K entities) matches the simulator in-game bit for bit and is deployed in the main world.
+> - ✅ M4 data: about 95K synthetic chats (Claude Batches API), a further ~2,400-request batch in progress.
+> - ✅ M5 **v1** (815K params, 19.6K entities, 148 ticks per character): bit-exact in-game, deployed, blueprint verified by pasting.
+> - ✅ M6 **in-game training**: 9.4K entities, one SGD step per 63 ticks.
+>   Bit-exact against the integer trainer over 100 steps, blueprint verified, deployed and learning in the main world.
+> - 🔄 M7 **v3** (8.07M params, ~96K entities, 276 ticks per character): circuit generation verified; training after the final data batch.
+
 A from-scratch GPT that **chats**, built entirely out of vanilla Factorio combinators.
 
 ## 0. Ground rules (locked)
