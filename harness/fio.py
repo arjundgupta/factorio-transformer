@@ -189,7 +189,20 @@ def bp_encode(obj: dict) -> str:
 
 # ----------------------------------------------------------------------------------
 class Factorio:
-    def __init__(self):
+    def __init__(self, instance: str = "main", rcon_port: int = RCON_PORT, game_port: int = GAME_PORT):
+        """instance="main" is the world the user joins. Other instances (e.g. "bench") get their own
+        data dir, config, log and ports, so they can run alongside it."""
+        self.instance = instance
+        self.rcon_port, self.game_port = rcon_port, game_port
+        if instance == "main":
+            self.data, self.config, self.log = DATA, SERVER / "config.ini", LOG
+        else:
+            self.data = SERVER / f"data_{instance}"
+            self.config = SERVER / f"config_{instance}.ini"
+            self.log = SERVER / f"server_{instance}.log"
+            self.data.mkdir(parents=True, exist_ok=True)
+            self.config.write_text(f"[path]\nread-data=__PATH__system-read-data__\nwrite-data={self.data}\n")
+        self.saves = self.data / "saves"
         self.proc: subprocess.Popen | None = None
         self._rcon: Rcon | None = None
         self.world: str | None = None
@@ -197,7 +210,7 @@ class Factorio:
     # ---------------- connection ----------------
     def rcon(self) -> Rcon:
         if self._rcon is None:
-            self._rcon = Rcon()
+            self._rcon = Rcon(port=self.rcon_port)
             self._rcon.lua("local _=0")  # unlocks /sc on this connection
         return self._rcon
 
@@ -211,7 +224,7 @@ class Factorio:
 
     def running(self) -> bool:
         try:
-            with socket.create_connection(("127.0.0.1", RCON_PORT), timeout=1):
+            with socket.create_connection(("127.0.0.1", self.rcon_port), timeout=1):
                 return True
         except OSError:
             return False
@@ -245,19 +258,19 @@ class Factorio:
         lab=True gives a flat checkerboard lab world."""
         if self.running():
             return {"status": "already running", "world": self.world, **self.status()}
-        SAVES.mkdir(parents=True, exist_ok=True)
-        save = SAVES / f"{world}.zip"
+        self.saves.mkdir(parents=True, exist_ok=True)
+        save = self.saves / f"{world}.zip"
         created = False
         if fresh or not save.exists():
             shutil.copy(PRISTINE, save)
             created = True
-        log = open(LOG, "w")
+        log = open(self.log, "w")
         self.proc = subprocess.Popen(
-            [FACTORIO, "--config", str(SERVER / "config.ini"),
+            [FACTORIO, "--config", str(self.config),
              "--start-server", str(save),
              "--server-settings", str(SERVER / "server-settings.json"),
-             "--port", str(GAME_PORT),
-             "--rcon-port", str(RCON_PORT), "--rcon-password", PASSWORD],
+             "--port", str(self.game_port),
+             "--rcon-port", str(self.rcon_port), "--rcon-password", PASSWORD],
             stdin=subprocess.PIPE, stdout=log, stderr=subprocess.STDOUT,
             start_new_session=True)
         for _ in range(240):
@@ -292,7 +305,7 @@ class Factorio:
                 self.proc.kill()
             self.proc = None
         else:
-            subprocess.run(["pkill", "-f", str(SERVER / "config.ini")])
+            subprocess.run(["pkill", "-f", str(self.config)])
             time.sleep(2)
         return {"status": "stopped", "saved": save}
 
@@ -300,15 +313,15 @@ class Factorio:
         return self.command(f"/server-save {name}" if name else "/server-save")
 
     def list_worlds(self) -> list[str]:
-        return sorted(p.stem for p in SAVES.glob("*.zip"))
+        return sorted(p.stem for p in self.saves.glob("*.zip"))
 
     def log_tail(self, n: int = 40) -> str:
-        if not LOG.exists():
+        if not self.log.exists():
             return ""
-        return "\n".join(LOG.read_text(errors="replace").splitlines()[-n:])
+        return "\n".join(self.log.read_text(errors="replace").splitlines()[-n:])
 
     def join_info(self) -> dict:
-        return {"join": f"In Factorio: Multiplayer → Connect to address → 127.0.0.1:{GAME_PORT}",
+        return {"join": f"In Factorio: Multiplayer → Connect to address → 127.0.0.1:{self.game_port}",
                 "tip": "Once in: open the map editor with /editor (test world only)."}
 
     def status(self) -> dict:

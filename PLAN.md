@@ -280,7 +280,8 @@ factorio/
 > - The harness uses the native Mac binary as a headless server plus RCON; Docker isn't needed.
 > - **Plan A matvec is confirmed.**
 > - `W_max` = **1,210** signals per wire.
-> - See `notes/game_facts.md`. Still to do: the display panel API and the UPS benchmark.
+> - UPS: ~1.5 ns per signal-multiply per tick, so roughly 10M params can hold 60 UPS.
+> - See `notes/game_facts.md`. Test-server harness and MCP connector are done.
 
 - [ ] You buy the base game (factorio.com) and we pin the version.
 - [ ] Docker headless server at the same version with RCON, plus a sandbox save (map editor, power interface).
