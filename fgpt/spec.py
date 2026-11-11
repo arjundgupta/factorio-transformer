@@ -68,7 +68,7 @@ CONFIGS = {
     "v0": Config("v0", T=64, d=32, L=1, h=2, ff=128),
     "v1lite": Config("v1lite", T=64, d=64, L=2, h=4, ff=256),
     "v1": Config("v1", T=128, d=128, L=4, h=4, ff=512),
-    "v3": Config("v3", T=256, d=256, L=8, h=8, ff=1024),
+    "v3": Config("v3", T=256, d=288, L=8, h=8, ff=1152),
     "train_tiny": Config("train_tiny", T=16, d=16, L=1, h=2, ff=64),
 }
 
