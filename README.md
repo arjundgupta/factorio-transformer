@@ -30,13 +30,15 @@ Every build is checked against a bit-exact integer simulator (`fgpt/intsim.py`, 
 
 ## Where things are in the test world (`harness/server/data/saves/main.zip`)
 
+All builds are on Nauvis. The world runs in peaceful mode with enemy expansion off.
+
 | Build | Location |
 |---|---|
 | one-neuron demo | around (30, 2) |
 | v0 | x 46..170, y 2..96 |
 | v1 | x -290..202, y 132..330 (keyboard top-left, screen at the bottom) |
 | trainer | x -290..-30, y 380..650 |
-| v3 | separate flat surface `factoriogpt` (no room for 1,400×370 tiles without flattening lakes and nests) |
+| v3 | x -896..510, y 768..1131 (south of the trainer; site cleared, water landfilled, refined concrete) |
 
 ## Using the chat builds (v0 / v1)
 
