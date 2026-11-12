@@ -2,7 +2,8 @@
 
 Each chart is one self-contained SVG (dark by default, light under prefers-color-scheme: light). Marks carry
 data-tip attributes, so the HTML page can add hover tooltips; in Markdown they render as plain images.
-Palette: the validated reference categorical palette (slot 1 blue = BPE tokens, slot 2 orange = characters).
+Style: editorial paper figures (site STYLE.md). Ink = the main series (BPE tokens), warm grey = the baseline
+(characters), violet = weights, green = correct answers.
 """
 from __future__ import annotations
 
@@ -18,16 +19,14 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 STYLE = """
 <style>
- .bg{fill:#1a1a19} .t1{fill:#f0efec} .t2{fill:#c3c2b7} .mu{fill:#898781}
- .grid{stroke:#2c2c2a;stroke-width:1} .base{stroke:#383835;stroke-width:1}
- .s1{fill:#3987e5;stroke:#3987e5} .s2{fill:#d95926;stroke:#d95926} .s3{fill:#199e70;stroke:#199e70} .s4{fill:#c98500;stroke:#c98500}
- .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#1a1a19;stroke-width:2}
- .note{stroke:#898781;stroke-width:1;stroke-dasharray:3 3}
- text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
- @media (prefers-color-scheme: light){
-  .bg{fill:#fcfcfb} .t1{fill:#0b0b0b} .t2{fill:#52514e} .grid{stroke:#e1e0d9} .base{stroke:#c3c2b7} .ring{stroke:#fcfcfb}
-  .s1{fill:#2a78d6;stroke:#2a78d6} .s2{fill:#eb6834;stroke:#eb6834} .s3{fill:#1baf7a;stroke:#1baf7a} .s4{fill:#eda100;stroke:#eda100}
- }
+ .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
+ .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
+ .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
+ text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 </style>"""
 
 
@@ -66,12 +65,12 @@ def nice_ticks(lo, hi, n=5):
 
 
 class Chart:
-    def __init__(self, title, sub="", w=760, h=380, ml=64, mr=24, mt=64, mb=48):
+    def __init__(self, title, sub="", w=760, h=380, ml=64, mr=28, mt=64, mb=48):
         self.w, self.h, self.ml, self.mr, self.mt, self.mb = w, h, ml, mr, mt, mb
-        self.parts = [f'<rect class="bg" width="{w}" height="{h}" rx="10"/>',
-                      f'<text class="t1" x="20" y="28" font-size="16" font-weight="600">{esc(title)}</text>']
+        self.parts = [f'<rect class="bg" width="{w}" height="{h}"/>',
+                      f'<text class="t1 ttl" x="0" y="26" font-size="19">{esc(title)}</text>']
         if sub:
-            self.parts.append(f'<text class="t2" x="20" y="48" font-size="12.5">{esc(sub)}</text>')
+            self.parts.append(f'<text class="t2 ttl" x="0" y="48" font-size="13.5" font-style="italic">{esc(sub)}</text>')
         self.pw, self.ph = w - ml - mr, h - mt - mb
 
     def add(self, s):
@@ -88,7 +87,7 @@ class Chart:
 def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, notes=(), ylim=None, xfmt=fmt, yfmt=fmt,
                w=760, h=380, legend=True):
     """series: [(label, cls, [(x, y), ...])]."""
-    c = Chart(title, sub, w, h, mt=84)
+    c = Chart(title, sub, w, h, mt=96)
     xs = [x for _, _, pts in series for x, _ in pts]
     ys = [y for _, _, pts in series for _, y in pts]
     x0, x1 = min(xs), max(xs)
@@ -105,38 +104,58 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
     yt = [10 ** k for k in range(math.ceil(Y0), math.floor(Y1) + 1)] if ylog else nice_ticks(y0, y1)
     for t in yt:
         c.add(f'<line class="grid" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{py(t):.1f}" y2="{py(t):.1f}"/>')
-        c.add(f'<text class="mu" x="{c.ml - 8}" y="{py(t) + 4:.1f}" font-size="11" text-anchor="end">{esc(yfmt(t))}</text>')
+        c.add(f'<text class="mu" x="{c.ml - 8}" y="{py(t) + 4:.1f}" font-size="10.5" text-anchor="end">{esc(yfmt(t))}</text>')
     xt = [x for x in sorted(set(xs))] if xlog else nice_ticks(x0, x1, 6)
     for t in xt:
-        c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 18}" font-size="11" text-anchor="middle">{esc(xfmt(t))}</text>')
+        c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 18}" font-size="10.5" text-anchor="middle">{esc(xfmt(t))}</text>')
     c.add(f'<line class="base" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{c.mt + c.ph}" y2="{c.mt + c.ph}"/>')
-    c.add(f'<text class="mu" x="{c.ml + c.pw}" y="{c.h - 10}" font-size="11" text-anchor="end">{esc(xlab)}</text>')
-    c.add(f'<text class="mu" x="{c.ml}" y="{c.mt - 10}" font-size="11">{esc(ylab)}</text>')
-    for xv, text in notes:
-        c.add(f'<line class="note" x1="{px(xv):.1f}" x2="{px(xv):.1f}" y1="{c.mt}" y2="{c.mt + c.ph}"/>')
-        c.add(f'<text class="t2" x="{px(xv) + 6:.1f}" y="{c.mt + 14}" font-size="11">{esc(text)}</text>')
+    c.add(f'<text class="mu" x="{c.ml + c.pw}" y="{c.h - 8}" font-size="10" text-anchor="end">{esc(xlab.upper())}</text>')
+    c.add(f'<text class="mu" x="{c.ml}" y="{c.mt - 10}" font-size="10">{esc(ylab.upper())}</text>')
+    def notebox(x, y, text):
+        tw = 6.9 * len(text) + 14
+        c.add(f'<rect class="notebox" x="{x:.1f}" y="{y - 13:.1f}" width="{tw:.1f}" height="19" rx="2"/>'
+              f'<text class="t2" x="{x + 7:.1f}" y="{y + 0.5:.1f}" font-size="10.5">{esc(text)}</text>')
+        return tw
+    for note in notes:
+        xv, text = note[0], note[1]
+        mode = note[2] if len(note) > 2 else "line"
+        if mode == "line":
+            c.add(f'<line class="note" stroke-dasharray="2 3" x1="{px(xv):.1f}" x2="{px(xv):.1f}" y1="{c.mt + 22}" y2="{c.mt + c.ph}"/>')
+            notebox(px(xv) - (6.9 * len(text) + 14) / 2, c.mt + 12, text)
+            continue
+        pts0 = series[0][2]
+        xp, yp = min(pts0, key=lambda q: abs(q[0] - xv))
+        X, Yp = px(xp), py(yp)
+        tw = 6.9 * len(text) + 14
+        dx = 46 if X + 46 + tw < c.w - c.mr else -46 - tw
+        bx, by = X + dx, (Yp - 46 if Yp - 46 > c.mt + 16 else Yp + 52)
+        ax = bx if dx > 0 else bx + tw
+        ay = by - 3
+        c.add(f'<path class="note" d="M{ax:.1f},{ay:.1f} Q{X + (ax - X) * 0.15:.1f},{ay:.1f} {X:.1f},{Yp:.1f}"/>'
+              f'<circle class="t1" cx="{X:.1f}" cy="{Yp:.1f}" r="2.5"/>')
+        notebox(bx, by, text)
     for label, cls, pts in series:
         d = " ".join(f"{'M' if i == 0 else 'L'}{px(x):.1f},{py(y):.1f}" for i, (x, y) in enumerate(pts))
         c.add(f'<path class="ln {cls}" d="{d}"/>')
         dense = len(pts) > 40
         for x, y in pts:
-            vis = f'class="{cls} ring" r="4"' if not dense else 'fill="transparent" r="5"'
+            vis = f'class="{cls} ring" r="3"' if not dense else 'fill="transparent" r="5"'
             c.add(f'<circle {vis} cx="{px(x):.1f}" cy="{py(y):.1f}" '
                   f'data-tip="{esc(label)}|{esc(xlab)} {esc(xfmt(x))}|{esc(yfmt(y))}"/>')
     if legend and len(series) > 1:
         x = c.w - c.mr
         for label, cls, _ in reversed(series):
-            tw = 7 * len(label) + 26
+            tw = 6.9 * len(label) + 30
             x -= tw
-            c.add(f'<line class="{cls} ln" x1="{x}" x2="{x + 14}" y1="24" y2="24"/>'
-                  f'<text class="t2" x="{x + 19}" y="28" font-size="12">{esc(label)}</text>')
+            c.add(f'<line class="{cls} ln" x1="{x}" x2="{x + 14}" y1="{c.mt - 30}" y2="{c.mt - 30}"/>'
+                  f'<text class="t2" x="{x + 19}" y="{c.mt - 26.5}" font-size="10.5">{esc(label)}</text>')
     return c.svg(name, title)
 
 
 def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=230, log=False, legend=None):
     """rows: [(label, value, cls_or_None)]."""
-    h = 70 + row_h * len(rows) + 28
-    c = Chart(title, sub, w, h, ml=ml, mr=80, mt=70, mb=28)
+    h = 84 + row_h * len(rows) + 20
+    c = Chart(title, sub, w, h, ml=ml, mr=80, mt=84, mb=20)
     vmax = max(v for _, v, *_ in rows)
     tf = (lambda v: math.log10(max(v, 1))) if log else (lambda v: v)
     vmin = 0 if not log else math.floor(math.log10(min(v for _, v, *_ in rows)))
@@ -146,17 +165,17 @@ def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=2
         k = row[2] if len(row) > 2 and row[2] else cls
         y = c.mt + i * row_h
         bw = max(sx(v), 2)
-        c.add(f'<text class="t2" x="{ml - 10}" y="{y + row_h / 2 + 4}" font-size="12.5" text-anchor="end">{esc(label)}</text>')
-        c.add(f'<rect class="{k}" x="{ml}" y="{y + 4}" width="{bw:.1f}" height="{row_h - 8}" rx="4" '
+        c.add(f'<text class="t2" x="{ml - 10}" y="{y + row_h / 2 + 4}" font-size="11" text-anchor="end">{esc(label)}</text>')
+        c.add(f'<rect class="{k}" x="{ml}" y="{y + 7}" width="{bw:.1f}" height="{row_h - 14}" '
               f'data-tip="{esc(label)}||{esc(vfmt(v))}"/>')
-        c.add(f'<text class="t1" x="{ml + bw + 8:.1f}" y="{y + row_h / 2 + 4}" font-size="12">{esc(vfmt(v))}</text>')
+        c.add(f'<text class="t1" x="{ml + bw + 8:.1f}" y="{y + row_h / 2 + 4}" font-size="11">{esc(vfmt(v))}</text>')
     c.add(f'<line class="base" x1="{ml}" x2="{ml}" y1="{c.mt}" y2="{c.mt + row_h * len(rows)}"/>')
     if legend:
         x = c.w - c.mr + 60
         for label, k in reversed(legend):
-            x -= 8 * len(label) + 30
-            c.add(f'<rect class="{k}" x="{x}" y="17" width="12" height="12" rx="3"/>'
-                  f'<text class="t2" x="{x + 17}" y="28" font-size="12">{esc(label)}</text>')
+            x -= 6.9 * len(label) + 30
+            c.add(f'<rect class="{k}" x="{x}" y="{c.mt - 18}" width="10" height="10"/>'
+                  f'<text class="t2" x="{x + 15}" y="{c.mt - 9}" font-size="10.5">{esc(label)}</text>')
     return c.svg(name, title)
 
 
@@ -167,7 +186,7 @@ def main():
     made.append(line_chart("tokenizer_compression", "Bigger vocabulary, fewer steps per reply",
                            "Average letters per token in FACTO's replies (20,000 replies). We picked 768.",
                            [("letters per token", "s1", [(r["vocab"], r["chars_per_token"]) for r in tc])],
-                           "vocabulary size (tokens)", "letters per token", notes=[(768, "chosen: 3.02")],
+                           "vocabulary size (tokens)", "letters per token", notes=[(768, "chosen: 3.02", "point")],
                            ylim=(2.0, 3.4)))
     # 2. training curves, loss per character (comparable between characters and tokens)
     for m, mt, title in (("v1", "v1t", "v1 (4 layers)"), ("v3", "v3t", "v3 (8 layers)")):
@@ -196,7 +215,7 @@ def main():
                            vfmt=lambda v: f"{v} s", ml=170))
     # 5. build ladder
     b = [x for x in F["builds"] if x["params"]]
-    made.append(hbar_chart("ladder_params", "Parameters per build", "Log scale", [(x["name"], x["params"]) for x in b], log=True, ml=120))
+    made.append(hbar_chart("ladder_params", "Parameters per build", "Log scale", [(x["name"], x["params"]) for x in b], cls="s4", log=True, ml=120))
     made.append(hbar_chart("ladder_entities", "Entities per build", "Combinators, panels, substations and poles",
                            [(x["name"], x["entities"]) for x in F["builds"]], ml=120))
     made.append(hbar_chart("ladder_ticks", "Game ticks per step (one token)", "60 ticks = 1 second at normal speed",
@@ -207,11 +226,11 @@ def main():
                            [(k, v) for k, v in g], ml=230))
     pp = sorted(F["v3_params_by_part"].items(), key=lambda kv: -kv[1])
     made.append(hbar_chart("v3_params_by_part", "Where v3's 8,483,616 parameters go", "All int8 except the Q.8 embeddings",
-                           [(k, v) for k, v in pp], ml=180))
+                           [(k, v) for k, v in pp], cls="s4", ml=180))
     # 7. UPS benchmark
     ub = F["ups_bench"]
     made.append(line_chart("ups_bench", "Game speed vs model size", "Busy neurons (each = constant + each×each combinator), M5 MacBook. 60 UPS = real time.",
-                           [("D = 128 inputs", "s3", ub["D=128"]), ("D = 512 inputs", "s4", ub["D=512"])],
+                           [("D = 128 inputs", "s1", ub["D=128"]), ("D = 512 inputs", "s2", ub["D=512"])],
                            "neurons", "updates per second (log)", ylog=True, xlog=True, ylim=(60, 2000)))
     # 8. dataset
     ds = F["dataset"]
@@ -222,12 +241,12 @@ def main():
     tcur = F["trainer_curve"]
     made.append(line_chart("trainer_accuracy", "In-game trainer: letter accuracy",
                            "Integer reference, which the game matches exactly. Learns in ~4,000 steps, then collapses between steps 9,000 and 9,250.",
-                           [("accuracy", "s1", [(p["step"], p["char_acc"] * 100) for p in tcur])],
-                           "SGD step", "% letters predicted correctly", ylim=(0, 80), notes=[(9125, "weights blow up")],
+                           [("accuracy", "s3", [(p["step"], p["char_acc"] * 100) for p in tcur])],
+                           "SGD step", "% letters predicted correctly", ylim=(0, 80), notes=[(9250, "weights blow up", "point")],
                            yfmt=lambda v: f"{v:.0f}"))
     made.append(line_chart("trainer_weights", "In-game trainer: largest weight",
                            "Fixed learning rate, no clipping: weights stay near 35K, then jump to 38M by step 9,250",
-                           [("max |weight|", "s2", [(p["step"], max(p["max_abs_weight"], 1)) for p in tcur])],
+                           [("max |weight|", "s4", [(p["step"], max(p["max_abs_weight"], 1)) for p in tcur])],
                            "SGD step", "largest |weight| (log)", ylog=True, ylim=(1e4, 1e9)))
     print("charts:", len(made))
 
