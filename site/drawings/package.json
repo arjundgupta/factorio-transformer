@@ -1,0 +1,12 @@
+{
+  "name": "factoriogpt-drawings",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "fontkit": "^2.0.4",
+    "roughjs": "^4.6.6"
+  }
+}
