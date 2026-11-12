@@ -1,0 +1,44 @@
+Config(name='v3t', vocab=768, T=256, d=288, L=8, h=8, ff=1152, tok=768, screen=768): 168870 train / 3446 val sequences
+params 8483616
+float step 0 loss 7.117 val 6.210 (1s)
+float step 500 loss 1.835 val 1.840 (11s)
+float step 1000 loss 1.551 val 1.523 (22s)
+float step 1500 loss 1.415 val 1.380 (32s)
+float step 2000 loss 1.179 val 1.279 (43s)
+float step 2500 loss 1.089 val 1.209 (55s)
+float step 3000 loss 1.075 val 1.154 (66s)
+float step 3500 loss 1.231 val 1.114 (78s)
+float step 4000 loss 1.069 val 1.080 (90s)
+float step 4500 loss 0.944 val 1.030 (102s)
+float step 5000 loss 0.848 val 1.002 (114s)
+float step 5500 loss 0.900 val 0.976 (125s)
+float step 6000 loss 0.814 val 0.953 (137s)
+float step 6500 loss 0.919 val 0.928 (149s)
+float step 7000 loss 0.800 val 0.907 (161s)
+float step 7500 loss 0.956 val 0.889 (173s)
+float step 8000 loss 0.762 val 0.866 (184s)
+float step 8500 loss 0.744 val 0.854 (196s)
+float step 9000 loss 0.732 val 0.844 (208s)
+float step 9500 loss 0.903 val 0.835 (219s)
+float step 10000 loss 0.766 val 0.821 (231s)
+float step 10500 loss 0.748 val 0.815 (242s)
+float step 11000 loss 0.705 val 0.805 (253s)
+float step 11500 loss 0.848 val 0.800 (265s)
+float step 11999 loss 0.667 val 0.797 (277s)
+shifts {'layers': [{'wq': 11, 'wk': 9, 'wv': 9, 'wo': 9, 'w1': 8, 'w2': 8}, {'wq': 11, 'wk': 9, 'wv': 8, 'wo': 8, 'w1': 8, 'w2': 8}, {'wq': 11, 'wk': 8, 'wv': 9, 'wo': 9, 'w1': 8, 'w2': 7}, {'wq': 11, 'wk': 8, 'wv': 8, 'wo': 9, 'w1': 8, 'w2': 8}, {'wq': 11, 'wk': 8, 'wv': 8, 'wo': 9, 'w1': 8, 'w2': 8}, {'wq': 11, 'wk': 8, 'wv': 8, 'wo': 9, 'w1': 8, 'w2': 8}, {'wq': 11, 'wk': 8, 'wv': 8, 'wo': 9, 'w1': 8, 'w2': 8}, {'wq': 11, 'wk': 8, 'wv': 8, 'wo': 9, 'w1': 8, 'w2': 8}], 'head': 7}
+qat val before finetune 0.803
+qat step 0 loss 0.628 val 0.803 (0s)
+qat step 500 loss 0.715 val 0.822 (22s)
+qat step 1000 loss 0.761 val 0.811 (44s)
+qat step 1500 loss 0.682 val 0.802 (59s)
+qat step 2000 loss 0.657 val 0.792 (74s)
+qat step 2500 loss 0.702 val 0.786 (88s)
+qat step 2999 loss 0.740 val 0.782 (103s)
+intsim vs QAT argmax agreement 1962/1962 = 100.000%
+  <HI>HI THERE! WANT TO TALK ABOUT BELTS?<
+  <HELLO HOW ARE YOU?>I AM GREAT! ALL MY WIRES ARE HAPPY.<
+  <WHAT IS YOUR NAME?>I AM FACTO! A ROBOT MADE OF WIRES.<
+  <DO YOU LIKE IRON?>YES! IRON PLATES ARE MY FAVORITE THING.<
+  <TELL ME A JOKE>WHY DID THE BELT STOP? IT WAS TIRED!<
+  <I AM SAD>OH NO. I AM HERE WITH YOU.<
+val QAT loss per token 0.7815, per character 0.4546

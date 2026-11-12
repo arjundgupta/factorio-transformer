@@ -12,3 +12,4 @@ train/data/batches.json
 train/out/*/model.pt
 blueprints/factoriogpt_v3.txt
 harness/server/config.ini
+blueprints/factoriogpt_v3t.txt

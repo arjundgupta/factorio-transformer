@@ -11,6 +11,10 @@
 > - ✅ M7 **v3**: 8.07M params, 96.4K entities, 276 ticks per character, ~200 UPS on an M5.
 >   Trained on 14.2M characters (172K dialogues, $175 of API).
 >   Bit-exact in-game, deployed on Nauvis at (-892, 776) (moved from a separate surface, rechecked bit-exact), blueprint exported (78.6 MB).
+> - ✅ M8 **BPE tokenizer** (768 tokens; prompts stay one letter per token). v1 → 1.0M params, v3 → 8.48M params.
+>   Trained on one Lambda H100 (~5 min per model). Loss per character improved: v1 0.617 → 0.535, v3 0.516 → 0.455.
+>   An in-game detokenizer (8 letter ROMs, character cursor, letter bus) writes about 3 letters per step; replies are ~3× faster.
+>   Both are bit-exact on the bench and in the main world, and the blueprints are verified by pasting. They replace the character-level v1/v3 in the world.
 
 A from-scratch GPT that **chats**, built entirely out of vanilla Factorio combinators.
 
