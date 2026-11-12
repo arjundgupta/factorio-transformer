@@ -32,6 +32,8 @@ Sample replies (v3):
 <WHAT DO YOU THINK OF TRAINS?> TRAINS AND TRAINS. CHOO CHOO!
 ```
 
+**Write-up:** `site/index.html` (interactive) and `site/factoriogpt.md` (blog post), with in-game screenshots, videos and charts.
+
 ## Verification
 
 Every build is checked against a bit-exact integer simulator (`fgpt/intsim.py`, `fgpt/trainsim.py`):

@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" role="img" aria-label="Validation loss per letter: v1 (4 layers)" class="fgchart">
+<style>
+ .bg{fill:#1a1a19} .t1{fill:#f0efec} .t2{fill:#c3c2b7} .mu{fill:#898781}
+ .grid{stroke:#2c2c2a;stroke-width:1} .base{stroke:#383835;stroke-width:1}
+ .s1{fill:#3987e5;stroke:#3987e5} .s2{fill:#d95926;stroke:#d95926} .s3{fill:#199e70;stroke:#199e70} .s4{fill:#c98500;stroke:#c98500}
+ .ln{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#1a1a19;stroke-width:2}
+ .note{stroke:#898781;stroke-width:1;stroke-dasharray:3 3}
+ text{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+ @media (prefers-color-scheme: light){
+  .bg{fill:#fcfcfb} .t1{fill:#0b0b0b} .t2{fill:#52514e} .grid{stroke:#e1e0d9} .base{stroke:#c3c2b7} .ring{stroke:#fcfcfb}
+  .s1{fill:#2a78d6;stroke:#2a78d6} .s2{fill:#eb6834;stroke:#eb6834} .s3{fill:#1baf7a;stroke:#1baf7a} .s4{fill:#eda100;stroke:#eda100}
+ }
+</style>
+<rect class="bg" width="760" height="380" rx="10"/>
+<text class="t1" x="20" y="28" font-size="16" font-weight="600">Validation loss per letter: v1 (4 layers)</text>
+<text class="t2" x="20" y="48" font-size="12.5">Same chats, same steps. Tokens predict letters better. Dashed line: quantization-aware fine-tuning begins.</text>
+<line class="grid" x1="64" x2="736" y1="297.3" y2="297.3"/>
+<text class="mu" x="56" y="301.3" font-size="11" text-anchor="end">0.6</text>
+<line class="grid" x1="64" x2="736" y1="238.9" y2="238.9"/>
+<text class="mu" x="56" y="242.9" font-size="11" text-anchor="end">0.8</text>
+<line class="grid" x1="64" x2="736" y1="180.5" y2="180.5"/>
+<text class="mu" x="56" y="184.5" font-size="11" text-anchor="end">1</text>
+<line class="grid" x1="64" x2="736" y1="122.1" y2="122.1"/>
+<text class="mu" x="56" y="126.1" font-size="11" text-anchor="end">1.2</text>
+<text class="mu" x="259.1" y="350" font-size="11" text-anchor="middle">5,000</text>
+<text class="mu" x="475.9" y="350" font-size="11" text-anchor="middle">10K</text>
+<text class="mu" x="692.7" y="350" font-size="11" text-anchor="middle">15K</text>
+<line class="base" x1="64" x2="736" y1="332" y2="332"/>
+<text class="mu" x="736" y="370" font-size="11" text-anchor="end">training step</text>
+<text class="mu" x="64" y="74" font-size="11">nats per letter</text>
+<line class="note" x1="562.6" x2="562.6" y1="84" y2="332"/>
+<text class="t2" x="568.6" y="98" font-size="11">QAT</text>
+<path class="ln s2" d="M64.0,101.1 L85.7,163.9 L107.4,188.1 L129.0,201.8 L150.7,213.8 L172.4,222.0 L194.1,228.7 L215.8,235.7 L237.4,240.4 L259.1,245.9 L280.8,251.2 L302.5,255.0 L324.1,256.1 L345.8,259.9 L367.5,262.3 L389.2,265.2 L410.9,267.5 L432.5,269.0 L454.2,270.7 L475.9,273.1 L497.6,273.9 L519.3,274.5 L540.9,275.4 L562.6,276.3 L562.6,265.5 L584.3,266.3 L606.0,269.0 L627.6,269.6 L649.3,271.6 L671.0,272.5 L692.7,274.8 L714.4,275.7 L736.0,276.6"/>
+<circle class="s2 ring" r="4" cx="64.0" cy="101.1" data-tip="characters|training step 500|1.272"/>
+<circle class="s2 ring" r="4" cx="85.7" cy="163.9" data-tip="characters|training step 1,000|1.057"/>
+<circle class="s2 ring" r="4" cx="107.4" cy="188.1" data-tip="characters|training step 1,500|0.974"/>
+<circle class="s2 ring" r="4" cx="129.0" cy="201.8" data-tip="characters|training step 2,000|0.927"/>
+<circle class="s2 ring" r="4" cx="150.7" cy="213.8" data-tip="characters|training step 2,500|0.886"/>
+<circle class="s2 ring" r="4" cx="172.4" cy="222.0" data-tip="characters|training step 3,000|0.858"/>
+<circle class="s2 ring" r="4" cx="194.1" cy="228.7" data-tip="characters|training step 3,500|0.835"/>
+<circle class="s2 ring" r="4" cx="215.8" cy="235.7" data-tip="characters|training step 4,000|0.811"/>
+<circle class="s2 ring" r="4" cx="237.4" cy="240.4" data-tip="characters|training step 4,500|0.795"/>
+<circle class="s2 ring" r="4" cx="259.1" cy="245.9" data-tip="characters|training step 5,000|0.776"/>
+<circle class="s2 ring" r="4" cx="280.8" cy="251.2" data-tip="characters|training step 5,500|0.758"/>
+<circle class="s2 ring" r="4" cx="302.5" cy="255.0" data-tip="characters|training step 6,000|0.745"/>
+<circle class="s2 ring" r="4" cx="324.1" cy="256.1" data-tip="characters|training step 6,500|0.741"/>
+<circle class="s2 ring" r="4" cx="345.8" cy="259.9" data-tip="characters|training step 7,000|0.728"/>
+<circle class="s2 ring" r="4" cx="367.5" cy="262.3" data-tip="characters|training step 7,500|0.72"/>
+<circle class="s2 ring" r="4" cx="389.2" cy="265.2" data-tip="characters|training step 8,000|0.71"/>
+<circle class="s2 ring" r="4" cx="410.9" cy="267.5" data-tip="characters|training step 8,500|0.702"/>
+<circle class="s2 ring" r="4" cx="432.5" cy="269.0" data-tip="characters|training step 9,000|0.697"/>
+<circle class="s2 ring" r="4" cx="454.2" cy="270.7" data-tip="characters|training step 9,500|0.691"/>
+<circle class="s2 ring" r="4" cx="475.9" cy="273.1" data-tip="characters|training step 10K|0.683"/>
+<circle class="s2 ring" r="4" cx="497.6" cy="273.9" data-tip="characters|training step 10.5K|0.68"/>
+<circle class="s2 ring" r="4" cx="519.3" cy="274.5" data-tip="characters|training step 11K|0.678"/>
+<circle class="s2 ring" r="4" cx="540.9" cy="275.4" data-tip="characters|training step 11.5K|0.675"/>
+<circle class="s2 ring" r="4" cx="562.6" cy="276.3" data-tip="characters|training step 12K|0.672"/>
+<circle class="s2 ring" r="4" cx="562.6" cy="265.5" data-tip="characters|training step 12K|0.709"/>
+<circle class="s2 ring" r="4" cx="584.3" cy="266.3" data-tip="characters|training step 12.5K|0.706"/>
+<circle class="s2 ring" r="4" cx="606.0" cy="269.0" data-tip="characters|training step 13K|0.697"/>
+<circle class="s2 ring" r="4" cx="627.6" cy="269.6" data-tip="characters|training step 13.5K|0.695"/>
+<circle class="s2 ring" r="4" cx="649.3" cy="271.6" data-tip="characters|training step 14K|0.688"/>
+<circle class="s2 ring" r="4" cx="671.0" cy="272.5" data-tip="characters|training step 14.5K|0.685"/>
+<circle class="s2 ring" r="4" cx="692.7" cy="274.8" data-tip="characters|training step 15K|0.677"/>
+<circle class="s2 ring" r="4" cx="714.4" cy="275.7" data-tip="characters|training step 15.5K|0.674"/>
+<circle class="s2 ring" r="4" cx="736.0" cy="276.6" data-tip="characters|training step 16K|0.671"/>
+<path class="ln s1" d="M64.0,165.7 L85.7,211.1 L107.4,234.8 L129.0,245.5 L150.7,256.8 L172.4,264.3 L194.1,270.8 L215.8,276.4 L237.4,280.3 L259.1,284.0 L280.8,288.0 L302.5,291.2 L324.1,295.3 L345.8,295.5 L367.5,298.7 L389.2,301.6 L410.9,304.3 L432.5,306.4 L454.2,308.1 L475.9,309.6 L497.6,310.3 L519.3,311.2 L540.9,312.5 L562.6,312.9 L562.6,308.9 L584.3,307.4 L606.0,308.4 L627.6,308.9 L649.3,311.2 L671.0,311.7 L692.7,313.6 L714.4,314.0 L736.0,314.9"/>
+<circle class="s1 ring" r="4" cx="64.0" cy="165.7" data-tip="BPE tokens|training step 500|1.051"/>
+<circle class="s1 ring" r="4" cx="85.7" cy="211.1" data-tip="BPE tokens|training step 1,000|0.895"/>
+<circle class="s1 ring" r="4" cx="107.4" cy="234.8" data-tip="BPE tokens|training step 1,500|0.814"/>
+<circle class="s1 ring" r="4" cx="129.0" cy="245.5" data-tip="BPE tokens|training step 2,000|0.777"/>
+<circle class="s1 ring" r="4" cx="150.7" cy="256.8" data-tip="BPE tokens|training step 2,500|0.739"/>
+<circle class="s1 ring" r="4" cx="172.4" cy="264.3" data-tip="BPE tokens|training step 3,000|0.713"/>
+<circle class="s1 ring" r="4" cx="194.1" cy="270.8" data-tip="BPE tokens|training step 3,500|0.691"/>
+<circle class="s1 ring" r="4" cx="215.8" cy="276.4" data-tip="BPE tokens|training step 4,000|0.672"/>
+<circle class="s1 ring" r="4" cx="237.4" cy="280.3" data-tip="BPE tokens|training step 4,500|0.658"/>
+<circle class="s1 ring" r="4" cx="259.1" cy="284.0" data-tip="BPE tokens|training step 5,000|0.645"/>
+<circle class="s1 ring" r="4" cx="280.8" cy="288.0" data-tip="BPE tokens|training step 5,500|0.632"/>
+<circle class="s1 ring" r="4" cx="302.5" cy="291.2" data-tip="BPE tokens|training step 6,000|0.621"/>
+<circle class="s1 ring" r="4" cx="324.1" cy="295.3" data-tip="BPE tokens|training step 6,500|0.607"/>
+<circle class="s1 ring" r="4" cx="345.8" cy="295.5" data-tip="BPE tokens|training step 7,000|0.606"/>
+<circle class="s1 ring" r="4" cx="367.5" cy="298.7" data-tip="BPE tokens|training step 7,500|0.595"/>
+<circle class="s1 ring" r="4" cx="389.2" cy="301.6" data-tip="BPE tokens|training step 8,000|0.585"/>
+<circle class="s1 ring" r="4" cx="410.9" cy="304.3" data-tip="BPE tokens|training step 8,500|0.576"/>
+<circle class="s1 ring" r="4" cx="432.5" cy="306.4" data-tip="BPE tokens|training step 9,000|0.569"/>
+<circle class="s1 ring" r="4" cx="454.2" cy="308.1" data-tip="BPE tokens|training step 9,500|0.563"/>
+<circle class="s1 ring" r="4" cx="475.9" cy="309.6" data-tip="BPE tokens|training step 10K|0.558"/>
+<circle class="s1 ring" r="4" cx="497.6" cy="310.3" data-tip="BPE tokens|training step 10.5K|0.555"/>
+<circle class="s1 ring" r="4" cx="519.3" cy="311.2" data-tip="BPE tokens|training step 11K|0.552"/>
+<circle class="s1 ring" r="4" cx="540.9" cy="312.5" data-tip="BPE tokens|training step 11.5K|0.548"/>
+<circle class="s1 ring" r="4" cx="562.6" cy="312.9" data-tip="BPE tokens|training step 12K|0.547"/>
+<circle class="s1 ring" r="4" cx="562.6" cy="308.9" data-tip="BPE tokens|training step 12K|0.56"/>
+<circle class="s1 ring" r="4" cx="584.3" cy="307.4" data-tip="BPE tokens|training step 12.5K|0.565"/>
+<circle class="s1 ring" r="4" cx="606.0" cy="308.4" data-tip="BPE tokens|training step 13K|0.562"/>
+<circle class="s1 ring" r="4" cx="627.6" cy="308.9" data-tip="BPE tokens|training step 13.5K|0.56"/>
+<circle class="s1 ring" r="4" cx="649.3" cy="311.2" data-tip="BPE tokens|training step 14K|0.552"/>
+<circle class="s1 ring" r="4" cx="671.0" cy="311.7" data-tip="BPE tokens|training step 14.5K|0.551"/>
+<circle class="s1 ring" r="4" cx="692.7" cy="313.6" data-tip="BPE tokens|training step 15K|0.544"/>
+<circle class="s1 ring" r="4" cx="714.4" cy="314.0" data-tip="BPE tokens|training step 15.5K|0.543"/>
+<circle class="s1 ring" r="4" cx="736.0" cy="314.9" data-tip="BPE tokens|training step 16K|0.54"/>
+<line class="s1 ln" x1="640" x2="654" y1="24" y2="24"/><text class="t2" x="659" y="28" font-size="12">BPE tokens</text>
+<line class="s2 ln" x1="544" x2="558" y1="24" y2="24"/><text class="t2" x="563" y="28" font-size="12">characters</text>
+</svg>
