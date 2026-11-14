@@ -4,11 +4,11 @@
  "source": "heretic-from-scratch",
  "elements": [
   {
-   "id": "ela4",
+   "id": "ela1",
    "type": "rectangle",
    "x": 0,
    "y": 0,
-   "width": 1187.536,
+   "width": 1154.672,
    "height": 654,
    "angle": 0,
    "strokeColor": "#1e1e1e",
@@ -33,7 +33,7 @@
    "locked": false
   },
   {
-   "id": "ela5",
+   "id": "ela2",
    "type": "rectangle",
    "x": 26,
    "y": 24,
@@ -62,7 +62,7 @@
    "locked": false
   },
   {
-   "id": "ela6",
+   "id": "ela3",
    "type": "text",
    "x": 48,
    "y": 34,
@@ -98,7 +98,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "ela7",
+   "id": "ela4",
    "type": "text",
    "x": 575.1039999999999,
    "y": 30,
@@ -134,7 +134,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "ela8",
+   "id": "ela5",
    "type": "text",
    "x": 70,
    "y": 150,
@@ -170,7 +170,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "ela9",
+   "id": "ela6",
    "type": "rectangle",
    "x": 70,
    "y": 190,
@@ -197,7 +197,7 @@
    "locked": false
   },
   {
-   "id": "elaa",
+   "id": "ela7",
    "type": "rectangle",
    "x": 70,
    "y": 234,
@@ -224,7 +224,7 @@
    "locked": false
   },
   {
-   "id": "elab",
+   "id": "ela8",
    "type": "rectangle",
    "x": 70,
    "y": 278,
@@ -251,7 +251,7 @@
    "locked": false
   },
   {
-   "id": "elac",
+   "id": "ela9",
    "type": "rectangle",
    "x": 70,
    "y": 322,
@@ -278,7 +278,7 @@
    "locked": false
   },
   {
-   "id": "elad",
+   "id": "elaa",
    "type": "text",
    "x": 81.8465,
    "y": 327.625,
@@ -314,7 +314,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elae",
+   "id": "elab",
    "type": "line",
    "x": 120,
    "y": 270,
@@ -357,7 +357,7 @@
    "polygon": false
   },
   {
-   "id": "elaf",
+   "id": "elac",
    "type": "rectangle",
    "x": 546,
    "y": 241,
@@ -386,7 +386,7 @@
    "locked": false
   },
   {
-   "id": "elag",
+   "id": "elad",
    "type": "text",
    "x": 579.375,
    "y": 255.625,
@@ -422,7 +422,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elah",
+   "id": "elae",
    "type": "text",
    "x": 566.543,
    "y": 212,
@@ -458,7 +458,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elai",
+   "id": "elaf",
    "type": "line",
    "x": 680,
    "y": 270,
@@ -501,7 +501,7 @@
    "polygon": false
   },
   {
-   "id": "elaj",
+   "id": "elag",
    "type": "ellipse",
    "x": 830,
    "y": 260,
@@ -528,7 +528,7 @@
    "locked": false
   },
   {
-   "id": "elak",
+   "id": "elah",
    "type": "arrow",
    "x": 360,
    "y": 276,
@@ -572,7 +572,7 @@
    "elbowed": false
   },
   {
-   "id": "elal",
+   "id": "elai",
    "type": "text",
    "x": 372,
    "y": 310,
@@ -608,7 +608,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elam",
+   "id": "elaj",
    "type": "rectangle",
    "x": 300,
    "y": 384,
@@ -637,7 +637,7 @@
    "locked": false
   },
   {
-   "id": "elan",
+   "id": "elak",
    "type": "text",
    "x": 371.182,
    "y": 412.5,
@@ -673,7 +673,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elao",
+   "id": "elal",
    "type": "line",
    "x": 620,
    "y": 384,
@@ -720,7 +720,7 @@
    "polygon": false
   },
   {
-   "id": "elap",
+   "id": "elam",
    "type": "arrow",
    "x": 840,
    "y": 340,
@@ -764,7 +764,7 @@
    "elbowed": false
   },
   {
-   "id": "elaq",
+   "id": "elan",
    "type": "text",
    "x": 650,
    "y": 352,
@@ -800,7 +800,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elar",
+   "id": "elao",
    "type": "text",
    "x": 1010,
    "y": 150,
@@ -836,7 +836,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elas",
+   "id": "elap",
    "type": "rectangle",
    "x": 1030,
    "y": 190,
@@ -863,7 +863,7 @@
    "locked": false
   },
   {
-   "id": "elat",
+   "id": "elaq",
    "type": "rectangle",
    "x": 1030,
    "y": 234,
@@ -890,7 +890,7 @@
    "locked": false
   },
   {
-   "id": "elau",
+   "id": "elar",
    "type": "rectangle",
    "x": 1030,
    "y": 278,
@@ -917,7 +917,7 @@
    "locked": false
   },
   {
-   "id": "elav",
+   "id": "elas",
    "type": "rectangle",
    "x": 1030,
    "y": 322,
@@ -944,7 +944,7 @@
    "locked": false
   },
   {
-   "id": "elaw",
+   "id": "elat",
    "type": "text",
    "x": 1041.8465,
    "y": 327.625,
@@ -980,43 +980,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elax",
-   "type": "text",
-   "x": 740,
-   "y": 410,
-   "width": 403.536,
-   "height": 90,
-   "angle": 0,
-   "strokeColor": "#e03131",
-   "backgroundColor": "transparent",
-   "fillStyle": "solid",
-   "strokeWidth": 2,
-   "strokeStyle": "solid",
-   "roughness": 1,
-   "opacity": 100,
-   "groupIds": [],
-   "frameId": null,
-   "roundness": null,
-   "seed": 1612890803,
-   "version": 1,
-   "versionNonce": 0,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1,
-   "link": null,
-   "locked": false,
-   "text": "the copy of x and f(x) land on\none wire, and the game adds them:\nthe + costs one copy combinator",
-   "originalText": "the copy of x and f(x) land on\none wire, and the game adds them:\nthe + costs one copy combinator",
-   "fontSize": 24,
-   "fontFamily": 5,
-   "textAlign": "left",
-   "verticalAlign": "top",
-   "containerId": null,
-   "autoResize": true,
-   "lineHeight": 1.25
-  },
-  {
-   "id": "elay",
+   "id": "elau",
    "type": "rectangle",
    "x": 70,
    "y": 540,
@@ -1035,7 +999,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1831146945,
+   "seed": 1612890803,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1045,7 +1009,7 @@
    "locked": false
   },
   {
-   "id": "elaz",
+   "id": "elav",
    "type": "text",
    "x": 94,
    "y": 556,
@@ -1062,7 +1026,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1814369326,
+   "seed": 1831146945,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1081,7 +1045,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elb0",
+   "id": "elaw",
    "type": "rectangle",
    "x": 0,
    "y": 744,
@@ -1100,7 +1064,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1797591707,
+   "seed": 1814369326,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1110,7 +1074,7 @@
    "locked": false
   },
   {
-   "id": "elb1",
+   "id": "elax",
    "type": "rectangle",
    "x": 26,
    "y": 768,
@@ -1129,7 +1093,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1780814088,
+   "seed": 1797591707,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1139,7 +1103,7 @@
    "locked": false
   },
   {
-   "id": "elb2",
+   "id": "elay",
    "type": "text",
    "x": 48,
    "y": 778,
@@ -1156,7 +1120,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1898257421,
+   "seed": 1780814088,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1175,7 +1139,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elb3",
+   "id": "elaz",
    "type": "text",
    "x": 591.6519999999999,
    "y": 774,
@@ -1192,7 +1156,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1881479802,
+   "seed": 1898257421,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1211,9 +1175,36 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elb4",
+   "id": "elb0",
    "type": "rectangle",
    "x": 60,
+   "y": 894,
+   "width": 40,
+   "height": 40,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "#a5d8ff",
+   "fillStyle": "solid",
+   "strokeWidth": 1.4,
+   "strokeStyle": "solid",
+   "roughness": 0.6,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 1881479802,
+   "version": 1,
+   "versionNonce": 0,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1,
+   "link": null,
+   "locked": false
+  },
+  {
+   "id": "elb1",
+   "type": "rectangle",
+   "x": 104,
    "y": 894,
    "width": 40,
    "height": 40,
@@ -1238,9 +1229,9 @@
    "locked": false
   },
   {
-   "id": "elb5",
+   "id": "elb2",
    "type": "rectangle",
-   "x": 104,
+   "x": 148,
    "y": 894,
    "width": 40,
    "height": 40,
@@ -1265,9 +1256,9 @@
    "locked": false
   },
   {
-   "id": "elb6",
+   "id": "elb3",
    "type": "rectangle",
-   "x": 148,
+   "x": 192,
    "y": 894,
    "width": 40,
    "height": 40,
@@ -1292,34 +1283,7 @@
    "locked": false
   },
   {
-   "id": "elb7",
-   "type": "rectangle",
-   "x": 192,
-   "y": 894,
-   "width": 40,
-   "height": 40,
-   "angle": 0,
-   "strokeColor": "#1e1e1e",
-   "backgroundColor": "#a5d8ff",
-   "fillStyle": "solid",
-   "strokeWidth": 1.4,
-   "strokeStyle": "solid",
-   "roughness": 0.6,
-   "opacity": 100,
-   "groupIds": [],
-   "frameId": null,
-   "roundness": null,
-   "seed": 1680148374,
-   "version": 1,
-   "versionNonce": 0,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1,
-   "link": null,
-   "locked": false
-  },
-  {
-   "id": "elb8",
+   "id": "elb4",
    "type": "text",
    "x": 203.8465,
    "y": 899.625,
@@ -1336,7 +1300,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1798430350,
+   "seed": 1680148374,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1355,7 +1319,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elb9",
+   "id": "elb5",
    "type": "text",
    "x": 60,
    "y": 862,
@@ -1372,7 +1336,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1815207969,
+   "seed": 1798430350,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1391,7 +1355,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elba",
+   "id": "elb6",
    "type": "arrow",
    "x": 240,
    "y": 914,
@@ -1408,7 +1372,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1764875112,
+   "seed": 1815207969,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1435,7 +1399,7 @@
    "elbowed": false
   },
   {
-   "id": "elbb",
+   "id": "elb7",
    "type": "rectangle",
    "x": 296,
    "y": 885,
@@ -1454,7 +1418,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1781652731,
+   "seed": 1764875112,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1464,7 +1428,7 @@
    "locked": false
   },
   {
-   "id": "elbc",
+   "id": "elb8",
    "type": "text",
    "x": 308.775,
    "y": 899.625,
@@ -1481,7 +1445,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1865540826,
+   "seed": 1781652731,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1500,7 +1464,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbd",
+   "id": "elb9",
    "type": "arrow",
    "x": 490,
    "y": 914,
@@ -1517,7 +1481,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1882318445,
+   "seed": 1865540826,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1544,7 +1508,7 @@
    "elbowed": false
   },
   {
-   "id": "elbe",
+   "id": "elba",
    "type": "rectangle",
    "x": 546,
    "y": 885,
@@ -1563,7 +1527,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1831985588,
+   "seed": 1882318445,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1573,7 +1537,7 @@
    "locked": false
   },
   {
-   "id": "elbf",
+   "id": "elbb",
    "type": "text",
    "x": 565.1,
    "y": 899.625,
@@ -1590,7 +1554,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1848763207,
+   "seed": 1831985588,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1609,7 +1573,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbg",
+   "id": "elbc",
    "type": "text",
    "x": 762,
    "y": 896,
@@ -1626,7 +1590,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1664209398,
+   "seed": 1848763207,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1645,7 +1609,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbh",
+   "id": "elbd",
    "type": "line",
    "x": 633,
    "y": 954,
@@ -1662,7 +1626,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1680987017,
+   "seed": 1664209398,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1712,7 +1676,7 @@
    "polygon": true
   },
   {
-   "id": "elbi",
+   "id": "elbe",
    "type": "text",
    "x": 60,
    "y": 1022,
@@ -1729,7 +1693,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1899243159,
+   "seed": 1680987017,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1748,7 +1712,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbj",
+   "id": "elbf",
    "type": "rectangle",
    "x": 70,
    "y": 1074,
@@ -1767,7 +1731,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1882465540,
+   "seed": 1899243159,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1777,7 +1741,7 @@
    "locked": false
   },
   {
-   "id": "elbk",
+   "id": "elbg",
    "type": "text",
    "x": 90.675,
    "y": 1088.875,
@@ -1794,7 +1758,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1932798397,
+   "seed": 1882465540,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1813,7 +1777,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbl",
+   "id": "elbh",
    "type": "rectangle",
    "x": 156,
    "y": 1074,
@@ -1832,7 +1796,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1916020778,
+   "seed": 1932798397,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1842,7 +1806,7 @@
    "locked": false
   },
   {
-   "id": "elbm",
+   "id": "elbi",
    "type": "text",
    "x": 176.675,
    "y": 1088.875,
@@ -1859,7 +1823,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1832132683,
+   "seed": 1916020778,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1878,7 +1842,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbn",
+   "id": "elbj",
    "type": "rectangle",
    "x": 242,
    "y": 1074,
@@ -1897,7 +1861,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1815355064,
+   "seed": 1832132683,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1907,7 +1871,7 @@
    "locked": false
   },
   {
-   "id": "elbo",
+   "id": "elbk",
    "type": "text",
    "x": 262.675,
    "y": 1088.875,
@@ -1924,7 +1888,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1865687921,
+   "seed": 1815355064,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1943,7 +1907,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbp",
+   "id": "elbl",
    "type": "rectangle",
    "x": 328,
    "y": 1074,
@@ -1962,7 +1926,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1848910302,
+   "seed": 1865687921,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -1972,7 +1936,7 @@
    "locked": false
   },
   {
-   "id": "elbq",
+   "id": "elbm",
    "type": "text",
    "x": 348.675,
    "y": 1088.875,
@@ -1989,7 +1953,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1765022207,
+   "seed": 1848910302,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2008,7 +1972,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbr",
+   "id": "elbn",
    "type": "rectangle",
    "x": 414,
    "y": 1074,
@@ -2027,7 +1991,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1748244588,
+   "seed": 1765022207,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2037,7 +2001,7 @@
    "locked": false
   },
   {
-   "id": "elbs",
+   "id": "elbo",
    "type": "text",
    "x": 434.675,
    "y": 1088.875,
@@ -2054,7 +2018,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 550730500,
+   "seed": 1748244588,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2073,7 +2037,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbt",
+   "id": "elbp",
    "type": "rectangle",
    "x": 500,
    "y": 1074,
@@ -2092,7 +2056,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 533952881,
+   "seed": 550730500,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2102,7 +2066,7 @@
    "locked": false
   },
   {
-   "id": "elbu",
+   "id": "elbq",
    "type": "text",
    "x": 520.675,
    "y": 1088.875,
@@ -2119,7 +2083,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 517175262,
+   "seed": 533952881,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2138,7 +2102,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbv",
+   "id": "elbr",
    "type": "rectangle",
    "x": 586,
    "y": 1074,
@@ -2157,7 +2121,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 500397643,
+   "seed": 517175262,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2167,7 +2131,7 @@
    "locked": false
   },
   {
-   "id": "elbw",
+   "id": "elbs",
    "type": "text",
    "x": 606.675,
    "y": 1088.875,
@@ -2184,7 +2148,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 617840976,
+   "seed": 500397643,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2203,7 +2167,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbx",
+   "id": "elbt",
    "type": "rectangle",
    "x": 672,
    "y": 1074,
@@ -2222,7 +2186,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 601063357,
+   "seed": 617840976,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2232,7 +2196,7 @@
    "locked": false
   },
   {
-   "id": "elby",
+   "id": "elbu",
    "type": "text",
    "x": 692.675,
    "y": 1088.875,
@@ -2249,7 +2213,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 584285738,
+   "seed": 601063357,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2268,7 +2232,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elbz",
+   "id": "elbv",
    "type": "rectangle",
    "x": 758,
    "y": 1074,
@@ -2287,7 +2251,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 567508119,
+   "seed": 584285738,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2297,7 +2261,7 @@
    "locked": false
   },
   {
-   "id": "elc0",
+   "id": "elbw",
    "type": "text",
    "x": 772.9,
    "y": 1088.875,
@@ -2314,7 +2278,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 416509548,
+   "seed": 567508119,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2333,7 +2297,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elc1",
+   "id": "elbx",
    "type": "rectangle",
    "x": 844,
    "y": 1074,
@@ -2352,7 +2316,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 399731929,
+   "seed": 416509548,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2362,7 +2326,7 @@
    "locked": false
   },
   {
-   "id": "elc2",
+   "id": "elby",
    "type": "text",
    "x": 858.9,
    "y": 1088.875,
@@ -2379,7 +2343,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 449917691,
+   "seed": 399731929,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2398,7 +2362,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elc3",
+   "id": "elbz",
    "type": "rectangle",
    "x": 930,
    "y": 1074,
@@ -2417,7 +2381,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 466695310,
+   "seed": 449917691,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2427,7 +2391,7 @@
    "locked": false
   },
   {
-   "id": "elc4",
+   "id": "elc0",
    "type": "text",
    "x": 944.9,
    "y": 1088.875,
@@ -2444,7 +2408,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 483472929,
+   "seed": 466695310,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2463,7 +2427,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elc5",
+   "id": "elc1",
    "type": "rectangle",
    "x": 1016,
    "y": 1074,
@@ -2482,7 +2446,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 500250548,
+   "seed": 483472929,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2492,12 +2456,48 @@
    "locked": false
   },
   {
-   "id": "elc6",
+   "id": "elc2",
    "type": "text",
    "x": 1030.9,
    "y": 1088.875,
    "width": 46.2,
    "height": 26.25,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 500250548,
+   "version": 1,
+   "versionNonce": 0,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1,
+   "link": null,
+   "locked": false,
+   "text": "≥ 16",
+   "originalText": "≥ 16",
+   "fontSize": 21,
+   "fontFamily": 8,
+   "textAlign": "center",
+   "verticalAlign": "top",
+   "containerId": null,
+   "autoResize": true,
+   "lineHeight": 1.25
+  },
+  {
+   "id": "elc3",
+   "type": "text",
+   "x": 1102,
+   "y": 1088,
+   "width": 18.433999999999997,
+   "height": 32.5,
    "angle": 0,
    "strokeColor": "#1e1e1e",
    "backgroundColor": "transparent",
@@ -2517,42 +2517,6 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "≥ 16",
-   "originalText": "≥ 16",
-   "fontSize": 21,
-   "fontFamily": 8,
-   "textAlign": "center",
-   "verticalAlign": "top",
-   "containerId": null,
-   "autoResize": true,
-   "lineHeight": 1.25
-  },
-  {
-   "id": "elc7",
-   "type": "text",
-   "x": 1102,
-   "y": 1088,
-   "width": 18.433999999999997,
-   "height": 32.5,
-   "angle": 0,
-   "strokeColor": "#1e1e1e",
-   "backgroundColor": "transparent",
-   "fillStyle": "solid",
-   "strokeWidth": 2,
-   "strokeStyle": "solid",
-   "roughness": 1,
-   "opacity": 100,
-   "groupIds": [],
-   "frameId": null,
-   "roundness": null,
-   "seed": 533805786,
-   "version": 1,
-   "versionNonce": 0,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1,
-   "link": null,
-   "locked": false,
    "text": "…",
    "originalText": "…",
    "fontSize": 26,
@@ -2564,7 +2528,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elc8",
+   "id": "elc4",
    "type": "text",
    "x": 70,
    "y": 1142,
@@ -2581,7 +2545,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 550583405,
+   "seed": 533805786,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2600,7 +2564,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elc9",
+   "id": "elc5",
    "type": "line",
    "x": 633,
    "y": 1180,
@@ -2617,7 +2581,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 567361024,
+   "seed": 550583405,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2667,7 +2631,7 @@
    "polygon": true
   },
   {
-   "id": "elca",
+   "id": "elc6",
    "type": "rectangle",
    "x": 520,
    "y": 1238,
@@ -2686,7 +2650,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 315696739,
+   "seed": 567361024,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2696,7 +2660,7 @@
    "locked": false
   },
   {
-   "id": "elcb",
+   "id": "elc7",
    "type": "text",
    "x": 538.8,
    "y": 1252.625,
@@ -2713,7 +2677,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 332474358,
+   "seed": 315696739,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2732,7 +2696,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcc",
+   "id": "elc8",
    "type": "arrow",
    "x": 764,
    "y": 1267,
@@ -2749,7 +2713,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1662237922,
+   "seed": 332474358,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2776,9 +2740,36 @@
    "elbowed": false
   },
   {
-   "id": "elcd",
+   "id": "elc9",
    "type": "rectangle",
    "x": 830,
+   "y": 1247,
+   "width": 40,
+   "height": 40,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "#a5d8ff",
+   "fillStyle": "solid",
+   "strokeWidth": 1.4,
+   "strokeStyle": "solid",
+   "roughness": 0.6,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 1662237922,
+   "version": 1,
+   "versionNonce": 0,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1,
+   "link": null,
+   "locked": false
+  },
+  {
+   "id": "elca",
+   "type": "rectangle",
+   "x": 874,
    "y": 1247,
    "width": 40,
    "height": 40,
@@ -2803,9 +2794,9 @@
    "locked": false
   },
   {
-   "id": "elce",
+   "id": "elcb",
    "type": "rectangle",
-   "x": 874,
+   "x": 918,
    "y": 1247,
    "width": 40,
    "height": 40,
@@ -2830,9 +2821,9 @@
    "locked": false
   },
   {
-   "id": "elcf",
+   "id": "elcc",
    "type": "rectangle",
-   "x": 918,
+   "x": 962,
    "y": 1247,
    "width": 40,
    "height": 40,
@@ -2857,34 +2848,7 @@
    "locked": false
   },
   {
-   "id": "elcg",
-   "type": "rectangle",
-   "x": 962,
-   "y": 1247,
-   "width": 40,
-   "height": 40,
-   "angle": 0,
-   "strokeColor": "#1e1e1e",
-   "backgroundColor": "#a5d8ff",
-   "fillStyle": "solid",
-   "strokeWidth": 1.4,
-   "strokeStyle": "solid",
-   "roughness": 0.6,
-   "opacity": 100,
-   "groupIds": [],
-   "frameId": null,
-   "roundness": null,
-   "seed": 1595127446,
-   "version": 1,
-   "versionNonce": 0,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1,
-   "link": null,
-   "locked": false
-  },
-  {
-   "id": "elch",
+   "id": "elcd",
    "type": "text",
    "x": 973.8465,
    "y": 1252.625,
@@ -2901,7 +2865,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1611905065,
+   "seed": 1595127446,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2920,7 +2884,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elci",
+   "id": "elce",
    "type": "text",
    "x": 830,
    "y": 1214,
@@ -2937,7 +2901,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1561572208,
+   "seed": 1611905065,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2956,7 +2920,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcj",
+   "id": "elcf",
    "type": "rectangle",
    "x": 60,
    "y": 1214,
@@ -2975,7 +2939,7 @@
    "roundness": {
     "type": 3
    },
-   "seed": 1578349827,
+   "seed": 1561572208,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,
@@ -2985,11 +2949,47 @@
    "locked": false
   },
   {
-   "id": "elck",
+   "id": "elcg",
    "type": "text",
    "x": 84,
    "y": 1226,
    "width": 287.025,
+   "height": 31.25,
+   "angle": 0,
+   "strokeColor": "#1e1e1e",
+   "backgroundColor": "transparent",
+   "fillStyle": "solid",
+   "strokeWidth": 2,
+   "strokeStyle": "solid",
+   "roughness": 1,
+   "opacity": 100,
+   "groupIds": [],
+   "frameId": null,
+   "roundness": null,
+   "seed": 1578349827,
+   "version": 1,
+   "versionNonce": 0,
+   "isDeleted": false,
+   "boundElements": null,
+   "updated": 1,
+   "link": null,
+   "locked": false,
+   "text": "ms = Σ (x >> 4)² / 288",
+   "originalText": "ms = Σ (x >> 4)² / 288",
+   "fontSize": 25,
+   "fontFamily": 5,
+   "textAlign": "left",
+   "verticalAlign": "top",
+   "containerId": null,
+   "autoResize": true,
+   "lineHeight": 1.25
+  },
+  {
+   "id": "elch",
+   "type": "text",
+   "x": 84,
+   "y": 1261.9375,
+   "width": 192.0725,
    "height": 31.25,
    "angle": 0,
    "strokeColor": "#1e1e1e",
@@ -3010,42 +3010,6 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "ms = Σ (x >> 4)² / 288",
-   "originalText": "ms = Σ (x >> 4)² / 288",
-   "fontSize": 25,
-   "fontFamily": 5,
-   "textAlign": "left",
-   "verticalAlign": "top",
-   "containerId": null,
-   "autoResize": true,
-   "lineHeight": 1.25
-  },
-  {
-   "id": "elcl",
-   "type": "text",
-   "x": 84,
-   "y": 1261.9375,
-   "width": 192.0725,
-   "height": 31.25,
-   "angle": 0,
-   "strokeColor": "#1e1e1e",
-   "backgroundColor": "transparent",
-   "fillStyle": "solid",
-   "strokeWidth": 2,
-   "strokeStyle": "solid",
-   "roughness": 1,
-   "opacity": 100,
-   "groupIds": [],
-   "frameId": null,
-   "roundness": null,
-   "seed": 1813236493,
-   "version": 1,
-   "versionNonce": 0,
-   "isDeleted": false,
-   "boundElements": null,
-   "updated": 1,
-   "link": null,
-   "locked": false,
    "text": "INV ≈ 216 / √ms",
    "originalText": "INV ≈ 216 / √ms",
    "fontSize": 25,
@@ -3057,7 +3021,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcm",
+   "id": "elci",
    "type": "text",
    "x": 84,
    "y": 1297.875,
@@ -3074,7 +3038,7 @@
    "groupIds": [],
    "frameId": null,
    "roundness": null,
-   "seed": 1763050731,
+   "seed": 1813236493,
    "version": 1,
    "versionNonce": 0,
    "isDeleted": false,

@@ -8,7 +8,7 @@ body{font-size:18px}
 #toc a,#toc span{color:var(--base);text-decoration:none;padding:3px 0;transition:color .2s}
 #toc a{color:var(--muted)}#toc a:hover{color:var(--ink)}
 #toc a.on{color:var(--ink);font-weight:600}
-#text{padding:30vh clamp(20px,2.6vw,44px) 50vh;min-width:0}
+#text{padding:28px clamp(20px,2.6vw,44px) 50vh;min-width:0}
 #text .sec{max-width:560px;margin:0 auto}
 #text .sec+.sec{margin-top:30vh}
 #text h2{font:600 15px/1.3 var(--serif);color:var(--ink2);letter-spacing:0;margin:0 0 18px;padding:0}
@@ -28,14 +28,19 @@ body{font-size:18px}
 .explore-hint{font-size:15px;color:var(--muted)}
 .sec.hero .beat{opacity:1}
 /* stage */
+/* an open deep dive on screen takes the stage's place */
+#stage{transition:opacity .3s ease}
+html.deep #stage{opacity:0;pointer-events:none}
+#text details.wide{position:relative;z-index:2}
+#text details.wide table{width:100%}
 #stage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:28px 32px 28px 8px;min-width:0}
-.game.fit{flex:0 0 auto}
-.game{position:relative;flex:1 1 auto;min-height:36%;background:var(--gamebg);overflow:hidden;border-radius:10px;box-shadow:0 1px 2px #0000000f,0 10px 30px #00000014;transition:height .45s ease;touch-action:pan-y}
+.game.fit{flex:0 0 auto;min-height:0}.game.fit .flat video,.game.fit .flat img{object-fit:cover}
+.game{position:relative;flex:1 1 auto;min-height:36%;background:var(--gamebg);overflow:hidden;border-radius:10px;box-shadow:0 1px 2px #0000000f,0 10px 30px #00000014;transition:height .3s ease;touch-action:pan-y}
 .game.free{cursor:grab;touch-action:none}.game.free.drag{cursor:grabbing}
 #cam{position:absolute;inset:0;width:100%;height:100%;display:block}
-.flat{position:absolute;inset:0;opacity:0;transition:opacity .5s ease;pointer-events:none}.flat.on{opacity:1}
+.flat{position:absolute;inset:0;opacity:0;transition:opacity .3s ease;pointer-events:none}.flat.on{opacity:1}
 .flat img,.flat video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
-.ann{position:absolute;inset:0;opacity:0;transition:opacity .35s;pointer-events:none}.ann.on{opacity:1}
+.ann{position:absolute;inset:0;opacity:0;transition:opacity .25s;pointer-events:none}.ann.on{opacity:1}
 .ann svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ann .dim{opacity:0;transition:opacity .35s}.ann.focus .dim{opacity:.6}
 .ann .part{transition:opacity .25s}.ann .part.off{opacity:.18}
@@ -51,9 +56,13 @@ body{font-size:18px}
 .game:not(:hover):not(.free) .ctl{opacity:0}
 .ctl .back{display:none}.game.moved .ctl .back{display:inline-block}
 .ctl .zin,.ctl .zout{display:none}.game.free .ctl .zin,.game.free .ctl .zout,.game.moved .ctl .zin,.game.moved .ctl .zout{display:inline-block}
-.diag{position:relative;flex:0 0 auto;height:min(50%,calc((54vw - 40px) * .6));transition:height .45s ease}
+.diag{position:relative;flex:0 0 auto;height:min(50%,calc((54vw - 40px) * .6));transition:height .3s ease}
 .diag.empty{height:0}
-.diag .layer{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateY(8px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+/* no screenshot for this passage: the drawing or chart alone, larger, in the middle of the stage */
+#stage .game{transition:height .3s ease,flex-grow .35s ease,min-height .35s ease,opacity .25s ease,margin .35s ease}
+#stage.solo .game{flex-grow:0;min-height:0;height:0;opacity:0;margin-bottom:-22px;pointer-events:none}
+#stage.solo .diag{height:min(82%,calc((54vw - 40px) * .8))}
+.diag .layer{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;transform:translateY(8px);transition:opacity .3s ease,transform .3s ease;pointer-events:none}
 .diag .layer.on{opacity:1;transform:none;pointer-events:auto}
 .dbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 .dbody img{max-width:100%;max-height:100%;display:block;border-radius:16px;mix-blend-mode:multiply}

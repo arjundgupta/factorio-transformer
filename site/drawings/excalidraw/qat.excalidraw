@@ -4,7 +4,7 @@
  "source": "heretic-from-scratch",
  "elements": [
   {
-   "id": "elhz",
+   "id": "elhv",
    "type": "rectangle",
    "x": 0,
    "y": 0,
@@ -33,7 +33,7 @@
    "locked": false
   },
   {
-   "id": "eli0",
+   "id": "elhw",
    "type": "rectangle",
    "x": 26,
    "y": 24,
@@ -62,7 +62,7 @@
    "locked": false
   },
   {
-   "id": "eli1",
+   "id": "elhx",
    "type": "text",
    "x": 48,
    "y": 34,
@@ -98,7 +98,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eli2",
+   "id": "elhy",
    "type": "text",
    "x": 496.452,
    "y": 30,
@@ -134,7 +134,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eli3",
+   "id": "elhz",
    "type": "text",
    "x": 60,
    "y": 130,
@@ -170,7 +170,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eli4",
+   "id": "eli0",
    "type": "rectangle",
    "x": 60,
    "y": 180,
@@ -197,7 +197,7 @@
    "locked": false
   },
   {
-   "id": "eli5",
+   "id": "eli1",
    "type": "rectangle",
    "x": 108,
    "y": 180,
@@ -224,7 +224,7 @@
    "locked": false
   },
   {
-   "id": "eli6",
+   "id": "eli2",
    "type": "rectangle",
    "x": 156,
    "y": 180,
@@ -251,7 +251,7 @@
    "locked": false
   },
   {
-   "id": "eli7",
+   "id": "eli3",
    "type": "text",
    "x": 169.8465,
    "y": 187.625,
@@ -287,7 +287,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eli8",
+   "id": "eli4",
    "type": "text",
    "x": 60,
    "y": 234,
@@ -323,7 +323,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eli9",
+   "id": "eli5",
    "type": "arrow",
    "x": 206,
    "y": 202,
@@ -367,7 +367,7 @@
    "elbowed": false
   },
   {
-   "id": "elia",
+   "id": "eli6",
    "type": "rectangle",
    "x": 252,
    "y": 174,
@@ -396,7 +396,7 @@
    "locked": false
   },
   {
-   "id": "elib",
+   "id": "eli7",
    "type": "text",
    "x": 293.15,
    "y": 184,
@@ -432,7 +432,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elic",
+   "id": "eli8",
    "type": "arrow",
    "x": 456,
    "y": 202,
@@ -476,7 +476,7 @@
    "elbowed": false
   },
   {
-   "id": "elid",
+   "id": "eli9",
    "type": "rectangle",
    "x": 502,
    "y": 180,
@@ -503,7 +503,7 @@
    "locked": false
   },
   {
-   "id": "elie",
+   "id": "elia",
    "type": "rectangle",
    "x": 550,
    "y": 180,
@@ -530,7 +530,7 @@
    "locked": false
   },
   {
-   "id": "elif",
+   "id": "elib",
    "type": "rectangle",
    "x": 598,
    "y": 180,
@@ -557,7 +557,7 @@
    "locked": false
   },
   {
-   "id": "elig",
+   "id": "elic",
    "type": "text",
    "x": 611.8465,
    "y": 187.625,
@@ -593,7 +593,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elih",
+   "id": "elid",
    "type": "text",
    "x": 502,
    "y": 234,
@@ -629,7 +629,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elii",
+   "id": "elie",
    "type": "arrow",
    "x": 648,
    "y": 202,
@@ -673,7 +673,7 @@
    "elbowed": false
   },
   {
-   "id": "elij",
+   "id": "elif",
    "type": "rectangle",
    "x": 694,
    "y": 174,
@@ -702,7 +702,7 @@
    "locked": false
   },
   {
-   "id": "elik",
+   "id": "elig",
    "type": "text",
    "x": 724.35,
    "y": 195.875,
@@ -738,7 +738,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elil",
+   "id": "elih",
    "type": "arrow",
    "x": 828,
    "y": 202,
@@ -782,7 +782,7 @@
    "elbowed": false
   },
   {
-   "id": "elim",
+   "id": "elii",
    "type": "rectangle",
    "x": 874,
    "y": 174,
@@ -811,7 +811,7 @@
    "locked": false
   },
   {
-   "id": "elin",
+   "id": "elij",
    "type": "text",
    "x": 889.15,
    "y": 196.5,
@@ -847,7 +847,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elio",
+   "id": "elik",
    "type": "arrow",
    "x": 1048,
    "y": 202,
@@ -891,7 +891,7 @@
    "elbowed": false
   },
   {
-   "id": "elip",
+   "id": "elil",
    "type": "rectangle",
    "x": 1094,
    "y": 180,
@@ -918,7 +918,7 @@
    "locked": false
   },
   {
-   "id": "eliq",
+   "id": "elim",
    "type": "text",
    "x": 1109.905,
    "y": 187.625,
@@ -954,7 +954,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elir",
+   "id": "elin",
    "type": "text",
    "x": 60,
    "y": 310,
@@ -990,7 +990,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elis",
+   "id": "elio",
    "type": "arrow",
    "x": 1110,
    "y": 360,
@@ -1034,7 +1034,7 @@
    "elbowed": false
   },
   {
-   "id": "elit",
+   "id": "elip",
    "type": "line",
    "x": 352,
    "y": 248,
@@ -1077,7 +1077,7 @@
    "polygon": false
   },
   {
-   "id": "eliu",
+   "id": "eliq",
    "type": "line",
    "x": 352,
    "y": 328,
@@ -1120,7 +1120,7 @@
    "polygon": false
   },
   {
-   "id": "eliv",
+   "id": "elir",
    "type": "text",
    "x": 303.65,
    "y": 374,
@@ -1156,7 +1156,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eliw",
+   "id": "elis",
    "type": "line",
    "x": 959,
    "y": 248,
@@ -1199,7 +1199,7 @@
    "polygon": false
   },
   {
-   "id": "elix",
+   "id": "elit",
    "type": "line",
    "x": 959,
    "y": 328,
@@ -1242,7 +1242,7 @@
    "polygon": false
   },
   {
-   "id": "eliy",
+   "id": "eliu",
    "type": "text",
    "x": 910.65,
    "y": 374,
@@ -1278,7 +1278,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eliz",
+   "id": "eliv",
    "type": "text",
    "x": 470,
    "y": 414,
@@ -1314,7 +1314,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elj0",
+   "id": "eliw",
    "type": "rectangle",
    "x": 60,
    "y": 470,
@@ -1343,7 +1343,7 @@
    "locked": false
   },
   {
-   "id": "elj1",
+   "id": "elix",
    "type": "text",
    "x": 84,
    "y": 488,
@@ -1379,7 +1379,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elj2",
+   "id": "eliy",
    "type": "text",
    "x": 84,
    "y": 521.0625,
@@ -1415,7 +1415,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elj3",
+   "id": "eliz",
    "type": "rectangle",
    "x": 860,
    "y": 486,
@@ -1442,7 +1442,7 @@
    "locked": false
   },
   {
-   "id": "elj4",
+   "id": "elj0",
    "type": "text",
    "x": 882,
    "y": 496,
@@ -1478,7 +1478,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elj5",
+   "id": "elj1",
    "type": "rectangle",
    "x": 860,
    "y": 546,
@@ -1505,7 +1505,7 @@
    "locked": false
   },
   {
-   "id": "elj6",
+   "id": "elj2",
    "type": "text",
    "x": 882,
    "y": 556,

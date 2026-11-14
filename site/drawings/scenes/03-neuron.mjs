@@ -59,9 +59,6 @@ export default function (data) {
     s.fatArrow(x + 450, y + 432, x + 450, y + 488, {});
     cells(s, x + 330, y + 500, ['y₁', 'y₂', 'y₃', 'y₄', '…'], { fill: F.resid, size: 46 });
     s.text(x + 600, y + 512, 'y = W x, one signal per neuron', { size: 21 });
-    s.text(x + 860, y + 345, 'a wire adds everything\nconnected to it, so the\noutputs just sit side by\nside: a new vector', { size: 21, stroke: C.red });
-    s.mathBox(x + 60, y + 590, 1080, 66);
-    s.text(x + 84, y + 606, 'a matrix–vector product = one combinator per row of W, all reading the same wire', { size: 21 });
   }
   return s;
 }

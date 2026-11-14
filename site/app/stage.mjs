@@ -17,11 +17,11 @@ export function initStage(META, { mobile = false } = {}){
  const wantFull=new Set();
  function loadShot(name, full=true){
   if(full) wantFull.add(name);
-  if(!imgs[name]){ const im=new Image(); im.decoding='async'; im.src=`assets/shots/sm/${name}.webp`; im.onload=()=>{ im._at=im._at||performance.now(); kick(); fullShot(name); }; imgs[name]=im; }
+  if(!imgs[name]){ const im=new Image(); im.decoding='async'; im.src=`assets/shots/sm/${name}.webp`; imgs[name]=im; im.decode().then(()=>{ im._ok=1; im._at=im._at||performance.now(); kick(); fullShot(name); }).catch(()=>{}); }
   else fullShot(name);
   return imgs[name]; }
- function fullShot(name){ const im=imgs[name]; if(!wantFull.has(name)||!im.complete||im._full) return; im._full=1;
-  const f=new Image(); f.decoding='async'; f.src=`assets/shots/${name}.jpg`; f.onload=()=>{ f._at=im._at; f._full=1; imgs[name]=f; kick(); }; }
+ function fullShot(name){ const im=imgs[name]; if(!wantFull.has(name)||!im._ok||im._full) return; im._full=1;
+  const f=new Image(); f.src=`assets/shots/${name}.jpg`; f.decode().then(()=>{ f._ok=1; f._at=im._at; f._full=1; f._sm=im; imgs[name]=f; kick(); }).catch(()=>{}); }
  // drawings and video posters load as their passage comes up, not all at once
  const reveal=el=>{ if(!el) return; for(const m of el.querySelectorAll('img[data-src],video[data-poster]')){ if(m.dataset.src){ m.src=m.dataset.src; delete m.dataset.src; } if(m.dataset.poster){ m.poster=m.dataset.poster; delete m.dataset.poster; } } };
 
@@ -33,24 +33,34 @@ export function initStage(META, { mobile = false } = {}){
  function tileImg(z,x,y,load){
   const key=z+'/'+x+'_'+y; let t=tiles.get(key);
   if(!t){ if(!load) return null; if(sparse[z]&&!sparse[z].has(x+'_'+y)) return null;
-   t=new Image(); t.decoding='async'; t.src=`assets/map/${key}.webp`; t.onload=()=>{t._ok=1; kick()}; t.onerror=()=>{t._bad=1}; tiles.set(key,t); }
+   t=new Image(); t.src=`assets/map/${key}.webp`; t.decode().then(()=>{t._ok=1; kick()}).catch(()=>{t._bad=1}); tiles.set(key,t); }
   t._u=++tileUse; return t._ok?t:null;
  }
+ function tileRange(lv,cx,cy,k){
+  const g=PYR.tile/(PYR.pxPerTileTop/2**(PYR.top-lv)), vx0=cx-W/2/k, vy0=cy-H/2/k, vx1=cx+W/2/k, vy1=cy+H/2/k;   // g: game tiles per pyramid tile
+  return [g, Math.max(0,Math.floor((vx0-PYR.x0)/g)), Math.min(Math.ceil(PYR.w/g)-1,Math.floor((vx1-PYR.x0)/g)), Math.max(0,Math.floor((vy0-PYR.y0)/g)), Math.min(Math.ceil(PYR.h/g)-1,Math.floor((vy1-PYR.y0)/g))];
+ }
+ const levelFor=k=>Math.max(0,Math.min(PYR.top,Math.round(PYR.top-Math.log2(PYR.pxPerTileTop/(k*dpr))+.35)));
+ // ask for the tiles a view needs (before a flight starts); returns them
+ function want(v){ if(!PYR||!W) return []; const k=W/v[2], z=levelFor(k), [,i0,i1,j0,j1]=tileRange(z,v[0],v[1],k), out=[];
+  if((i1-i0+1)*(j1-j0+1)<=400) for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const t=tileImg(z,i,j,true); out.push(tiles.get(z+'/'+i+'_'+j)); }
+  return out.filter(Boolean); }
+ const ready=t=>t._ok||t._bad;
  function drawMap(cx,cy,k){
   if(!PYR){ for(const [im,r] of fallback||[]) if(im.naturalWidth) ctx.drawImage(im,r[0],r[1],r[2],r[3]); return; }
-  const top=PYR.top, T=PYR.tile;
-  let z=Math.round(top-Math.log2(PYR.pxPerTileTop/(k*dpr))+.35); z=Math.max(0,Math.min(top,z));
-  const vx0=cx-W/2/k, vy0=cy-H/2/k, vx1=cx+W/2/k, vy1=cy+H/2/k;
-  for(let lv=0; lv<=z; lv++){ // coarse levels first, finer ones on top: no holes while tiles load
-   if(lv<z-3&&lv!==0) continue;
-   const g=T/(PYR.pxPerTileTop/2**(top-lv)); // game tiles per pyramid tile
-   const i0=Math.max(0,Math.floor((vx0-PYR.x0)/g)), i1=Math.min(Math.ceil(PYR.w/g)-1,Math.floor((vx1-PYR.x0)/g)), j0=Math.max(0,Math.floor((vy0-PYR.y0)/g)), j1=Math.min(Math.ceil(PYR.h/g)-1,Math.floor((vy1-PYR.y0)/g));   // only tiles that exist
-   if((i1-i0+1)*(j1-j0+1)>400) continue;
-   for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){ const im=tileImg(lv,i,j,lv===z||lv===0); if(!im) continue;
-    const s=g/T, o=.6/k; ctx.drawImage(im, PYR.x0+i*g, PYR.y0+j*g, im.naturalWidth*s+o, im.naturalHeight*s+o); }
+  const T=PYR.tile, z=levelFor(k), o=.6/k;
+  const base=tileImg(0,0,0,true); if(base) ctx.drawImage(base,PYR.x0,PYR.y0,base.naturalWidth*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T,base.naturalHeight*(PYR.tile/(PYR.pxPerTileTop/2**PYR.top))/T);
+  const [,zi0,zi1,zj0,zj1]=tileRange(z,cx,cy,k);   // a coarser tile is skipped once the finest tiles over it have loaded
+  for(let lv=Math.max(1,z-3); lv<=z; lv++){
+   const [g,i0,i1,j0,j1]=tileRange(lv,cx,cy,k); if((i1-i0+1)*(j1-j0+1)>400) continue; const s=g/T;
+   for(let j=j0;j<=j1;j++) for(let i=i0;i<=i1;i++){
+    const im=tileImg(lv,i,j,lv===z); if(!im) continue;
+    if(lv<z){ const f=2**(z-lv); let full=true; for(let y=Math.max(j*f,zj0);full&&y<=Math.min((j+1)*f-1,zj1);y++) for(let x=Math.max(i*f,zi0);x<=Math.min((i+1)*f-1,zi1);x++) if(!tiles.get(z+'/'+x+'_'+y)?._ok){ full=false; break; } if(full) continue; }
+    ctx.drawImage(im, PYR.x0+i*g, PYR.y0+j*g, im.naturalWidth*s+o, im.naturalHeight*s+o); }
   }
   if(tiles.size>700){ [...tiles.entries()].sort((a,b)=>a[1]._u-b[1]._u).slice(0,tiles.size-500).forEach(([k2])=>tiles.delete(k2)); }
  }
+
 
  // 1. wide screens: cut each section into beats, a run of text plus the figures that follow it
  if(!mobile){
@@ -63,7 +73,9 @@ export function initStage(META, { mobile = false } = {}){
    if(k==='text'){ if(!beat||beat.hasMedia) nb(el); beat.el.append(el); }
    else { if(!beat) nb(el); beat.hasMedia=true; beat[k].push(k==='game'?gameItem(el):diagLayer(el)); }
   }
-  if(!mine.some(b=>b.game.length)&&mine.length&&!sec.classList.contains('hero')) mine[0].game.push({name:'v3view', src:'', onMap:true, free:true, meta:{place:'v3', rect:V3, ann:[]}});
+  // a section with no screenshot of its own: its drawings and charts take the whole stage; only a section with no
+  // figure at all shows v3 as a whole
+  if(!mine.some(b=>b.game.length||b.diag.length)&&mine.length&&!sec.classList.contains('hero')) mine[0].game.push({name:'v3view', src:'', onMap:true, free:true, meta:{place:'v3', rect:V3, ann:[]}});
   for(const kind of ['game','diag']){
    let last=null; const first=mine.find(b=>b[kind].length)?.[kind][0]||null;
    mine.forEach(b=>{ b.show=b.show||{}; if(b[kind].length){b.show[kind]=b[kind];last=b[kind][b[kind].length-1]} else b.show[kind]=[last||first].filter(Boolean); });
@@ -114,47 +126,53 @@ export function initStage(META, { mobile = false } = {}){
   fx=Math.min(x0+rw-vw/2,Math.max(x0+vw/2,fx)); fy=Math.min(y0+rh-vh/2,Math.max(y0+vh/2,fy));
   return [fx,fy,vw];
  }
+ // never show past the world's edges: cap the zoom-out to the world, then keep the view inside it
+ function bound(v){ v[2]=Math.min(v[2], WORLD[2], WORLD[3]*W/H); return inWorld(v); }
  function inWorld(v){   // keep a view inside the captured world (no black beyond its edges)
   const vh=v[2]*H/W, vw=v[2];
   v[1]=vh>=WORLD[3]?WORLD[1]+WORLD[3]/2:Math.min(WORLD[1]+WORLD[3]-vh/2, Math.max(WORLD[1]+vh/2, v[1]));
   v[0]=vw>=WORLD[2]?WORLD[0]+WORLD[2]/2:Math.min(WORLD[0]+WORLD[2]-vw/2, Math.max(WORLD[0]+vw/2, v[0]));
   return v; }
- function zoomPath(p0,p1,rho=1.42){
+ function zoomPath(p0,p1,rho=1.3){
   const [ux0,uy0,w0]=p0,[ux1,uy1,w1]=p1, dx=ux1-ux0, dy=uy1-uy0, d2=dx*dx+dy*dy, r2=rho*rho, r4=r2*r2; let S,f;
   if(d2<1e-9){ S=Math.log(w1/w0)/rho; f=t=>[ux0+t*dx,uy0+t*dy,w0*Math.exp(rho*t*S)]; }
   else { const d1=Math.sqrt(d2), b0=(w1*w1-w0*w0+r4*d2)/(2*w0*r2*d1), b1=(w1*w1-w0*w0-r4*d2)/(2*w1*r2*d1), q0=Math.log(Math.sqrt(b0*b0+1)-b0), q1=Math.log(Math.sqrt(b1*b1+1)-b1); S=(q1-q0)/rho;
    f=t=>{const s=t*S, c0=Math.cosh(q0), u=w0/(r2*d1)*(c0*Math.tanh(rho*s+q0)-Math.sinh(q0)); return [ux0+u*dx,uy0+u*dy,w0*c0/Math.cosh(rho*s+q0)]}; }
-  f.ms=Math.min(1100,Math.max(420,Math.abs(S)*1000*rho/Math.SQRT2)); return f;
+  f.ms=Math.min(1250,Math.max(750,Math.abs(S)*800)); return f;
  }
- const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
- function flyTo(it, viaMap){
+ const ease=t=>(1-Math.cos(Math.PI*t))/2;
+ // Scrolling to a new picture: one continuous zoom-and-pan, timed by how far it goes. It starts once the destination's
+ // picture and map tiles are decoded (at most 250 ms), so nothing blurs or pops in at the end.
+ function flyTo(it){
   const gr=game.getBoundingClientRect(); if(gr.width!==W||gr.height!==H) size();
   const end=shotView(it); target=it; annEl.classList.remove('on'); game.classList.remove('moved'); game.classList.toggle('free',!!it.free); if(!it.free) loadShot(it.name);
   if(!view||reduced){ view=end; finish(); return; }
-  const legs=viaMap?[zoomPath(view,overview()),zoomPath(overview(),end)]:[zoomPath(view,end)];
-  anim={legs,leg:0,t0:performance.now(),hold:viaMap?120:0}; game.classList.add('flying'); kick();
+  const path=zoomPath(view,end);
+  anim={legs:[path],leg:0,t0:Infinity,hold:0,wait:performance.now(),need:[...want(end),...want(path(.5))]}; game.classList.add('flying'); kick();
  }
  function finish(){ anim=null; game.classList.remove('flying'); if(target&&!game.classList.contains('moved')) view=shotView(target); layoutAnn(); annEl.classList.add('on'); draw(); }
  let rafId=0; function kick(){ if(!rafId) rafId=requestAnimationFrame(tick); }
  function tick(now){
   rafId=0;
-  if(anim){ const L=anim.legs[anim.leg]; const t=Math.min(1,Math.max(0,(now-anim.t0)/L.ms)); view=L(ease(t));
-   if(t>=1){ if(anim.leg+1<anim.legs.length){ anim.leg++; anim.t0=now+anim.hold; } else { view=L(1); if(anim.stay){ anim=null; game.classList.remove('flying'); draw(); return; } finish(); return; } } }
+  if(anim&&anim.t0===Infinity){ const im=target&&!target.free?imgs[target.name]:null; if((!im||im._ok)&&anim.need.every(ready)||now-anim.wait>250) anim.t0=now; }
+  if(anim){ const L=anim.legs[anim.leg]; const t=Math.min(1,Math.max(0,(now-anim.t0)/L.ms)); view=bound(L(ease(t)));
+   if(t>=1){ if(anim.leg+1<anim.legs.length){ anim.leg++; anim.t0=now+anim.hold; } else { view=bound(L(1)); if(anim.stay){ anim=null; game.classList.remove('flying'); draw(); return; } finish(); return; } } }
   draw(); if(anim||fading()) kick();
  }
- const fading=()=>Object.values(imgs).some(im=>im._at&&performance.now()-im._at<450);
+ const fading=()=>Object.values(imgs).some(im=>im._at&&performance.now()-im._at<250);
  let overlay=null, paused=false;
  function draw(){
   if(!W||!view) return; const [cx,cy,vw]=view, k=W/vw;
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle='#1c1b19'; ctx.fillRect(0,0,W,H);
-  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality='high';
+  ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
   drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   for(const it of new Set([from,target])){
-   if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?.complete||!im.naturalWidth) continue;
+   if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?._ok) continue;
    const [x0,y0,rw,rh]=it.meta.rect, native=W/shotView(it)[2];
-   let a=Math.max(0,Math.min(1,(Math.log(k/native)+(PYR?1.2:3.0))/1.2)); if(im._at) a*=Math.min(1,(performance.now()-im._at)/450);
-   if(a>0){ ctx.globalAlpha=a; ctx.drawImage(im,x0,y0,rw,rh); ctx.globalAlpha=1; }
+   let a=Math.max(0,Math.min(1,(Math.log(k/native)+(PYR?1.2:3.0))/1.2)); if(im._at) a*=Math.min(1,(performance.now()-im._at)/250);
+   if(a>0){ const src=im._sm&&rw*k*dpr<im._sm.naturalWidth*1.25?im._sm:im;   // the small copy while it's drawn small (cheap, same look)
+    ctx.globalAlpha=a; ctx.drawImage(src,x0,y0,rw,rh); ctx.globalAlpha=1; }
   }
   if(overlay){ ctx.save(); overlay(ctx,{cx,cy,k,W,H,dpr,vw}); ctx.restore(); }
   ctx.setTransform(dpr,0,0,dpr,0,0); const X=x=>(x-cx)*k+W/2, Y=y=>(y-cy)*k+H/2;
@@ -172,7 +190,7 @@ export function initStage(META, { mobile = false } = {}){
  }
 
  // ---- free movement: drag to pan, pinch or ctrl/⌘-scroll to zoom (anywhere; the next scroll step flies back)
- function setView(v){ const minW=W/128, maxW=WORLD[2]*1.6; v[2]=Math.max(minW,Math.min(maxW,v[2])); view=v; anim=null; game.classList.remove('flying'); if(!target?.free) game.classList.add('moved'); annEl.classList.remove('on'); kick(); }
+ function setView(v){ v[2]=Math.max(W/128,v[2]); view=bound(v); anim=null; game.classList.remove('flying'); if(!target?.free) game.classList.add('moved'); annEl.classList.remove('on'); kick(); }
  function zoomAt(f,px,py){ const [cx,cy,vw]=view, k=W/vw, wx=cx+(px-W/2)/k, wy=cy+(py-H/2)/k, nw=vw*f, nk=W/nw; setView([wx-(px-W/2)/nk, wy-(py-H/2)/nk, nw]); }
  let drag=null; const pts=new Map();
  game.addEventListener('pointerdown',e=>{ if(e.target.closest('.ctl,.sl,.hit')||!view) return; pts.set(e.pointerId,[e.clientX,e.clientY]); game.setPointerCapture(e.pointerId); drag={x:e.clientX,y:e.clientY,v:[...view]}; game.classList.add('drag'); });
@@ -301,17 +319,17 @@ export function initStage(META, { mobile = false } = {}){
  let cur={game:null,diag:null,beat:null,sec:-1};
  function pick(list,beat,line){ if(list.length<2) return list[0]||null; const r=beat.el.getBoundingClientRect(); const f=Math.max(0,Math.min(.999,(line-r.top)/Math.max(1,r.height))); return list[Math.floor(f*list.length)]; }
  function showGame(it, newSection){
-  if(cur.game===it) return; const prev=cur.game; cur.game=it;
+  if(cur.game===it) return; const prev=cur.game; cur.game=it; game.parentElement.classList.toggle('solo',!it);
   game.querySelectorAll('.flat.on').forEach(x=>{x.classList.remove('on'); x.querySelector('video')?.pause()});
   gopen.href=it?.src?it.src.replace('assets/shots/',fullDir):'#'; gopen.style.display=it?.src&&it.onMap?'':'none';
   if(!it) return;
-  if(it.onMap){ from=prev?.onMap&&!prev.free?prev:null; if(!view&&prev) view=fit(WORLD,1.02); flyTo(it, newSection && !!prev && prev.onMap && !prev.free && !it.free); }
+  if(it.onMap){ from=prev?.onMap&&!prev.free?prev:null; if(!prev||!prev.onMap) view=null; flyTo(it); }
   else { target=null; game.classList.remove('free','moved'); reveal(it.el); it.el.classList.add('on'); const v=it.el.querySelector('video'); if(v){v.muted=true; v.play().catch(()=>{})} annEl.classList.remove('on'); }
   fitFlat();
  }
  function showDiag(L){ if(cur.diag===L) return; cur.diag?.classList.remove('on'); if(L){ reveal(L); L.classList.add('on'); } diag.classList.toggle('empty',!L); cur.diag=L; fitFlat(); }
- function fitFlat(){ const it=cur.game; const m=it&&!it.onMap&&it.media; const alone=m&&!cur.diag; game.classList.toggle('fit',!!alone);
-  if(alone){ const set=()=>{ const vw=m.videoWidth||m.naturalWidth, vh=m.videoHeight||m.naturalHeight; if(vw) game.style.height=Math.min(innerHeight-56, game.clientWidth*vh/vw)+'px'; }; set(); m.addEventListener('loadedmetadata',set,{once:true}); } else game.style.height=''; }
+ function fitFlat(){ const it=cur.game; const m=it&&!it.onMap&&it.media; game.classList.toggle('fit',!!m);
+  if(m){ const set=()=>{ const vw=m.videoWidth||m.naturalWidth||+m.dataset.w, vh=m.videoHeight||m.naturalHeight||+m.dataset.h; if(vw) game.style.height=Math.min(cur.diag?innerHeight*.55:innerHeight-56, game.clientWidth*vh/vw)+'px'; }; set(); m.addEventListener('loadedmetadata',set,{once:true}); } else game.style.height=''; }
  function sync(){
   if(paused||mobile) return;
   const line=innerHeight*.45; let b=beats[0];
@@ -320,7 +338,7 @@ export function initStage(META, { mobile = false } = {}){
   if(cur.beat!==b){ cur.beat?.el.classList.remove('on'); b.el.classList.add('on'); cur.beat=b; }
   if(newSec){ sections.forEach((s,i)=>s.classList.toggle('on',i===b.sec)); const id=sections[b.sec].querySelector('h2')?.id; tocLinks.forEach(a=>a.classList.toggle('on',a.dataset.id===id)); }
   showGame(pick(b.show.game,b,line), newSec && cur.sec!==-1); showDiag(pick(b.show.diag,b,line)); cur.sec=b.sec;
-  const nxt=beats[beats.indexOf(b)+1]; nxt?.show.game.forEach(it=>{ if(it.onMap&&!it.free) loadShot(it.name,false); else reveal(it.el); }); nxt?.show.diag.forEach(reveal);
+  const nxt=beats[beats.indexOf(b)+1]; nxt?.show.game.forEach(it=>{ if(it.onMap&&!it.free){ loadShot(it.name,false); want(shotView(it)); } else reveal(it.el); }); nxt?.show.diag.forEach(reveal);
  }
  size();
  if(!mobile){

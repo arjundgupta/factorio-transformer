@@ -20,6 +20,27 @@ wide.addEventListener('change', () => {
 const at = sessionStorage.getItem('fg-at');
 if (at && $(at)) { sessionStorage.removeItem('fg-at'); $(at).scrollIntoView(); }
 
+// Deep dives on wide screens: an open one widens over the stage (which fades out while it's on screen), so its
+// tables and code have room; closing it brings the stage back
+if (wide.matches) {
+  const dds = [...document.querySelectorAll('#text details')];
+  let raf = 0;
+  const fit = () => {
+    raf = 0; let any = false;
+    for (const d of dds) {
+      if (!d.open) { d.style.width = ''; d.classList.remove('wide'); continue; }
+      d.classList.add('wide');
+      const left = d.parentElement.getBoundingClientRect().left;
+      d.style.width = Math.max(d.parentElement.clientWidth, Math.min(1100, innerWidth - left - 56)) + 'px';
+      const r = d.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) any = true;
+    }
+    document.documentElement.classList.toggle('deep', any);
+  };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(fit); };
+  dds.forEach((d) => d.addEventListener('toggle', kick));
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick);
+}
+
 // Contents on smaller screens: a button that opens the section list
 const tocBtn = $('tocbtn'), toc = $('toc');
 if (tocBtn) {

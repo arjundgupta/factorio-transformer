@@ -28,7 +28,6 @@ export default function (data) {
     // result
     s.text(x + 1010, y + 150, 'x + f(x)', { size: 26, stroke: F.residInk });
     cells(s, x + 1030, y + 190, ['', '', '', '…'], { fill: F.resid, size: 40, vertical: true });
-    s.text(x + 740, y + 410, 'the copy of x and f(x) land on\none wire, and the game adds them:\nthe + costs one copy combinator', { size: 21, stroke: C.red });
     s.mathBox(x + 70, y + 540, 760, 70);
     s.text(x + 94, y + 556, `x ← x + f(x), ${m.L * 2} times in v3 (attention and MLP, ${m.L} layers)`, { size: 22 });
   }
