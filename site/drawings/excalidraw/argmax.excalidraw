@@ -4,7 +4,7 @@
  "source": "heretic-from-scratch",
  "elements": [
   {
-   "id": "elcf",
+   "id": "elcn",
    "type": "rectangle",
    "x": 0,
    "y": 0,
@@ -33,7 +33,7 @@
    "locked": false
   },
   {
-   "id": "elcg",
+   "id": "elco",
    "type": "rectangle",
    "x": 26,
    "y": 24,
@@ -62,7 +62,7 @@
    "locked": false
   },
   {
-   "id": "elch",
+   "id": "elcp",
    "type": "text",
    "x": 48,
    "y": 34,
@@ -98,7 +98,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elci",
+   "id": "elcq",
    "type": "text",
    "x": 403.54799999999994,
    "y": 30,
@@ -134,7 +134,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcj",
+   "id": "elcr",
    "type": "text",
    "x": 60,
    "y": 124,
@@ -170,7 +170,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elck",
+   "id": "elcs",
    "type": "rectangle",
    "x": 60,
    "y": 170,
@@ -197,7 +197,7 @@
    "locked": false
   },
   {
-   "id": "elcl",
+   "id": "elct",
    "type": "text",
    "x": 84.432,
    "y": 184,
@@ -233,7 +233,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcm",
+   "id": "elcu",
    "type": "rectangle",
    "x": 124.8,
    "y": 170,
@@ -260,7 +260,7 @@
    "locked": false
   },
   {
-   "id": "elcn",
+   "id": "elcv",
    "type": "text",
    "x": 159.2364,
    "y": 184,
@@ -296,7 +296,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elco",
+   "id": "elcw",
    "type": "rectangle",
    "x": 232.8,
    "y": 170,
@@ -323,7 +323,7 @@
    "locked": false
   },
   {
-   "id": "elcp",
+   "id": "elcx",
    "type": "text",
    "x": 473.184,
    "y": 184,
@@ -359,7 +359,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcq",
+   "id": "elcy",
    "type": "rectangle",
    "x": 837.6000000000001,
    "y": 170,
@@ -386,7 +386,7 @@
    "locked": false
   },
   {
-   "id": "elcr",
+   "id": "elcz",
    "type": "text",
    "x": 884.5440000000002,
    "y": 184,
@@ -422,7 +422,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcs",
+   "id": "eld0",
    "type": "text",
    "x": 60,
    "y": 236,
@@ -458,7 +458,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elct",
+   "id": "eld1",
    "type": "text",
    "x": 1094.096,
    "y": 236,
@@ -494,7 +494,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcu",
+   "id": "eld2",
    "type": "text",
    "x": 124.8,
    "y": 266,
@@ -530,7 +530,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcv",
+   "id": "eld3",
    "type": "text",
    "x": 837.6,
    "y": 266,
@@ -566,7 +566,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcw",
+   "id": "eld4",
    "type": "text",
    "x": 60,
    "y": 350,
@@ -602,7 +602,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcx",
+   "id": "eld5",
    "type": "rectangle",
    "x": 60,
    "y": 400,
@@ -631,7 +631,7 @@
    "locked": false
   },
   {
-   "id": "elcy",
+   "id": "eld6",
    "type": "text",
    "x": 84.5,
    "y": 411.25,
@@ -667,7 +667,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "elcz",
+   "id": "eld7",
    "type": "text",
    "x": 250,
    "y": 412,
@@ -703,7 +703,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eld0",
+   "id": "eld8",
    "type": "line",
    "x": 1096,
    "y": 425,
@@ -750,7 +750,7 @@
    "polygon": false
   },
   {
-   "id": "eld1",
+   "id": "eld9",
    "type": "rectangle",
    "x": 60,
    "y": 470,
@@ -779,7 +779,7 @@
    "locked": false
   },
   {
-   "id": "eld2",
+   "id": "elda",
    "type": "text",
    "x": 72.4,
    "y": 481.25,
@@ -815,7 +815,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eld3",
+   "id": "eldb",
    "type": "text",
    "x": 250,
    "y": 482,
@@ -851,7 +851,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eld4",
+   "id": "eldc",
    "type": "line",
    "x": 1096,
    "y": 481,
@@ -894,7 +894,7 @@
    "polygon": false
   },
   {
-   "id": "eld5",
+   "id": "eldd",
    "type": "line",
    "x": 1096,
    "y": 509,
@@ -937,7 +937,7 @@
    "polygon": false
   },
   {
-   "id": "eld6",
+   "id": "elde",
    "type": "rectangle",
    "x": 850,
    "y": 425,
@@ -966,7 +966,7 @@
    "locked": false
   },
   {
-   "id": "eld7",
+   "id": "eldf",
    "type": "text",
    "x": 884.5,
    "y": 440.25,
@@ -1002,7 +1002,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "eld8",
+   "id": "eldg",
    "type": "text",
    "x": 60,
    "y": 560,

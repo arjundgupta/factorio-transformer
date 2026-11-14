@@ -50,10 +50,12 @@ data = {
              "codes": [code(c) for c in " BELT"], "len": 5},
     "tie": {"a": {"tok": " THE", "id": tie_a, "u": u(12, tie_a)}, "b": {"tok": " BELT", "id": tie_b, "u": u(12, tie_b)},
             "logit": 12, "shift": spec.TIE_SHIFT, "big": spec.LOGIT_BIG_T},
-    "exp": {"E": E, "step": spec.EXP_STEP, "levels": spec.EXP_LEVELS, "one": spec.EXP_ONE, "score_big": spec.SCORE_BIG},
-    "rsqrt": {"th": rs.th[:16], "deciders": len(rs.th)},
-    "clock": {"period": info["period"], "t_kv": [info["t_kv"][str(l)] for l in range(cfg.L)]},
-    "trainer": {"LR": trainsim.LR, "div": 2 ** (4 + trainsim.LR), "T": trainsim.T, "ticks": 63,
+    "exp": {"E": E, "step": spec.EXP_STEP, "levels": spec.EXP_LEVELS, "one": spec.EXP_ONE, "score_big": spec.SCORE_BIG,
+            "deciders": len(luts.EXP.th)},   # levels where e doesn't change need no decider
+    "rsqrt": {"th": rs.th[:16], "deciders": len(rs.th), "base": rs.base, "pre": spec.NORM_PRE, "shift": spec.INV_SHIFT},
+    "clock": {"period": info["period"], "t_kv": [info["t_kv"][str(l)] for l in range(cfg.L)],
+              "pred": info["period"] - 14},   # gpt_circuit: period = settle(PRED) + 4 + 10 (detokenizer margin)
+    "trainer": {"LR": trainsim.LR, "div": 2 ** (4 + trainsim.LR), "div_emb": 2 ** (trainsim.LR - 4), "T": trainsim.T, "ticks": 63,
                 "params": 3040, "words": 40},
 }
 (ROOT / "data.json").write_text(json.dumps(data, indent=1))

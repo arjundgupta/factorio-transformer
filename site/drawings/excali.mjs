@@ -343,7 +343,7 @@ export class Scene {
   /** Red underline-bracket pointing at something, with a red note. */
   bracket(x1, x2, y, note, o = {}) {
     const h = o.h ?? 10;
-    this.line([[x1, y + h], [x1, y], [x2, y], [x2, y + h]], { stroke: C.red, strokeWidth: 2.5, roughness: 1 });
+    this.line([[x1, y + h], [x1, y], [x2, y], [x2, y + h]], { stroke: o.stroke ?? C.red, strokeWidth: o.width ?? 2.5, roughness: 1 });
     if (note) this.text(o.noteX ?? x2 + 14, o.noteY ?? y - 24, note, { size: o.size ?? 22, stroke: C.red });
   }
 

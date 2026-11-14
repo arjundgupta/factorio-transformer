@@ -16,6 +16,20 @@ ROOT = Path(__file__).resolve().parent
 F = json.loads((ROOT / "data" / "facts.json").read_text())
 OUT = ROOT / "assets" / "charts"
 OUT.mkdir(parents=True, exist_ok=True)
+# Phone versions: the same charts re-laid-out 400 wide (name.n.svg), so text stays readable on a small screen
+NARROW, SUFFIX, NW = False, "", 400
+
+
+def wrap(text, n):
+    """Split text into lines of at most n characters, at spaces."""
+    lines, cur = [], ""
+    for word in str(text).split(" "):
+        if cur and len(cur) + 1 + len(word) > n:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = f"{cur} {word}" if cur else word
+    return lines + [cur] if cur else lines
 
 STYLE = """
 <style>
@@ -66,11 +80,21 @@ def nice_ticks(lo, hi, n=5):
 
 class Chart:
     def __init__(self, title, sub="", w=760, h=380, ml=64, mr=28, mt=64, mb=48):
+        if NARROW:     # same chart on a 400-wide canvas: title and subtitle wrap, the plot keeps its height
+            w, ml, mr = NW, (52 if ml == 64 else ml), (16 if mr == 28 else mr)
+            tl, sl = wrap(title, 38), wrap(sub, 56) if sub else []
+            extra = 22 * (len(tl) - 1) + 18 * max(0, len(sl) - 1)
+            mt, h = mt + extra, h + extra
+            self.parts = [f'<rect class="bg" width="{w}" height="{h}"/>']
+            self.parts += [f'<text class="t1 ttl" x="0" y="{24 + 22 * i}" font-size="17.5">{esc(t)}</text>' for i, t in enumerate(tl)]
+            y0 = 24 + 22 * (len(tl) - 1) + 21
+            self.parts += [f'<text class="t2 ttl" x="0" y="{y0 + 18 * i}" font-size="13" font-style="italic">{esc(t)}</text>' for i, t in enumerate(sl)]
+        else:
+            self.parts = [f'<rect class="bg" width="{w}" height="{h}"/>',
+                          f'<text class="t1 ttl" x="0" y="26" font-size="19">{esc(title)}</text>']
+            if sub:
+                self.parts.append(f'<text class="t2 ttl" x="0" y="48" font-size="13.5" font-style="italic">{esc(sub)}</text>')
         self.w, self.h, self.ml, self.mr, self.mt, self.mb = w, h, ml, mr, mt, mb
-        self.parts = [f'<rect class="bg" width="{w}" height="{h}"/>',
-                      f'<text class="t1 ttl" x="0" y="26" font-size="19">{esc(title)}</text>']
-        if sub:
-            self.parts.append(f'<text class="t2 ttl" x="0" y="48" font-size="13.5" font-style="italic">{esc(sub)}</text>')
         self.pw, self.ph = w - ml - mr, h - mt - mb
 
     def add(self, s):
@@ -80,7 +104,7 @@ class Chart:
         body = "\n".join(self.parts)
         s = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" role="img" '
              f'aria-label="{esc(label)}" class="fgchart">{STYLE}\n{body}\n</svg>')
-        (OUT / f"{name}.svg").write_text(s)
+        (OUT / f"{name}{SUFFIX}.svg").write_text(s)
         return s
 
 
@@ -105,7 +129,9 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
     for t in yt:
         c.add(f'<line class="grid" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{py(t):.1f}" y2="{py(t):.1f}"/>')
         c.add(f'<text class="mu" x="{c.ml - 8}" y="{py(t) + 4:.1f}" font-size="10.5" text-anchor="end">{esc(yfmt(t))}</text>')
-    xt = [x for x in sorted(set(xs))] if xlog else nice_ticks(x0, x1, 6)
+    xt = [x for x in sorted(set(xs))] if xlog else nice_ticks(x0, x1, 4 if NARROW else 6)
+    if NARROW and xlog and len(xt) > 5:
+        xt = xt[::2]
     for t in xt:
         c.add(f'<text class="mu" x="{px(t):.1f}" y="{c.mt + c.ph + 18}" font-size="10.5" text-anchor="middle">{esc(xfmt(t))}</text>')
     c.add(f'<line class="base" x1="{c.ml}" x2="{c.ml + c.pw}" y1="{c.mt + c.ph}" y2="{c.mt + c.ph}"/>')
@@ -155,7 +181,9 @@ def line_chart(name, title, sub, series, xlab, ylab, ylog=False, xlog=False, not
 def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=230, log=False, legend=None):
     """rows: [(label, value, cls_or_None)]."""
     h = 84 + row_h * len(rows) + 20
-    c = Chart(title, sub, w, h, ml=ml, mr=80, mt=84, mb=20)
+    if NARROW:
+        ml = min(ml, 140)
+    c = Chart(title, sub, w, h, ml=ml, mr=80 if not NARROW else 64, mt=84, mb=20)
     vmax = max(v for _, v, *_ in rows)
     tf = (lambda v: math.log10(max(v, 1))) if log else (lambda v: v)
     vmin = 0 if not log else math.floor(math.log10(min(v for _, v, *_ in rows)))
@@ -165,7 +193,10 @@ def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=2
         k = row[2] if len(row) > 2 and row[2] else cls
         y = c.mt + i * row_h
         bw = max(sx(v), 2)
-        c.add(f'<text class="t2" x="{ml - 10}" y="{y + row_h / 2 + 4}" font-size="11" text-anchor="end">{esc(label)}</text>')
+        lines = wrap(label, int((ml - 10) / 6.8)) if NARROW else [label]
+        for j, t in enumerate(lines):
+            ty = y + row_h / 2 + 4 + (j - (len(lines) - 1) / 2) * 12
+            c.add(f'<text class="t2" x="{ml - 10}" y="{ty:.1f}" font-size="11" text-anchor="end">{esc(t)}</text>')
         c.add(f'<rect class="{k}" x="{ml}" y="{y + 7}" width="{bw:.1f}" height="{row_h - 14}" '
               f'data-tip="{esc(label)}||{esc(vfmt(v))}"/>')
         c.add(f'<text class="t1" x="{ml + bw + 8:.1f}" y="{y + row_h / 2 + 4}" font-size="11">{esc(vfmt(v))}</text>')
@@ -180,6 +211,13 @@ def hbar_chart(name, title, sub, rows, cls="s1", vfmt=fmt, w=760, row_h=30, ml=2
 
 
 def main():
+    global NARROW, SUFFIX
+    for NARROW, SUFFIX in ((False, ""), (True, ".n")):
+        made = charts()
+    print("charts:", len(made), "(wide and phone versions)")
+
+
+def charts():
     made = []
     # 1. tokenizer compression
     tc = F["tokenizer_compression"]
@@ -248,7 +286,7 @@ def main():
                            "Fixed learning rate, no clipping: weights stay near 35K, then jump to 38M by step 9,250",
                            [("max |weight|", "s4", [(p["step"], max(p["max_abs_weight"], 1)) for p in tcur])],
                            "SGD step", "largest |weight| (log)", ylog=True, ylim=(1e4, 1e9)))
-    print("charts:", len(made))
+    return made
 
 
 if __name__ == "__main__":

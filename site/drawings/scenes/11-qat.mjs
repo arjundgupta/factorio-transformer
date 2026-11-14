@@ -26,7 +26,8 @@ export default function () {
     s.text(x + 60, by - 20, 'backward: as if round() and floor() were not there', { size: 21, stroke: C.red });
     s.arrow([[x + 1110, by + 30], [x + 80, by + 30]], { stroke: C.red, strokeWidth: 3, strokeStyle: 'dashed', roughness: 0.8 });
     for (const cx of [x + 352, x + 959]) {
-      s.line([[cx, ry + 68], [cx, by + 22]], { stroke: C.red, strokeWidth: 1.4, strokeStyle: 'dotted' });
+      s.line([[cx, ry + 68], [cx, by - 44]], { stroke: C.red, strokeWidth: 1.4, strokeStyle: 'dotted' });   // gap for the sentence
+      s.line([[cx, by - 2], [cx, by + 22]], { stroke: C.red, strokeWidth: 1.4, strokeStyle: 'dotted' });
       s.text(cx, by + 44, 'gradient 1', { size: 17, align: 'center', stroke: C.red });
     }
     s.text(x + 470, by + 84, '“straight-through estimator”', { size: 19, stroke: C.muted });

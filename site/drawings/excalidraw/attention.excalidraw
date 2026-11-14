@@ -4,7 +4,7 @@
  "source": "heretic-from-scratch",
  "elements": [
   {
-   "id": "el6e",
+   "id": "el6i",
    "type": "rectangle",
    "x": 0,
    "y": 0,
@@ -33,7 +33,7 @@
    "locked": false
   },
   {
-   "id": "el6f",
+   "id": "el6j",
    "type": "rectangle",
    "x": 26,
    "y": 24,
@@ -62,7 +62,7 @@
    "locked": false
   },
   {
-   "id": "el6g",
+   "id": "el6k",
    "type": "text",
    "x": 48,
    "y": 34,
@@ -98,7 +98,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6h",
+   "id": "el6l",
    "type": "text",
    "x": 535.1759999999999,
    "y": 30,
@@ -134,7 +134,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6i",
+   "id": "el6m",
    "type": "rectangle",
    "x": 560,
    "y": 112,
@@ -161,7 +161,7 @@
    "locked": false
   },
   {
-   "id": "el6j",
+   "id": "el6n",
    "type": "rectangle",
    "x": 598,
    "y": 112,
@@ -188,7 +188,7 @@
    "locked": false
   },
   {
-   "id": "el6k",
+   "id": "el6o",
    "type": "rectangle",
    "x": 636,
    "y": 112,
@@ -215,7 +215,7 @@
    "locked": false
   },
   {
-   "id": "el6l",
+   "id": "el6p",
    "type": "rectangle",
    "x": 674,
    "y": 112,
@@ -242,7 +242,7 @@
    "locked": false
   },
   {
-   "id": "el6m",
+   "id": "el6q",
    "type": "rectangle",
    "x": 712,
    "y": 112,
@@ -269,7 +269,7 @@
    "locked": false
   },
   {
-   "id": "el6n",
+   "id": "el6r",
    "type": "text",
    "x": 720.8465,
    "y": 114.625,
@@ -305,7 +305,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6o",
+   "id": "el6s",
    "type": "text",
    "x": 760,
    "y": 104,
@@ -341,7 +341,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6p",
+   "id": "el6t",
    "type": "line",
    "x": 560,
    "y": 129,
@@ -388,7 +388,7 @@
    "polygon": false
   },
   {
-   "id": "el6q",
+   "id": "el6u",
    "type": "text",
    "x": 60,
    "y": 128,
@@ -424,7 +424,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6r",
+   "id": "el6v",
    "type": "text",
    "x": 130,
    "y": 162,
@@ -460,7 +460,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6s",
+   "id": "el6w",
    "type": "text",
    "x": 760,
    "y": 162,
@@ -496,7 +496,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6t",
+   "id": "el6x",
    "type": "text",
    "x": 870,
    "y": 162,
@@ -532,7 +532,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6u",
+   "id": "el6y",
    "type": "text",
    "x": 63.12,
    "y": 208,
@@ -568,7 +568,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el6v",
+   "id": "el6z",
    "type": "rectangle",
    "x": 130,
    "y": 196,
@@ -595,7 +595,7 @@
    "locked": false
   },
   {
-   "id": "el6w",
+   "id": "el70",
    "type": "rectangle",
    "x": 174,
    "y": 196,
@@ -622,7 +622,7 @@
    "locked": false
   },
   {
-   "id": "el6x",
+   "id": "el71",
    "type": "rectangle",
    "x": 218,
    "y": 196,
@@ -649,7 +649,7 @@
    "locked": false
   },
   {
-   "id": "el6y",
+   "id": "el72",
    "type": "rectangle",
    "x": 870,
    "y": 196,
@@ -676,7 +676,7 @@
    "locked": false
   },
   {
-   "id": "el6z",
+   "id": "el73",
    "type": "rectangle",
    "x": 914,
    "y": 196,
@@ -703,7 +703,7 @@
    "locked": false
   },
   {
-   "id": "el70",
+   "id": "el74",
    "type": "rectangle",
    "x": 958,
    "y": 196,
@@ -730,7 +730,7 @@
    "locked": false
   },
   {
-   "id": "el71",
+   "id": "el75",
    "type": "arrow",
    "x": 266,
    "y": 216,
@@ -774,7 +774,7 @@
    "elbowed": false
   },
   {
-   "id": "el72",
+   "id": "el76",
    "type": "rectangle",
    "x": 552,
    "y": 194,
@@ -803,7 +803,7 @@
    "locked": false
   },
   {
-   "id": "el73",
+   "id": "el77",
    "type": "text",
    "x": 594.0825,
    "y": 202.875,
@@ -839,7 +839,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el74",
+   "id": "el78",
    "type": "arrow",
    "x": 706,
    "y": 216,
@@ -883,7 +883,7 @@
    "elbowed": false
   },
   {
-   "id": "el75",
+   "id": "el79",
    "type": "rectangle",
    "x": 760,
    "y": 196,
@@ -910,7 +910,7 @@
    "locked": false
   },
   {
-   "id": "el76",
+   "id": "el7a",
    "type": "text",
    "x": 769.4181,
    "y": 202.875,
@@ -946,7 +946,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el77",
+   "id": "el7b",
    "type": "text",
    "x": 67.86,
    "y": 270,
@@ -982,7 +982,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el78",
+   "id": "el7c",
    "type": "rectangle",
    "x": 130,
    "y": 258,
@@ -1009,7 +1009,7 @@
    "locked": false
   },
   {
-   "id": "el79",
+   "id": "el7d",
    "type": "rectangle",
    "x": 174,
    "y": 258,
@@ -1036,7 +1036,7 @@
    "locked": false
   },
   {
-   "id": "el7a",
+   "id": "el7e",
    "type": "rectangle",
    "x": 218,
    "y": 258,
@@ -1063,7 +1063,7 @@
    "locked": false
   },
   {
-   "id": "el7b",
+   "id": "el7f",
    "type": "rectangle",
    "x": 870,
    "y": 258,
@@ -1090,7 +1090,7 @@
    "locked": false
   },
   {
-   "id": "el7c",
+   "id": "el7g",
    "type": "rectangle",
    "x": 914,
    "y": 258,
@@ -1117,7 +1117,7 @@
    "locked": false
   },
   {
-   "id": "el7d",
+   "id": "el7h",
    "type": "rectangle",
    "x": 958,
    "y": 258,
@@ -1144,7 +1144,7 @@
    "locked": false
   },
   {
-   "id": "el7e",
+   "id": "el7i",
    "type": "arrow",
    "x": 266,
    "y": 278,
@@ -1188,7 +1188,7 @@
    "elbowed": false
   },
   {
-   "id": "el7f",
+   "id": "el7j",
    "type": "rectangle",
    "x": 552,
    "y": 256,
@@ -1217,7 +1217,7 @@
    "locked": false
   },
   {
-   "id": "el7g",
+   "id": "el7k",
    "type": "text",
    "x": 594.0825,
    "y": 264.875,
@@ -1253,7 +1253,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el7h",
+   "id": "el7l",
    "type": "arrow",
    "x": 706,
    "y": 278,
@@ -1297,7 +1297,7 @@
    "elbowed": false
   },
   {
-   "id": "el7i",
+   "id": "el7m",
    "type": "rectangle",
    "x": 760,
    "y": 258,
@@ -1324,7 +1324,7 @@
    "locked": false
   },
   {
-   "id": "el7j",
+   "id": "el7n",
    "type": "text",
    "x": 771.16005,
    "y": 264.875,
@@ -1360,7 +1360,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el7k",
+   "id": "el7o",
    "type": "text",
    "x": 62.4,
    "y": 332,
@@ -1396,7 +1396,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el7l",
+   "id": "el7p",
    "type": "rectangle",
    "x": 130,
    "y": 320,
@@ -1423,7 +1423,7 @@
    "locked": false
   },
   {
-   "id": "el7m",
+   "id": "el7q",
    "type": "rectangle",
    "x": 174,
    "y": 320,
@@ -1450,7 +1450,7 @@
    "locked": false
   },
   {
-   "id": "el7n",
+   "id": "el7r",
    "type": "rectangle",
    "x": 218,
    "y": 320,
@@ -1477,7 +1477,7 @@
    "locked": false
   },
   {
-   "id": "el7o",
+   "id": "el7s",
    "type": "rectangle",
    "x": 870,
    "y": 320,
@@ -1504,7 +1504,7 @@
    "locked": false
   },
   {
-   "id": "el7p",
+   "id": "el7t",
    "type": "rectangle",
    "x": 914,
    "y": 320,
@@ -1531,7 +1531,7 @@
    "locked": false
   },
   {
-   "id": "el7q",
+   "id": "el7u",
    "type": "rectangle",
    "x": 958,
    "y": 320,
@@ -1558,7 +1558,7 @@
    "locked": false
   },
   {
-   "id": "el7r",
+   "id": "el7v",
    "type": "arrow",
    "x": 266,
    "y": 340,
@@ -1602,7 +1602,7 @@
    "elbowed": false
   },
   {
-   "id": "el7s",
+   "id": "el7w",
    "type": "rectangle",
    "x": 552,
    "y": 318,
@@ -1631,7 +1631,7 @@
    "locked": false
   },
   {
-   "id": "el7t",
+   "id": "el7x",
    "type": "text",
    "x": 594.0825,
    "y": 326.875,
@@ -1667,7 +1667,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el7u",
+   "id": "el7y",
    "type": "arrow",
    "x": 706,
    "y": 340,
@@ -1711,7 +1711,7 @@
    "elbowed": false
   },
   {
-   "id": "el7v",
+   "id": "el7z",
    "type": "rectangle",
    "x": 760,
    "y": 320,
@@ -1738,7 +1738,7 @@
    "locked": false
   },
   {
-   "id": "el7w",
+   "id": "el80",
    "type": "text",
    "x": 769.1535,
    "y": 326.875,
@@ -1774,7 +1774,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el7x",
+   "id": "el81",
    "type": "text",
    "x": 64.24,
    "y": 394,
@@ -1810,7 +1810,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el7y",
+   "id": "el82",
    "type": "rectangle",
    "x": 130,
    "y": 382,
@@ -1837,7 +1837,7 @@
    "locked": false
   },
   {
-   "id": "el7z",
+   "id": "el83",
    "type": "rectangle",
    "x": 174,
    "y": 382,
@@ -1864,7 +1864,7 @@
    "locked": false
   },
   {
-   "id": "el80",
+   "id": "el84",
    "type": "rectangle",
    "x": 218,
    "y": 382,
@@ -1891,7 +1891,7 @@
    "locked": false
   },
   {
-   "id": "el81",
+   "id": "el85",
    "type": "rectangle",
    "x": 870,
    "y": 382,
@@ -1918,7 +1918,7 @@
    "locked": false
   },
   {
-   "id": "el82",
+   "id": "el86",
    "type": "rectangle",
    "x": 914,
    "y": 382,
@@ -1945,7 +1945,7 @@
    "locked": false
   },
   {
-   "id": "el83",
+   "id": "el87",
    "type": "rectangle",
    "x": 958,
    "y": 382,
@@ -1972,7 +1972,7 @@
    "locked": false
   },
   {
-   "id": "el84",
+   "id": "el88",
    "type": "arrow",
    "x": 266,
    "y": 402,
@@ -2016,7 +2016,7 @@
    "elbowed": false
   },
   {
-   "id": "el85",
+   "id": "el89",
    "type": "rectangle",
    "x": 552,
    "y": 380,
@@ -2045,7 +2045,7 @@
    "locked": false
   },
   {
-   "id": "el86",
+   "id": "el8a",
    "type": "text",
    "x": 594.0825,
    "y": 388.875,
@@ -2081,7 +2081,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el87",
+   "id": "el8b",
    "type": "arrow",
    "x": 706,
    "y": 402,
@@ -2125,7 +2125,7 @@
    "elbowed": false
   },
   {
-   "id": "el88",
+   "id": "el8c",
    "type": "rectangle",
    "x": 760,
    "y": 382,
@@ -2152,7 +2152,7 @@
    "locked": false
   },
   {
-   "id": "el89",
+   "id": "el8d",
    "type": "text",
    "x": 769.8297,
    "y": 388.875,
@@ -2188,7 +2188,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8a",
+   "id": "el8e",
    "type": "text",
    "x": 64.7,
    "y": 456,
@@ -2224,7 +2224,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8b",
+   "id": "el8f",
    "type": "rectangle",
    "x": 130,
    "y": 444,
@@ -2251,7 +2251,7 @@
    "locked": false
   },
   {
-   "id": "el8c",
+   "id": "el8g",
    "type": "rectangle",
    "x": 174,
    "y": 444,
@@ -2278,7 +2278,7 @@
    "locked": false
   },
   {
-   "id": "el8d",
+   "id": "el8h",
    "type": "rectangle",
    "x": 218,
    "y": 444,
@@ -2305,7 +2305,7 @@
    "locked": false
   },
   {
-   "id": "el8e",
+   "id": "el8i",
    "type": "rectangle",
    "x": 870,
    "y": 444,
@@ -2332,7 +2332,7 @@
    "locked": false
   },
   {
-   "id": "el8f",
+   "id": "el8j",
    "type": "rectangle",
    "x": 914,
    "y": 444,
@@ -2359,7 +2359,7 @@
    "locked": false
   },
   {
-   "id": "el8g",
+   "id": "el8k",
    "type": "rectangle",
    "x": 958,
    "y": 444,
@@ -2386,7 +2386,7 @@
    "locked": false
   },
   {
-   "id": "el8h",
+   "id": "el8l",
    "type": "text",
    "x": 64.03999999999999,
    "y": 518,
@@ -2422,7 +2422,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8i",
+   "id": "el8m",
    "type": "rectangle",
    "x": 130,
    "y": 506,
@@ -2449,7 +2449,7 @@
    "locked": false
   },
   {
-   "id": "el8j",
+   "id": "el8n",
    "type": "rectangle",
    "x": 174,
    "y": 506,
@@ -2476,7 +2476,7 @@
    "locked": false
   },
   {
-   "id": "el8k",
+   "id": "el8o",
    "type": "rectangle",
    "x": 218,
    "y": 506,
@@ -2503,7 +2503,7 @@
    "locked": false
   },
   {
-   "id": "el8l",
+   "id": "el8p",
    "type": "rectangle",
    "x": 870,
    "y": 506,
@@ -2530,7 +2530,7 @@
    "locked": false
   },
   {
-   "id": "el8m",
+   "id": "el8q",
    "type": "rectangle",
    "x": 914,
    "y": 506,
@@ -2557,7 +2557,7 @@
    "locked": false
   },
   {
-   "id": "el8n",
+   "id": "el8r",
    "type": "rectangle",
    "x": 958,
    "y": 506,
@@ -2584,11 +2584,11 @@
    "locked": false
   },
   {
-   "id": "el8o",
+   "id": "el8s",
    "type": "text",
    "x": 300,
    "y": 470,
-   "width": 353.234,
+   "width": 318.29699999999997,
    "height": 28.75,
    "angle": 0,
    "strokeColor": "#e03131",
@@ -2609,8 +2609,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "not written yet: no score at all",
-   "originalText": "not written yet: no score at all",
+   "text": "not written yet: masked out",
+   "originalText": "not written yet: masked out",
    "fontSize": 23,
    "fontFamily": 5,
    "textAlign": "left",
@@ -2620,7 +2620,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8p",
+   "id": "el8t",
    "type": "text",
    "x": 1020,
    "y": 196,
@@ -2656,7 +2656,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8q",
+   "id": "el8u",
    "type": "rectangle",
    "x": 60,
    "y": 580,
@@ -2685,7 +2685,7 @@
    "locked": false
   },
   {
-   "id": "el8r",
+   "id": "el8v",
    "type": "text",
    "x": 84,
    "y": 594,
@@ -2721,11 +2721,11 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8s",
+   "id": "el8w",
    "type": "text",
    "x": 84,
    "y": 629.9375,
-   "width": 839.872,
+   "width": 973.1259999999997,
    "height": 27.5,
    "angle": 0,
    "strokeColor": "#e03131",
@@ -2746,8 +2746,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "one combinator per (position, head): all 256 scores in one tick; masking is free",
-   "originalText": "one combinator per (position, head): all 256 scores in one tick; masking is free",
+   "text": "one combinator per (position, head): all 256 scores in one tick; one decider masks the rest",
+   "originalText": "one combinator per (position, head): all 256 scores in one tick; one decider masks the rest",
    "fontSize": 22,
    "fontFamily": 5,
    "textAlign": "left",
@@ -2757,7 +2757,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8t",
+   "id": "el8x",
    "type": "rectangle",
    "x": 0,
    "y": 810,
@@ -2786,7 +2786,7 @@
    "locked": false
   },
   {
-   "id": "el8u",
+   "id": "el8y",
    "type": "rectangle",
    "x": 26,
    "y": 834,
@@ -2815,7 +2815,7 @@
    "locked": false
   },
   {
-   "id": "el8v",
+   "id": "el8z",
    "type": "text",
    "x": 48,
    "y": 844,
@@ -2851,7 +2851,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8w",
+   "id": "el90",
    "type": "text",
    "x": 441.57199999999995,
    "y": 840,
@@ -2887,7 +2887,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el8x",
+   "id": "el91",
    "type": "arrow",
    "x": 104,
    "y": 1290,
@@ -2931,7 +2931,7 @@
    "elbowed": false
   },
   {
-   "id": "el8y",
+   "id": "el92",
    "type": "arrow",
    "x": 110,
    "y": 1296,
@@ -2975,11 +2975,11 @@
    "elbowed": false
   },
   {
-   "id": "el8z",
+   "id": "el93",
    "type": "text",
-   "x": 351.1329999999999,
+   "x": 173.87200000000007,
    "y": 1330,
-   "width": 308.8670000000001,
+   "width": 486.12799999999993,
    "height": 28.75,
    "angle": 0,
    "strokeColor": "#1e1e1e",
@@ -3000,8 +3000,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "(max − s) in steps of 0.125",
-   "originalText": "(max − s) in steps of 0.125",
+   "text": "(max − s) in steps of 0.125 (8 steps = 1.0)",
+   "originalText": "(max − s) in steps of 0.125 (8 steps = 1.0)",
    "fontSize": 23,
    "fontFamily": 5,
    "textAlign": "right",
@@ -3011,7 +3011,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el90",
+   "id": "el94",
    "type": "text",
    "x": 122,
    "y": 960,
@@ -3047,7 +3047,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el91",
+   "id": "el95",
    "type": "line",
    "x": 110,
    "y": 1290,
@@ -3090,7 +3090,7 @@
    "polygon": false
   },
   {
-   "id": "el92",
+   "id": "el96",
    "type": "text",
    "x": 103.692,
    "y": 1304,
@@ -3126,7 +3126,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el93",
+   "id": "el97",
    "type": "line",
    "x": 283.3333333333333,
    "y": 1290,
@@ -3169,7 +3169,7 @@
    "polygon": false
   },
   {
-   "id": "el94",
+   "id": "el98",
    "type": "text",
    "x": 277.29133333333334,
    "y": 1304,
@@ -3205,7 +3205,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el95",
+   "id": "el99",
    "type": "line",
    "x": 456.66666666666663,
    "y": 1290,
@@ -3248,7 +3248,7 @@
    "polygon": false
   },
   {
-   "id": "el96",
+   "id": "el9a",
    "type": "text",
    "x": 446.5301666666666,
    "y": 1304,
@@ -3284,7 +3284,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el97",
+   "id": "el9b",
    "type": "line",
    "x": 630,
    "y": 1290,
@@ -3327,7 +3327,7 @@
    "polygon": false
   },
   {
-   "id": "el98",
+   "id": "el9c",
    "type": "text",
    "x": 617.7925,
    "y": 1304,
@@ -3363,7 +3363,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el99",
+   "id": "el9d",
    "type": "line",
    "x": 102,
    "y": 1290,
@@ -3406,7 +3406,7 @@
    "polygon": false
   },
   {
-   "id": "el9a",
+   "id": "el9e",
    "type": "text",
    "x": 83.384,
    "y": 1280,
@@ -3442,7 +3442,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9b",
+   "id": "el9f",
    "type": "line",
    "x": 102,
    "y": 1145,
@@ -3485,7 +3485,7 @@
    "polygon": false
   },
   {
-   "id": "el9c",
+   "id": "el9g",
    "type": "text",
    "x": 62.845000000000006,
    "y": 1135,
@@ -3521,7 +3521,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9d",
+   "id": "el9h",
    "type": "line",
    "x": 102,
    "y": 1000,
@@ -3564,7 +3564,7 @@
    "polygon": false
   },
   {
-   "id": "el9e",
+   "id": "el9i",
    "type": "text",
    "x": 50.85600000000001,
    "y": 990,
@@ -3600,7 +3600,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9f",
+   "id": "el9j",
    "type": "line",
    "x": 110,
    "y": 1000,
@@ -3827,7 +3827,7 @@
    "polygon": false
   },
   {
-   "id": "el9g",
+   "id": "el9k",
    "type": "arrow",
    "x": 315.8333333333333,
    "y": 1131.40625,
@@ -3871,11 +3871,11 @@
    "elbowed": false
   },
   {
-   "id": "el9h",
+   "id": "el9l",
    "type": "text",
    "x": 322.33333333333337,
    "y": 1108.75,
-   "width": 425.355,
+   "width": 334.656,
    "height": 78.75,
    "angle": 0,
    "strokeColor": "#e03131",
@@ -3896,8 +3896,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "each step is one decider:\nit adds Δ once its threshold\npasses (e₀ = 1024, e₁ = 904, e₂ = 797 …)",
-   "originalText": "each step is one decider:\nit adds Δ once its threshold\npasses (e₀ = 1024, e₁ = 904, e₂ = 797 …)",
+   "text": "each step is one decider:\nit adds Δ once its threshold\npasses (levels 1024, 904, 797 …)",
+   "originalText": "each step is one decider:\nit adds Δ once its threshold\npasses (levels 1024, 904, 797 …)",
    "fontSize": 21,
    "fontFamily": 5,
    "textAlign": "left",
@@ -3907,11 +3907,11 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9i",
+   "id": "el9m",
    "type": "text",
    "x": 110,
    "y": 1370,
-   "width": 503.99800000000016,
+   "width": 901.5599999999998,
    "height": 27.5,
    "angle": 0,
    "strokeColor": "#5f6670",
@@ -3932,8 +3932,8 @@
    "updated": 1,
    "link": null,
    "locked": false,
-   "text": "64 deciders cover max − 8.0; below that, e = 0",
-   "originalText": "64 deciders cover max − 8.0; below that, e = 0",
+   "text": "64 levels down to max − 8.0 (then e = 0); only the 47 that change e need a decider",
+   "originalText": "64 levels down to max − 8.0 (then e = 0); only the 47 that change e need a decider",
    "fontSize": 22,
    "fontFamily": 5,
    "textAlign": "left",
@@ -3943,7 +3943,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9j",
+   "id": "el9n",
    "type": "text",
    "x": 770,
    "y": 970,
@@ -3979,7 +3979,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9k",
+   "id": "el9o",
    "type": "rectangle",
    "x": 770,
    "y": 1020,
@@ -4006,7 +4006,7 @@
    "locked": false
   },
   {
-   "id": "el9l",
+   "id": "el9p",
    "type": "text",
    "x": 784.4811,
    "y": 1031.875,
@@ -4042,7 +4042,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9m",
+   "id": "el9q",
    "type": "rectangle",
    "x": 824,
    "y": 1020,
@@ -4069,7 +4069,7 @@
    "locked": false
   },
   {
-   "id": "el9n",
+   "id": "el9r",
    "type": "text",
    "x": 840.22305,
    "y": 1031.875,
@@ -4105,7 +4105,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9o",
+   "id": "el9s",
    "type": "rectangle",
    "x": 878,
    "y": 1020,
@@ -4132,7 +4132,7 @@
    "locked": false
   },
   {
-   "id": "el9p",
+   "id": "el9t",
    "type": "text",
    "x": 892.2165,
    "y": 1031.875,
@@ -4168,7 +4168,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9q",
+   "id": "el9u",
    "type": "rectangle",
    "x": 932,
    "y": 1020,
@@ -4195,7 +4195,7 @@
    "locked": false
   },
   {
-   "id": "el9r",
+   "id": "el9v",
    "type": "text",
    "x": 946.8927,
    "y": 1031.875,
@@ -4231,7 +4231,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9s",
+   "id": "el9w",
    "type": "text",
    "x": 992,
    "y": 1032,
@@ -4267,7 +4267,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9t",
+   "id": "el9x",
    "type": "line",
    "x": 863,
    "y": 1082,
@@ -4334,7 +4334,7 @@
    "polygon": true
   },
   {
-   "id": "el9u",
+   "id": "el9y",
    "type": "text",
    "x": 900,
    "y": 1100,
@@ -4370,7 +4370,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9v",
+   "id": "el9z",
    "type": "rectangle",
    "x": 750,
    "y": 1170,
@@ -4399,7 +4399,7 @@
    "locked": false
   },
   {
-   "id": "el9w",
+   "id": "ela0",
    "type": "text",
    "x": 774,
    "y": 1188,
@@ -4435,7 +4435,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9x",
+   "id": "ela1",
    "type": "text",
    "x": 774,
    "y": 1223.9375,
@@ -4471,7 +4471,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9y",
+   "id": "ela2",
    "type": "text",
    "x": 774,
    "y": 1259.875,
@@ -4507,7 +4507,7 @@
    "lineHeight": 1.25
   },
   {
-   "id": "el9z",
+   "id": "ela3",
    "type": "text",
    "x": 774,
    "y": 1291.5,

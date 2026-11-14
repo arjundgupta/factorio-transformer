@@ -157,7 +157,8 @@
   "step": 32,
   "levels": 64,
   "one": 1024,
-  "score_big": 268435456
+  "score_big": 268435456,
+  "deciders": 47
  },
  "rsqrt": {
   "th": [
@@ -178,7 +179,10 @@
    27,
    32
   ],
-  "deciders": 60
+  "deciders": 60,
+  "base": 92682,
+  "pre": 4,
+  "shift": 12
  },
  "clock": {
   "period": 287,
@@ -191,11 +195,13 @@
    173,
    205,
    237
-  ]
+  ],
+  "pred": 273
  },
  "trainer": {
   "LR": 6,
   "div": 1024,
+  "div_emb": 4,
   "T": 8,
   "ticks": 63,
   "params": 3040,
