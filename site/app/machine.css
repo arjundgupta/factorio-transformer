@@ -1,0 +1,104 @@
+/* "Ask v3": the full-screen map host (app/stage.mjs) and the machine overlay (machine/machine.mjs) */
+.game{display:none;position:relative;background:var(--gamebg);overflow:hidden}
+.game.full{display:block}
+.game.free{cursor:grab;touch-action:none}.game.free.drag{cursor:grabbing}
+#cam{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ann{position:absolute;inset:0;opacity:0;transition:opacity .25s;pointer-events:none}.ann.on{opacity:1}
+.ann svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ann .dim{opacity:0;transition:opacity .35s}.ann.focus .dim{opacity:.6}
+.ann .part{transition:opacity .25s}.ann .part.off{opacity:.18}
+.ann .hit{pointer-events:auto;cursor:default}
+.sl{position:absolute;white-space:nowrap;font:11.5px/1.35 var(--mono);color:#f3efe6;text-shadow:0 0 3px #000,0 1px 2px #000,0 0 8px #000a;pointer-events:auto;transition:opacity .25s}
+.sl b{display:block;font-weight:500;color:var(--c);text-transform:uppercase;letter-spacing:.08em;font-size:10.5px}
+.sl.r{text-align:right}.sl.off{opacity:.18}
+.ctl{position:absolute;right:12px;bottom:12px;z-index:3;display:flex;gap:4px;transition:opacity .2s}
+.ctl a,.ctl button{font:12px/1 var(--mono);color:#ddd6c6;background:#141311cc;border:0;border-radius:4px;padding:6px 8px;text-decoration:none;cursor:pointer}
+.ctl a:hover,.ctl button:hover{background:#141311}
+.game:not(:hover):not(.free) .ctl{opacity:0}
+.ctl .back{display:none}.game.moved .ctl .back{display:inline-block}
+.ctl .zin,.ctl .zout{display:none}.game.free .ctl .zin,.game.free .ctl .zout,.game.moved .ctl .zin,.game.moved .ctl .zout{display:inline-block}
+html.machine-open{overflow:hidden}
+.game.full{position:fixed;inset:0;z-index:40;border-radius:0;height:auto!important;min-height:0;box-shadow:none}
+.machine{position:fixed;inset:0;z-index:41;pointer-events:none;display:none;font-family:var(--mono);color:#efe9da}
+.machine.on{display:block}
+.machine button{pointer-events:auto;font:11px var(--mono);letter-spacing:.06em;color:#d9d3c4;background:#141311d9;border:1px solid #ffffff1a;border-radius:6px;padding:6px 10px;cursor:pointer}
+.machine button:hover{color:#fff;border-color:#ffffff40}
+.machine button.on{background:#efe9da;color:#141311}
+.m-top{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.m-title{background:#141311d9;border:1px solid #ffffff1a;border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:3px;max-width:52%}
+.m-title b{font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#f2c94c}
+.m-title span{font:15px/1.35 var(--serif);color:#efe9da}.m-title small{font:13px/1.45 var(--serif);color:#a9a294;max-width:520px}.m-title button{align-self:flex-start;margin-top:6px;background:#f2c94c;color:#141311;border-color:#f2c94c}.m-title button:hover{background:#ffd866;color:#141311}
+.m-ctl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.m-bottom{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(760px,calc(100% - 36px));display:flex;flex-direction:column;gap:8px}
+.m-screen{pointer-events:auto;background:#0d0d0ce6;border:1px solid #ffffff1f;border-radius:10px;padding:14px 18px;font:500 17px/1.5 var(--mono);letter-spacing:.06em;min-height:56px;color:#fff;white-space:pre-wrap;word-break:break-word}
+.m-screen .pa{color:#9d968a}
+.m-screen .caret{display:inline-block;width:.6em;height:1.05em;vertical-align:-2px;background:#f2c94c;margin-left:2px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.m-tick{background:#141311d9;border:1px solid #ffffff1a;border-radius:8px;padding:8px 12px;font-size:11px;letter-spacing:.04em;color:#bdb6a6}
+.m-bar{position:relative;height:3px;background:#ffffff1a;border-radius:2px;margin-top:6px}.m-bar b{position:absolute;top:-2px;width:1px;height:7px;background:#ffffff55}.m-bar i{display:block;height:100%;width:0;background:#f2c94c}
+.m-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:10.5px;color:#a9a294}.m-legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}.m-legend .m-lnote{flex-basis:100%;color:#8f897d}
+.m-tip{position:fixed;z-index:60;pointer-events:none;background:#0d0d0cf2;border:1px solid #ffffff2a;border-radius:6px;padding:7px 10px;font:11.5px/1.5 var(--mono);color:#d9d3c4;max-width:300px}.m-tip b{display:block;font-weight:500;color:#f2c94c;margin-bottom:2px}
+.m-screen .pr-done{color:#d9d3c4}.m-screen .pr-now{color:#141311;background:#f2c94c;border-radius:2px;padding:0 1px}.m-screen .pr-todo{color:#6d675d}
+.m-top5{display:none;background:#141311d9;border:1px solid #ffffff1a;border-radius:8px;padding:10px 12px;font-size:11.5px}
+.machine.details .m-top5{display:block}
+.m-top5 .tk{display:grid;grid-template-columns:110px 1fr 54px;gap:10px;align-items:center;padding:2px 0;color:#bdb6a6}
+.m-top5 .tk i{height:6px;border-radius:3px;background:#56a6ff}.m-top5 .tk.win{color:#fff}.m-top5 .tk.win i{background:#78ff96}
+.m-top5 code{font:12px var(--mono);background:none;padding:0;color:inherit}.m-top5 span{text-align:right}
+.m-top5::before{content:"Top 5 next tokens · real logits";display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a8478;margin-bottom:6px}
+.gclose{display:none;position:absolute;z-index:4;top:calc(12px + env(safe-area-inset-top));right:12px;width:40px;height:40px;border:0;border-radius:20px;background:#141311d9;color:#e8e2d3;font:16px/1 var(--mono);cursor:pointer}
+.game.explore .gclose{display:block}
+.game.full{touch-action:none}
+.game.full:not(.explore) .ctl{display:none}
+.game.full .ctl{opacity:1;bottom:calc(12px + env(safe-area-inset-bottom))}
+.game.full .ctl .zin,.game.full .ctl .zout{display:inline-block}
+.game.full .ctl a,.game.full .ctl button{padding:9px 12px;font-size:13px}
+.game :focus-visible,.machine :focus-visible{outline-color:#f2c94c}
+.m-ctl{gap:2px;align-items:center;flex-wrap:nowrap;background:#141311d9;border:1px solid #ffffff1a;border-radius:8px;padding:3px}
+.machine .m-ctl button{background:none;border:0;border-radius:5px;padding:6px 9px;color:#bdb6a6;letter-spacing:.02em}
+.machine .m-ctl button:hover{color:#fff;background:#ffffff12}
+.machine .m-ctl button.on{background:#efe9da;color:#141311}
+.m-seg{display:flex;gap:2px;padding-right:3px;margin-right:1px;border-right:1px solid #ffffff1a}
+.machine.done .m-seg,.machine.done #m-pause{display:none}
+.machine.done .m-title small{display:none}
+/* the live machine on small or short screens */
+@media (max-width:899px),(max-height:560px){
+ .m-top{left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));flex-direction:column;gap:6px;padding-right:46px}
+ #m-close{position:absolute;right:0;top:0;width:40px;height:40px;padding:0;font-size:14px}
+ .m-title{max-width:none;padding:8px 11px;gap:2px}
+ .m-title span{font-size:14px}.m-title small{font-size:12px;line-height:1.4}
+ .m-ctl{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+ .m-ctl::-webkit-scrollbar{display:none}
+ .machine button{padding:8px 9px;flex:none;letter-spacing:.02em}
+ .m-ctl{gap:5px}
+ .m-bottom{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100% - 20px)}
+ .m-screen{font-size:14px;padding:10px 12px;min-height:44px}
+ .m-tick{padding:7px 10px;font-size:10.5px}
+ .m-legend{gap:3px 10px;font-size:10px}.m-legend .m-lnote{display:none}
+ .m-top5 .tk{grid-template-columns:84px 1fr 44px}
+}
+@media (max-height:560px){.m-title small,.m-legend{display:none}.m-screen{min-height:0}}
+/* machine controls: one quiet bar */
+.m-ctl{gap:2px;align-items:center;flex-wrap:nowrap;background:#141311d9;border:1px solid #ffffff1a;border-radius:8px;padding:3px}
+.machine .m-ctl button{background:none;border:0;border-radius:5px;padding:6px 9px;color:#bdb6a6;letter-spacing:.02em}
+.machine .m-ctl button:hover{color:#fff;background:#ffffff12}
+.machine .m-ctl button.on{background:#efe9da;color:#141311}
+.m-seg{display:flex;gap:2px;padding-right:3px;margin-right:1px;border-right:1px solid #ffffff1a}
+#m-pause{min-width:32px}
+.machine.done .m-seg,.machine.done #m-pause{display:none}
+.machine.done .m-title small{display:none}
+@media (max-width:899px),(max-height:560px){.m-top{padding-right:0}#m-close{position:static;width:auto;height:auto;padding:6px 9px}.machine .m-ctl button{padding:7px 8px}.m-ctl{align-self:flex-start}}
+/* "hover" on mouse screens, "tap" on touch screens (legend note) */
+.machine .tp{display:none}
+@media (hover:none){.machine .hv{display:none}.machine .tp{display:inline}}
+/* wide screens: v3 sits near the bottom edge of the map, so the readout goes up into the empty terrain above it */
+@media (min-width:900px) and (min-height:560px){.m-bottom{bottom:auto;top:136px}}
+/* no status card: the build itself shows what is happening */
+.m-title{display:none!important}
+/* opening: the map grows out of the picture it came from; the controls fade in after; closing fades out */
+.game.full{clip-path:inset(0 0 0 0 round 0);transition:clip-path .75s cubic-bezier(.65,0,.35,1),opacity .5s ease .25s}
+.game.full.closing{transition:opacity .3s ease}
+@starting-style{.game.full{clip-path:inset(var(--ft,12%) var(--fr,12%) var(--fb,12%) var(--fl,12%) round 6px);opacity:0}}
+.game.full.closing{opacity:0}
+.machine.on{opacity:1;transition:opacity .5s ease var(--mdelay,.5s)}
+@starting-style{.machine.on{opacity:0}}
+.hfly{position:fixed;z-index:45;border-radius:6px;transform-origin:0 0;pointer-events:none;transition:transform .8s cubic-bezier(.65,0,.35,1),opacity .4s ease .8s,border-radius .8s}

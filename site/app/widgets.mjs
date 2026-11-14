@@ -36,8 +36,9 @@ function runTok(){const raw=tokin.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g,'
  ids.forEach((id,k)=>{const s=document.createElement('span');s.className='chip '+(id<V0?'ch':'c'+(k%2));s.textContent=D.tokens[id].replace(/ /g,'␣');s.tabIndex=0;
   const info=()=>{tokout.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));s.classList.add('sel');tokinfo.textContent='Token #'+id+' "'+D.tokens[id]+'" travels on the wire as '+sigLabel(id)+'.'};
   s.onpointerenter=info;s.onfocus=info;s.onclick=info;tokout.appendChild(s)});
- const n=raw.length;tokstat.textContent=n?`${n} letters → ${ids.length} tokens (${(n/Math.max(ids.length,1)).toFixed(2)} letters per token): v3 needs ${ids.length} steps instead of ${n}.`:'';}
-if(tokin){tokin.addEventListener('input',runTok);runTok();}
+ const n=raw.length;tokstat.textContent=n?`${n} letters → ${ids.length} tokens (${(n/Math.max(ids.length,1)).toFixed(2)} letters per token): the model needs ${ids.length} steps instead of ${n}.`:'';}
+// the box takes only what v3 can type: A–Z, 0–9, space and . ? ! (like the Ask v3 prompt)
+if(tokin){tokin.addEventListener('input',()=>{const v=tokin.value.toUpperCase().replace(/[^A-Z0-9 .?!]/g,'');if(v!==tokin.value){const c=tokin.selectionStart-(tokin.value.length-v.length);tokin.value=v;tokin.setSelectionRange(c,c)}runTok()});runTok();}
 // ---------- attention heatmap
 const A=D.att, L=A.attn.length, Hn=A.attn[0].length, toks=A.tokens;
 const cv=document.getElementById('attc'),ainfo=document.getElementById('attinfo');
@@ -54,17 +55,28 @@ selL.set(best[0]);selH.set(best[1]);
 function hex(c){c=c.trim().replace('#','');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16))}
 function lerpRamp(v){if(v<0.02)return null;const cs=getComputedStyle(document.documentElement);const a=hex(cs.getPropertyValue('--surface2')),b=hex(cs.getPropertyValue('--s6'));
  const t=0.12+0.88*Math.min(1,v/0.6)**0.6;return 'rgb('+a.map((x,i)=>Math.round(x+(b[i]-x)*t)).join(',')+')'}
-let cell=18,lab=70;
+let cell=18,labL=70,labT=70;
 function mat(){const l=+selL.value;if(selH.value!=='avg')return A.attn[l][+selH.value];const n=A.attn[l][0].length;return A.attn[l][0].map((row,p)=>row.map((_,j)=>A.attn[l].reduce((s,hm)=>s+hm[p][j],0)/Hn))}
-function drawAtt(){const M=mat(),n=M.length,dpr=devicePixelRatio||1;const avail=cv.parentElement.clientWidth||600;cell=Math.max(9,Math.min(18,Math.floor((avail-lab-8)/n)));const W=lab+cell*n+8,H=lab+cell*n+8;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
- const g=cv.getContext('2d');g.scale(dpr,dpr);const cs=getComputedStyle(document.documentElement);
- g.fillStyle=cs.getPropertyValue('--page');g.fillRect(0,0,W,H);g.font='11px '+cs.getPropertyValue('--mono');g.fillStyle=cs.getPropertyValue('--ink2');
- for(let p=0;p<n;p++){const t=toks[p].replace(/ /g,'␣');g.textAlign='right';g.fillText(t,lab-6,lab+cell*p+cell*0.7);
-  g.save();g.translate(lab+cell*p+cell*0.65,lab-6);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(t,0,0);g.restore();}
- const faint=cs.getPropertyValue('--surface2');for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.fillStyle=lerpRamp(M[p][j])||faint;g.fillRect(lab+cell*j+1,lab+cell*p+1,cell-2,cell-2)}}
-const attTip=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-lab,y=e.clientY-r.top-lab;const j=Math.floor(x/cell),p=Math.floor(y/cell);const M=mat();
+// room for the heatmap: the wrapper's width and, inside the panel, the layer's height minus the widget's other parts
+function room(){const avail=cv.parentElement.clientWidth||600;const layer=cv.closest('.vlayer');if(!layer)return [avail,Infinity];
+ const cs=getComputedStyle(layer);let used=0;for(const el of cv.closest('.widget').children){if(el.contains(cv))continue;const c=getComputedStyle(el);used+=el.offsetHeight+parseFloat(c.marginTop)+parseFloat(c.marginBottom)}
+ return [avail,layer.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-used-12]}
+function drawAtt(){const M=mat(),n=M.length,dpr=devicePixelRatio||1,cs=getComputedStyle(document.documentElement),mono=cs.getPropertyValue('--mono');
+ const [aw,ah]=room(),g0=cv.getContext('2d'),labs=toks.map(t=>t.replace(/ /g,'␣'));
+ // the largest cell that fits; labels shrink with it, and column labels go when the cells get too narrow for them
+ let f=11,colLab=true;
+ for(cell=18;cell>4;cell--){f=Math.max(7,Math.min(11,Math.round(cell*.9)));g0.font=f+'px '+mono;colLab=cell>=f+2;
+  const lw=Math.ceil(Math.max(...labs.map(t=>g0.measureText(t).width)))+8;labL=lw;labT=colLab?lw:6;
+  if(labL+cell*n+8<=aw&&labT+cell*n+8<=ah)break}
+ const W=labL+cell*n+8,H=labT+cell*n+8;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ const g=cv.getContext('2d');g.scale(dpr,dpr);
+ g.fillStyle=cs.getPropertyValue('--page');g.fillRect(0,0,W,H);g.font=f+'px '+mono;g.fillStyle=cs.getPropertyValue('--ink2');
+ for(let p=0;p<n;p++){g.textAlign='right';g.textBaseline='middle';g.fillText(labs[p],labL-6,labT+cell*p+cell*.55);
+  if(colLab){g.save();g.translate(labL+cell*p+cell*.5,labT-6);g.rotate(-Math.PI/2);g.textAlign='left';g.fillText(labs[p],0,0);g.restore();}}
+ const faint=cs.getPropertyValue('--surface2'),gap=cell>=8?1:.5;for(let p=0;p<n;p++)for(let j=0;j<=p;j++){g.fillStyle=lerpRamp(M[p][j])||faint;g.fillRect(labL+cell*j+gap,labT+cell*p+gap,cell-2*gap,cell-2*gap)}}
+const attTip=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left-labL,y=e.clientY-r.top-labT;const j=Math.floor(x/cell),p=Math.floor(y/cell);const M=mat();
  if(p>=0&&p<M.length&&j>=0&&j<=p){showTip(e,[['b',(M[p][j]*100).toFixed(1)+'%'],['s','"'+toks[p]+'" attends to "'+toks[j]+'"'],['s','layer '+(+selL.value+1)+', head '+(selH.value==='avg'?'average':(+selH.value+1))]])}else hideTip()};
 cv.addEventListener('pointermove',attTip);cv.addEventListener('pointerdown',attTip);
 cv.addEventListener('pointerleave',hideTip);drawAtt();
-let aw=0;new ResizeObserver(()=>{const w=cv.parentElement.clientWidth;if(w&&w!==aw){aw=w;drawAtt()}}).observe(cv.parentElement);
+let aw=0,ah=0;const ro=()=>{const [w,h]=room();if(w&&(w!==aw||h!==ah)){aw=w;ah=h;drawAtt()}};new ResizeObserver(ro).observe(cv.parentElement);const lay=cv.closest('.vlayer');if(lay)new ResizeObserver(ro).observe(lay);
 }

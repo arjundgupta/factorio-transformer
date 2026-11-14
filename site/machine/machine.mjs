@@ -18,6 +18,7 @@ const PHASES = {  // what a tick is doing, by the parts that settle on it
 };
 
 let M = null, LAY = null, loading = null;
+export const getModel = () => M;   // the loaded v3 (the scroll page reruns its attention scene on the reader's prompt)
 
 async function fetchBin(url, onBytes) {
   const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`);
@@ -120,7 +121,7 @@ export function createMachine(stage, ui) {
   const L = () => LAY;
   let gen = null, st = null, stepI = -1, tick = 0, speed = 1, playing = false, raf = 0, lastT = 0, done = false;
   let held = null, heldC = null, light = null, curStep = null, prevSteps = [], text = '', shownChars = 0, prompt = '';
-  let follow = !!stage.mobile, followView = null, skipping = false;   // phones: the camera follows the activity
+  let follow = !!stage.mobile, followView = null, skipping = false, dimT0 = 0;   // phones: the camera follows the activity
   const stateCanvas = document.createElement('canvas'); const SPX = 2;   // state texture: 2 px per tile over v3
   const bloom1 = document.createElement('canvas'), bloom2 = document.createElement('canvas');   // cheap glow: downsampled copies
   let sctx = null;
@@ -138,27 +139,48 @@ export function createMachine(stage, ui) {
     sctx.fillRect((Lr.x[i] - Lr.w[i] / 2 - x0) * SPX + 0.5, (Lr.y[i] - Lr.h[i] / 2 - y0) * SPX + 0.5, Lr.w[i] * SPX - 1, Lr.h[i] * SPX - 1);
   }
 
+  // v3 framed in the band between the top bar and the bottom readout (screen text, tick bar, legend)
+  function frameV3() {
+    const [vx, vy, vw, vh] = stage.V3, W = innerWidth, H = innerHeight;
+    let y0 = 0, y1 = H;   // the free band: below the boxes in the top half, above those in the bottom half
+    for (const el of ui.root.querySelectorAll('.m-top, .m-bottom')) { const r = el.getBoundingClientRect(); if (!r.height) continue; if (r.top + r.height / 2 < H / 2) y0 = Math.max(y0, r.bottom + 10); else y1 = Math.min(y1, r.top - 10); }
+    const band = Math.max(80, y1 - y0);
+    const k = Math.min(W / (vw * 1.04), band / (vh * 1.08));    // px per tile
+    const viewW = W / k / 1.02, cy = vy + vh / 2 + (H / 2 - (y0 + y1) / 2) / k;   // flyToRect pads by 1.02
+    stage.flyToRect([vx + vw / 2 - viewW / 2, cy - .5, viewW, 1]);
+  }
   let returnFocus = null;
   const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };   // only touch the DOM on a change
-  async function open(p) {
+  async function open(p, o = {}) {   // o.hold: ms to stay on the current view before flying out to the build
     cancelAnimationFrame(raf); returnFocus = document.activeElement;
-    prompt = p; ui.root.classList.add('on'); document.documentElement.classList.add('machine-open');
+    prompt = p; ui.root.style.setProperty('--mdelay', o.hold ? `${(o.hold + (follow ? 300 : 1100)) / 1000}s` : '.5s'); ui.root.classList.add('on'); document.documentElement.classList.add('machine-open');
     speed = 1; skipping = false; setPause(true); ui.root.classList.remove('done'); ui.tip.hidden = true; ui.close.focus({ preventScroll: true });
-    stage.pause(true); stage.game.classList.add('full'); ui.status.textContent = 'Loading the machine…';
+    stage.pause(true); stage.game.classList.remove('closing'); stage.game.classList.add('full'); ui.status.textContent = 'Loading the machine…';
+    const t0 = performance.now() + (o.hold || 0);
+    const glide = o.hold && follow;   // phones: from the opening's screen, the camera glides straight to the activity
+    if (o.hold) setTimeout(() => { if (!glide) frameV3(); }, o.hold); else frameV3();   // from wherever the page left the camera to the build, framed
     ui.screen.textContent = ''; ui.top.replaceChildren();
-    try { await load((got) => { ui.status.textContent = `Loading v3: ${(got / 1e6).toFixed(1)} of 11.1 MB`; }); }
+    if (!M) ui.tick.textContent = 'loading the model…';
+    try { await load((got) => { ui.status.textContent = `Loading the model: ${(got / 1e6).toFixed(1)} of 11.1 MB`; ui.tick.textContent = `loading the model · ${(got / 1e6).toFixed(1)} of 11.1 MB`; }); }
     catch (e) { ui.status.textContent = 'Could not load the machine (open the page through a web server).'; console.error(e); return; }
     resetState(); lightKeys(); ui.follow.classList.toggle('on', follow); followView = null;
     if (!ui.play.parentElement.querySelector('b')) for (const t of Object.values(LAY.meta.t_kv)) {
       const m = document.createElement('b'); m.style.left = `${(t / PERIOD) * 100}%`; ui.play.parentElement.append(m); }
-    const [vx, vy, vw, vh] = stage.V3; stage.flyToRect([vx, vy - vh * 0.22, vw, vh]);   // v3 sits above the screen card
+    if (performance.now() >= t0 && !glide) frameV3();
+    // arriving from the opening: let the camera finish its pull-back before the machine starts (and lights up)
+    const wait = o.hold ? t0 + (glide ? 0 : 1250) - performance.now() : 0;
+    if (wait > 0) { await new Promise((r) => setTimeout(r, wait)); if (!ui.root.classList.contains('on')) return; }
+    dimT0 = performance.now();
     gen = run(M, prompt); stepI = -1; tick = PERIOD; done = false; text = ''; shownChars = 0; prevSteps = [];
     stage.setOverlay(drawOverlay); setSpeed(speed); playing = true; lastT = performance.now(); loop();
   }
-  function close() {
-    playing = false; cancelAnimationFrame(raf); stage.setOverlay(null); stage.game.classList.remove('full');
-    ui.root.classList.remove('on'); document.documentElement.classList.remove('machine-open'); stage.pause(false);
-    ui.tip.hidden = true; returnFocus?.focus?.({ preventScroll: true });
+  function close() {   // fades out, then hands the page back
+    playing = false; cancelAnimationFrame(raf); ui.root.classList.remove('on'); stage.game.classList.add('closing');
+    setTimeout(() => {
+      stage.setOverlay(null); stage.game.classList.remove('full', 'closing');
+      document.documentElement.classList.remove('machine-open'); stage.pause(false);
+      ui.tip.hidden = true; returnFocus?.focus?.({ preventScroll: true });
+    }, 320);
   }
   function nextStep() {
     const r = gen.next(); if (r.done) { done = true; return false; }
@@ -194,7 +216,7 @@ export function createMachine(stage, ui) {
     LAY.keys.forEach((i, j) => { if (j < prompt.length && prompt[j] !== ' ') { held[i] = 0.85; heldC[i * 3] = COL.key[0]; heldC[i * 3 + 1] = COL.key[1]; heldC[i * 3 + 2] = COL.key[2]; paintHeld(i); } });
   }
   function finish() {
-    ui.root.classList.add('done'); done = true; ui.status.textContent = 'Done. This is exactly what v3 prints in the game.'; ui.sub.textContent = 'Drag and zoom to look around; every lit combinator still holds its last value.'; ui.skip.hidden = true; updateScreen();
+    ui.root.classList.add('done'); done = true; ui.status.textContent = 'Done.'; ui.sub.textContent = ''; ui.skip.hidden = true; updateScreen();
     ui.speedBtns.forEach(b => b.disabled = false);
   }
   function setPause(p) { ui.pauseBtn.textContent = p ? '❚❚' : '▶'; ui.pauseBtn.setAttribute('aria-label', p ? 'Pause' : 'Play'); }
@@ -274,7 +296,8 @@ export function createMachine(stage, ui) {
   // drawn by the stage camera after the map: dim the world, then the machine's light
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = 'rgba(8,8,10,0.58)'; ctx.fillRect(0, 0, W, H);
+    const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the world darkens gently as the lights come on
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgba(8,8,10,${(0.58 * dim).toFixed(3)})`; ctx.fillRect(0, 0, W, H);
     ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * (W / 2 - cx * k), dpr * (H / 2 - cy * k));
     ctx.globalCompositeOperation = 'lighter';
     const [x0, y0, w, h] = stage.V3, Lr = LAY;
@@ -308,6 +331,20 @@ export function createMachine(stage, ui) {
       }
     }
     ctx.globalCompositeOperation = 'source-over';
+    // the screen: every written letter on its own display panel, as in the game (once the panels are big enough to read)
+    if (text && k * Lr.w[Lr.panels[0]] > 9) {
+      ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const px = Math.max(8, Math.min(40, k * 0.62));
+      ctx.font = `600 ${px}px "JetBrains Mono",ui-monospace,Menlo,monospace`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let j = 0; j < text.length && j < Lr.panels.length; j++) {
+        const ch = text[j]; if (ch === ' ') continue;
+        const i = Lr.panels[j], x = Lr.x[i], y = Lr.y[i]; if (x < vx0 - 1 || x > vx1 + 1 || y < vy0 - 1 || y > vy1 + 1) continue;
+        const X = (x - cx) * k + W / 2, Y = (y - cy) * k + H / 2, s = k * 0.86;
+        ctx.fillStyle = 'rgba(20,19,17,.88)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(X - s / 2, Y - s / 2, s, s, s * .14) : ctx.rect(X - s / 2, Y - s / 2, s, s); ctx.fill();
+        ctx.fillStyle = j <= prompt.length ? '#bdb6a6' : '#ffffff'; ctx.fillText(ch, X, Y + px * .04);
+      }
+      ctx.restore();
+    }
     // which part of v3 is working: layer names along the top, the active one in yellow
     if (curStep && stage.regions) {
       ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -402,7 +439,7 @@ export function createMachine(stage, ui) {
   ui.close.onclick = close;
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && ui.root.classList.contains('on')) close(); });
   ui.speedBtns.forEach(b => b.onclick = () => setSpeed(b.dataset.s === 'inf' ? Infinity : +b.dataset.s));
-  ui.follow.onclick = () => { follow = !follow; ui.tip.hidden = true; followView = null; ui.follow.classList.toggle('on', follow); if (!follow) { const [vx, vy, vw, vh] = stage.V3; stage.flyToRect([vx, vy - vh * 0.22, vw, vh]); } };
+  ui.follow.onclick = () => { follow = !follow; ui.tip.hidden = true; followView = null; ui.follow.classList.toggle('on', follow); if (!follow) frameV3(); };
   ui.details.onclick = () => ui.root.classList.toggle('details');
   ui.pauseBtn.onclick = () => { playing = !playing; setPause(playing); if (playing) { lastT = performance.now(); loop(); } };
   return { open, close };

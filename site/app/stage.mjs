@@ -2,7 +2,7 @@
 // in-game screenshots placed at their exact world positions and mono labels over them.
 // Wide screens: text on the left drives the stage on the right as you scroll (beats).
 // Phones: figures stay in the text; screenshots get numbered labels and open full screen in the same camera.
-export function initStage(META, { mobile = false } = {}){
+export function initStage(META, { mobile = false, host = false } = {}){   // host: only the full-screen map for Ask v3
  const game=document.getElementById('game'), diag=document.getElementById('diag'), cv=document.getElementById('cam'), ctx=cv.getContext('2d');
  const annEl=document.getElementById('ann'), gopen=document.getElementById('gopen');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -281,7 +281,7 @@ export function initStage(META, { mobile = false } = {}){
   // the world map in the opening: a picture of the whole world, the four builds named, tap to explore
   const mv=document.querySelector('#text figure.mapview');
   if(mv){ const r=META.world_context.rect, card=document.createElement('button'); card.type='button'; card.className='gimg mapcard'; card.setAttribute('aria-label','Explore the world map');
-   const im=new Image(); im.alt='The whole world: v0, v1, the trainer and v3'; im.src='assets/shots/sm/world_context.webp'; card.append(im);
+   const im=new Image(); im.alt='The whole world: the prototype, the 1M-parameter version, the trainer and the GPT'; im.src='assets/shots/sm/world_context.webp'; card.append(im);
    for(const [n,x,y] of META._builds){ const t=document.createElement('span'); t.className='bname'; t.textContent=n.toUpperCase(); t.style.left=pct(x,r[0],r[2])+'%'; t.style.top=pct(y+30,r[1],r[3])+'%'; card.append(t); }
    const go=document.createElement('span'); go.className='gx'; go.textContent='Explore ⤢'; card.append(go);
    card.onclick=()=>openFull({name:'world', src:'', onMap:true, free:true, meta:{place:'the world', rect:WORLD, ann:[]}});
@@ -341,7 +341,8 @@ export function initStage(META, { mobile = false } = {}){
   const nxt=beats[beats.indexOf(b)+1]; nxt?.show.game.forEach(it=>{ if(it.onMap&&!it.free){ loadShot(it.name,false); want(shotView(it)); } else reveal(it.el); }); nxt?.show.diag.forEach(reveal);
  }
  size();
- if(!mobile){
+  if(host){ /* the scroll page drives its own panel; this camera only opens full screen */ }
+ else if(!mobile){
   tocLinks.forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const sec=document.getElementById(a.dataset.id).closest('.sec'); scrollTo({top:sec.getBoundingClientRect().top+scrollY-innerHeight*.3, behavior:reduced?'auto':'smooth'}); }));
   let raf=0; addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(sync)},{passive:true});
   sync();
@@ -350,6 +351,7 @@ export function initStage(META, { mobile = false } = {}){
  const near=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ reveal(e.target); near.unobserve(e.target); } }),{rootMargin:'800px 0px'});
  document.querySelectorAll('#text figure.vid,#text figure.drawing').forEach(f=>near.observe(f));
  const api={ mobile, game, V3, regions:META._regions, setOverlay:f=>{overlay=f; draw();}, redraw:()=>draw(), view:()=>view, setView:v=>{view=v; draw();}, size:()=>({W,H,dpr}),
+  explore:(st)=>openFull(st.shot?{name:st.shot, src:`assets/shots/${st.shot}.jpg`, onMap:true, meta:{place:st.title, rect:st.rect, ann:st.ann||[]}}:{name:'rect', src:'', onMap:true, free:true, meta:{place:st.title, rect:st.rect, ann:[]}}),
   flyToRect:(R)=>{ from=null; flyTo({name:'rect', src:'', onMap:true, free:true, meta:{place:'v3', rect:R, ann:[]}}, false); },
   pause:b=>{ paused=b; if(!b){ if(mobile){ target=null; annEl.classList.remove('on'); game.classList.remove('free','moved'); return; } cur.game=null; cur.sec=-1; sync(); } }, isMoved:()=>game.classList.contains('moved') };
 

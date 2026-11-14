@@ -48,6 +48,13 @@ FRAMES = {
     "trainer_full": (-163, 508, 0.24, 2048, 2048, False),
     "trainer_display": (-282, 632, 3.0, 1600, 600, True),
     "v3_og": (-760, 820, 0.5, 1920, 1008, False),          # social preview image
+    # small circuits built for the page in the test world, outside the mapped area
+    "toy_dot": (706, -7, 3.0, 1152, 672, True),            # the dot product: x red, w green, each x each -> N = 4
+    "toy_factory": (755, -1.5, 2.0, 2176, 832, False),     # a small factory: drills, belts, inserters, furnaces, an assembler
+    "toy_types": (710.5, 3, 3.0, 2016, 480, True),          # the four combinators chained on red and green wires, a panel, a pole
+    "toy_tokens": (707.5, 9.5, 3.0, 1536, 288, True),      # five tokens' signals, one constant combinator each
+    "toy_sum": (722.5, -8, 3.0, 672, 576, True),           # two sources on one wire: the wire adds them
+    "toy_max": (724, 2.75, 3.0, 960, 528, True),            # a selector set to select max: the argmax
 }
 MAX_SIDE = 8192
 
