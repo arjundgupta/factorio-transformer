@@ -94,7 +94,6 @@ function paste(g, S, P) {   // the blueprint string into an empty world, then th
   text(g, `${P.bpMB} MB blueprint`, 105, y + 120, { size: 11, color: C.muted, align: 'center', alpha: f });
   arrow(g, 192, y + 43, 236, y + 43, C.ink2, ease(a * 2 - .4));
   const w = 330, h = w * 399.3 / 1422.2, x = 244, s = ease(a * 2 - .7), im = S.img('v3_full');
-  box(g, x, y + 43 - h / 2 - 6, w, h + 12, { fill: DARK, stroke: null, r: 6, alpha: s });
   if (im && s > 0) { g.save(); g.globalAlpha *= clamp01(a * 2 - 1); g.drawImage(im, x + 4, y + 43 - h / 2, w - 8, h); g.restore(); }
   text(g, `${num(P.entities)} entities · the screen matches the reference`, x + w / 2, y + 120, { size: 11, color: OK, align: 'center', alpha: clamp01(a * 2.5 - 1.5) });
 }
@@ -102,8 +101,19 @@ function paste(g, S, P) {   // the blueprint string into an empty world, then th
 function world(g, S, P) {   // the main save: v3 among the other builds
   const m = S.data.shots.world_context, V3 = S.data.V3;
   if (!m) return;
-  const w = 300, h = w * m.rect[3] / m.rect[2];
-  shot(g, S.img('world_context'), m.rect, [{ box: V3, c: '#f2c94c', k: 'The GPT', t: 'pasted from the same blueprint; replies match', tc: OK }], 300 - w / 2, 300, w, h, { labels: clamp01(S.a(3) * 2 - .6) });
+  // the world's photo cut down to where the builds are (it is transparent around them)
+  const im = S.img('world_context'), B = [-905, -20, 1440, 1195], [rx, ry, rw, rh] = m.rect, a = clamp01(S.a(3) * 2 - .2);
+  const w = 360, k = w / B[2], h = B[3] * k, x = 300 - w / 2, y = 250;
+  if (im && a > 0) {
+    const sx = im.naturalWidth / rw, sy = im.naturalHeight / rh;
+    g.save(); g.globalAlpha *= a; g.drawImage(im, (B[0] - rx) * sx, (B[1] - ry) * sy, B[2] * sx, B[3] * sy, x, y, w, h); g.restore();
+  }
+  const l = clamp01(S.a(3) * 2 - .6), X = (v) => x + (v - B[0]) * k, Y = (v) => y + (v - B[1]) * k;
+  if (l > 0) {
+    g.save(); g.globalAlpha *= l; g.strokeStyle = OK; g.lineWidth = 2; g.strokeRect(X(V3[0]) - 3, Y(V3[1]) - 3, V3[2] * k + 6, V3[3] * k + 6); g.restore();
+    text(g, 'The GPT', X(V3[0]), Y(V3[1] + V3[3]) + 20, { size: 12, color: OK, weight: 600, alpha: l });
+    text(g, 'pasted from the same blueprint; replies match', X(V3[0]) + 62, Y(V3[1] + V3[3]) + 20, { size: 12, color: C.ink2, alpha: l });
+  }
 }
 
 // ---- the reference's reply and the game's screen, letter by letter

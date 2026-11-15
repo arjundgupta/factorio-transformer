@@ -132,6 +132,6 @@ header.top .byline{margin:18px 0 40px;font:16px var(--serif);color:#2c2724}
 .hfig{max-width:900px;margin:0 auto;text-align:left}
 .hfig figure{margin:0 0 34px}
 .hfig figcaption{margin:10px 0 0;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#9a958c;text-align:center}
-.hvid{line-height:0}.hvid video{width:100%;height:auto;display:block;background:#fff;-webkit-mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),linear-gradient(180deg,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+.hvid{line-height:0}.hvid video{width:100%;height:auto;display:block;background:#fff}
 .hfig .ask{max-width:440px;margin:6px auto 0;box-shadow:none}
 @media (max-width:899px){header.top{padding:48px 18px 36px}header.top h1{font-size:28px}header.top .byline{margin:16px 0 32px}.hfig figcaption{font-size:12px}}

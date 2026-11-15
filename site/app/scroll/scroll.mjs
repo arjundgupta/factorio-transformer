@@ -41,7 +41,11 @@ export function initScroll({ visuals, data }) {
   }
   function size() {
     const r = panel.getBoundingClientRect(); W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
-    for (const v of Object.values(V)) if (v.cv) { v.cv.width = Math.round(W * dpr); v.cv.height = Math.round(H * dpr); }
+    let changed = false;
+    for (const v of Object.values(V)) if (v.cv) { const cw = Math.round(W * dpr), ch = Math.round(H * dpr); if (v.cv.width !== cw || v.cv.height !== ch) { v.cv.width = cw; v.cv.height = ch; changed = true; } }
+    // resizing clears a canvas, and the resize observer runs after this frame's draw: redraw now, or the panel
+    // flashes blank all the way through a width transition (entering the walkthrough)
+    if (changed && active?.cv && !paused()) draw(active, performance.now());
     for (const s of scenes) {   // pin each paragraph in the middle of the screen (below the panel on phones)
       if (!s.pin) continue;
       const ph = s.pin.offsetHeight;
