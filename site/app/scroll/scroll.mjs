@@ -24,8 +24,8 @@ export function initScroll({ visuals, data }) {
     let e = IM[name];
     if (!e && data.shots?.[name]?.have === false) return null;   // not captured yet
     if (!e) {
-      e = IM[name] = { sm: new Image(), full: null }; e.sm.src = `assets/shots/sm/${name}.webp`;
-      e.sm.decode().then(() => { e.sm._ok = 1; kick(); const f = new Image(); f.src = `assets/shots/${name}.jpg`; f.decode().then(() => { f._sm = e.sm; e.full = f; kick(); }).catch(() => {}); }).catch(() => { e.bad = 1; });
+      e = IM[name] = { sm: new Image(), full: null }; e.sm.src = `assets/white/shots/sm/${name}.webp`;
+      e.sm.decode().then(() => { e.sm._ok = 1; kick(); const f = new Image(); f.src = `assets/white/shots/${name}.avif`; f.decode().then(() => { f._sm = e.sm; e.full = f; kick(); }).catch(() => {}); }).catch(() => { e.bad = 1; });
     }
     return e.full || (e.sm._ok ? e.sm : null);
   }

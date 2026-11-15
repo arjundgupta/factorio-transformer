@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 284" role="img" aria-label="Game ticks per step (one token)" class="fgchart">
 <style>
- .bg{fill:#f7f4ec} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
+ .bg{fill:#ffffff} .t1{fill:#1a1917} .t2{fill:#4a4741} .mu{fill:#7d786d}
  .grid{stroke:#e6e1d4;stroke-width:1} .base{stroke:#bdb6a6;stroke-width:1}
  .s1{fill:#1a1917;stroke:#1a1917} .s2{fill:#9b9485;stroke:#9b9485} .s3{fill:#2f8a57;stroke:#2f8a57}
  .s4{fill:#7a4fb0;stroke:#7a4fb0} .s5{fill:#b26f12;stroke:#b26f12} .s6{fill:#2f6fb5;stroke:#2f6fb5}
- .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#f7f4ec;stroke-width:1.5}
- .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#f7f4ec;stroke:#7d786d;stroke-width:1}
+ .ln{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round} .ring{stroke:#ffffff;stroke-width:1.5}
+ .note{stroke:#7d786d;stroke-width:1;fill:none} .notebox{fill:#ffffff;stroke:#7d786d;stroke-width:1}
  .ttl{font-family:"Iowan Old Style","Charter","Source Serif 4","Source Serif Pro",Georgia,serif}
  text{font-family:"JetBrains Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 </style>

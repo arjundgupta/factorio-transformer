@@ -34,7 +34,7 @@ for (const el of [...document.querySelectorAll('#visdom .vlayer')]) {
   const key = el.dataset.vis, video = el.querySelector('video');
   if (video && PANEL[key]) {
     video.removeAttribute('src'); delete video.dataset.sm;
-    video.dataset.src = `assets/video/${PANEL[key]}.panel.mp4`; video.dataset.poster = `assets/video/${PANEL[key]}.panel.jpg`;
+    video.dataset.src = `assets/white/video/${PANEL[key]}.panel.mp4`; video.dataset.poster = `assets/white/video/${PANEL[key]}.panel.jpg`;
   }
   visuals[key] = {
     dom: el, steps: [{ t: el.dataset.title || '', c: 'ink' }],
@@ -101,12 +101,12 @@ function band() {   // the free band between the live view's top bar and bottom 
 function flyInto(im, r) {
   const W = innerWidth, H = innerHeight, [y0, y1] = band(), asp = r.width / r.height;
   const tw = Math.min(W * .86, (y1 - y0) * .8 * asp), th = tw / asp, tx = (W - tw) / 2, ty = (y0 + y1) / 2 - th / 2;
-  // the camera starts on the screen's top-left corner at the picture's own scale (its rows are 16 cells, ~16.4 tiles,
-  // wide), so the picture lands on the screen it was filmed from
-  const [sx, sy] = meta.views.screen, k = tw / 16.4;
-  stage.setView([sx + 4 + (W / 2 - tx) / k, sy + 4.25 + (H / 2 - ty) / k, W / k]);   // +4 tiles: the poles around the screen
+  // the camera starts where the picture was filmed (its first line: the screen's top row, cells 0-15, 18.3 tiles wide
+  // from x -890.15, y 1066.85; harness/record_chat.py), at the picture's own scale, so it lands on the real screen
+  const k = tw / 18.3;
+  stage.setView([-890.15 + (W / 2 - tx) / k, 1066.85 + (H / 2 - ty) / k, W / k]);
   const c = document.createElement('canvas'); c.className = 'hfly';   // the video's current frame
-  c.width = im.videoWidth || 860; c.height = im.videoHeight || 448; try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } catch (e) {}
+  c.width = im.videoWidth || 1800; c.height = im.videoHeight || 1061; try { c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); } catch (e) {}
   Object.assign(c.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' });
   document.body.append(c); c.getBoundingClientRect();
   c.style.transform = `translate(${tx - r.left}px, ${ty - r.top}px) scale(${tw / r.width})`;

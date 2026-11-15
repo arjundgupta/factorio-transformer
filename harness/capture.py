@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "harness"))
 from fio import Factorio  # noqa: E402
 
 SHOTS = ROOT / "site" / "assets" / "shots"
-VIDEO = ROOT / "site" / "assets" / "video"
+VIDEO = ROOT / "site" / "assets" / "white" / "video"   # recorded on the white floor; originals in assets/video
 FRAMES = ROOT / "site" / "frames"
 f = Factorio("main")
 
@@ -47,7 +47,7 @@ def multi(shots, timeout=60):
     for name, x, y, z, w, h, alt in shots:
         parts.append(f"game.take_screenshot{{player=p, by_player=p, surface=S, position={{{x},{y}}}, resolution={{{w},{h}}}, "
                      f"zoom={z}, path='fgpt/{name}.png', show_entity_info={'true' if alt else 'false'}, show_gui=false, "
-                     f"daytime=0, water_tick=0, allow_in_replay=false}}")
+                     f"daytime=0, water_tick=0, allow_in_replay=false, anti_alias=true, quality=100, hide_clouds=true, hide_fog=true}}")
     for name, *_ in shots:
         p = CLIENT_SCRIPT_OUTPUT / "fgpt" / f"{name}.png"
         if p.exists():

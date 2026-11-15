@@ -294,6 +294,7 @@ export function createMachine(stage, ui) {
   }
 
   // drawn by the stage camera after the map: dim the world, then the machine's light
+  drawOverlay.night = () => (held ? Math.min(1, (performance.now() - dimT0) / 600) : 0);   // the stage's background, white -> dark
   function drawOverlay(ctx, { cx, cy, k, W, H, dpr }) {
     if (!held) return;
     const dim = Math.min(1, (performance.now() - dimT0) / 600);   // the world darkens gently as the lights come on
