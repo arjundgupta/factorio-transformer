@@ -1,4 +1,5 @@
-"""The v3 fly-over video (needs a connected player: their client renders the frames).
+"""The fly-over video, cut out without shadows and laid on white (needs a connected player: their client renders the
+frames).
 
   .venv/bin/python harness/flyover.py          # frames -> site/frames/flyover/, then site/assets/white/video/flyover_v3.mp4
 
@@ -17,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "harness"))
 from capture import FRAMES, VIDEO, multi  # noqa: E402
 
-W, H, FPS = 1920, 1080, 30
+W, H, FPS = 2560, 1440, 30        # rendered size; the video is OW x OH
+OW, OH = 1920, 1080
 KEYS = [
     (0.0, -866, 778, 60),       # the keyboard and controller
     (1.5, -846, 800, 110),      # pull back
@@ -43,32 +45,64 @@ def camera(t):
     return KEYS[-1][1:]
 
 
+def _composite(i, wp, dp, z):
+    """One frame: the two renders -> cut out without shadows, on white, downsampled to the video size."""
+    from PIL import Image
+    from matte_capture import matte, on_white
+    rgba, rms, p999 = matte(wp, dp, zoom=z)
+    Image.fromarray(on_white(rgba)).resize((OW, OH), Image.LANCZOS).save(FRAMES / "flyover" / f"{i:05d}.png")
+    Path(wp).unlink()
+    Path(dp).unlink()
+    return p999
+
+
 def main():
-    out = FRAMES / "flyover"
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    """Every frame over the white floor, then (one floor swap) every frame over the dark floor: the build is static
+    and the game paused, so each pair differs only in the floor. Rendered at 2560 x 1440, the video is 1920 x 1080."""
+    from concurrent.futures import ProcessPoolExecutor
+    from matte_capture import floor, freeze
+    out, raw = FRAMES / "flyover", FRAMES / "flyover_raw"
+    for d in (out, raw):
+        shutil.rmtree(d, ignore_errors=True)
+        d.mkdir(parents=True)
     n = int(KEYS[-1][0] * FPS)
-    for b in range(0, n, BATCH):
-        idx = list(range(b, min(n, b + BATCH)))
-        shots = []
-        for i in idx:
-            x, y, w = camera(i / FPS)
-            shots.append((f"fly_{i}", round(x, 3), round(y, 3), round(W / (32 * w), 5), W, H, False))
-        for i, p in zip(idx, multi(shots, timeout=120)):
-            shutil.move(p, out / f"{i:05d}.png")
-        print(f"frames {b}..{idx[-1]} of {n}", flush=True)
+    cams = []
+    for i in range(n):
+        x, y, w = camera(i / FPS)
+        cams.append((round(x, 3), round(y, 3), round(W / (32 * w), 5)))
+    # every tile any frame shows (the last frames reach past the mapped area)
+    pad = 4
+    xs = [c[0] - W / 2 / (32 * c[2]) for c in cams] + [c[0] + W / 2 / (32 * c[2]) for c in cams]
+    ys = [c[1] - H / 2 / (32 * c[2]) for c in cams] + [c[1] + H / 2 / (32 * c[2]) for c in cams]
+    rect = (math.floor(min(xs)) - pad, math.floor(min(ys)) - pad, math.ceil(max(xs)) + pad, math.ceil(max(ys)) + pad)
+    print(f"frozen: {freeze(True)}; floor rect {rect}", flush=True)
+    try:
+        floor("lab-white", [rect])
+        for d, tile in (("w", None), ("d", "lab-dark-1")):
+            if tile:
+                floor(tile, [rect])
+            for b in range(0, n, BATCH):
+                idx = list(range(b, min(n, b + BATCH)))
+                for i, p in zip(idx, multi([(f"fly{d}_{i}", *cams[i][:2], cams[i][2], W, H, False) for i in idx], timeout=180)):
+                    shutil.move(p, raw / f"{d}{i:05d}.png")
+                if b % 60 == 0:
+                    print(f"  {d}: frames {b}..{idx[-1]} of {n}", flush=True)
+        floor("lab-white", [rect])
+    finally:
+        freeze(False)
+    with ProcessPoolExecutor(6) as pool:
+        worst = max(pool.map(_composite, range(n), [str(raw / f"w{i:05d}.png") for i in range(n)],
+                             [str(raw / f"d{i:05d}.png") for i in range(n)], [c[2] for c in cams]))
+    print(f"matte: worst 99.9% error {worst:.1f} levels", flush=True)
     dst = VIDEO / "flyover_v3.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(FPS), "-i", str(out / "%05d.png"),
-                    "-vf", "scale=1600:-2:flags=lanczos", "-c:v", "libx264", "-preset", "slower", "-crf", "26", "-tune",
-                    "animation", "-pix_fmt", "yuv420p", "-movflags", "+faststart",   # rendered at 1920, ~20 MB
-                    str(dst)], check=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(dst), "-vf", "scale=960:-2", "-c:v", "libx264",
-                    "-preset", "slow", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
+                    "-c:v", "libx264", "-preset", "slower", "-crf", "23", "-tune", "animation", "-pix_fmt", "yuv420p",
+                    "-movflags", "+faststart", str(dst)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(dst), "-vf", "scale=960:-2:flags=lanczos", "-c:v", "libx264",
+                    "-preset", "slower", "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an",
                     str(VIDEO / "flyover_v3.sm.mp4")], check=True)
-    # poster: the last frame (the whole build)
     from PIL import Image
-    Image.open(out / f"{n - 1:05d}.png").convert("RGB").save(VIDEO / "flyover_v3.jpg", quality=85, optimize=True, progressive=True)
+    Image.open(out / f"{n - 1:05d}.png").convert("RGB").save(VIDEO / "flyover_v3.jpg", quality=88, optimize=True, progressive=True)
     print("wrote", dst, dst.stat().st_size / 1e6, "MB")
 
 

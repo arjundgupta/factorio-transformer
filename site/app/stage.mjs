@@ -168,7 +168,8 @@ export function initStage(META, { mobile = false, host = false } = {}){   // hos
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle=`rgb(${bgv},${bgv},${Math.round(255+(25-255)*night)})`; ctx.fillRect(0,0,W,H);
   ctx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-cx*k),dpr*(H/2-cy*k)); ctx.imageSmoothingQuality=anim?'medium':'high';
   // the live machine: only the GPT (the cut-out world would show the other builds floating around it)
-  if(overlay){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
+  const live=overlay||(game.classList.contains('full')&&!game.classList.contains('explore'));
+  if(live){ ctx.save(); ctx.beginPath(); ctx.rect(V3[0]-6,V3[1]-6,V3[2]+12,V3[3]+12); ctx.clip(); drawMap(cx,cy,k); ctx.restore(); } else drawMap(cx,cy,k);
   // close-ups (sharper than the map) fade in as the camera nears their own scale
   for(const it of new Set([from,target])){
    if(!it?.onMap||it.free) continue; const im=imgs[it.name]; if(!im?._ok) continue;

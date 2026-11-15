@@ -1,4 +1,4 @@
-"""The in-game trainer learning from scratch, on the white floor (needs a connected player: their client renders it).
+"""The in-game trainer learning from scratch, cut out without shadows and laid on white (needs a connected player: their client renders it).
 
   .venv/bin/python harness/record_trainer.py [STEPS]     # default 4,550 SGD steps -> trainer_learning(.sm/.panel).mp4
 
@@ -18,7 +18,9 @@ sys.path.insert(0, str(ROOT / "harness"))
 from capture import FRAMES, VIDEO, f, multi  # noqa: E402
 
 PERIOD, EVERY = 63, 14
-SHOT = (-279.0, 631.5, 3.0, 2016, 600, False)    # both display rows and the lamps, 21 x 6.25 tiles at 96 px per tile
+SHOT = (-279.0, 631.5, 4.0, 2688, 800, False)    # both display rows and the lamps, 21 x 6.25 tiles at 128 px per tile
+RECT = (-292, 626, -266, 638)                    # the tiles it shows: only these change floor for the dark render
+K = 4 / 3                                        # the panel crop below was measured at 96 px per tile
 
 
 def const(eid, on):
@@ -37,19 +39,23 @@ def main(steps=4550):
     const(0, False)
     f.run_ticks(5)
     const(1, True)                     # TRAIN on
+    f.lua("game.speed = 64; return true")   # as fast as the simulation goes between frames
+    f.run_ticks(PERIOD // 2)                 # frames mid-step: the display updates at the step's start
     t0, k = time.time(), 0
     for done in range(0, steps + 1, EVERY):
-        p = multi([("trainer_f", *SHOT)])[0]
-        shutil.move(p, FRAMES / "trainer" / f"{k:05d}.png")
+        from matte_capture import pair_frames
+        from PIL import Image
+        Image.fromarray(pair_frames([SHOT], RECT, tag="trn")[0]).save(FRAMES / "trainer" / f"{k:05d}.png")
         k += 1
-        f.run_ticks(EVERY * PERIOD - 1)
+        f.run_ticks(EVERY * PERIOD - 2)          # the white and dark renders take a tick each
         if k % 25 == 0:
             print(f"  step {done} ({time.time() - t0:.0f}s)", flush=True)
     const(1, False)
-    f.lua("game.tick_paused = false; return true")
+    f.lua("game.speed = 1; game.tick_paused = false; return true")
     src = str(FRAMES / "trainer" / "%05d.png")
     # the panel copy: the two display rows over the lamps (cropped from the same frames)
-    panel = ("split=2[a][b];[a]crop=826:336:115:36[p];[b]crop=826:149:1075:420[l];[p][l]vstack,")
+    c = lambda *v: ":".join(str(round(x * K)) for x in v)
+    panel = (f"split=2[a][b];[a]crop={c(826, 336, 115, 36)}[p];[b]crop={c(826, 149, 1075, 420)}[l];[p][l]vstack,")
     for out, w, pre in (("trainer_learning", 1600, ""), ("trainer_learning.sm", 960, ""), ("trainer_learning.panel", 640, panel)):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", "12", "-i", src, "-vf",
                         f"{pre}scale={w}:-2:flags=lanczos,tpad=stop_mode=clone:stop_duration=2,format=yuv420p", "-c:v", "libx264",

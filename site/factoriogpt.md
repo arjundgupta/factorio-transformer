@@ -521,7 +521,7 @@ From its starting weights it learns fast: **74% of letters correct by step 4,000
 
 <video src="assets/white/video/trainer_learning.mp4" poster="assets/white/video/trainer_learning.jpg" autoplay muted loop playsinline width="100%"></video>
 
-*The trainer learning from scratch, to step 4,500. The top row is the word being trained, the second the model's prediction for each next letter, and the lamps fill as it puts more probability on the right letters. It starts by guessing "IXZZGZKD" for "SULFUR."; by the end it predicts "SARRET." for "TURRET.".*
+*The trainer learning from scratch, to step 4,500. The top row is the word being trained, the second the model's prediction for each next letter, and the lamps fill as it puts more probability on the right letters. It starts by guessing "IZZZZ.GD" for "PUMP."; by the end it predicts "SAGIC." for "LOGIC.".*
 
 ![Trainer accuracy over 60,000 steps](assets/charts/trainer_accuracy.svg)
 

@@ -1,4 +1,5 @@
-"""Chat videos of the GPT's screen, on the white floor (needs a connected player: their client renders the frames).
+"""Chat videos of the GPT's screen, cut out without shadows and laid on white (needs a connected player: their client
+renders the frames). Each frame is rendered over the white and the dark floor (matte_capture.pair_frames).
 
   .venv/bin/python harness/record_chat.py joke       # "TELL ME A JOKE", sped up -> chat_hero, chat_v3_joke
   .venv/bin/python harness/record_chat.py realtime   # "DO YOU LIKE IRON?", not sped up -> chat_v3_realtime (+ .panel)
@@ -27,7 +28,7 @@ from fgpt import spec  # noqa: E402
 
 META = json.loads((ROOT / "blueprints" / "v3_world_info.json").read_text())
 INFO = META["info"]
-Z = 3.0                                   # 96 px per tile: past the sprites' 64, the letters and wires stay crisp
+Z = 4.0                                   # 128 px per tile: past the sprites' 64, the letters and wires stay crisp
 X0, PITCH = -889.5, 20                    # first panel; 16 cells (two blocks of 8 with a 2-tile lane) span 20 tiles
 Y_TOP, Y_BOT = 1066.85, 1069.55           # the panel row and the memory cells under it
 W_T = 18.3
@@ -39,18 +40,19 @@ def shots():
     return [(x, y, Z, PX_W, PX_H, False) for x, y in LINES]
 
 
+RECT = (-893, 1064, -808, 1072)            # the tiles the four lines show: only these change floor for the dark render
+
+
 def grab(prefix, idx):
-    """One frame: the four lines, stacked -> FRAMES/prefix/NNNNN.png."""
-    paths = multi([(f"{prefix}_{i}", *s) for i, s in enumerate(shots())])
-    ims = [Image.open(p).convert("RGB") for p in paths]
+    """One frame: the four lines (cut out, no shadows, on white), stacked -> FRAMES/prefix/NNNNN.png. Takes 2 ticks."""
+    from matte_capture import pair_frames
+    ims = pair_frames(shots(), RECT, tag=prefix[-4:])
     out = Image.new("RGB", (PX_W, PX_H * 4), "white")
     for i, im in enumerate(ims):
-        out.paste(im, (0, PX_H * i))
+        out.paste(Image.fromarray(im), (0, PX_H * i))
     d = FRAMES / prefix
     d.mkdir(parents=True, exist_ok=True)
     out.save(d / f"{idx:05d}.png")
-    for p in paths:
-        p.unlink()
 
 
 def start(prompt):
@@ -64,15 +66,20 @@ def start(prompt):
     return prompt
 
 
-def record(prefix, prompt, every, tail_s=0):
-    """Release RESET, then a frame every `every` ticks until the reply ends (the bot writes '<'), plus a tail."""
+def record(prefix, prompt, every, tail_s=0, skip=0):
+    """Release RESET, then a frame every `every` ticks until the reply ends (the bot writes '<'), plus a tail.
+    skip: ticks to run before the first frame (the prompt being fed in, when only the reply is wanted)."""
     shutil.rmtree(FRAMES / prefix, ignore_errors=True)
     prompt = start(prompt)
+    if skip:
+        f.lua("game.speed = 16; return true")
+        f.run_ticks(skip, timeout=900)
+        f.lua("game.speed = 1; return true")
     k, t0, done_at = 0, time.time(), None
     while True:
         grab(prefix, k)
         k += 1
-        f.run_ticks(max(1, every - 1))          # multi() runs one tick itself
+        f.run_ticks(max(1, every - 2))          # the white and dark renders take a tick each
         if k % 10 == 0:
             txt = read_screen(f, INFO)
             print(f"  frame {k}: {txt!r} ({time.time() - t0:.0f}s)", flush=True)
@@ -88,8 +95,11 @@ def prompt_end(prefix, n=17):
     """First frame whose cell n (the bot's '>' after an n-letter prompt) is lit: the moment the prompt is in."""
     import numpy as np
     line, col = divmod(n, 16)
-    x0, y0 = 30 + round(col * 96 * 1.04), PX_H * line + 21
-    lit = lambda i: np.asarray(Image.open(FRAMES / prefix / f"{i:05d}.png").convert("L").crop((x0, y0, x0 + 60, y0 + 40))).mean() > 50
+    k = Z / 3                                              # measured at 96 px per tile
+    x0, y0 = round((30 + col * 96 * 1.04) * k), PX_H * line + round(21 * k)
+    m = lambda i: np.asarray(Image.open(FRAMES / prefix / f"{i:05d}.png").convert("L").crop((x0, y0, x0 + round(60 * k), y0 + round(40 * k)))).mean()
+    base = m(0)
+    lit = lambda i: m(i) > base + 15                       # the white letter appears on the dark panel face
     frames = sorted(FRAMES.joinpath(prefix).glob("*.png"))
     return next(i for i in range(len(frames)) if lit(i))
 
@@ -131,7 +141,7 @@ if __name__ == "__main__":
         wide("chat_joke", "chat_v3_joke", 12)
     elif cmd == "realtime":   # real time: a frame every 6 ticks at 10 fps
         if "--encode" not in sys.argv:
-            record("chat_rt", "DO YOU LIKE IRON?", 6, tail_s=20)
+            record("chat_rt", "DO YOU LIKE IRON?", 6, tail_s=20, skip=4800)   # the '>' lands at ~5,170 ticks
         s0 = prompt_end("chat_rt")                 # "from the moment the prompt is in"
         wide("chat_rt", "chat_v3_realtime", 10, start=s0)
         encode("chat_rt", "chat_v3_realtime.panel", 10, width=960, start=s0)
